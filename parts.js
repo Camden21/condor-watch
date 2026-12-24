@@ -9,37 +9,25 @@ const PRICES_CHECKED = 'December 21, 2026';
 
 const BARTON = 'https://www.bartonwatchbands.com/products/';
 const NAMOKI = 'https://www.namokimods.com/products/';
-const ADAFRUIT = 'https://www.adafruit.com/product/';
 const AMAZON = 'https://www.amazon.com/s?k=';
 const SEARCH = 'https://www.google.com/search?q=';
 const SEEED_SENSE = 'https://wiki.seeedstudio.com/XIAO_BLE/';
 const OLED_URL = 'https://www.buydisplay.com/i2c-white-0-42-inch-oled-display-module-72x40-arduino-raspberry-pi';
 const MIYOTA_URL = 'https://www.ebay.com/p/628822780';
 
-const HAND_FIT = 'Shown for the style. These fit Seiko NH35 movements, and the Miyota 2035 needs smaller holes, so buy this style with 1.20 mm (hour), 0.70 mm (minute) and 0.17 mm (second) holes. Pick light aluminum ones: this small movement can only turn light hands.';
-
+// The one set found with the Miyota 2035's hole sizes and lengths that suit this dial.
 function handsPart(look) {
-  const light = look.dial === 'silver' || look.dial === 'cream';
-  const roman = look.style === 'roman';
-  const options = {
-    baton: ['Baton hands, polished', 29, 'watch-hands-baton-polished-finish'],
-    dauphine: roman && light
-      ? ['Dauphine hands, blue', 27, 'watch-hands-pitched-dauphine-blue-finish']
-      : ['Dauphine hands with glow, polished', 29, 'watch-hands-lumed-dauphine-polished-finish'],
-    leaf: light
-      ? ['Leaf hands with glow, blue', 27, 'watch-hands-lumed-leaf-blue']
-      : ['Leaf hands with glow, silver', 27, 'watch-hands-lumed-leaf-silver'],
-    breguet: light
-      ? ['Breguet hands, blue', 22, 'watch-hands-breguet-blue-finish']
-      : ['Breguet hands, silver', 22, 'watch-hands-breguet-silver-finish'],
+  return {
+    name: 'Silver hands for Miyota 2035: 9 / 13 / 13 mm', price: 10, est: true, shop: 'eBay (UK seller)',
+    url: 'https://www.ebay.co.uk/itm/275069960854',
+    note: 'Holes 1.20, 0.70 and 0.17 mm, which is what the 2035 needs. Listed at 7.50 pounds. Ask the seller about the finish (the listing says ' +
+      'both silver and black) and the weight: this small movement needs light hands.' +
+      (look.hands === 'baton' ? '' : ` I found no ${HANDS[look.hands].label.toLowerCase()} hands in this size.`),
   };
-  const [name, price, page] = options[look.hands];
-  const blue = look.hands === 'baton' && roman && light ? ' Sold in steel; the blue in the picture needs paint.' : '';
-  return { name, price, shop: 'namokiMODS', url: NAMOKI + page, note: HAND_FIT + blue };
 }
 
 function strapPart(look) {
-  const mm = look.shape === 'round' ? 20 : 22;
+  const mm = look.shape === 'round' || look.shape === 'tonneau' ? 20 : 22;
   const small = mm === 20;
   const barton = (name, price, page, soldOut) => ({
     name: `${name}, ${mm} mm`, price, shop: 'Barton', url: BARTON + page,
@@ -100,15 +88,15 @@ const sheetSays = 'From your parts Sheet.';
 
 function deskParts() {
   return [
-    { id: 'board', group: 'electronics', title: 'Main board', does: 'The watch\'s own main chip and motion sensor, on a small board with pins.',
+    { id: 'board', group: 'electronics', title: 'Main board', does: 'The big sister of the watch\'s main chip, and its motion sensor, on a small board with pins.',
       name: 'Seeed XIAO nRF52840 Sense', qty: 2, price: 16, est: true, shop: 'Seeed Studio', url: SEEED_SENSE,
-      note: 'One spare. It carries the same nRF52840 and LSM6DS3TR-C that go on the watch\'s ring board, so the code ' +
-        'carries straight over. Some shops have stopped selling it; the Sense Plus has the same chips.' },
+      note: 'One spare. Its nRF52840 is the bigger version of the watch\'s nRF52833, and the motion sensor is the same, so most ' +
+        'of the code carries over. Some shops have stopped selling it; the Sense Plus has the same chips.' },
     { id: 'gps', group: 'electronics', title: 'GPS board', does: 'The watch\'s own GPS chip, the MIA-M10Q, on a small board with pins.',
       name: 'MIA-M10Q Click board (MikroElektronika)', price: 33, est: true, shop: 'DigiKey',
       url: 'https://www.digikey.co.uk/en/products/detail/mikroelektronika/MIKROE-5995/22258297',
       note: 'Listed at £25.94. Check whether it needs an antenna plugged in before ordering.' },
-    { id: 'display', group: 'electronics', title: 'Screen', does: 'The 0.42 inch OLED that goes in the watch.',
+    { id: 'display', group: 'electronics', title: 'Screen', does: 'Stands in for the watch\'s screen, which is the same kind but smaller.',
       name: '0.42" OLED 72x40, I2C', qty: 3, price: 2.95, shop: 'BuyDisplay', url: OLED_URL, note: 'Extras for soldering mistakes. For writing the code and testing the hidden window: its glass is too tall for the watch itself.' },
     { id: 'cover', group: 'electronics', title: 'Hidden window test', does: 'Print your dial on clear film, back it with black, and lay it over the screen.',
       name: 'Inkjet transparency film', price: 12, est: true, shop: 'Amazon', url: AMAZON + 'inkjet+transparency+film',
@@ -159,10 +147,13 @@ function watchParts(look) {
       name: `${SHAPES[look.shape].label} case, ${steel ? '316L steel' : 'resin or nylon'}, 10 mm`, price: steel ? 60 : 12, est: true,
       shop: 'JLC3DP', url: 'https://jlc3dp.com/',
       note: look.shape === 'tonneau'
-        ? 'Print it in resin first: cheap, and best for GPS. It takes a 20 mm strap, which tucks in under each end. ' + modelLinks(look.shape)
+        ? 'Print it in resin first to check the fit, then black nylon (MJF) to wear. Both let GPS through. It takes a 20 mm strap, which tucks in under each end. ' + modelLinks(look.shape)
         : 'Print it in resin first to check the fit, before paying for steel. ' + modelLinks(look.shape) },
     { id: 'crown', group: 'look', name: 'Ready-made crown, 0.9 mm thread (tap 10)', price: 5, est: true, shop: 'Esslinger',
       url: 'https://www.esslinger.com/watch-crowns/', note: 'Screws onto the Miyota\'s stem. Buy this one: the thread is too fine to 3D print.' },
+    { id: 'hardware', group: 'look', name: 'Four M1.6 x 5 mm countersunk screws, an M1.6 tap and two 1.2 mm E-clips', price: 20, est: true, shop: 'Amazon',
+      url: AMAZON + 'm1.6+x+5mm+countersunk+screws+stainless', note: `The screws hold the back on. Also: <a href="${AMAZON}m1.6+hand+tap" target="_blank" rel="noopener">tap</a>, ` +
+        `<a href="${AMAZON}1.2mm+e-clip+assortment" target="_blank" rel="noopener">E-clips</a> (they keep the pushers in).` },
     { id: 'hands', group: 'look', title: 'Hands', does: 'Show the time. The movement turns them, so now and then they pass over the window.', ...handsPart(look) },
     { id: 'dial', group: 'look', title: 'Dial', does: 'The face, 0.4 mm thick, printed on see-through plastic. No cut-out, and not metal, so GPS gets through.',
       name: `${DIALS[look.dial].label} dial on clear plastic (PET), ${{
@@ -189,14 +180,19 @@ function watchParts(look) {
 
     { id: 'ring', group: 'electronics', title: 'Ring board', does: 'One thin custom board. The movement drops into its hole, and every chip sits beside it.',
       name: 'Custom ring board, made and assembled', price: 60, est: true, shop: 'JLCPCB', url: 'https://jlcpcb.com',
-      note: 'For a batch of 5 with the chips placed for you. 0.6 mm thick. You draw it in KiCad, which is free.' },
-    { id: 'mcu', group: 'electronics', title: 'Main chip', does: 'The brain. The same chip as the XIAO, so the desk code carries over.',
-      name: 'nRF52840, small 3.5 mm package', price: 7, est: true, shop: 'JLCPCB parts', url: 'https://jlcpcb.com/parts',
-      note: 'Check JLCPCB can place this tiny package. If not, the 5 mm nRF52833 is the fallback.' },
+      note: 'Boards only, for 5 with the chips placed. The circuit has to be designed first, which costs extra. ' +
+        '<a href="https://github.com/Camden21/condor-watch/blob/main/ring-board/SPEC.md" target="_blank" rel="noopener">The full request to send a designer</a>.' },
+    { id: 'mcu', group: 'electronics', title: 'Main module', does: 'The brain, with its crystal and Bluetooth antenna already inside.',
+      name: 'u-blox ANNA-B402 module', price: 12, est: true, shop: 'DigiKey', url: 'https://www.digikey.ca/en/products/detail/u-blox/ANNA-B402-00B/15929819',
+      note: '6.5 x 6.5 x 1.2 mm. Its nRF52833 is the smaller sister of the XIAO\'s chip, so the desk code carries over with small changes. ' +
+        'Replaces the bare chip, which needed a crystal and antenna added around it.' },
+    { id: 'memory', group: 'electronics', title: 'Memory and power', does: 'Stores golf courses, and keeps the power at a steady 3 V.',
+      name: '2 MB flash chip + 3.0 V regulator', price: 2, est: true, shop: 'JLCPCB parts', url: 'https://jlcpcb.com/parts',
+      note: 'Two tiny chips. The board designer picks the exact ones.' },
     { id: 'gnss', group: 'electronics', title: 'GPS chip', does: 'Your position. Tiny and low-power, so a small battery lasts a round.',
       name: 'u-blox MIA-M10Q GPS module', price: 29, shop: 'DigiKey',
       url: 'https://www.digikey.com/en/products/detail/u-blox/MIA-M10Q-00B/16034297',
-      note: 'The same chip as the desk build\'s GPS board, without the board. 4.5 x 4.5 mm, about 25 mW while tracking.' },
+      note: 'The same chip as the desk build\'s GPS board, without the board. 4.5 x 4.5 mm, about 10 mA while tracking.' },
     { id: 'antenna', group: 'electronics', title: 'GPS antenna', does: 'Sits at 12 under the logo, with only the dial and crystal above it.',
       name: 'GPS chip antenna, about 3 x 1.6 mm', price: 2, est: true, shop: 'DigiKey', url: 'https://www.digikey.com/',
       note: 'Hears less than the desk antenna. Test a fix with it inside the case before ordering many boards.' },
@@ -205,12 +201,11 @@ function watchParts(look) {
       note: 'The same sensor as the XIAO Sense, so the desk code carries over.' },
     { id: 'probe', group: 'electronics', name: 'Programmer: Raspberry Pi Debug Probe', price: 12, est: true, shop: 'DigiKey',
       url: 'https://www.raspberrypi.com/products/debug-probe/', note: 'Puts the first software on the finished board, whose main chip arrives blank.' },
-    { id: 'chargerChip', group: 'electronics', title: 'Charger chip', does: 'Charges the battery from the two pins on the back.',
+    { id: 'chargerChip', group: 'electronics', title: 'Charger chip', does: 'Charges the battery from the contacts on the back.',
       name: 'MCP73831 charger chip', price: 1, est: true, shop: 'JLCPCB parts', url: 'https://jlcpcb.com/parts' },
-    { id: 'display', group: 'electronics', title: 'Screen', does: 'Shows yards through the dial at 6. This is the space it has, not a finished choice.',
-      name: 'Screen for the watch: not chosen yet', price: 15, est: true, shop: 'Decide after the desk test', url: '#steps',
-      note: 'The desk build\'s 0.42" screen does not fit: its glass is 12 x 11 mm, and the free space at 6 is about 9.6 x 4.9 mm. ' +
-        'See the Build steps tab for the choices.' },
+    { id: 'display', group: 'electronics', title: 'Screen', does: 'Shows yards through the dial at 6. Not chosen yet.',
+      name: 'Screen for the watch: LED digits with lit words, or a 0.32" OLED', price: 5, est: true, shop: 'Not chosen yet', url: '#s-screens',
+      note: 'The desk\'s 0.42" screen is too tall. The Build steps tab compares the choices.' },
     { id: 'movement', group: 'electronics', title: 'Quartz movement', does: 'Runs the hands by itself on its own coin cell. The crown sets the time.',
       name: 'Miyota 2035', price: 0, shop: 'From the desk build', url: MIYOTA_URL, note: '18.2 mm from 12 to 6, 15.3 mm from 3 to 9, 3.15 mm thick (Miyota\'s drawing).' },
     { id: 'buzz', group: 'electronics', title: 'Buzzer', does: 'A buzz on your wrist when a shot is saved.',
@@ -218,14 +213,15 @@ function watchParts(look) {
       note: 'You bought 2 for the desk. If it won\'t fit beside the screen, flash the screen instead.' },
     { id: 'switches', group: 'electronics', title: 'Pusher switches', does: 'On the board\'s edge, right behind the two pushers.',
       name: 'Side-push switches, pair', price: 1, est: true, shop: 'JLCPCB parts', url: 'https://jlcpcb.com/parts' },
-    { id: 'battery', group: 'electronics', title: 'Thin battery', does: 'Sits under the movement. About 70 to 85 mAh: roughly 8 hours of GPS.',
+    { id: 'battery', group: 'electronics', title: 'Thin battery', does: 'Sits under the movement. About 80 mAh: roughly 6 hours of GPS.',
       name: 'Ultra-thin LiPo, about 2 x 18 x 24 mm', price: 0, shop: 'From the desk build', url: 'https://www.powerstream.com/',
       note: 'You bought 2 for the desk, and tested that it lasts a round.' },
     { id: 'holder', group: 'electronics', name: 'Movement holder and battery spacer, 3D-printed', price: 10, est: true, shop: 'JLC3DP', url: 'https://jlc3dp.com/',
       note: 'Hold the movement, board and battery in place, and the dial at the right height. Files: ' +
         ['movement-holder', 'battery-spacer'].map((name) => `<a href="3d-models/${look.shape}/${name}.stl" download>${name}</a>`).join(', ') + '.' },
-    { id: 'charging', group: 'electronics', title: 'Charging pins', does: 'A magnetic charger snaps onto two pins in the case back.',
-      name: 'Magnetic pogo connector', price: 8.95, shop: 'Adafruit', url: ADAFRUIT + '5468' },
+    { id: 'charging', group: 'electronics', title: 'Charging pins', does: 'A magnetic USB cable snaps onto four contacts in the case back.',
+      name: '4-pin magnetic USB watch cable, 2.54 mm pin spacing', price: 10, est: true, shop: 'Amazon', url: AMAZON + '4+pin+magnetic+usb+watch+charging+cable+2.54mm+data',
+      note: 'It must carry data, not only power. Buy it before the case is final, because the four contacts are placed to match it.' },
 
     { id: 'watchmaker', group: 'service', name: 'Watchmaker: drill case back + pressure test', price: 60, est: true,
       shop: 'Local watch repair shop', url: 'https://www.google.com/maps/search/watch+repair',
@@ -260,7 +256,7 @@ const HOW = {
 };
 const HOW_BY_ID = {
   case: 'print', holder: 'print', dial: 'custom', ring: 'custom', watchmaker: 'service',
-  mcu: 'chips', gnss: 'chips', antenna: 'chips', imu: 'chips', chargerChip: 'chips', switches: 'chips',
+  mcu: 'chips', memory: 'chips', gnss: 'chips', antenna: 'chips', imu: 'chips', chargerChip: 'chips', switches: 'chips',
 };
 function howToGet(part) {
   if (part.price === 0) return 'have';
@@ -361,16 +357,20 @@ const BOARD = {
   // side: which side of the drawing its label goes on.
   chips: [
     { id: 'antenna', x: 0, y: -14, w: 3.2, h: 1.6, fill: '#e9e9e6', side: 'left' },
-    { id: 'gnss', x: -10.4, y: -5.6, w: 4.5, h: 4.5, fill: '#c9ced2', side: 'left' },
-    { id: 'mcu', x: 5.2, y: -11, w: 3.6, h: 3.6, fill: '#1b1d1f', side: 'right' },
-    { id: 'switches', x: 11.66, y: -7, w: 3.4, h: 2.4, turn: -31, fill: '#d7dade', side: 'right' },
-    { id: 'switches', x: 11.66, y: 7, w: 3.4, h: 2.4, turn: 31, fill: '#d7dade' },
+    { id: 'gnss', x: -10.1, y: -6, w: 4.5, h: 4.5, fill: '#c9ced2', side: 'left' },
+    { id: 'mcu', x: -11.05, y: 0, w: 6.5, h: 6.5, fill: '#aeb4b9', side: 'left' },
+    { id: 'memory', x: 8.2, y: -10.3, w: 2.5, h: 2, fill: '#1b1d1f', side: 'right' },
+    { id: 'switches', x: 11.66, y: -7, w: 3.4, h: 2.4, turn: -31, fill: '#d7dade' },
+    { id: 'switches', x: 11.66, y: 7, w: 3.4, h: 2.4, turn: 31, fill: '#d7dade', side: 'right' },
     { id: 'imu', x: -5.5, y: -11.2, w: 2.5, h: 3, fill: '#1b1d1f', side: 'left' },
-    { id: 'chargerChip', x: -12, y: 3.5, w: 2.9, h: 2.8, fill: '#1b1d1f', side: 'left' },
+    { id: 'chargerChip', x: 5.2, y: -11, w: 2.9, h: 2.8, fill: '#1b1d1f', side: 'right' },
     { id: 'buzz', x: -9.4, y: 7.95, r: 2.5, fill: '#b9bec3', side: 'left' },
     { id: 'display', x: 0, y: 11.95, w: 9.6, h: 4.9, fill: '#0b0c0d', side: 'right' },
   ],
 };
+
+// The four USB contacts in the case back: 5 V, two for data, and ground.
+const CONTACTS = [-3.81, -1.27, 1.27, 3.81];
 
 const boardShape = (fill) => `<path fill-rule="evenodd" fill="${fill}"
   d="M${-BOARD.radius} 0a${BOARD.radius} ${BOARD.radius} 0 1 0 ${2 * BOARD.radius} 0a${BOARD.radius} ${BOARD.radius} 0 1 0 ${-2 * BOARD.radius} 0Z
@@ -434,9 +434,9 @@ function watchLayers(look) {
         box(-10.8, 0, 1.6, 17.8, 0.3)('#d8a13a') + mmText(1, 1.4, 3.4, '#4a5056', 'about 80 mAh')) },
     { left: ['gasket', -16.6, 0],
       art: solid(ringShape, 0.6, '#111', '#33373a') },
-    { right: ['charging', 1.6, 12.5],
+    { right: ['charging', 3.81, 12.5],
       art: solid(back, 1.0, tone(40), 'url(#caseTop)', `<circle r="16.6" fill="none" stroke="${tone(45)}" stroke-width=".3"/>` +
-        disc(0, 12.5, 3)('#1c1e20') + disc(-1.6, 12.5, 0.9)('#e0b04a') + disc(1.6, 12.5, 0.9)('#e0b04a')) },
+        box(0, 12.5, 11, 3, 1.5)('#1c1e20') + CONTACTS.map((x) => disc(x, 12.5, 0.75)('#e0b04a')).join('')) },
   ];
 }
 
@@ -486,7 +486,7 @@ function boardSvg(parts) {
       <rect x="7.65" y="-.5" width="8" height="1" fill="#bfc4c8"/>
       ${BOARD.chips.map((c) => chipSvg(c)).join('')}
       ${mmText(0, 11.95 + 1.3, 3.4, '#eef2ee', '152', 'font-weight="700"')}
-      ${[-1.6, 1.6].map((x) => `<circle cx="${x}" cy="12.5" r=".9" fill="none" stroke="#e0b04a" stroke-width=".18" stroke-dasharray=".3 .2"/>`).join('')}
+      ${CONTACTS.map((x) => `<circle cx="${x}" cy="12.5" r=".75" fill="none" stroke="#e0b04a" stroke-width=".18" stroke-dasharray=".3 .2" opacity=".55"/>`).join('')}
     </g>
     <text x="${cx}" y="${cy - 2.6 * s}" text-anchor="middle" class="dim">The movement drops in here</text>
     <text x="${cx}" y="${cy - 1.2 * s}" text-anchor="middle" class="dim">(battery underneath, dashed)</text>
@@ -498,7 +498,7 @@ function boardSvg(parts) {
   for (const side of ['left', 'right']) {
     const list = BOARD.chips.filter((c) => c.side === side).sort((a, b) => a.y - b.y);
     if (side === 'left') list.push({ id: 'ring', x: -7, y: 12.6 });
-    if (side === 'right') list.push({ id: 'charging', x: 1.6, y: 12.5 });
+    if (side === 'right') list.push({ id: 'charging', x: 3.81, y: 12.5 });
     let lastY = -99;
     for (const c of list) {
       const [px, py] = at(c.x, c.y);
@@ -724,19 +724,18 @@ const TOP_VIEW = {
   watch: {
     title: 'The ring board, from above',
     note: 'Drawn 14 times real size. Nothing on the board sits on top of the movement, so the board adds only its own 0.6 mm. ' +
-      'A rough layout, not a finished circuit. Not drawn: a 3.3 V regulator, the main chip\'s crystal, the programming pads and about 20 tiny parts.',
+      'A rough layout, not a finished circuit. Not drawn: the programming pads (bare gold spots on the board) and about 20 tiny parts.',
   },
 };
 
 const SIDE_NOTE = {
   desk: () => `<b>Same chips as the watch, but on ready-made boards, which is why they can't go in the case.</b> The XIAO and
-    the GPS board carry the watch's own main chip, motion sensor and GPS chip, plus pins, connectors and a USB port so you
+    the GPS board carry nearly the same main chip as the watch, and its own motion sensor and GPS chip, plus pins, connectors and a USB port so you
     can breadboard them. That extra board stacks up about twice as tall as the room in a case. The watch build puts the
     same chips on one thin ring board, so the code you write here carries straight over.`,
   watch: (total) => `<b>About ${total.toFixed(1)} mm thick: under your 10 mm.</b> Nothing stacks on the movement except the dial.
-    The board wraps around it, and only a 2 mm battery goes underneath. <b>One part does not fit yet:</b> the 0.42 inch
-    screen's glass is 11 mm tall, and only about 5 mm is free between the movement and the dial's edge. The Build steps tab has
-    the choices. Also, the movement's coin cell is under the battery, so changing it every few years means lifting the battery out.`,
+    The board wraps around it, and only a 2 mm battery goes underneath. <b>The desk's 0.42 inch screen does not
+    fit.</b> A 0.32 inch one does, using a pocket in the case at 6, and so do LED digits. The Build steps tab compares them. Also, the movement's coin cell is under the battery, so changing it every few years means lifting the battery out.`,
 };
 
 let currentBuild = 'watch';

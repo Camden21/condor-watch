@@ -107,14 +107,17 @@ paying for metal, measure these on the real parts and correct them at the top of
 `make_models.py`:
 
 - `HANDS_ROOM`, the space the hands need under the crystal.
-- The screen. The 0.42 inch OLED's glass (12 x 11 mm) does not fit beside the movement,
-  so the models only keep a 9.6 x 4.9 mm space free. See the Build steps tab.
+- The screen. Every case but the round one has a pocket at 6 for a 0.32 inch OLED (9.96 x 8.85 x 1.2 mm). LED digits
+  also fit. The desk build's 0.42 inch one does not. See the Build steps tab.
 
 You also need a 32.0 x 1.0 mm crystal (glued in), four M1.6 x 5 mm countersunk screws,
 an M1.6 tap, an o-ring 0.7 mm thick and about 33.7 mm inside, two size 1.2 E-clips for
 the pushers, a crown with a 0.9 mm thread, and thin foam tape under the movement. The strap is 22 mm, or
 20 mm on the tonneau and round cases. There are no holes for the charging pins yet,
 and it is not waterproof.
+
+`ring-board/` has the board's outline and `SPEC.md`, the request to send a circuit board designer.
+
 ## Golf courses
 
 Download a course with Python 3 (no packages needed, but this step does need
@@ -163,7 +166,9 @@ This is a design study, not a proven build. Open questions:
 - **GPS:** the watch's tiny antenna hears less than a desk board's, and metal blocks
   signal. Test it inside the case, and before committing to steel.
 - **Battery:** measure on the desk build whether about 80 mAh lasts a round.
-- **Ring board:** it is only a layout so far. It still has to be drawn in KiCad.
+- **Ring board:** it is only a layout so far. A designer still has to draw it, from
+  `ring-board/SPEC.md`.
+
 Porting: `screens.js` uses Adafruit GFX call names, plus its own stroke-drawn
 numerals. `geo.js` has the distance and sunset math. Use `double` for latitude and
 longitude, not `float`.

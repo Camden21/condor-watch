@@ -50,6 +50,8 @@ Z_CASE = Z_TOP - BEZEL
 Z_BOARD = Z_CAVITY - BOARD_BELOW_DIAL   # top of the board
 Z_STEM = Z_CAVITY - STEM_BELOW_DIAL
 Z_PUSH = Z_BOARD + 0.8    # the pushers, level with the switches on the board
+SCREEN = (9.96, 8.85, 1.2)   # the 0.32 inch OLED's glass (BuyDisplay ER-OLED0.32-1)
+SCREEN_TOP = 9.25         # its edge nearest the center, just clear of the movement
 Z_PLATE = Z_BOARD + 2.05  # underside of the holder's plate, just above the chips
 # lug: inner x, outer x, start y, end y, spring bar y
 SHAPES = {
@@ -162,6 +164,8 @@ def make_body(shape):
     solid = body
 
     body = body.cut(cylinder(CAVITY_R, BACK - 1, Z_CAVITY))
+    if shape != 'round':   # a pocket at 6 for the screen's lower half and its folded ribbon; the round case has no room
+        body = body.cut(block(-5.25, 5.25, -18.9, -10, Z_CAVITY - 2.4, Z_CAVITY))
     body = body.cut(cylinder(DIAL_SEAT_R, Z_CAVITY - 0.01, Z_DIAL))
     body = body.cut(cylinder(OPENING_R, Z_DIAL - 0.01, Z_TOP + 1))
     body = body.cut(cylinder(CRYSTAL_SEAT_R, Z_SEAT, Z_TOP + 1))
@@ -209,7 +213,7 @@ def make_holder():
     z0, z1 = Z_BOARD, Z_CAVITY
     ring = cylinder(16.3, z0, z1).cut(cylinder(15.0, z0 - 1, z1 + 1))
     # Arms reach in between the chips to the movement's two short sides.
-    arms = block(-15.5, -7.75, -1.6, 2.9, z0, z1).union(block(7.75, 15.5, -3, 3, z0, z1))
+    arms = block(-15.5, -7.75, -1.6, 2.9, z0 + 1.4, z1).union(block(7.75, 15.5, -3, 3, z0, z1))
     holder = ring.union(arms)
     holder = holder.cut(block(7, 17, -0.8, 0.8, z0 - 1, Z_STEM + 0.8))      # the movement's stem
     holder = holder.cut(block(15.2, 17, -1.3, 1.3, z0 - 1, Z_STEM + 1.3))   # the end of the crown
@@ -230,7 +234,7 @@ def make_spacer():
     return ring.cut(block(-12.2, 12.2, -9.2, 9.2, 0, Z_CAVITY))
 
 
-def inside_parts():
+def inside_parts(shape):
     """Rough copies of the bought parts, only used to check that everything fits."""
     # 18.2 mm from 12 to 6 and 15.3 mm from 3 to 9, with cut-off corners
     movement = block(-7.65, 7.65, -9.1, 9.1, Z_MOVEMENT, Z_CAVITY).intersect(cylinder(9.25, 0, 20))
@@ -242,13 +246,14 @@ def inside_parts():
         'board': cylinder(BOARD_R, Z_BOARD - BOARD, Z_BOARD).cut(hole),
         'battery': block(-12, 12, -9, 9, BACK, Z_FOAM),
         'crystal': cylinder(16.0, Z_SEAT, Z_SEAT + CRYSTAL),
-        # Only the space a screen could use. The 0.42 inch OLED's glass is 12 x 11 mm and does NOT fit it.
-        'screen space': block(-4.8, 4.8, -14.4, -9.5, Z_CAVITY - 1.6, Z_CAVITY),
-        'antenna': chip(0, 14, 3.2, 1.6, 0.9), 'gps': chip(-10.4, 5.6, 4.5, 4.5, 1.2),
-        'main chip': chip(5.2, 11, 3.6, 3.6, 0.9), 'motion sensor': chip(-5.5, 11.2, 2.5, 3, 0.9),
-        'charger chip': chip(-12, -3.5, 2.9, 2.8, 1.0),
+        'antenna': chip(0, 14, 3.2, 1.6, 0.9), 'gps': chip(-10.1, 6, 4.5, 4.5, 1.0),
+        'main module': chip(-11.05, 0, 6.5, 6.5, 1.2), 'motion sensor': chip(-5.5, 11.2, 2.5, 3, 0.9),
+        'charger chip': chip(5.2, 11, 2.9, 2.8, 1.3), 'memory and regulator': chip(8.2, 10.3, 2.5, 2, 1.0),
         'buzzer': cylinder(2.5, Z_BOARD, Z_BOARD + 2).translate((-9.4, -7.95, 0)),
     }
+    if shape != 'round':
+        w, h, thick = SCREEN
+        parts['0.32 inch screen'] = block(-w / 2, w / 2, -SCREEN_TOP - h, -SCREEN_TOP, Z_CAVITY - thick, Z_CAVITY)
     for angle in (31, -31):
         parts[f'switch {angle}'] = chip(13.6, 0, 3.4, 2.4, 1.5).rotate((0, 0, 0), (0, 0, 1), angle)
     return parts
@@ -303,7 +308,7 @@ def make_all(shape):
         b = part.val().BoundingBox()
         report.append(f'{shape:8}{name:16}{b.xlen:6.1f} x{b.ylen:5.1f} x{b.zlen:5.1f} mm{part.val().Volume() / 1000:6.2f} cm3')
     parts['second pusher'] = parts['pusher'].mirror('XZ')
-    parts.update(inside_parts())
+    parts.update(inside_parts(shape))
     names, problems = list(parts), []
     for i, a in enumerate(names):
         for b in names[i + 1:]:
@@ -318,6 +323,13 @@ def make_all(shape):
 if __name__ == '__main__':
     assert Z_TOP <= LIMIT, f'{Z_TOP:.2f} mm is over the {LIMIT} mm limit'
     print(f'Case thickness {Z_TOP:.2f} mm')
+    # The ring board's outline, for whoever designs the circuit
+    hole = block(-7.75, 7.75, -9.2, 9.2, 0, BOARD).intersect(cylinder(9.35, 0, BOARD))
+    board = cylinder(BOARD_R, 0, BOARD).cut(hole)
+    folder = Path(__file__).parent.parent / 'ring-board'
+    folder.mkdir(exist_ok=True)
+    cq.exporters.exportDXF(board.section(BOARD / 2), str(folder / 'outline.dxf'))
+    cq.exporters.export(board, str(folder / 'outline.step'))
     with ProcessPoolExecutor(4) as pool:
         for text in pool.map(make_all, SHAPES):
             print(text)

@@ -3,18 +3,36 @@
 // ticked boxes by id, so keep an id when you reword its step.
 
 const DIAL = 'dial-artwork/';
+const SPEC = 'https://github.com/Camden21/condor-watch/blob/main/ring-board/SPEC.md';
+const OLED32 = 'https://www.buydisplay.com/i2c-white-0-32-inch-oled-display-panel-60x32-pixels';
+
+// Links to what each step buys. The addresses come from the parts list, so
+// changing one in parts.js changes it here too.
+const link = (url, words) => `<a href="${url}" target="_blank" rel="noopener">${words}</a>`;
+const shopLinks = (parts) => {
+  const urls = Object.fromEntries(parts.map((p) => [p.id, p.url]));
+  return (id, words) => {
+    if (!urls[id]) throw new Error(`steps.js links to a part that isn't in parts.js: ${id}`);
+    return link(urls[id], words);
+  };
+};
+const desk = shopLinks(deskParts());
+const watch = shopLinks(watchParts(DESIGNS.find((d) => d.name === 'Tonneau')));
+const amazon = (search, words) => link(AMAZON + search, words);
 const PHASES = [
-  ['order1', '1. Order the desk parts', 'All of this is safe to buy today. Nothing here depends on the screen or the case.', [
-    ['o-boards', 'Seeed: XIAO nRF52840 Sense x 2', 'It must say Sense. The plain one has no motion sensor.'],
-    ['o-gps', 'DigiKey: MIA-M10Q Click board', 'Check on its page whether it needs a separate antenna, and add one if so.'],
-    ['o-screen', 'BuyDisplay: 0.42 inch I2C screen x 3', 'For writing the code and testing the hidden window.'],
-    ['o-amazon', 'Amazon: one cart', 'Breadboard and wires, buttons, transistor kit, vibration motor, transparency film, thin wire, Kapton tape, solder, multimeter, USB-C charger. Skip what you own.'],
-    ['o-miyota', 'eBay: Miyota 2035 x 2, and practice hands', 'Hands must say Miyota 2035, or list 1.20, 0.70 and 0.17 mm holes.'],
-    ['o-iron', 'PINE64: Pinecil soldering iron', 'Skip it if you own a temperature-controlled one.'],
-    ['o-battery', 'PowerStream or DNK: thin battery x 2', 'No bigger than 2 x 18 x 24 mm, with a protection circuit built in. Often made to order, so ask now.'],
+  ['order1', '1. Order the desk parts', 'All of this is safe to buy today. Nothing here depends on the screen or the case. Amazon links open a search, so compare a few.', [
+    ['o-boards', `Seeed: ${desk('board', 'XIAO nRF52840 Sense')} x 2`, 'It must say Sense. The plain one has no motion sensor.'],
+    ['o-gps', `DigiKey: ${desk('gps', 'MIA-M10Q Click board')}`, 'Check on its page whether it needs a separate antenna, and add one if so.'],
+    ['o-screen', `BuyDisplay: ${desk('display', '0.42 inch I2C screen')} x 3`, 'For writing the code and testing the hidden window.'],
+    ['o-amazon', 'Amazon: one cart', `Skip what you own. ${[desk('breadboard', 'Breadboard and jumper wires'), desk('buttons', 'buttons'),
+      desk('switch', 'transistor, diode and resistor kit'), `${desk('buzz', 'vibration motor')} x 2`, desk('cover', 'transparency film'), desk('wire', 'thin wire'),
+      desk('kapton', 'Kapton tape'), desk('solder', 'solder'), desk('meter', 'multimeter'), desk('charger', 'USB-C charger')].join(', ')}.`],
+    ['o-miyota', `eBay: ${desk('movement', 'Miyota 2035')} x 2, and ${desk('practiceHands', 'practice hands')}`, 'Hands must say Miyota 2035, or list 1.20, 0.70 and 0.17 mm holes.'],
+    ['o-iron', `PINE64: ${desk('iron', 'Pinecil soldering iron')}`, 'Skip it if you own a temperature-controlled one.'],
+    ['o-battery', `PowerStream: ${desk('battery', 'thin battery')} x 2`, 'No bigger than 2 x 18 x 24 mm, with a protection circuit built in. Often made to order, so ask now.'],
   ]],
   ['desk', '2. Build it on the desk', 'I write the software during this step. There is none yet: the simulator only shows how it should behave.', [
-    ['d-blink', 'Plug in the XIAO by USB and load a test program', 'Uses the free Arduino app. This proves the board and cable work.', 'XIAO'],
+    ['d-blink', 'Plug in the XIAO by USB and load a test program', `Uses the free ${link('https://www.arduino.cc/en/software', 'Arduino app')}. This proves the board and cable work.`, 'XIAO'],
     ['d-screen', 'Wire up the screen, then the GPS', 'One at a time, testing after each. Get a GPS fix outdoors.', 'XIAO, screen, GPS board'],
     ['d-golf', 'Load the golf software and a course', 'Walk a hole and compare the yards with a range finder.', 'Screen and GPS working'],
     ['d-buttons', 'Add the buttons, buzzer and motion sensor', 'Tune how hard a swing must be to count as a shot.', 'Golf software'],
@@ -22,32 +40,36 @@ const PHASES = [
     ['d-film', `Print the <a href="${DIAL}film-test.pdf" target="_blank">film test page</a> and lay it over the lit screen`, 'Print at 100%. Try it indoors and in full sun. Write down the darkest band you can still read.', 'Screen, film'],
     ['d-hands', 'Practice fitting hands on the spare Miyota', '', 'Miyota, practice hands'],
   ]],
-  ['decide', '3. Choose the watch\'s screen', 'Almost everything after this waits on it. The desk screen can\'t go in the watch as planned: see "Sizing problems" below.', [
-    ['c-screen', 'Pick one: LED digits on the board, or a smaller screen', 'My pick is a row of tiny LEDs on the ring board, forming three digits. They are thin, fit the space and can be much brighter in sun. The catch: numbers only, no words. Decide after the film test.', 'Film test in full sun'],
-    ['c-update', 'Have me update the board, dial window and 3D files to match', '', 'Screen chosen'],
+  ['decide', '3. Choose the watch\'s screen', 'The film test in phase 2 decides this. See <a href="#s-screens">Screen choices</a> below.', [
+    ['c-screen', 'Pick one: the 0.32 inch screen, or LED digits with lit words', 'If you can read the desk screen through the film in full sun, use the 0.32 inch one. If not, use the LEDs. Both show which number is yards to the hole and which is your last shot.', 'Film test in full sun'],
+    ['c-panel', `If it's the screen: order the ${link(OLED32, '0.32 inch OLED')} x 3`, 'About $1 each. The test case has a pocket for it.', 'Screen chosen'],
+    ['c-update', 'Have me update the software, ring board request and dial window to match', '', 'Screen chosen'],
   ]],
-  ['fit', '4. Print a cheap test case', 'Resin, not steel. This checks the size on your wrist and how the parts go together.', [
-    ['f-order', 'JLC3DP: upload the 3D files', 'See "What to upload" below. You can do this earlier if you only want to see the size and shape.', 'Screen chosen, 3D files updated'],
-    ['f-small', 'Order the crystal, ready-made crown, M1.6 screws and tap, E-clips and o-ring', 'Crystal: 32.0 x 1.0 mm, flat. Crown: 0.9 mm thread (tap 10).'],
+  ['fit', '4. Print a cheap test case', 'Resin. This checks the size on your wrist and how the parts go together.', [
+    ['f-order', `${watch('case', 'JLC3DP')}: upload the 3D files`, 'See <a href="#s-upload">What to upload</a> below. You can order this now: the files fit either screen.'],
+    ['f-small', 'Order the small case parts', `${watch('crystal', 'Crystal')}, 32.0 x 1.0 mm, flat. ${watch('crown', 'Crown')}, 0.9 mm thread (tap 10). ${watch('hardware', 'M1.6 x 5 mm countersunk screws')} x 4. ${
+      amazon('m1.6+hand+tap', 'M1.6 tap')}. ${amazon('1.2mm+e-clip+assortment', 'Size 1.2 E-clips')} x 2. ${watch('gasket', 'O-ring')}, 0.7 mm thick, about 33.7 mm inside.`],
     ['f-fit', 'Put the movement, battery, crown and crystal in the test case', 'Measure anything that rubs and tell me. I correct the files, and you print again.', 'Test case, Miyota, battery'],
   ]],
   ['custom', '5. Order the custom parts', '', [
-    ['b-kicad', 'Finish the ring board design', 'What exists is a layout sketch, not a circuit. It needs a full KiCad design, checked by someone experienced before you pay for it.', 'Desk build works, screen chosen, test case fits'],
-    ['b-order', 'JLCPCB: order 5 ring boards with the chips placed', 'Upload the Gerber, parts list and position files that KiCad makes.', 'Finished design'],
-    ['b-probe', 'Order the programmer', 'A Raspberry Pi Debug Probe, or a J-Link EDU Mini.'],
-    ['b-dial', 'LCSC: send the dial files and ask the questions in the notes', 'Order a proof before the final one.', 'Film test, screen chosen, test case fits'],
-    ['b-hands', 'Buy the final hands and strap', 'Light aluminum hands, up to 13.6 mm long. The Tonneau and round cases take a 20 mm strap; the cushion and square take 22 mm.', 'Test case fits'],
+    ['b-cable', `Order the ${watch('charging', '4-pin magnetic USB cable')}`, 'Buy it first. The four contacts on the case back are placed to match its pins. It must carry data, not only power.'],
+    ['b-kicad', `Send the ${link(SPEC, 'ring board request')} to a circuit board designer`, `Attach the <a href="ring-board/outline.dxf" download>board outline</a>. Ask for a price and answers to its questions. See <a href="#s-board">Ordering the ring board</a>.`, 'Desk build works, screen chosen, test case fits'],
+    ['b-order', `${watch('ring', 'JLCPCB')}: order 5 ring boards with the chips placed`, 'Upload the Gerber, parts list and position files the designer gives you.', 'Finished design'],
+    ['b-probe', `Order the programmer: ${watch('probe', 'Raspberry Pi Debug Probe')}`, `Or a ${link('https://www.segger.com/products/debug-probes/j-link/models/j-link-edu-mini/', 'J-Link EDU Mini')}.`],
+    ['b-dial', `LCSC: send the dial files for a ${watch('dial', 'front panel quote')}`, `Ask the questions in the <a href="${DIAL}ORDER-NOTES.txt" target="_blank">notes</a>. Order a proof before the final one.`, 'Film test, screen chosen, test case fits'],
+    ['b-hands', `Buy the ${watch('hands', 'final hands')} and a ${amazon('20mm+red+rubber+watch+strap', '20 mm strap')}`, `Hour 9 mm, minute and second 13 mm. Ask the seller about the finish and weight. If they run out, Esslinger's ${
+      link('https://www.esslinger.com/silver-luminous-style-watch-hands-to-fit-hand-sizes-minute-70-hour-1-20-and-sweep-second-20mm-set-of-3-pieces/', 'set 86.632.4S')} is 9 and 12 mm, but its second hand's hole is 0.20 mm: use only the hour and minute hands.`, 'Test case fits'],
   ]],
-  ['load', '6. Load the software onto the ring board', 'See "Getting the software onto the board" below.', [
-    ['l-test', 'Test a bare board on the desk first', 'Check for shorts, then power it at 3.3 V.', 'Ring boards'],
+  ['load', '6. Load the software onto the ring board', 'See <a href="#s-software">Getting the software onto the board</a> below.', [
+    ['l-test', 'Test a bare board on the desk first', 'Check for shorts, then power it at 3.0 V.', 'Ring boards'],
     ['l-first', 'Load the starter program (bootloader) with the programmer', 'Only once per board.', 'Programmer, ring board'],
     ['l-app', 'Load the golf software and your courses', '', 'Bootloader loaded'],
     ['l-gps', 'Get a GPS fix with the board inside the test case', 'The antenna is tiny. If this fails, it is the time to change it.', 'Software loaded, test case'],
   ]],
   ['final', '7. Final case and assembly', '', [
-    ['z-case', 'Order the final case', 'Resin or nylon is the safe choice for GPS. Pay for steel only after GPS works inside a metal test case.', 'GPS works in the test case'],
-    ['z-build', 'Assemble it', 'Glue in the crystal. Fix the dial to the movement with thin dial dots and fit the hands. Lower the ring board around the movement, connect the screen and battery, then close the back.', 'Everything above'],
-    ['z-seal', 'Watchmaker: charging holes and pressure test', 'Until it passes a pressure test, treat it as not waterproof.', 'Assembled watch'],
+    ['z-case', `Order the final case from ${watch('case', 'JLC3DP')} in black nylon (MJF)`, 'Tougher than resin for daily wear. See <a href="#s-material">Resin or nylon</a>. Pay for steel only after GPS works inside a metal test case.', 'GPS works in the test case'],
+    ['z-build', 'Assemble it', `Tools: ${watch('toolkit', 'watch tool kit')}, ${watch('grease', 'gasket grease')} and ${amazon('watch+dial+dots', 'dial dots')}. Glue in the crystal. Fix the dial to the movement with the dots and fit the hands. Lower the ring board around the movement, connect the screen and battery, then close the back.`, 'Everything above'],
+    ['z-seal', `${watch('watchmaker', 'Watchmaker')}: charging holes and pressure test`, 'Until it passes a pressure test, treat it as not waterproof.', 'Assembled watch'],
   ]],
 ];
 
@@ -60,25 +82,49 @@ const STEP_NOTES = `
     ['Miyota 2035', '<b>Yes.</b> The good one. Keep the other for practice.'],
     ['Thin battery', '<b>Yes</b>, if it is 2 x 18 x 24 mm or smaller.'],
     ['Vibration motor', '<b>Yes</b>, if it is 5 mm across and 2 mm thick or less.'],
-    ['Software and golf courses', '<b>Mostly.</b> Same main chip, GPS and motion sensor. The pin numbers change, and so does the screen code if the screen does.'],
+    ['Software and golf courses', '<b>Mostly.</b> Same GPS and motion sensor, and a smaller version of the same main chip. The pin numbers and some screen code change.'],
     ['Tools, film, tape, wire', 'Used again for the watch.'],
-    ['0.42 inch screen', '<b>No.</b> Too tall for the space.'],
+    ['0.42 inch screen', '<b>No.</b> Too tall for the space. The 0.32 inch one is the same kind, so the code is close.'],
     ['XIAO, GPS board, breadboard, buttons', '<b>No.</b> The ring board replaces them. Keep them for testing new software.'],
   ])}
+
+  <h2 id="s-screens">Screen choices</h2>
+  <p>The free spot at 6 is only 9.6 x 4.9 mm, between the movement and the dial's edge. I found no ready-made LCD that small.</p>
+  ${table(['Option', 'Fits?', 'Tells shot from hole?', 'In sun', 'Cost'], [
+    [`<b>A. ${link(OLED32, '0.32 inch OLED')}</b><br>60 x 32 dots. Same kind of screen as the desk one`, '<b>Yes, with a pocket</b> now cut in the case at 6. The glass is 9.96 x 8.85 x 1.2 mm, and its lit part (7.1 x 3.8 mm) lands in the window. Not in the round case.', '<b>Yes.</b> Any words, as in the simulator', 'Weak. The maker says not sunlight readable', '$0.91 each'],
+    ['<b>B. LED digits with lit words</b><br>Three digits, with HOLE and SHOT hidden in the dial. Only one word lights at a time', '<b>Yes.</b> Built on the ring board', '<b>Yes</b>, by the lit word. Only the words we print', 'Best of the hidden ones', 'About $5 in parts, plus design'],
+    [`<b>C. ${link('https://focuslcds.com/journals/what-is-the-tooling-cost-for-a-custom-segment-lcd/', 'Custom-made LCD')}</b><br>Digits with HOLE and SHOT, like a Casio`, '<b>Maybe.</b> Made to size, but I have not found a maker who confirms one this small', '<b>Yes</b>, by fixed words', 'Excellent, and uses the least power', '$600 to $4,500 set-up'],
+    ['0.42 inch OLED (desk screen)', '<b>No.</b> Glass is 12 x 11 mm', 'Yes', 'Weak', '$2.95'],
+    [`${link('https://sharpsecd.com/memory-in-pixel-lcds-product', 'Sharp 1.08 inch LCD')}, the smallest they list`, '<b>No.</b> 32 x 14 mm', 'Yes', 'Excellent', 'About $7'],
+  ])}
+  <p><b>My pick:</b> A if the desk screen passes the film test in full sun, otherwise B. Skip C for now. Besides the set-up cost, an LCD needs outside light,
+    so it can't hide behind the dark dial: you would always see a clear window.</p>
+  <p>Still to prove for A: that its ribbon can fold back and reach the ring board. For B: that light doesn't leak from one part of a digit to the next.</p>
+
+  <h2 id="s-material">Resin or nylon</h2>
+  <p><b>Resin for the test case, black MJF nylon for the one you wear.</b></p>
+  ${table(['', 'Resin (SLA)', 'Nylon (MJF)'], [
+    ['Good for', 'Checking the fit: smooth, with fine detail', 'Daily wear: it bends a little instead of cracking'],
+    ['Weak spot', 'Can crack at the thin back, screw holes and strap bars if dropped', 'Slightly grainy, and can soak up sweat unless sealed'],
+    ['GPS', 'Passes through', 'Passes through'],
+  ])}
+  <p>Neither is waterproof as printed. The o-ring needs a smooth surface, so sand and seal the nylon groove with clear coat. The case back is only 1.0 mm
+    thick, so check that the shop accepts it in nylon.</p>
 
   <h2 id="s-depends">What waits on what</h2>
   ${table(['Don\'t order this', 'Until you have'], [
     ['Watch screen', 'The film test result in full sun'],
     ['Ring board', 'The screen choice, a working desk build and measured battery life'],
     ['Dial', 'The film test (how dark), the screen choice (where the window goes) and a test case that fits'],
+    ['Charging holes in the case back', 'The magnetic cable, to measure its pins'],
     ['Final case', 'The real board, battery and movement fitted in a resin case, and GPS working inside it'],
     ['Hands', 'The Miyota. Buy them by its hole sizes'],
-    ['Crystal, crown, screws, strap', 'Nothing. These sizes are set'],
+    ['Crystal, crown, screws, strap', 'Nothing. These sizes are set. The same goes for a resin test case'],
   ])}
 
   <h2 id="s-upload">What to upload for 3D printing</h2>
   <p>The sizes are inside the files. An STL holds the numbers but not the unit, so if the site asks, choose <b>millimeters</b>.
-    A STEP file holds the unit too. After uploading, check the size the site shows against this table. If it is 25 times off, the unit is wrong.</p>
+    A STEP file holds the unit too. After uploading, check the size the site shows against this table. It should match to about 0.1 mm. If it is 25 times off, the unit is wrong.</p>
   ${table(['Tonneau file', 'How many', 'Size it should show'], [
     ['<a href="3d-models/tonneau/case-body.stl" download>case-body.stl</a>', '1', '39.8 x 49.1 x 8.9 mm'],
     ['<a href="3d-models/tonneau/case-back.stl" download>case-back.stl</a>', '1', '39.8 x 48.4 x 1.0 mm'],
@@ -86,7 +132,7 @@ const STEP_NOTES = `
     ['<a href="3d-models/tonneau/movement-holder.stl" download>movement-holder.stl</a>', '1', '32.6 x 31.8 x 2.6 mm'],
     ['<a href="3d-models/tonneau/battery-spacer.stl" download>battery-spacer.stl</a>', '1', '32.6 x 32.6 x 2.3 mm'],
   ])}
-  <p><b>Settings:</b> SLA resin (black), no threads. You cut the four M1.6 screw threads yourself with the tap.
+  <p><b>Settings:</b> SLA resin in any color for this test, no threads. You cut the four M1.6 screw threads yourself with the tap.
     The shop may warn about thin walls: the case back is 1.0 mm, thinner still in the o-ring groove. That is fine for a test print.
     Don't print <code>dial.stl</code> (cut one from film) or <code>crown.stl</code> (buy one; its thread is too fine to print).</p>
   <p><b>Do you need to measure the Miyota first?</b> No. Miyota publishes a drawing, and the files now use it: the stem sits 1.1 mm
@@ -99,26 +145,43 @@ const STEP_NOTES = `
   <p>They are at real size. The lines are a little thicker than in the simulator, because the printer can't go below 0.25 mm. The faint
     golf-ball dimples and soft shading are left out for the same reason. You can send them for a quote now, but wait to order.</p>
 
-  <h2 id="s-software">Getting the software onto the board</h2>
-  <p>The main chip comes from the factory blank. It has no USB starter program yet, so the first load needs a small programmer.</p>
+  <h2 id="s-board">Ordering the ring board</h2>
+  <p><b>Yes, you order one custom board with everything built in.</b> The main module, GPS, motion sensor, charger, memory, power regulator, clock crystal, antenna and
+    pusher switches arrive already soldered on. You solder on the battery, vibration motor and charging wires, and connect the screen.</p>
+  <p>JLCPCB makes and assembles boards from finished design files, and we don't have those yet. So it goes in this order:</p>
   <ol>
-    <li><b>In the design:</b> the ring board needs four bare pads called SWDIO, SWCLK, 3.3 V and GND. They are not in the sketch yet, and they must be there before you order.</li>
-    <li><b>First time:</b> hold or solder four thin wires from the programmer to those pads, plug it into your computer and load the starter program. The free
-      <a href="https://github.com/adafruit/Adafruit_nRF52_Bootloader" target="_blank" rel="noopener">Adafruit nRF52 bootloader</a> suits this chip. Its instructions are written for a J-Link, the safest choice.</li>
-    <li><b>After that:</b> load new software over USB, like the XIAO. That needs a charging connector with <b>four</b> pins (power, ground and two for data). With only two pins it can charge but not talk.</li>
-    <li><b>Courses:</b> the course files are 10 to 30 KB each, so many fit in the chip's 1 MB. They can be built into the software, or copied over the same cable.</li>
+    <li>Send a circuit board designer the ${link(SPEC, 'ring board request')} and the outline (<a href="ring-board/outline.dxf" download>DXF</a> or <a href="ring-board/outline.step" download>STEP</a>). It lists every size, position, part and connection.</li>
+    <li>They send back the design files. I check them against the 3D case.</li>
+    <li>Upload those to JLCPCB and order 5, assembled.</li>
   </ol>
-  <p>Bluetooth updates are possible too, but they need a second antenna on an already crowded board. I would start with the four pins.</p>
+  <p>The designer is an extra cost the parts list doesn't include. Get a quote.</p>
+
+  <h2 id="s-software">Getting the software onto the board</h2>
+  <p>The main module comes blank, so the first load needs a small programmer.</p>
+  <ol>
+    <li><b>The pads are not something you buy.</b> They are bare gold spots on the ring board, used only for this first load. They have nothing to do with the GPS or motion sensor, which are already wired up on the board.</li>
+    <li><b>First time:</b> hold or solder thin wires from the programmer to the pads, plug it into your computer and load the starter program. The free
+      ${link('https://github.com/adafruit/Adafruit_nRF52_Bootloader', 'Adafruit nRF52 bootloader')} supports this chip.</li>
+    <li><b>After that:</b> load new software and courses through the charging cable.</li>
+  </ol>
+
+  <h2 id="s-charging">Charging</h2>
+  <p>There is no USB port in the watch. A port is too tall, and it lets water in. Instead, a magnetic cable snaps onto <b>four contacts</b> on the case back and
+    plugs into any USB charger or computer. Two contacts carry power and two carry data. The charger chip is on the ring board.</p>
+
+  <h2 id="s-courses">How many golf courses fit</h2>
+  <p>Your four courses are 12 to 22 KB each. The main module has 512 KB, shared with the software, so I added a 2 MB memory chip to the board.
+    That holds <b>about 100 courses</b> as they are now. Packed into a smaller format, I estimate 2 to 4 KB each, so 500 or more.</p>
 
   <h2 id="s-sizes">Sizing problems I found</h2>
   <p>I checked the layout against the makers' drawings. Some of my earlier numbers were wrong.</p>
   ${table(['Problem', 'Status'], [
-    ['<b>The 0.42 inch screen does not fit.</b> Its glass is 12 x 11 mm. At 6 there is only about 9.6 x 4.9 mm between the movement and the dial\'s edge. Its maker also lists it as not readable in sunlight.', '<b>Open.</b> Choose a different screen in phase 3. The simulator still shows the old position and size.'],
+    ['<b>The 0.42 inch screen does not fit.</b> Its glass is 12 x 11 mm, and there is only about 9.6 x 4.9 mm at 6.', 'Solved for the case: it now fits a 0.32 inch screen or LED digits. <b>You still choose which.</b> The simulator shows the old position and size.'],
     ['The movement was drawn turned 90 degrees. It is 18.2 mm from 12 to 6, not 15.3.', 'Fixed. The board sketch, movement holder and drawings are redone.'],
     ['The crown hole was 0.5 mm too low.', 'Fixed, from Miyota\'s drawing.'],
     ['The dial\'s center hole was 2.0 mm. Miyota asks for 1.70 mm.', 'Fixed.'],
-    ['The hands in the parts list are for a bigger movement, and may be too heavy for this one.', 'Buy light 2035 hands instead. The list now has the hole sizes.'],
-    ['The ring board sketch is missing a power regulator, the chip\'s crystal and the programming pads.', '<b>Open.</b> Part of the KiCad design.'],
+    ['The hands in the parts list were for a bigger movement.', 'Fixed. The new set has the right holes and lengths. Its weight is not listed, so ask.'],
+    ['The ring board sketch was missing a power regulator, a crystal and the programming pads.', 'Fixed in the request for the designer. The circuit itself is still to be made.'],
   ])}`;
 
 (function setUpSteps() {
@@ -128,11 +191,11 @@ const STEP_NOTES = `
   const step = ([id, title, text, needs]) => `<label class="step${done[id] ? ' done' : ''}">
     <input type="checkbox" data-step="${id}" ${done[id] ? 'checked' : ''}>
     <span><b>${title}</b>${text ? `<p>${text}</p>` : ''}${needs ? `<span class="needs">Needs first: ${needs}</span>` : ''}</span></label>`;
-  const jumps = [['s-reuse', 'What carries over'], ['s-depends', 'What waits on what'], ['s-upload', '3D print uploads'],
-    ['s-dial', 'Dial files'], ['s-software', 'Loading the software'], ['s-sizes', 'Sizing problems']];
+  const jumps = [['s-reuse', 'What carries over'], ['s-screens', 'Screen choices'], ['s-material', 'Resin or nylon'], ['s-depends', 'What waits on what'], ['s-upload', '3D print uploads'],
+    ['s-dial', 'Dial files'], ['s-board', 'Ordering the ring board'], ['s-software', 'Loading the software'], ['s-charging', 'Charging'], ['s-courses', 'Golf courses'], ['s-sizes', 'Sizing problems']];
   box.innerHTML = `<h2>Build steps</h2>
     <p>From the first order to a finished Tonneau. Your ticks are saved in this browser only.</p>
-    <p class="warning"><b>Order the desk parts now. Hold off on the dial, ring board and final case:</b> the watch's screen has to be chosen first.</p>
+    <p class="warning"><b>Order the desk parts now, and a resin test case if you like. Hold off on the dial, ring board and final case:</b> the watch's screen has to be chosen first.</p>
     <div class="jump">${jumps.map(([id, name]) => `<a href="#${id}">${name}</a>`).join('')}</div>
     ${PHASES.map(([id, title, intro, steps]) => `<h2 id="p-${id}">${title}</h2>${intro ? `<p>${intro}</p>` : ''}${steps.map(step).join('')}`).join('')}
     ${STEP_NOTES}`;
