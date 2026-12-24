@@ -177,10 +177,11 @@ function watchParts(look) {
       name: `${DIALS[look.dial].label} dial on clear plastic (PET), ${{
         roman: 'printed numerals',
         bridges: 'printed bridges and big 12',
+        sandpiper: 'printed golf hole and big 12',
         chrono: 'printed sub-dials at 3 and 9',
       }[look.style] || 'with applied markers'}`,
       price: 60, est: true, shop: 'LCSC front panels', url: 'https://www.lcsc.com/front-panel/custom-quote',
-      note: (look.style === 'bridges' ? 'Files: <a href="dial-artwork/tonneau-dial-1-artwork.svg" download>artwork</a>, <a href="dial-artwork/tonneau-dial-2-backing.svg" download>backing</a>, <a href="dial-artwork/ORDER-NOTES.txt" download>notes for the printer</a>. Wait for the film test before ordering. ' : '') +
+      note: (look.style === 'sandpiper' ? '<b>This dial is an idea:</b> it has no print files yet. ' : '') + (look.style === 'bridges' ? 'Files: <a href="dial-artwork/tonneau-dial-1-artwork.svg" download>artwork</a>, <a href="dial-artwork/tonneau-dial-2-backing.svg" download>backing</a>, <a href="dial-artwork/ORDER-NOTES.txt" download>notes for the printer</a>. Wait for the film test before ordering. ' : '') +
         'Choose "Graphic Overlay": 0.4 mm clear glossy PET, printed on the back, no adhesive, cut to the dial\'s outline. ' +
         'Ask frontpanel@lcsc.com first about the minimum order, the tiny center hole, and a "dead front" (black you can\'t see ' +
         'through until the screen lights up). They cut to about 0.3 mm, and lines must be thicker than 0.25 mm. ' +

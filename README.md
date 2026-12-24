@@ -80,7 +80,7 @@ its parts, using the keys from these tables:
 | Part | Table | Keys |
 |---|---|---|
 | `shape` | `SHAPES` | `cushion`, `cushionRound` (no 3D bezel yet), `round`, `square`, `tonneau` |
-| `style` | `DIAL_STYLES` | `baton`, `fairway`, `roman`, `bridges`, `chrono` |
+| `style` | `DIAL_STYLES` | `baton`, `fairway`, `roman`, `bridges`, `chrono`, `sandpiper` (no print files yet) |
 | `hands` | `HANDS` | `baton`, `dauphine`, `leaf`, `breguet` (no glow at night) |
 | `dial` | `DIALS` | `blue`, `green`, `black`, `silver`, `cream` |
 | `case` | `CASES` | `steel`, `blackResin`, `sandResin` |

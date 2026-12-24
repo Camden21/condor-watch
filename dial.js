@@ -61,6 +61,7 @@ const DIAL_STYLES = {
   roman:   { label: 'Roman numerals' },
   bridges: { label: 'Printed bridges, big 12' },  // looks like a see-through movement; it's only print
   chrono:  { label: 'Chronograph sub-dials' },
+  sandpiper: { label: 'Sandpiper, hole 11, big 12' },
 };
 
 // Outlines of the bezel: a list of points at about radius r.
@@ -173,6 +174,7 @@ function subDialSvg(look) {
 const DESIGNS = [
   { name: 'Clubhouse',   shape: 'cushion', style: 'roman', hands: 'baton',    dial: 'green',  case: 'steel',      strap: 'rubberDial' },
   { name: 'Tonneau',     shape: 'tonneau', style: 'bridges', hands: 'baton',  dial: 'graphite', case: 'blackResin', strap: 'rubberRed' },
+  { name: 'Sandpiper',   shape: 'tonneau', style: 'sandpiper', hands: 'baton', dial: 'graphite', case: 'blackResin', strap: 'rubberSand' },
   { name: 'Clubhouse Sport', shape: 'cushionRound', style: 'fairway', hands: 'baton', dial: 'green', case: 'steel',  strap: 'rubberDial' },
   { name: 'Bunker', shape: 'cushionRound', style: 'fairway', hands: 'baton', dial: 'cream', case: 'steel', strap: 'rubberSand' },
   { name: 'Links', shape: 'cushionRound', style: 'fairway', hands: 'baton', dial: 'green', case: 'sandResin', strap: 'rubberSand' },
@@ -393,7 +395,7 @@ function bigTwelve(lumeOnly) {
 
 function markers(look, lumeOnly) {
   if (look.style === 'roman') return romanMarkers(lumeOnly, DIALS[look.dial].print);
-  if (look.style === 'bridges') return batonMarkers(lumeOnly, [0]) + bigTwelve(lumeOnly);
+  if (look.style === 'bridges' || look.style === 'sandpiper') return batonMarkers(lumeOnly, [0]) + bigTwelve(lumeOnly);
   if (look.style === 'chrono') return batonMarkers(lumeOnly, [3, 9]); // the sub-dials are here
   return batonMarkers(lumeOnly);
 }
@@ -452,6 +454,53 @@ function nameSvg(look, color) {
     x += w * height + gap;
   }
   return `<path d="${path}" fill="none" stroke="${color}" stroke-width="${thick}" stroke-linecap="round" stroke-linejoin="round"/>`;
+}
+
+// Hole 11 at Sandpiper in Goleta, drawn like the bridges of a mechanical watch: from a
+// high tee down to a green by the ocean. The green and its bunkers have their real
+// outlines (© OpenStreetMap contributors), at twice the scale of the hole. The height
+// lines, shore and palms are only drawn. The screen hides in the ocean.
+const SANDPIPER = {
+  tee: [8.3,-6.0], green: [-6.4,2.3],
+  greenShape: [[-5.13,-0.25],[-4.0,0.4],[-4.47,2.39],[-7.36,4.55],[-8.46,4.65],[-9.0,3.67],[-8.75,2.74]],
+  bunkers: [[[-5.51,-2.58],[-4.91,-1.9],[-5.01,-1.39],[-5.85,-0.61],[-6.15,-0.59],[-6.67,-1.27]],[[-7.45,-0.37],[-6.87,-0.36],[-6.71,-0.08],[-6.91,0.81],[-8.14,1.65],[-8.61,1.82],[-8.96,1.66],[-8.99,0.96]],[[-3.43,3.02],[-3.61,3.8],[-4.52,4.35],[-5.45,5.61],[-6.5,5.37],[-6.6,4.5],[-5.99,3.69],[-4.07,2.89]]],
+};
+function sandpiperFace(colors) {
+  const plate = mixColor(colors.center, '#ffffff', 0.12);
+  const { tee, green, greenShape, bunkers } = SANDPIPER;
+  const line = (d, stroke, width, more = '') => `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round" ${more}/>`;
+  const area = (points, fill) => polygon(points, fill, `stroke="${fill}" stroke-width=".3" stroke-linejoin="round"`);
+  const jewel = ([x, y]) => `<circle cx="${x}" cy="${y}" r=".62" fill="${STEEL(70)}"/><circle cx="${x}" cy="${y}" r=".42" fill="${colors.accent}"/>` +
+    `<circle cx="${x - 0.12}" cy="${y - 0.14}" r=".12" fill="#fff" opacity=".6"/>`;
+  let out = `<circle r="${WATCH.dialRadius}" fill="#000" opacity=".25"/>`;
+  // Height lines around the high tee, where the first Tonneau has gears
+  for (let i = 1; i <= 6; i++) {
+    out += `<ellipse cx="${tee[0] - i * 0.35}" cy="${tee[1] + i * 0.3}" rx="${1.1 + i * 1.25}" ry="${0.8 + i * 0.95}" transform="rotate(-30 ${tee})" fill="none" stroke="${plate}" stroke-width=".26" opacity="${1 - i * 0.1}"/>`;
+  }
+  // The ocean: everything below the shore, down to the edge of the dial
+  const shore = 'M-17 4.6C-12.5 4.4-10.5 5.4-7 5.5C-3 5.6-1 4.9 3 5.2C8 5.6 11 5.9 17 5.2';
+  out += `<path d="${shore}V17H-17Z" fill="#0b2531"/>`;
+  for (let i = 1; i <= 7; i++) {
+    let wave = `M-17 ${5.6 + i * 1.3}`;
+    for (let x = -17; x < 17; x += 3.4) wave += `q.85-${0.5} 1.7 0t1.7 0`;
+    out += line(wave, '#fff', 0.16, 'opacity=".07"');
+  }
+  out += line(shore, '#d9c39a', 0.85) + line(shore, '#eef3f3', 0.26, 'transform="translate(0 .75)"');
+  // The shot, as the long bridge
+  const d = `M${tee}L${green}`;
+  out += line(d, '#000', 2.35, 'stroke-opacity=".55"') + line(d, plate, 2) + line(d, '#fff', 0.9, 'opacity=".08" transform="translate(-.1 -.2)"');
+  out += area(greenShape, '#3f7a55') + bunkers.map((b) => area(b, '#d9c39a')).join('');
+  // Palms: a curved trunk and seven leaves
+  const palm = (x, y, tall, size) => {
+    const top = [x + tall * 0.14, y - tall];
+    let p = line(`M${x} ${y}Q${x - tall * 0.06} ${y - tall * 0.6} ${top}`, '#8b7a5c', 0.42);
+    for (const [lx, ly] of [[-1, 0.35], [-0.95, -0.25], [-0.5, -0.65], [0.1, -0.75], [0.6, -0.6], [1, -0.15], [0.9, 0.45]]) {
+      p += line(`M${top}q${lx * size * 0.45} ${ly * size * 0.5 - size * 0.32} ${lx * size} ${ly * size}`, '#5f9a72', 0.36);
+    }
+    return p;
+  };
+  out += palm(7.2, 5.3, 4.6, 1.9) + palm(4.7, 5.2, 3, 1.4) + palm(-10.2, 4.6, 3.4, 1.3);
+  return out + jewel(tee) + jewel(green);
 }
 
 // A printed pattern that looks like the bridges and wheels of a see-through
@@ -527,6 +576,8 @@ function dialFaceSvg(look) {
     out += `<circle r="10.2" fill="none" stroke="${colors.print}" stroke-width=".07" opacity=".5"/>`;
   } else if (look.style === 'bridges') {
     out += bridgesFace(colors);
+  } else if (look.style === 'sandpiper') {
+    out += sandpiperFace(colors);
   } else if (look.style === 'fairway') {
     // Wide mowing stripes on a slant, bold enough to print
     out += '<g transform="rotate(32)">';
@@ -663,7 +714,7 @@ function buildWatch(svg, look) {
     <g id="pusher" class="control" transform="rotate(-31)"><title>Pusher: mark your shot</title>
       <rect x="${shape.pusher - 1}" y="-3.4" width="5" height="6.8" fill="transparent"/>
       <rect x="${shape.pusher}" y="-1.9" width="2.7" height="3.8" rx=".5" fill="url(#polish)"/>
-      ${look.style !== 'roman' && look.style !== 'bridges' ? `<rect x="${shape.pusher + 1.75}" y="-1.9" width=".95" height="3.8" rx=".4" fill="${ACCENT}"/>` : ''}
+      ${!['roman', 'bridges', 'sandpiper'].includes(look.style) ? `<rect x="${shape.pusher + 1.75}" y="-1.9" width=".95" height="3.8" rx=".4" fill="${ACCENT}"/>` : ''}
     </g>
     ${shape.lugs ? lugsSvg() : ''}
     <path d="${shape.path}" fill="url(#caseTop)"/>
