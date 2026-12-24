@@ -51,6 +51,7 @@ function shortName(name) {
   const words = name.normalize('NFKD').replace(/[\u0300-\u036f']/g, '').toUpperCase()
     .replace(/\b(GOLF|COUNTRY) (&|AND) (GOLF|COUNTRY) CLUB\b|\b(GOLF|COUNTRY) (COURSE|CLUB|LINKS)\b/g, ' ')
     .replace(/[^A-Z0-9-]+/g, ' ').replace(/^THE /, '').trim().split(' ').filter(Boolean);
+  while (words.length > 1 && /^(COURSE|CLUB|GOLF)$/.test(words.at(-1))) words.pop();
   const lines = [''];
   for (const word of words.length ? words : ['COURSE']) {
     const joined = (lines.at(-1) + ' ' + word).trim();
