@@ -32,10 +32,10 @@ function deskOrder() {
 }
 const PHASES = [
   ['order1', '1. Order the desk parts', `All of this is safe to buy today. <b>About ${dollars(sumCost(deskParts()))} in all</b>, before shipping and tax. "About" marks my estimate.
-    Nearly all of it comes from DigiKey in one box. Import tariffs may be added at checkout.`, deskOrder()],
+    It comes from as few shops as possible. Seeed may add import duty at checkout.`, deskOrder()],
   ['desk', '2. Build it on the desk', 'I write the software during this step. There is none yet: the simulator only shows how it should behave.', [
-    ['d-blink', 'Plug in the XIAO by USB and load a test program', `Do this before soldering on its two strips of pins, so you know the board works. Uses the free ${link('https://www.arduino.cc/en/software', 'Arduino app')}. This proves the board and cable work.`, 'XIAO'],
-    ['d-screen', 'Solder the pins onto the XIAO, then wire up the screen, then the GPS', 'One at a time, testing after each. Get a GPS fix outdoors.', 'XIAO, screen, GPS board'],
+    ['d-blink', 'Plug in the XIAO by USB and load a test program', `Uses the free ${link('https://www.arduino.cc/en/software', 'Arduino app')}. This proves the board and cable work.`, 'XIAO'],
+    ['d-screen', 'Wire up the screen, then the GPS', 'One at a time, testing after each. Get a GPS fix outdoors.', 'XIAO, screen, GPS board'],
     ['d-golf', 'Load the golf software and a course', 'Walk a hole and compare the yards with a range finder.', 'Screen and GPS working'],
     ['d-buttons', 'Add the buttons, buzzer and motion sensor', 'Tune how hard a swing must be to count as a shot.', 'Golf software'],
     ['d-battery', 'Run it on the battery', 'Check + and - with the meter before connecting it. Battery life here won\'t match the watch: this GPS uses about 4 times the power.', 'Battery, multimeter'],
