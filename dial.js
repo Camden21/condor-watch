@@ -51,8 +51,8 @@ const STRAPS = {
   bracelet:     { label: 'Integrated bracelet' },  // same material as the case
   rubber:       { label: 'Black rubber', rubber: '#202224' },
   rubberDial:   { label: 'Rubber in dial color' },
-  leather:      { label: 'Brown leather', leather: '#6b4128', thread: '#d9c3a0' },
-  leatherBlack: { label: 'Black leather', leather: '#27262a', thread: '#77757a' },
+  leather:      { label: 'Brown alligator leather', leather: '#6b4128', thread: '#d9c3a0' },
+  leatherBlack: { label: 'Black alligator leather', leather: '#27262a', thread: '#77757a' },
   rubberSand:   { label: 'Sand rubber', rubber: '#a8977a' },
   rubberRed:    { label: 'Red rubber', rubber: '#97272a' },
 };
@@ -280,20 +280,49 @@ function rubberSvg(strap, color) {
   return `<path d="${strapPath(strap)}" fill="${color}"/><path d="${strapPath(strap)}" fill="url(#strapShade)"/>${bothEnds(half)}`;
 }
 
-// Padded leather with a soft alligator pattern and stitched edges.
+// Glossy alligator pattern: big, squarish scales down the middle, small round
+// ones toward the edges, with dark creases between them and stitched edges.
 function leatherSvg(strap, { leather, thread }) {
-  let half = '';
-  for (let y = strap.start, i = 0; y < 42; y += 2.7, i++) {
-    const w = strapHalf(strap, y) * 0.8;
-    const cuts = [-1, -0.62, -0.2 + 0.1 * noise(i), 0.2 + 0.1 * noise(i + 50), 0.62, 1];
-    for (let c = 0; c < 5; c++) {
-      const x = cuts[c] * w, width = (cuts[c + 1] - cuts[c]) * w;
-      const drop = (noise(i * 7 + c) - 0.5) * 0.5;
-      half += `<rect x="${x + 0.1}" y="${y + 0.1 + drop}" width="${width - 0.2}" height="2.5" rx=".65" fill="#fff" fill-opacity="${(0.02 + noise(i * 5 + c + 9) * 0.05).toFixed(3)}" stroke="#000" stroke-opacity=".38" stroke-width=".16"/>`;
+  const step = 3.1;
+  const bumpy = (seed, size) => (noise(seed) - 0.5) * size;
+  // One padded scale: rounded corners, lit at the upper left, darker below
+  const scale = (points, round) => {
+    const d = `M${points.map(xy).join('L')}Z`;
+    return `<path d="${d}" fill="${leather}" stroke="${leather}" stroke-width="${round}" stroke-linejoin="round"/>` +
+      `<path d="${d}" fill="url(#scaleShine)" stroke="url(#scaleShine)" stroke-width="${round}" stroke-linejoin="round"/>`;
+  };
+  const scales = (side) => {
+    let out = '';
+    const cuts = [-0.55, -0.18, 0.18, 0.55];
+    // Corners are shared between neighbors, so the creases run on like real ones
+    const corner = (row, c) => {
+      const y = strap.start - 0.6 + row * step + bumpy(row * 13 + c * 5 + side, 0.7);
+      return [cuts[c] * strapHalf(strap, y) + bumpy(row * 17 + c * 3 + side + 40, 0.7), y];
+    };
+    const gap = 0.36;
+    for (let row = 0; strap.start + (row - 1) * step < 42; row++) {
+      for (let c = 0; c < 3; c++) {
+        const [a, b, d, e] = [corner(row, c), corner(row, c + 1), corner(row + 1, c + 1), corner(row + 1, c)];
+        out += scale([[a[0] + gap, a[1] + gap], [b[0] - gap, b[1] + gap], [d[0] - gap, d[1] - gap], [e[0] + gap, e[1] - gap]], 0.5);
+      }
     }
-  }
-  half += strapLines(strap, 0.88, 0, `stroke="${thread}" stroke-width=".26" stroke-dasharray=".95 .55" stroke-linecap="round"`);
-  return `<path d="${strapPath(strap)}" fill="${leather}"/><g clip-path="url(#strapClip)">${bothEnds(half)}</g><path d="${strapPath(strap)}" fill="url(#strapShade)"/>`;
+    const small = step / 2;
+    for (const s of [-1, 1]) {
+      for (let row = 0; strap.start + (row - 1) * small < 42; row++) {
+        for (let c = 0; c < 2; c++) {
+          const y = strap.start + (row + (c ? 0.5 : 0)) * small + bumpy(row * 7 + c + s + side, 0.25);
+          const half = strapHalf(strap, y), x = s * half * (c ? 0.89 : 0.69);
+          const w = half * 0.095 - 0.32, h = small / 2 - 0.36;
+          out += scale([[x - w, y - h * 0.6], [x, y - h], [x + w, y - h * 0.6], [x + w, y + h * 0.6], [x, y + h], [x - w, y + h * 0.6]], 0.5);
+        }
+      }
+    }
+    return out + strapLines(strap, 0.91, 0, `stroke="${thread}" stroke-width=".26" stroke-dasharray=".95 .55" stroke-linecap="round"`);
+  };
+  return `<radialGradient id="scaleShine" cx=".38" cy=".3" r=".8"><stop stop-color="#fff" stop-opacity=".26"/><stop offset=".5" stop-color="#fff" stop-opacity=".04"/><stop offset=".55" stop-opacity=".02"/><stop offset="1" stop-opacity=".3"/></radialGradient>` +
+    `<path d="${strapPath(strap)}" fill="${leather}"/><path d="${strapPath(strap)}" opacity=".5"/>` +
+    `<g clip-path="url(#strapClip)"><g>${scales(1)}</g><g transform="rotate(180)">${scales(2)}</g></g>` +
+    `<path d="${strapPath(strap)}" fill="url(#strapShade)"/>`;
 }
 
 function strapSvg(look) {

@@ -46,8 +46,12 @@ function strapPart(look) {
       (small ? '20 mm was out of stock when checked. ' : '') +
       'Closest one sold. The flowing links in the picture would be custom.');
   }
-  if (look.strap === 'leather') return barton('Brown leather strap', 37.99, 'espresso-brown-leather-quick-release-watch-band-strap');
-  if (look.strap === 'leatherBlack') return namoki('Black leather strap', 25, 'pebbled-leather-strap-black');
+  if (STRAPS[look.strap].leather) {
+    const color = look.strap === 'leather' ? 'Brown' : 'Black';
+    return { name: `${color} alligator-pattern leather strap, ${mm} mm`, price: 30, est: true, shop: 'Any watch strap shop',
+      url: SEARCH + `${color.toLowerCase()}+alligator+embossed+leather+watch+strap+${mm}mm`,
+      note: 'Cowhide pressed with an alligator pattern. Real alligator costs far more.' };
+  }
   if (look.strap === 'rubber') return black();
   if (look.strap === 'rubberSand' && look.shape !== 'tonneau') {
     return { name: `Sand rubber strap, ${mm} mm`, price: 21, est: true, shop: 'Any watch strap shop', url: SEARCH + 'sand+rubber+watch+strap+' + mm + 'mm' };
