@@ -18,18 +18,29 @@ The earlier Casio-style version is in `old-digital-design/`.
 |---|---|---|
 | Crown, press | M | Show the first page. Press again for the next one |
 | Crown, hold 1 second | hold M | Golf: go to the next hole |
-| Pusher at 2 o'clock, press | K | Golf: mark where you are hitting from. Timer page: choose 5, 10 or 30 minutes |
-| Pusher, hold 1 second | hold K | Golf: delete the last mark. Timer page: start or cancel. My car page: save this spot |
+| Pusher at 2 o'clock, press | K | Golf: mark where you are hitting from. Timer page: start or pause |
+| Pusher, hold 1 second | hold K | Golf: delete the last mark. My car page: save this spot. Timer page: set the time, or put a used timer back to the start |
 | Pusher, 3 quick presses | K K K | Switch between golf and everyday mode |
 
 The first of three quick presses does its normal job at once, and the third takes it back, so changing mode never
-leaves a false shot. Choosing a course switches to golf mode.
+leaves a false shot. Nothing else changes the mode.
+
+The timer is set as on a Casio, from 0:01 to 99:59. The minutes flash: the pusher adds 1, and holding it counts fast.
+The crown moves on to the seconds, then finishes; holding it sets that part to zero. Quick presses don't change the mode
+while you are setting it.
 
 You can also click the crown and pusher on the drawing. The golf pages are CENTER,
 BACK and FRONT, BEND (yards to the next bend and which way it goes), LAST SHOT, HOLE and PAR, PACE (minutes per hole
-and when you would finish), SUNSET, sun times, and GPS. The everyday pages are STEPS, TIMER, MOON, MY CAR and SUNSET.
+and when you would finish), SUNSET, sun times, and GPS. The everyday pages are STEPS, MY CAR, TIMER, MOON and SUNSET. The moon
+is placed so that the part showing above the humps matches the part of the real moon that is lit.
 The car arrow only shows while you walk, because the watch has no compass. The screen
-turns off after 8 seconds and disappears into the dial. The dial is printed on
+turns off 8 seconds after the last press in golf mode and 15 in everyday mode (30 while finding the car), and
+disappears into the dial. Golf mode always reopens on the yards. Everyday mode reopens the same page for 2 minutes.
+
+In everyday mode GPS is off. It runs only to save the car's spot, and while you use the MY CAR page: it starts after 2
+seconds there, and stops when you reach the car, change page, or have not looked for 2 minutes.
+
+ The dial is printed on
 clear plastic with black behind it (a "dead front"), so there is no cut-out;
 `COVER_LIGHT` in `dial.js` sets how much of the screen's light gets through. With no course loaded it starts with
 SUNSET, for hiking.

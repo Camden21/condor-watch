@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Watch simulator</title>
   <!-- Change every ?v= number when publishing, so browsers don't mix old and new files. -->
-  <link rel="stylesheet" href="style.css?v=202612232221">
+  <link rel="stylesheet" href="style.css?v=202612232225">
 </head>
 <body>
   <main>
@@ -45,15 +45,18 @@
       <button id="btnMark">Pusher <kbd>K</kbd></button>
       <button id="btnMode">Mode: <b id="modeName">Golf</b></button>
     </div>
-    <p class="note">Press the pusher three times quickly to switch between golf and everyday mode. The screen turns off
-      after 8 seconds.</p>
+    <p class="note">Press the pusher three times quickly to switch between golf and everyday mode.
+      <b>GPS: <span id="gpsUse"></span></b></p>
     <div class="tableWrap"><table id="modes">
       <thead><tr><th></th><th>Golf mode</th><th>Everyday mode</th></tr></thead>
       <tbody>
-        <tr><th>Press the crown</th><td>Center, front and back, next bend, last shot, hole, pace, sunset, GPS</td><td>Steps, timer, moon, my car, sunset</td></tr>
+        <tr><th>Press the crown</th><td>Center, front and back, next bend, last shot, hole, pace, sunset, GPS</td><td>Steps, my car, timer, moon, sunset</td></tr>
         <tr><th>Hold the crown</th><td>Next hole</td><td>Same as a press</td></tr>
-        <tr><th>Press the pusher</th><td>Marks your shot</td><td>On the timer: 5, 10 or 30 minutes</td></tr>
-        <tr><th>Hold the pusher</th><td>Deletes the last mark</td><td>On the timer: start or cancel. On my car: save this spot</td></tr>
+        <tr><th>Press the pusher</th><td>Marks your shot</td><td>On the timer: start or pause</td></tr>
+        <tr><th>Hold the pusher</th><td>Deletes the last mark</td><td>On my car: save this spot. On the timer: set the time, or put a used timer back to the start</td></tr>
+        <tr><th>Setting the timer</th><td></td><td>Pusher adds 1, or hold it to count fast. Crown goes from minutes to seconds, then finishes. Hold the crown for zero</td></tr>
+        <tr><th>Screen stays on</th><td>8 seconds after your last press, then opens on the yards</td><td>15 seconds, or 30 while finding your car. Within 2 minutes, a press reopens the same page</td></tr>
+        <tr><th>GPS</th><td>On</td><td>Off, except while saving or finding your car</td></tr>
         <tr><th>Pusher three times</th><td>To everyday mode</td><td>To golf mode</td></tr>
       </tbody>
     </table></div>
@@ -220,18 +223,18 @@
     </fieldset>
   </aside>
 
-  <script src="gfx.js?v=202612232221"></script>
-  <script src="geo.js?v=202612232221"></script>
-  <script src="screens.js?v=202612232221"></script>
-  <script src="dial.js?v=202612232221"></script>
-  <script src="map.js?v=202612232221"></script>
+  <script src="gfx.js?v=202612232225"></script>
+  <script src="geo.js?v=202612232225"></script>
+  <script src="screens.js?v=202612232225"></script>
+  <script src="dial.js?v=202612232225"></script>
+  <script src="map.js?v=202612232225"></script>
   <!-- Made by get_course.py: the list of courses. Each one is loaded when it is chosen. -->
-  <script src="courses/courses.js?v=202612232221"></script>
-  <script src="courselist.js?v=202612232221"></script>
-  <script src="parts.js?v=202612232221"></script>
-  <script src="steps.js?v=202612232221"></script>
-  <script src="holes.js?v=202612232221"></script>
-  <script src="app.js?v=202612232221"></script>
-  <script src="tabs.js?v=202612232221"></script>
+  <script src="courses/courses.js?v=202612232225"></script>
+  <script src="courselist.js?v=202612232225"></script>
+  <script src="parts.js?v=202612232225"></script>
+  <script src="steps.js?v=202612232225"></script>
+  <script src="holes.js?v=202612232225"></script>
+  <script src="app.js?v=202612232225"></script>
+  <script src="tabs.js?v=202612232225"></script>
 </body>
 </html>

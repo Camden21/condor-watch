@@ -234,32 +234,78 @@ function drawSteps(d, data) {
 }
 
 function drawTimer(d, data) {
-  const { seconds, running } = data.timer;
-  label(d, running ? 'TIMER' : 'SET TIMER', 32, 1);
-  numberCenter(d, `${Math.floor(seconds / 60)}:${pad2(seconds % 60)}`, 32, 12, NUM_MEDIUM);
+  const { seconds, setting, paused, blink } = data.timer; // setting: 'min', 'sec' or null
+  label(d, setting ? 'SET ' + setting.toUpperCase() : paused ? 'PAUSED' : 'TIMER', 32, 1);
+  const s = NUM_MEDIUM;
+  const parts = [['min', String(Math.floor(seconds / 60))], ['', ':'], ['sec', pad2(seconds % 60)]];
+  let x = Math.round(32 - numberWidth(parts.map((p) => p[1]).join(''), s) / 2);
+  for (const [name, str] of parts) {
+    if (!(blink && name === setting)) drawNumber(d, str, x, 12, s); // the part you are setting flashes
+    x += numberWidth(str, s) + s.gap;
+  }
 }
 
-// The lit part of the moon, as it looks from the northern half of the world.
-function drawMoon(d, data) {
-  const cx = 14, cy = 18, r = 12;
-  const lit = Math.round((1 - Math.cos(2 * Math.PI * data.moon)) * 50);
-  for (let y = -r; y <= r; y++) {
-    const half = Math.sqrt(r * r - y * y);
-    const edge = half * Math.cos(2 * Math.PI * data.moon);
-    for (let x = -r; x <= r; x++) {
-      if (Math.abs(x) <= half && (data.moon < 0.5 ? x > edge : x < -edge)) d.drawPixel(cx + x, cy + y, BLACK);
+// A classic moon phase: the moon rises from behind the left hump, stands clear
+// when full, and sinks behind the right one. Our own drawing, one color only.
+const MOON_R = 8;
+const HUMPS = [{ x: 11, y: 37, r: 15 }, { x: 53, y: 37, r: 15 }];
+const STARS = [[20, 10], [14, 17], [26, 17], [32, 27], [27, 6], [37, 6], [44, 10], [50, 17], [38, 18]];
+const inCircle = (x, y, c, r) => (x - c.x) ** 2 + (y - c.y) ** 2 <= r * r;
+const inSky = (x, y) => y < 34 && ((x - 32) / 31) ** 2 + ((y - 34) / 33) ** 2 <= 1;
+const behindHump = (x, y) => HUMPS.some((h) => inCircle(x, y, h, h.r));
+
+// Where the moon sits, from t = 0 (hidden on the left) to 1 (hidden on the right).
+const moonAt = (t) => ({ x: 32 - 21 * Math.cos(Math.PI * t), y: 37 - 23 * Math.sin(Math.PI * t) });
+
+function moonShowing(t) { // the share of it that is not behind a hump
+  const c = moonAt(t);
+  let all = 0, seen = 0;
+  for (let y = Math.floor(c.y - MOON_R); y <= c.y + MOON_R; y++) {
+    for (let x = Math.floor(c.x - MOON_R); x <= c.x + MOON_R; x++) {
+      if (!inCircle(x, y, c, MOON_R)) continue;
+      all++;
+      if (!behindHump(x, y) && inSky(x, y)) seen++;
     }
   }
-  d.drawCircle(cx, cy, r, BLACK);
-  label(d, 'MOON', 45, 5);
-  label(d, lit + '%', 45, 15);
-  label(d, lit > 97 ? 'FULL' : lit < 3 ? 'NEW' : data.moon < 0.5 ? 'WAXING' : 'WANING', 45, 25);
+  return seen / all;
+}
+
+// Place it so that the part you see matches the part of the real moon that is lit.
+function moonSpot(phase) {
+  const lit = (1 - Math.cos(2 * Math.PI * phase)) / 2;
+  if (lit > 0.98) return moonAt(0.5);
+  let t = 0;
+  while (t < 0.5 && moonShowing(t) < lit) t += 0.01;
+  return moonAt(phase < 0.5 ? t : 1 - t);
+}
+
+function drawMoon(d, data) {
+  const c = moonSpot(data.moon);
+  const craters = [{ x: c.x - 3, y: c.y - 2, r: 1.5 }, { x: c.x + 3, y: c.y + 1, r: 1.1 }, { x: c.x - 1, y: c.y + 4, r: 0.8 }];
+  for (let y = 0; y < LCD_HEIGHT; y++) {
+    for (let x = 0; x < LCD_WIDTH; x++) {
+      if (!inSky(x, y)) continue;
+      const hump = behindHump(x, y);
+      // the edges of the sky and of the humps
+      const edge = [[1, 0], [-1, 0], [0, -1], [0, 1]].some(([dx, dy]) => (hump
+        ? !behindHump(x + dx, y + dy) : !inSky(x + dx, y + dy)));
+      const moon = !hump && inCircle(x, y, c, MOON_R) && !craters.some((k) => inCircle(x, y, k, k.r));
+      if (edge || moon) d.drawPixel(x, y, BLACK);
+    }
+  }
+  STARS.forEach(([x, y], i) => {
+    if (behindHump(x, y) || inCircle(x, y, c, MOON_R + 2.5)) return;
+    d.drawPixel(x, y, BLACK);
+    if (i % 3 === 0) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) d.drawPixel(x + dx, y + dy, BLACK);
+  });
 }
 
 // Yards back to the saved spot. The arrow needs you to be walking, because the
 // watch has no compass: GPS only knows which way you are moving.
 function drawCar(d, data) {
   if (!data.car) { label(d, 'MY CAR', 32, 3); label(d, 'HOLD TO', 32, 15); label(d, 'SAVE', 32, 25); return; }
+  if (data.car.status === 'here') { label(d, 'YOUR CAR', 32, 9); label(d, 'IS HERE', 32, 20); return; }
+  if (data.car.status === 'finding') { label(d, 'MY CAR', 32, 3); label(d, 'FINDING', 32, 15); label(d, 'GPS...', 32, 25); return; }
   if (data.fix !== 'fix') { label(d, 'NO GPS', 32, 14); return; }
   const str = formatYards(data.car.yards);
   if (data.car.arrow === null) { bigYards(d, 'MY CAR', data.car.yards); return; }
@@ -276,6 +322,7 @@ const drawNoFix = message('NO GPS');
 const drawGolfMode = message('GOLF', 'MODE');
 const drawEverydayMode = message('EVERYDAY', 'MODE');
 const drawCarSaved = message('CAR SAVED');
+const drawSavingCar = message('SAVING', 'YOUR SPOT');
 const drawTimeUp = message('TIME IS UP');
 
 // Each press of the crown shows the next page. The first one comes up first.
@@ -294,8 +341,8 @@ const GOLF_PAGES = [
 const TRAIL_PAGES = ['SUNSET', 'SUN TIMES', 'LAST SHOT', 'GPS'].map((name) => GOLF_PAGES.find((p) => p.name === name));
 const EVERYDAY_PAGES = [
   { name: 'STEPS', draw: drawSteps },
+  { name: 'MY CAR', draw: drawCar },
   { name: 'TIMER', draw: drawTimer },
   { name: 'MOON', draw: drawMoon },
-  { name: 'MY CAR', draw: drawCar },
   { name: 'SUNSET', draw: drawSunset },
 ];

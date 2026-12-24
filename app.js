@@ -2,13 +2,23 @@
 
 const $ = (id) => document.getElementById(id);
 
-const SHOW_MS = 8000;          // the window returns to the date after this
+// How long the screen stays on after the last press. Every press starts it again.
+const SHOW_GOLF_MS = 8000;
+const SHOW_EVERYDAY_MS = 15000;
+const SHOW_CAR_MS = 30000;     // while GPS is finding or saving your car
+const REMEMBER_MS = 120000;    // everyday mode reopens the same page within this
+const GPS_START_MS = 3000;     // pretend time to a first fix; about 30 seconds on a real watch
+const CAR_PAUSE_MS = 2000;     // stay on the car page this long to start GPS, so passing by doesn't
+const CAR_GPS_REST_MS = 120000; // GPS stops this long after you last looked
+const AT_CAR_YARDS = 10;
 const NOTICE_MS = 1500;        // "MARKED" and new hole messages
 const HOLD_MS = 1000;          // hold a button this long for its second job
 const TRIPLE_MS = 1000;        // three pusher presses within this change the mode
 const WALKING_MS = 10000;      // the car arrow shows this long after you last moved
 const STEPS_PER_YARD = 1.2;
-const TIMER_MINUTES = [5, 10, 30];
+const TIMER_START = 300;       // seconds, until you set your own
+const FAST_MS = 100;           // holding the pusher while setting counts this fast
+const BLINK_MS = 400;
 const WALK_YARDS = 20;         // per press, along the hole line
 const NEXT_TEE_YARDS = 30;     // auto-advance this close to the next tee...
 const AT_GREEN_YARDS = 40;     // ...but only after being this close to the green
@@ -23,8 +33,12 @@ const state = {
   marks: [],             // where you hit from: [{ lat, lon }], newest last
   round: null,           // { startedAt, holes }: for the pace
   steps: 0, stepsDay: null,
-  timer: { minutes: TIMER_MINUTES[0], endsAt: null },
+  // total: what it is set to. left: seconds left while paused. setting: 'min', 'sec' or null
+  timer: { total: TIMER_START, left: null, endsAt: null, setting: null },
   car: null,             // { lat, lon } once saved
+  carGps: null,          // { job: 'save' or 'find', readyAt, seenAt } while everyday mode uses GPS
+  atCar: false,          // found it, so GPS is off again
+  pageSince: 0,          // when this page came up
   heading: null,         // { degrees, at }: which way you last moved, and when
   page: 0,
   shownUntil: 0,         // the window shows yards until then, otherwise the date
@@ -103,7 +117,7 @@ function holeEnd(hole) {
 // Silent: the window stays on the date.
 function checkAutoAdvance() {
   const hole = findHole(state.holeNumber);
-  if (!hole || $('fix').value !== 'fix') return;
+  if (!hole || state.mode !== 'golf' || $('fix').value !== 'fix') return;
   if (yardsTo(holeEnd(hole)) <= AT_GREEN_YARDS) state.reachedGreen = true;
   const next = findHole(nextHoleNumber());
   if (state.reachedGreen && next.n > hole.n && next.tee && yardsTo(next.tee) <= NEXT_TEE_YARDS) {
@@ -156,7 +170,6 @@ function selectCourse(course) {
   state.course = course;
   state.page = 0;
   state.marks = [];
-  if (course) state.mode = 'golf';
   state.round = course && { startedAt: nowUtc(), holes: 0 };
   const numbers = course ? course.holes.map((h) => h.n) : [];
   $('hole').replaceChildren(...numbers.map((n) => new Option(n, n)));
@@ -207,7 +220,8 @@ function buildData() {
     bend: hole && hole.line.length > 2 ? nextBend([state.lat, state.lon], [...hole.line.slice(0, -1), holeEnd(hole)]) : null,
     pace: paceSoFar(now),
     steps: state.steps,
-    timer: { seconds: timerSeconds(now), running: Boolean(state.timer.endsAt) },
+    timer: { seconds: timerSeconds(), setting: state.timer.setting, paused: state.timer.left !== null,
+      blink: Date.now() - state.timer.changedAt > BLINK_MS && Math.floor(Date.now() / BLINK_MS) % 2 === 1 },
     moon: moonPhase(now),
     car: carFrom(yards),
   };
@@ -219,9 +233,9 @@ function paceSoFar(now) {
   return { minutes, finish: hourMinute(state.round.startedAt + minutes * state.course.holes.length * 60000) };
 }
 
-function timerSeconds(now) {
-  const { minutes, endsAt } = state.timer;
-  return endsAt ? Math.max(0, Math.ceil((endsAt - Date.now()) / 1000)) : minutes * 60;
+function timerSeconds() {
+  const { total, left, endsAt } = state.timer;
+  return endsAt ? Math.max(0, Math.ceil((endsAt - Date.now()) / 1000)) : left ?? total;
 }
 
 // The arrow is where the car is compared with the way you are walking.
@@ -229,8 +243,9 @@ function carFrom(yards) {
   if (!state.car) return null;
   const { lat, lon } = state.car;
   const walking = state.heading && Date.now() - state.heading.at < WALKING_MS;
-  return { yards: yards([lat, lon]),
-    arrow: walking && yards([lat, lon]) > 10 ? bearing([state.lat, state.lon], [lat, lon]) - state.heading.degrees : null };
+  const status = state.atCar ? 'here' : state.carGps && Date.now() >= state.carGps.readyAt ? 'found' : 'finding';
+  return { status, yards: yards([lat, lon]),
+    arrow: walking && yards([lat, lon]) > AT_CAR_YARDS ? bearing([state.lat, state.lon], [lat, lon]) - state.heading.degrees : null };
 }
 
 // --------------------------------------------------------- crown and pusher
@@ -239,19 +254,78 @@ const pages = () => (state.mode === 'everyday' ? EVERYDAY_PAGES : state.course ?
 const pageIs = (name) => isShowing() && pages()[state.page].name === name;
 const isShowing = () => Date.now() < state.shownUntil;
 
+const showTime = () => (state.mode === 'golf' ? SHOW_GOLF_MS
+  : pages()[state.page].name === 'MY CAR' && state.car ? SHOW_CAR_MS : SHOW_EVERYDAY_MS);
+
 function show(page, notice = null) {
+  if (page !== state.page || !isShowing()) {
+    state.pageSince = Date.now();
+    state.atCar = false;
+  }
   state.page = page;
   state.notice = notice && { draw: notice, until: Date.now() + NOTICE_MS };
-  state.shownUntil = Date.now() + SHOW_MS + (notice ? NOTICE_MS : 0);
+  state.shownUntil = Date.now() + showTime() + (notice ? NOTICE_MS : 0);
   update();
 }
 
-// First press shows the first page. More presses step through the rest.
+// The page a press brings up when the screen is off. Golf always opens on the
+// yards. Everyday mode goes back to where you were, for a couple of minutes.
+const wakePage = () => (state.mode === 'everyday' && Date.now() - state.shownUntil < REMEMBER_MS ? state.page : 0);
+
+// The first press wakes the screen. More presses step through the pages.
 function pressCrown() {
-  show(isShowing() ? (state.page + 1) % pages().length : 0);
+  if (settingTimer()) { // minutes, then seconds, then done
+    state.timer.setting = state.timer.setting === 'min' ? 'sec' : null;
+    show(state.page);
+    return;
+  }
+  show(isShowing() ? (state.page + 1) % pages().length : wakePage());
+}
+
+// Everyday mode keeps GPS off, apart from two short jobs: saving where the car
+// is, and leading you back while you are using the car page.
+function runCarGps() {
+  const now = Date.now();
+  const onCarPage = state.mode === 'everyday' && pageIs('MY CAR');
+  if (state.mode === 'golf' && state.carGps && state.carGps.job === 'find') state.carGps = null;
+  const gps = state.carGps;
+  if (!gps) {
+    if (onCarPage && state.car && !state.atCar && now - state.pageSince >= CAR_PAUSE_MS) {
+      state.carGps = { job: 'find', readyAt: now + GPS_START_MS, seenAt: now };
+    }
+    return;
+  }
+  if (gps.job === 'save') {
+    if (now < gps.readyAt) return;
+    const fixed = $('fix').value === 'fix';
+    if (fixed) state.car = { lat: state.lat, lon: state.lon };
+    state.carGps = null;
+    // The real watch buzzes too. Don't take over the screen if you have moved on.
+    state.atCar = fixed; // first, or the page would start GPS again
+    if (onCarPage) show(state.page, fixed ? drawCarSaved : drawNoFix);
+    return;
+  }
+  if (onCarPage) gps.seenAt = now;
+  if ((isShowing() && !onCarPage) || now - gps.seenAt > CAR_GPS_REST_MS) {
+    state.carGps = null;
+  } else if (now >= gps.readyAt && $('fix').value === 'fix' && yardsTo([state.car.lat, state.car.lon]) <= AT_CAR_YARDS) {
+    state.carGps = null;
+    state.atCar = true;
+  }
+}
+
+function gpsUse() {
+  if (state.mode === 'golf') return 'on, for yards and shots';
+  if (!state.carGps) return 'off';
+  return state.carGps.job === 'save' ? 'on, saving your spot' : 'on, finding your car';
 }
 
 function holdCrown() {
+  if (settingTimer()) { // back to zero
+    state.timer.total = state.timer.setting === 'min' ? state.timer.total % 60 : state.timer.total - state.timer.total % 60;
+    show(state.page);
+    return;
+  }
   if (!state.course || state.mode !== 'golf') { pressCrown(); return; }
   finishHole();
   setHole(nextHoleNumber());
@@ -263,22 +337,22 @@ function holdCrown() {
 let presses = [];
 let beforePresses = null;
 function pressPusher() {
+  if (settingTimer()) { countUp(); return; } // so quick presses here never change the mode
   const now = Date.now();
   presses = presses.filter((t) => now - t < TRIPLE_MS);
-  if (!presses.length) beforePresses = { marks: [...state.marks], minutes: state.timer.minutes };
+  if (!presses.length) beforePresses = { marks: [...state.marks], timer: { ...state.timer } };
   presses.push(now);
   if (presses.length === 3) {
     presses = [];
     state.marks = beforePresses.marks;
-    state.timer.minutes = beforePresses.minutes;
+    state.timer = beforePresses.timer;
     changeMode();
   } else if (state.mode === 'golf') {
     markShot();
-  } else if (pageIs('TIMER') && !state.timer.endsAt) {
-    state.timer.minutes = TIMER_MINUTES[(TIMER_MINUTES.indexOf(state.timer.minutes) + 1) % TIMER_MINUTES.length];
-    show(state.page);
+  } else if (pageIs('TIMER')) {
+    startOrPause();
   } else {
-    show(isShowing() ? state.page : 0);
+    show(isShowing() ? state.page : wakePage());
   }
 }
 
@@ -296,37 +370,73 @@ function markShot() {
 }
 
 function holdPusher() {
+  if (settingTimer()) return countUp; // again and again until you let go
   presses = [];
   if (state.mode === 'golf') {
     show(shotPage(), state.marks.pop() ? drawMarkDeleted : drawNothingToDelete);
   } else if (pageIs('MY CAR')) {
-    if ($('fix').value !== 'fix') { show(state.page, drawNoFix); return; }
-    state.car = { lat: state.lat, lon: state.lon };
-    show(state.page, drawCarSaved);
+    state.carGps = { job: 'save', readyAt: Date.now() + GPS_START_MS, seenAt: Date.now() };
+    show(state.page);
   } else if (pageIs('TIMER')) {
-    state.timer.endsAt = state.timer.endsAt ? null : Date.now() + state.timer.minutes * 60000;
+    const { total, left, endsAt } = state.timer;
+    const used = endsAt || left !== null; // then holding puts it back to the start; otherwise it sets the time
+    state.timer = { total, left: null, endsAt: null, setting: used ? null : 'min' };
     show(state.page);
   }
 }
 
-function checkTimer() {
-  if (!state.timer.endsAt || Date.now() < state.timer.endsAt) return;
-  state.timer.endsAt = null;
-  state.mode = 'everyday';
-  show(EVERYDAY_PAGES.findIndex((p) => p.name === 'TIMER'), drawTimeUp); // and the watch buzzes
+// ------------------------------------------------------------------- timer
+// Works like a Casio: set minutes, then seconds, and hold to count fast.
+
+// Leaving the page, or the screen going off, keeps the time you set.
+function settingTimer() {
+  if (state.timer.setting && !(state.mode === 'everyday' && pageIs('TIMER'))) state.timer.setting = null;
+  return Boolean(state.timer.setting);
 }
 
-// A button with two jobs: a short press, and holding it for a second.
+function countUp() {
+  const minutes = Math.floor(state.timer.total / 60), seconds = state.timer.total % 60;
+  state.timer.total = state.timer.setting === 'min' ? (minutes + 1) % 100 * 60 + seconds : minutes * 60 + (seconds + 1) % 60;
+  state.timer.changedAt = Date.now(); // don't blink while it is changing
+  show(state.page);
+}
+
+function startOrPause() {
+  const seconds = timerSeconds();
+  if (state.timer.endsAt) Object.assign(state.timer, { left: seconds, endsAt: null });
+  else if (seconds) Object.assign(state.timer, { left: null, endsAt: Date.now() + seconds * 1000 });
+  else state.timer.setting = 'min'; // set to zero, so there is nothing to count
+  show(state.page);
+}
+
+function checkTimer() {
+  if (!state.timer.endsAt || Date.now() < state.timer.endsAt) return;
+  state.timer.endsAt = null; // ready to run again from the time you set
+  show(isShowing() ? state.page : wakePage(), drawTimeUp); // and the watch buzzes. The mode stays as it is
+}
+
+// A button with two jobs: a short press, and holding it for a second. If hold()
+// returns a function, that repeats until the button is let go.
 function twoJobs(press, hold) {
   let isDown = false;
   let holdTimer = 0;
-  const cancel = () => { clearTimeout(holdTimer); isDown = false; };
+  let repeat = 0;
+  const cancel = () => { clearTimeout(holdTimer); clearInterval(repeat); isDown = false; };
   const down = () => {
     if (isDown) return;
     isDown = true;
-    holdTimer = setTimeout(() => { isDown = false; hold(); }, HOLD_MS); // so the release does nothing
+    clearInterval(repeat);
+    holdTimer = setTimeout(() => {
+      isDown = false; // so the release does nothing
+      const again = hold();
+      if (again) repeat = setInterval(again, FAST_MS);
+    }, HOLD_MS);
   };
-  const up = () => { if (isDown) { cancel(); press(); } };
+  const up = () => {
+    const short = isDown;
+    cancel();
+    if (short) press();
+  };
   const bind = (el) => {
     el.addEventListener('pointerdown', (e) => { if (e.button === 0) down(); });
     el.addEventListener('pointerup', up);
@@ -479,7 +589,7 @@ function drawWindow() {
   const data = buildData();
   const notice = state.notice && Date.now() < state.notice.until;
   // At rest the screen is off, so that spot looks like the rest of the dial.
-  if (isShowing()) (notice ? state.notice.draw : pages()[state.page].draw)(display, data);
+  if (isShowing()) (notice ? state.notice.draw : state.carGps?.job === 'save' && pageIs('MY CAR') ? drawSavingCar : pages()[state.page].draw)(display, data);
 
   const look = currentLook();
   const dark = darkBehindScreen(look);
@@ -502,6 +612,7 @@ function drawWindow() {
 
 function update() {
   checkTimer();
+  runCarGps();
   checkAutoAdvance();
   drawWindow();
 
@@ -531,6 +642,7 @@ function update() {
   $('greenDistance').textContent = hole
     ? Math.round(yardsTo(holeEnd(hole))).toLocaleString() + ' yards to the green center' : '';
   $('modeName').textContent = state.mode === 'golf' ? 'Golf' : 'Everyday';
+  $('gpsUse').textContent = gpsUse();
   $('walkCar').disabled = !state.car;
   $('hazards').textContent = !hole ? '' : hole.haz.length
     ? 'From the tee, front to carry: ' + hole.haz.map((h) =>
