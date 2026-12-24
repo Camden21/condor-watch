@@ -644,8 +644,8 @@ function watchStack(look) {
     { id: 'movement', mm: 3.15, w: 18.2, fill: '#44484c', extras: [
       { id: 'display', x: 11.95, w: 4.9, mm: 1.2, at: 0, fill: '#1a1c1e' },
       { id: 'antenna', x: -14, w: 1.6, mm: 0.9, at: 1.65, fill: '#e9e9e6' },
-      { id: 'ring', x: -12.35, w: 6.1, mm: 0.6, at: 2.55, fill: '#1f6a43' },
-      { id: 'ring', x: 12.35, w: 6.1, mm: 0.6, at: 2.55, fill: '#1f6a43' },
+      { id: 'ring', x: -12.35, w: 6.1, mm: 0.8, at: 2.55, fill: '#1f6a43' },
+      { id: 'ring', x: 12.35, w: 6.1, mm: 0.8, at: 2.55, fill: '#1f6a43' },
     ] },
     { name: 'Clearance', mm: 0.3 },
     { id: 'battery', mm: 2.0, w: 18, fill: '#c8cdd1' },
@@ -728,7 +728,7 @@ const TOP_VIEW = {
   },
   watch: {
     title: 'The ring board, from above',
-    note: 'Drawn 14 times real size. Nothing on the board sits on top of the movement, so the board adds only its own 0.6 mm. ' +
+    note: 'Drawn 14 times real size. Nothing on the board sits on top of the movement, so it adds nothing to the thickness. ' +
       'A rough layout, not a finished circuit. Not drawn: the programming pads (bare gold spots on the board) and about 20 tiny parts.',
   },
 };

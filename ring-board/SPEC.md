@@ -19,7 +19,7 @@ and no engineer has reviewed it. Please review it before anyone pays for boards.
 | Check | Result |
 |---|---|
 | KiCad electrical check (ERC) | 0 errors, 0 warnings |
-| KiCad layout check (DRC), at 0.1 mm wires and gaps | 0 errors, 0 unconnected. 2 notes about overlapping wire stubs |
+| KiCad layout check (DRC), at 0.09 mm wires and gaps, JLCPCB's limit for 4 layers | 0 errors, 0 warnings, 0 unconnected |
 | Layout matches the circuit | Yes |
 | Chip pin numbers against KiCad's own library | Match for the GPS, motion sensor, charger, regulator, memory and USB protection |
 | Bluetooth module pins and pads | Typed in from u-blox's data sheet. KiCad has no copy to compare with, so **check these by hand** |
@@ -32,8 +32,8 @@ and no engineer has reviewed it. Please review it before anyone pays for boards.
    the module's radio approval would not carry over. Is it good enough, or is another module better?
 2. **GPS antenna.** The Pulse W3011 has the 4.00 x 4.25 mm clear area its data sheet asks for, but Pulse tested it
    on an 80 x 37 mm board. This one is 30.8 mm across, with a metal movement in the middle. R11 and C21 are there for tuning.
-3. **GPS antenna wire.** 0.16 mm wide and 5.9 mm long, meant to be 50 ohm. Confirm it with the factory's 0.6 mm 4-layer stack.
-4. **Power wires.** Some stretches of battery, USB and 3.0 V wire are only 0.1 mm wide.
+3. **GPS antenna wire.** 0.16 mm wide and 5.9 mm long, meant to be 50 ohm. Confirm it with the factory's 0.8 mm 4-layer stack.
+4. **Power wires.** Some stretches of battery, USB and 3.0 V wire are only 0.09 mm wide.
 5. **Screen parts.** The screen's data sheet gives no capacitor or resistor values. C16 to C20 and R9 follow common circuits for this kind of chip.
 6. **Charging while running.** The watch and the charger share the battery wire, so charging may end late.
 7. **USB.** D+ and D- were not routed as a matched pair.
@@ -44,7 +44,7 @@ and no engineer has reviewed it. Please review it before anyone pays for boards.
 |---|---|
 | Outline | Round, 30.8 across |
 | Center hole | 15.5 wide (3 to 9 o'clock) x 18.4 tall (12 to 6), corners cut by a circle of radius 9.35 |
-| Thickness | 0.6, 4 layers |
+| Thickness | 0.8, 4 layers. It sits beside the movement, so it does not add to the watch's thickness |
 | Parts | Top side only. Flat wire pads underneath |
 | Tallest part | 2.0, and 1.25 between 8 and 10 o'clock |
 | Edge | Parts stay inside radius 15.0. Pusher switches may reach 15.3 |
@@ -79,7 +79,8 @@ The screen's booster needs 3.5 to 4.2 V, so it runs from the battery and is swit
 
 ## Making it
 
-- JLCPCB **Standard** assembly: their Economic service needs 0.8 mm boards or thicker. It also needs a panel of at least 70 x 70 mm.
+- Holes are 0.2 mm in 0.45 mm rings, which JLCPCB makes at no extra charge.
+- JLCPCB **Standard** assembly: their quote page did not offer Economic for this board. Standard needs a panel of at least 70 x 70 mm.
 - On 2026-12-23, LCSC had every part in stock except the **GPS module** (sold out) and the **ANNA-B402** (not listed).
   DigiKey sells both. JLCPCB would have to order them in, or have you send them.
 - Check every chip's rotation in the factory's preview picture before paying.

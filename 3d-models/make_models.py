@@ -24,7 +24,7 @@ CRYSTAL_EDGE = 0.3      # the bezel stands this far above the crystal, to protec
 BEZEL = 1.2             # height of the bezel above the case
 LIMIT = 10.0
 
-BOARD = 0.6             # the ring board
+BOARD = 0.8             # the ring board: beside the movement, so it adds nothing to the watch's thickness
 BOARD_R = 15.4
 BOARD_BELOW_DIAL = 2.55 # dial down to the top of the board
 STEM_BELOW_DIAL = 1.1   # from Miyota's drawing of the 2035

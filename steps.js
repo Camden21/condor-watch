@@ -142,7 +142,7 @@ const STEP_NOTES = `
     ['<a href="3d-models/tonneau/case-back.stl" download>case-back.stl</a>', '1', '39.8 x 48.4 x 1.0 mm'],
     ['<a href="3d-models/tonneau/pusher.stl" download>pusher.stl</a>', '2', '9.5 x 7.2 x 3.2 mm'],
     ['<a href="3d-models/tonneau/movement-holder.stl" download>movement-holder.stl</a>', '1', '32.6 x 31.8 x 2.6 mm'],
-    ['<a href="3d-models/tonneau/battery-spacer.stl" download>battery-spacer.stl</a>', '1', '32.6 x 32.6 x 2.3 mm'],
+    ['<a href="3d-models/tonneau/battery-spacer.stl" download>battery-spacer.stl</a>', '1', '32.6 x 32.6 x 2.1 mm'],
   ])}
   <p><b>Settings:</b> SLA resin in any color for this test, no threads. You cut the four M1.6 screw threads yourself with the tap.
     The shop may warn about thin walls: the case back is 1.0 mm, thinner still in the o-ring groove. That is fine for a test print.
@@ -169,22 +169,28 @@ const STEP_NOTES = `
   ${table(['What is left', 'Who', 'Cost'], [
     ['<b>1. Check the design</b>, above all the two antennas and charging', `${link('https://pcbsignoff.com/', 'PCBSignoff')}, or ${link('https://salitronic.com/services/design-review.html', 'Salitronic')} for a deeper look. Ask first if they check antennas`,
       '$249 for the full board ($99 for the circuit only), or $800 to $1,500'],
-    ['<b>2. Make 5 boards</b>, 2 of them with the chips on', `${link('https://jlcpcb.com', 'JLCPCB')}`, 'About $130 to $210 plus shipping, my estimate. See below'],
+    ['<b>2. Make 5 boards</b>, 2 of them with the chips on', `${link('https://jlcpcb.com', 'JLCPCB')}`, 'About $172 to $224 with shipping, my estimate. See below'],
     [`<b>Only if the check finds big layout problems:</b> pay for a new layout`, `${link('https://design.jlcpcb.com/', 'JLCPCB\'s layout service')}`, 'Quoted at $170'],
   ])}
-  <p><b>In all: about $380 to $460</b> with the $249 check, plus shipping. Budget for a second round of boards too: a first try often has a mistake.</p>
-  <p><b>What the $130 to $210 is made of:</b> about $77 in ${link('https://jlcpcb.com/help/article/pcb-assembly-price', 'JLCPCB\'s assembly fees')} (set-up, stencil, holder and loading 25 kinds of part),
-    $10 to $40 for the bare boards (a guess until you upload the Gerber), and $22 to $48 of chips for each of the 2.</p>
-  <h3>What to choose on JLCPCB's quote page</h3>
+  <p><b>What 2 finished boards cost: about $172 to $224</b>, my estimate, made of:</p>
+  ${table(['Item', 'Cost', 'Pay again for more watches?'], [
+    ['5 bare boards', '$25.20, from JLCPCB\'s quote page', 'Every order'],
+    [`Putting the chips on 2 of them (${link('https://jlcpcb.com/help/article/pcb-assembly-price', 'JLCPCB\'s fees')})`, 'About $77. Nearly all of it is set-up, so 5 boards cost about the same', 'Every order'],
+    ['Shipping', 'About $26', 'Every order'],
+    ['Chips', '$22 to $48 for each watch', 'Every watch'],
+  ])}
+  <p>Budget for a second round of boards too: a first try often has a mistake. Without a check, each failed try costs about this much again.</p>  <h3>What to choose on JLCPCB's quote page</h3>
   ${table(['Option', 'Choose'], [
-    ['Gerber file', 'Upload the zip above'], ['Layers', '4'], ['Size', '30.8 x 30.8 mm'], ['Quantity', '5'], ['Thickness', '<b>0.6 mm</b>'], ['Surface finish', 'ENIG (gold)'],
+    ['Gerber file', 'Upload the zip above'], ['Layers', '4'], ['Size', '30.8 x 30.8 mm'], ['Quantity', '5'], ['Surface finish', 'ENIG (gold)'], ['Thickness', '<b>0.8 mm</b>. Thinner adds a $25 fee'],
+    ['Min via hole size', '0.3mm/(0.4/0.45mm). The board\'s holes are 0.2 mm in 0.45 mm rings, which JLCPCB lists as free'], ['4-Wire Kelvin Test', 'No'],
     ['PCB Assembly', 'On. Standard, top side, 2 boards. Then upload the parts list and positions'], ['Everything else', 'Leave as it is'],
   ])}
   <p>A price of a few dollars is for bare boards with no chips. <b>Two chips are the hold-up:</b> the GPS module was sold out at JLCPCB's parts shop on December 23, and the main module is not listed.
     ${watch('gnss', 'DigiKey')} sells both, so ask JLCPCB to order them in.</p>
   <h3>Other companies</h3>
   ${table(['Company', 'Smallest order', 'Price I found'], [
-    [`${link('https://www.pcbway.com/pcb-assembly.html', 'PCBWay')}`, '1 to 20 boards', '$29 assembly offer, with boards and parts extra. Orders of 5 on their page ran from $87 to $557'],
+    [`${link('https://www.pcbway.com/pcb-assembly.html', 'PCBWay')}`, '1 to 20 boards', '$88 to put the chips on 2, with boards and parts extra'],
+    [`${link('https://www.nextpcb.com/offers', 'NextPCB')}`, '1 to 10 boards', 'Up to $200 off assembly, but their bare boards cost more: $113 to $140 at 0.6 mm'],
     [`${link('https://www.seeedstudio.com/pcb-assembly.html', 'Seeed Fusion')}`, '1 board', 'No current price found. Older articles say $25 set-up'],
     [`${link('https://www.pcbpower.us/pcb-assembly', 'PCB Power')} (US)`, '1 board', 'By quote only'],
     [`${link('https://www.pcbmay.com/low-volume-pcb-assembly', 'PCBMay')}`, '1 board', 'By quote only'],
