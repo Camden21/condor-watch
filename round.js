@@ -98,6 +98,80 @@ function keepRounds(rounds) {
 const saveRound = (round) => keepRounds([round, ...savedRounds()]);
 const deleteRound = (startedAt) => keepRounds(savedRounds().filter((r) => r.startedAt !== startedAt));
 
+// The rounds a watch sends over USB, as text (writeOut in watch-code/condor/core.cpp):
+//   ROUND course startedAt endedAt shots      times in seconds since 1970
+//   SHOT hole latitude longitude at           positions in millionths of a degree
+//   END rounds
+// Anything else, like GPS text, is skipped. A round with shots missing is left out and counted.
+function roundsFromWatch(text) {
+  const rounds = [];
+  let broken = 0, round = null, ended = null;
+  const finish = () => {
+    if (!round) return;
+    if (round.shots.length === round.count && round.count) {
+      const { count, ...good } = round;
+      rounds.push(good);
+    } else if (round.count) broken++;
+    round = null;
+  };
+  for (const line of text.split(/\r?\n/)) {
+    let m;
+    if ((m = line.match(/^ROUND ([a-z0-9-]+) (\d+) (\d+) (\d+)$/))) {
+      finish();
+      const known = courseList.find((c) => c.id === m[1]);
+      round = { id: m[1], name: known ? known.name : m[1] === '-' ? 'No course' : m[1], startedAt: m[2] * 1000, endedAt: m[3] * 1000, shots: [], count: Number(m[4]) };
+    } else if (round && (m = line.match(/^SHOT (\d+) (-?\d+) (-?\d+) (\d+)$/))) {
+      const lat = m[2] / 1e6, lon = m[3] / 1e6;
+      if (Math.abs(lat) <= 90 && Math.abs(lon) <= 180) round.shots.push({ hole: Number(m[1]), lat, lon, at: m[4] * 1000 });
+    } else if ((m = line.match(/^END (\d+)$/))) {
+      finish();
+      ended = Number(m[1]);
+    }
+  }
+  finish();
+  return { rounds, broken, complete: ended !== null && ended === rounds.length + broken };
+}
+
+// Adds the ones this browser doesn't have yet. Returns how many were new.
+function addWatchRounds(rounds) {
+  const have = savedRounds();
+  const fresh = rounds.filter((r, i) => ![...have, ...rounds.slice(0, i)].some((h) => h.startedAt === r.startedAt && h.id === r.id));
+  if (fresh.length) keepRounds([...fresh, ...have].sort((a, b) => b.startedAt - a.startedAt));
+  return fresh.length;
+}
+
+// Asks a watch on a USB cable for its rounds. The browser shows its own list of devices first.
+async function readWatch(serial = navigator.serial, patience = 5000) {
+  const port = await serial.requestPort();
+  await port.open({ baudRate: 115200 });
+  let text = '';
+  try {
+    await port.setSignals({ dataTerminalReady: true }); // the board stays quiet without this
+    const writer = port.writable.getWriter();
+    await writer.write(new TextEncoder().encode('r'));
+    writer.releaseLock();
+    const reader = port.readable.getReader();
+    const decoder = new TextDecoder();
+    let timer;
+    const waitAgain = () => { clearTimeout(timer); timer = setTimeout(() => reader.cancel().catch(() => {}), patience); };
+    waitAgain();
+    try {
+      while (!/^END \d+\r?\n/m.test(text)) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        text += decoder.decode(value, { stream: true });
+        if (/^(ROUND|SHOT) /m.test(text)) waitAgain();
+      }
+    } finally {
+      clearTimeout(timer);
+      reader.releaseLock();
+    }
+  } finally {
+    await port.close().catch(() => {});
+  }
+  return text;
+}
+
 // A made-up round, to show what Round Replay looks like.
 function sampleRound(id, course, now, random = Math.random) {
   const shots = [];

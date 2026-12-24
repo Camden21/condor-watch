@@ -34,7 +34,8 @@ Uses [Arduino CLI](https://arduino.github.io/arduino-cli/) with the "Seeed nRF52
     arduino-cli upload -b Seeeduino:nrf52:xiaonRF52840Sense -p COM3 watch-code/condor
 
 Change COM3 to your board's port. In the Serial Monitor (115200), `r` lists the saved rounds
-and `g` shows the raw GPS text.
+and `g` shows the raw GPS text. The website's Courses tab can also fetch the rounds: close the Serial Monitor first,
+then press "Get rounds from my watch".
 
 After the courses change, run `python watch-code/make_data.py`. That stores the Southern California and Texas
 courses. The desk board can't hold every state, so name the ones you want, like `make_data.py Hawaii Dallas "New York"`.

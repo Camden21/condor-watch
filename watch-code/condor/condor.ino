@@ -8,7 +8,8 @@
 //   Buzzer   D3, through the resistors and transistor
 //   Steps    counted by the motion sensor already on the board
 //
-// In the Serial Monitor (115200): r lists the saved rounds, g shows the raw GPS text.
+// In the Serial Monitor (115200): r lists the saved rounds
+// (the website's Round Replay asks for them the same way), g shows the raw GPS text.
 #include <Adafruit_LittleFS.h>
 #include <InternalFileSystem.h>
 #include <Wire.h>
@@ -108,6 +109,7 @@ class DeskBoard : public Board {
   }
 } board;
 
+// The website reads this, so keep the last line: it means nothing was cut off.
 void listRounds() {
   static Round r;
   char name[8];
@@ -116,15 +118,10 @@ void listRounds() {
     roundName(i, name);
     if (!readRound(name, &r)) continue;
     found++;
-    int shots, longest;
-    addUp(r, &shots, &longest);
-    Serial.printf("%s, %d shots, longest %d yards\n", r.course[0] ? r.course : "no course", shots, longest);
-    for (int k = 0; k < r.count; k++) {
-      const Shot &s = r.shots[k];
-      Serial.printf("  hole %d, %ld, %ld, %lu\n", s.hole, long(s.lat), long(s.lon), (unsigned long)s.at);
-    }
+    writeOut(r, [](const char *text) { Serial.println(text); });
   }
-  if (!found) Serial.println("No saved rounds yet");
+  Serial.print("END ");
+  Serial.println(found);
 }
 
 // ------------------------------------------------ the built-in step counter

@@ -125,6 +125,7 @@
     <p id="courseSummary"></p>
     <h2 id="my-rounds">Round Replay</h2>
     <p>Every shot you mark is saved with the round. Open one to see the shots on the hole maps below. <button id="playSample">Make a sample round on this course</button></p>
+    <p><button id="fromWatch">Get rounds from my watch</button> <span id="fromWatchSays" role="status">Plug the watch in with its USB cable first. Works in Chrome or Edge on a computer.</span></p>
     <div id="roundList"></div>
     <h2 id="holes">The holes</h2>
     <div id="holeGrid"></div>
@@ -232,6 +233,24 @@
     const round = sampleRound($in('tabCourse').value, course, Date.now());
     saveRound(round);
     openRound(round);
+  });
+  $in('fromWatch').addEventListener('click', async () => {
+    const say = (words) => { $in('fromWatchSays').textContent = words; };
+    if (!navigator.serial) { say('This browser can\'t talk to a USB device. Use Chrome or Edge on a computer.'); return; }
+    $in('fromWatch').disabled = true;
+    say('Pick the watch in the list, then press Connect.');
+    try {
+      const { rounds, broken, complete } = roundsFromWatch(await readWatch());
+      const added = addWatchRounds(rounds);
+      const lost = broken ? ` ${broken} came through damaged and ${broken > 1 ? 'were' : 'was'} left out.` : '';
+      if (!complete && !rounds.length) say('The watch did not answer. Check that it runs the golf software, not the board test, and try again.');
+      else if (!rounds.length && !broken) say('The watch has no saved rounds yet.');
+      else say(`${added ? `Added ${added} new ${added > 1 ? 'rounds' : 'round'}.` : 'No new rounds.'}${lost}${complete ? '' : ' The list was cut off, so try again.'}`);
+    } catch (e) {
+      say(e.name === 'NotFoundError' ? 'No watch was picked.'
+        : 'Could not connect. Close any other program that is using the watch, unplug it, plug it back in and try again.');
+    }
+    $in('fromWatch').disabled = false;
   });
   document.addEventListener('roundschanged', () => { const was = replay; showRounds(); if (was && !replay) showPosition(); });
   box.addEventListener('click', (e) => {

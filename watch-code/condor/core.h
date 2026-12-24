@@ -45,6 +45,8 @@ const uint8_t *readHole(const uint8_t *data, Hole *hole);
 
 // What a round adds up to. longest is -1 until two shots are on the same hole.
 void addUp(const Round &round, int *shots, int *longest);
+// The round as text, a line at a time, for the website's Round Replay (roundsFromWatch in round.js).
+void writeOut(const Round &round, void (*line)(const char *text));
 
 // course: the way you are moving, 0 is north. Only true while moving is true.
 struct GpsFix { bool valid; int sats; Point pos; uint32_t utc; bool moving; float course; };

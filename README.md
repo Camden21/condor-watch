@@ -214,6 +214,9 @@ the closest tee within 60 yards. In the simulator, choose a course and hole and 
 ROUND page, leave the course or start another one. The Courses tab draws saved rounds on
 the hole maps. Rounds stay in your browser: nothing is uploaded.
 
+"Get rounds from my watch" reads the real watch over USB (Web Serial, in Chrome or Edge). It sends the
+letter `r`, and the watch answers with the lines described above `roundsFromWatch` in `round.js`.
+
 A shot's length is known only once you mark the next one, so the last shot on each hole
 has none. Marking a shot by feeling the swing needs the real motion sensor.
 

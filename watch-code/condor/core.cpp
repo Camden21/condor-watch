@@ -3,6 +3,7 @@
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdio.h>
 
 const double PI_ = 3.14159265358979323846;
 const double YARDS_PER_RADIAN = 6371008.8 / 0.9144;
@@ -171,6 +172,18 @@ const uint8_t *readHole(const uint8_t *d, Hole *hole) {
     else hole->line[MAX_LINE - 1] = p;  // always keep the end
   }
   return d;
+}
+
+void writeOut(const Round &round, void (*line)(const char *text)) {
+  char text[120];
+  snprintf(text, sizeof text, "ROUND %s %lu %lu %d", round.course[0] ? round.course : "-",
+    (unsigned long)round.startedAt, (unsigned long)round.endedAt, int(round.count));
+  line(text);
+  for (int i = 0; i < round.count; i++) {
+    const Shot &s = round.shots[i];
+    snprintf(text, sizeof text, "SHOT %d %ld %ld %lu", s.hole, long(s.lat), long(s.lon), (unsigned long)s.at);
+    line(text);
+  }
 }
 
 void addUp(const Round &round, int *shots, int *longest) {

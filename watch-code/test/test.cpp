@@ -143,6 +143,34 @@ void finder() {
   ok(rightHole > tees * 0.995, "right hole at nearly every tee", rightHole);
 }
 
+// Plays two rounds and prints them the way the watch does, to try in the website's Round Replay.
+void exportRounds() {
+  Hole h[40];
+  int sent = 0;
+  for (int i = 0; i < COURSE_COUNT && sent < 2; i += 7) {
+    int n = readCourse(i, h);
+    if (n != 18 || !h[0].hasTee || !h[0].hasGreen) continue;
+    Player p;
+    p.startUtc += sent * 7200;
+    p.pos = h[0].tee;
+    p.second();
+    for (int k = 0; k < 3 && h[k].hasTee && h[k].hasGreen; k++) {
+      if (k) p.walk(h[k].tee, 12);
+      p.pusher();
+      p.quiet(1500);
+      p.walk({(h[k].tee.lat + h[k].center.lat) / 2, (h[k].tee.lon + h[k].center.lon) / 2}, 12);
+      p.pusher();
+      p.quiet(1500);
+      p.walk(h[k].center, 12);
+    }
+    p.walk({COURSES[i].north / 1e6 + 0.02, p.pos.lon}, 60);
+    if (!p.board.finished) continue;
+    writeOut(p.board.last, [](const char *text) { printf("%s\r\n", text); });
+    sent++;
+  }
+  printf("END %d\r\n", sent);
+}
+
 // Hours from UTC in January and July
 void zones() {
   struct { const char *name; Point pos; int winter, summer; } places[] = {
@@ -352,6 +380,7 @@ int main(int count, char **args) {
   if (run("finder")) finder();
   if (run("rounds")) rounds();
   if (run("zones")) zones();
+  if (!strcmp(only, "export")) { exportRounds(); return 0; }
   if (run("buttons")) { golfButtons(); everyday(); badGps(); }
   printf("%d passed, %d failed\n", passed, failed);
   return failed > 0;
