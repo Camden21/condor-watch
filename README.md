@@ -171,7 +171,7 @@ This is a design study, not a proven build. Open questions:
   sunlight, and does it vanish when off? Test it with printed transparency film.
 - **GPS:** the watch's tiny antenna hears less than a desk board's, and metal blocks
   signal. Test it inside the case, and before committing to steel.
-- **Battery:** measure on the desk build whether about 80 mAh lasts a round.
+- **Battery:** measure on the first ring board whether about 80 mAh lasts a round.
 - **Ring board:** drafted, and it passes KiCad's checks. It has not been reviewed or built.
   See `ring-board/SPEC.md`.
 

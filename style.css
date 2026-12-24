@@ -172,7 +172,10 @@ body[data-show=steps] #steps, body[data-show=courses] #courses { display: block;
 #steps .step { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; margin: 0; padding: 10px 0; border-bottom: 1px solid #e2dfd9; }
 #steps .step input { width: 18px; height: 18px; margin: 3px 0 0; }
 #steps .step p { margin: 2px 0 0; color: #474c51; }
-#steps .step.done b { color: #6c7176; text-decoration: line-through; }
+#steps .shop { margin: 18px 0 0; font-size: 16px; }
+#steps .step .cost { margin-left: 6px; white-space: nowrap; font-weight: 600; color: #24272a; }
+#steps .step .extra { color: #6c7176; font-size: 13.5px; }
+#steps .step.done > span > b { color: #6c7176; text-decoration: line-through; }
 #steps .needs { display: block; margin-top: 3px; color: #8a4b00; font-size: 13.5px; }
 #steps .tableWrap { overflow-x: auto; }
 #steps table { width: 100%; border-collapse: collapse; }

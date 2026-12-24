@@ -1,5 +1,6 @@
 // steps.js - the "Build steps" tab. Edit the text here. Each step is
-// [id, title, what to do, what has to be finished first]. The browser remembers
+// [id, title, what to do, what has to be finished first], or just a string for a
+// small heading. The browser remembers
 // ticked boxes by id, so keep an id when you reword its step.
 
 const DIAL = 'dial-artwork/';
@@ -16,29 +17,29 @@ const shopLinks = (parts) => {
     return link(urls[id], words);
   };
 };
-const desk = shopLinks(deskParts());
 const watch = shopLinks(watchParts(DESIGNS.find((d) => d.name === 'Tonneau')));
 const amazon = (search, words) => link(AMAZON + search, words);
+
+// One box to tick for each desk part, under its shop: what it costs and what it is for.
+function deskOrder() {
+  const parts = deskParts();
+  return [...new Set(parts.map((p) => p.shop))].flatMap((shop) => {
+    const list = parts.filter((p) => p.shop === shop);
+    return [`${shop}: ${list.some((p) => p.est) ? 'about ' : ''}${dollars(sumCost(list))}`, ...list.map((p) => [`o-part-${p.id}`,
+      `${link(p.url, p.name)}${p.qty ? ` x ${p.qty}` : ''} <span class="cost">${p.est ? 'about ' : ''}${dollars(partCost(p))}</span>`,
+      `<b class="for">For:</b> ${p.does}${p.note ? ` <span class="extra">${p.note}</span>` : ''}`])];
+  });
+}
 const PHASES = [
-  ['order1', '1. Order the desk parts', 'All of this is safe to buy today. Nothing here depends on the screen or the case. Amazon links open a search, so compare a few.', [
-    ['o-boards', `Seeed: ${desk('board', 'XIAO nRF52840 Sense')} x 2`, 'It must say Sense. The plain one has no motion sensor.'],
-    ['o-gps', `DigiKey: ${desk('gps', 'MIA-M10Q Click board')}`, 'Check on its page whether it needs a separate antenna, and add one if so.'],
-    ['o-screen', `BuyDisplay: ${desk('display', '0.42 inch I2C screen')} x 3`, 'For writing the code and testing the hidden window.'],
-    ['o-amazon', 'Amazon: one cart', `Skip what you own. ${[desk('breadboard', 'Breadboard and jumper wires'), desk('buttons', 'buttons'),
-      desk('switch', 'transistor, diode and resistor kit'), `${desk('buzz', 'vibration motor')} x 2`, desk('cover', 'transparency film'), desk('wire', 'thin wire'),
-      desk('kapton', 'Kapton tape'), desk('solder', 'solder'), desk('meter', 'multimeter'), desk('charger', 'USB-C charger')].join(', ')}.`],
-    ['o-miyota', `eBay: ${desk('movement', 'Miyota 2035')} x 2, and ${desk('practiceHands', 'practice hands')}`, 'Hands must say Miyota 2035, or list 1.20, 0.70 and 0.17 mm holes.'],
-    ['o-iron', `PINE64: ${desk('iron', 'Pinecil soldering iron')}`, 'Skip it if you own a temperature-controlled one.'],
-    ['o-battery', `PowerStream: ${desk('battery', 'thin battery')} x 2`, 'No bigger than 2 x 18 x 24 mm, with a protection circuit built in. Often made to order, so ask now.'],
-  ]],
+  ['order1', '1. Order the desk parts', `All of this is safe to buy today. <b>About ${dollars(sumCost(deskParts()))} in all</b>, before shipping and tax. "About" marks my estimate.
+    Amazon links open a search, so compare a few.`, deskOrder()],
   ['desk', '2. Build it on the desk', 'I write the software during this step. There is none yet: the simulator only shows how it should behave.', [
     ['d-blink', 'Plug in the XIAO by USB and load a test program', `Uses the free ${link('https://www.arduino.cc/en/software', 'Arduino app')}. This proves the board and cable work.`, 'XIAO'],
     ['d-screen', 'Wire up the screen, then the GPS', 'One at a time, testing after each. Get a GPS fix outdoors.', 'XIAO, screen, GPS board'],
     ['d-golf', 'Load the golf software and a course', 'Walk a hole and compare the yards with a range finder.', 'Screen and GPS working'],
     ['d-buttons', 'Add the buttons, buzzer and motion sensor', 'Tune how hard a swing must be to count as a shot.', 'Golf software'],
-    ['d-battery', 'Run on the battery and time it', 'It has to last a full round. Check + and - with the meter before connecting it.', 'Battery, multimeter'],
+    ['d-battery', 'Run it on the battery', 'Check + and - with the meter before connecting it. Battery life here won\'t match the watch: this GPS uses about 4 times the power.', 'Battery, multimeter'],
     ['d-film', `Print the <a href="${DIAL}film-test.pdf" target="_blank">film test page</a> and lay it over the lit screen`, 'Print at 100%. Try it indoors and in full sun. Write down the darkest band you can still read.', 'Screen, film'],
-    ['d-hands', 'Practice fitting hands on the spare Miyota', '', 'Miyota, practice hands'],
   ]],
   ['decide', '3. Choose the watch\'s screen', 'The film test in phase 2 decides this. See <a href="#s-screens">Screen choices</a> below.', [
     ['c-screen', 'Pick one: the 0.32 inch screen, or LED digits with lit words', 'If you can read the desk screen through the film in full sun, use the 0.32 inch one. If not, use the LEDs. Both show which number is yards to the hole and which is your last shot.', 'Film test in full sun'],
@@ -49,22 +50,24 @@ const PHASES = [
     ['f-order', `${watch('case', 'JLC3DP')}: upload the 3D files`, 'See <a href="#s-upload">What to upload</a> below. You can order this now: the files fit either screen.'],
     ['f-small', 'Order the small case parts', `${watch('crystal', 'Crystal')}, 32.0 x 1.0 mm, flat. ${watch('crown', 'Crown')}, 0.9 mm thread (tap 10). ${watch('hardware', 'M1.6 x 5 mm countersunk screws')} x 4. ${
       amazon('m1.6+hand+tap', 'M1.6 tap')}. ${amazon('1.2mm+e-clip+assortment', 'Size 1.2 E-clips')} x 2. ${watch('gasket', 'O-ring')}, 0.7 mm thick, about 33.7 mm inside.`],
-    ['f-fit', 'Put the movement, battery, crown and crystal in the test case', 'Measure anything that rubs and tell me. I correct the files, and you print again.', 'Test case, Miyota, battery'],
+    ['f-fit', 'Put the movement, battery, crown and crystal in the test case', 'Measure anything that rubs and tell me. I correct the files, and you print again.', 'Test case, Miyota, thin battery'],
   ]],
   ['custom', '5. Order the custom parts', '', [
     ['b-cable', `Order the ${watch('charging', '4-pin magnetic USB cable')}`, 'Buy it first. The four contacts on the case back are placed to match its pins. The desk build does not need one.'],
     ['b-circuit', 'Have an engineer check the ring board', `I have drawn the circuit and the layout. Send them the ${link('https://github.com/Camden21/condor-watch/tree/main/ring-board', 'ring board folder')} and its list of things to review. See <a href="#s-board">Ordering the ring board</a>.`, 'Desk build works, screen chosen, test case fits'],
     ['b-kicad', 'Have me fix what the engineer finds', `If the layout needs a professional redo, ${link('https://design.jlcpcb.com/', 'JLCPCB\'s layout service')} quoted $170.`, 'Engineer\'s notes'],
     ['b-order', `${watch('ring', 'JLCPCB')}: order 5 ring boards, 2 with the chips placed`, 'Upload the Gerber, parts list and position files. Settings are in <a href="#s-board">Ordering the ring board</a>.', 'Checked and corrected design'],
+    ['b-battery', `PowerStream: ask for a ${watch('battery', 'thin battery')}`, 'No bigger than 2 x 18 x 24 mm, with a protection circuit built in. That exact size is not in stock, so ask what is closest. The case may need a small change to fit it.'],
     ['b-probe', `Order the programmer: ${watch('probe', 'Raspberry Pi Debug Probe')}`, `Or a ${link('https://www.segger.com/products/debug-probes/j-link/models/j-link-edu-mini/', 'J-Link EDU Mini')}.`],
     ['b-dial', `LCSC: send the dial files for a ${watch('dial', 'front panel quote')}`, `Ask the questions in the <a href="${DIAL}ORDER-NOTES.txt" target="_blank">notes</a>. Order a proof before the final one.`, 'Film test, screen chosen, test case fits'],
     ['b-hands', `Buy the ${watch('hands', 'final hands')} and a ${amazon('20mm+red+rubber+watch+strap', '20 mm strap')}`, `Hour 9 mm, minute and second 13 mm. Ask the seller about the finish and weight. If they run out, Esslinger's ${
-      link('https://www.esslinger.com/silver-luminous-style-watch-hands-to-fit-hand-sizes-minute-70-hour-1-20-and-sweep-second-20mm-set-of-3-pieces/', 'set 86.632.4S')} is 9 and 12 mm, but its second hand's hole is 0.20 mm: use only the hour and minute hands.`, 'Test case fits'],
+      link('https://www.esslinger.com/silver-luminous-style-watch-hands-to-fit-hand-sizes-minute-70-hour-1-20-and-sweep-second-20mm-set-of-3-pieces/', 'set 86.632.4S')} is 9 and 12 mm, but its second hand's hole is 0.20 mm: use only the hour and minute hands. To practice first, get a ${link('https://www.ebay.com/sch/i.html?_nkw=miyota+2035+hands', 'cheap Miyota 2035 set')}.`, 'Test case fits'],
   ]],
   ['load', '6. Load the software onto the ring board', 'See <a href="#s-software">Getting the software onto the board</a> below.', [
     ['l-test', 'Test a bare board on the desk first', 'Check for shorts, then power it at 3.0 V.', 'Ring boards'],
     ['l-first', 'Load the starter program (bootloader) with the programmer', 'Only once per board.', 'Programmer, ring board'],
     ['l-app', 'Load the golf software and your courses', '', 'Bootloader loaded'],
+    ['l-battery', 'Time how long the thin battery lasts', 'It has to last a full round.', 'Software loaded, thin battery'],
     ['l-gps', 'Get a GPS fix with the board inside the test case', 'The antenna is tiny. If this fails, it is the time to change it.', 'Software loaded, test case'],
   ]],
   ['final', '7. Final case and assembly', '', [
@@ -80,11 +83,10 @@ const table = (head, rows) => `<div class="tableWrap"><table><thead><tr>${head.m
 const STEP_NOTES = `
   <h2 id="s-reuse">What carries over from the desk to the watch</h2>
   ${table(['Part', 'Goes in the watch?'], [
-    ['Miyota 2035', '<b>Yes.</b> The good one. Keep the other for practice.'],
-    ['Thin battery', '<b>Yes</b>, if it is 2 x 18 x 24 mm or smaller.'],
-    ['Vibration motor', '<b>Yes</b>, if it is 5 mm across and 2 mm thick or less.'],
-    ['Software and golf courses', '<b>Mostly.</b> Same GPS and motion sensor, and a smaller version of the same main chip. The pin numbers and some screen code change.'],
-    ['Tools, film, tape, wire', 'Used again for the watch.'],
+    ['Miyota 2035', '<b>Yes.</b>'],
+    ['Battery and vibration motor', '<b>No.</b> The desk ones are too thick. The watch needs a 2 mm battery and a 5 mm motor.'],
+    ['Software and golf courses', '<b>Mostly.</b> Same motion sensor, and a smaller version of the same main chip. The pin numbers, GPS set-up and some screen code change.'],
+    ['Tools, film, wire', 'Used again for the watch.'],
     ['0.42 inch screen', '<b>No.</b> Too tall for the space. The 0.32 inch one is the same kind, so the code is close.'],
     ['XIAO, GPS board, breadboard, buttons', '<b>No.</b> The ring board replaces them. Keep them for testing new software.'],
   ])}
@@ -126,7 +128,7 @@ const STEP_NOTES = `
   <h2 id="s-depends">What waits on what</h2>
   ${table(['Don\'t order this', 'Until you have'], [
     ['Watch screen', 'The film test result in full sun'],
-    ['Ring board', 'The screen choice, a working desk build and measured battery life'],
+    ['Ring board', 'The screen choice and a working desk build'],
     ['Dial', 'The film test (how dark), the screen choice (where the window goes) and a test case that fits'],
     ['Charging holes in the case back', 'The magnetic cable, to measure its pins'],
     ['Final case', 'The real board, battery and movement fitted in a resin case, and GPS working inside it'],
@@ -230,7 +232,8 @@ const STEP_NOTES = `
   const box = document.getElementById('steps');
   let done = {};
   try { done = JSON.parse(localStorage.getItem('watchSteps')) || {}; } catch (e) { /* nothing saved yet */ }
-  const step = ([id, title, text, needs]) => `<label class="step${done[id] ? ' done' : ''}">
+  const step = (item) => (typeof item === 'string' ? `<h3 class="shop">${item}</h3>` : stepBox(item));
+  const stepBox = ([id, title, text, needs]) => `<label class="step${done[id] ? ' done' : ''}">
     <input type="checkbox" data-step="${id}" ${done[id] ? 'checked' : ''}>
     <span><b>${title}</b>${text ? `<p>${text}</p>` : ''}${needs ? `<span class="needs">Needs first: ${needs}</span>` : ''}</span></label>`;
   const jumps = [['s-reuse', 'What carries over'], ['s-screens', 'Screen choices'], ['s-material', 'Resin or nylon'], ['s-depends', 'What waits on what'], ['s-upload', '3D print uploads'],

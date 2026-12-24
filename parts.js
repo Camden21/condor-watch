@@ -5,13 +5,12 @@
 // est: true marks my own estimate. Every other price was read from the shop's
 // page, or from the parts Sheet, on PRICES_CHECKED. To update one, change it here.
 
-const PRICES_CHECKED = 'December 21, 2026';
+const PRICES_CHECKED = 'December 21 to 23, 2026';
 
 const BARTON = 'https://www.bartonwatchbands.com/products/';
 const NAMOKI = 'https://www.namokimods.com/products/';
 const AMAZON = 'https://www.amazon.com/s?k=';
 const SEARCH = 'https://www.google.com/search?q=';
-const SEEED_SENSE = 'https://wiki.seeedstudio.com/XIAO_BLE/';
 const OLED_URL = 'https://www.buydisplay.com/i2c-white-0-42-inch-oled-display-module-72x40-arduino-raspberry-pi';
 const MIYOTA_URL = 'https://www.ebay.com/p/628822780';
 
@@ -72,8 +71,8 @@ function strapPart(look) {
 const BUILDS = {
   desk: {
     intro: 'Step 1. Everything wired up on a breadboard, to get the code, GPS, screen, buzzer and battery working ' +
-      'and to measure how much power they use. It uses the watch\'s own chips, screen, buzzer, battery and movement ' +
-      'wherever they can go on a breadboard.',
+      'together. It uses cheap ready-made boards that ' +
+      'work like the watch\'s own chips.',
     groups: [['electronics', 'Electronics'], ['bench', 'Wiring and testing'], ['tools', 'Tools (skip any you own)']],
   },
   watch: {
@@ -84,51 +83,50 @@ const BUILDS = {
   },
 };
 
-const sheetSays = 'From your parts Sheet.';
-
+// does: what the part is for. The Build steps checklist shows it, so every desk part needs one.
+const ADAFRUIT = 'https://www.adafruit.com/product/';
 function deskParts() {
   return [
-    { id: 'board', group: 'electronics', title: 'Main board', does: 'The big sister of the watch\'s main chip, and its motion sensor, on a small board with pins.',
-      name: 'Seeed XIAO nRF52840 Sense', qty: 2, price: 16, est: true, shop: 'Seeed Studio', url: SEEED_SENSE,
-      note: 'One spare. Its nRF52840 is the bigger version of the watch\'s nRF52833, and the motion sensor is the same, so most ' +
-        'of the code carries over. Some shops have stopped selling it; the Sense Plus has the same chips.' },
-    { id: 'gps', group: 'electronics', title: 'GPS board', does: 'The watch\'s own GPS chip, the MIA-M10Q, on a small board with pins.',
-      name: 'MIA-M10Q Click board (MikroElektronika)', price: 33, est: true, shop: 'DigiKey',
-      url: 'https://www.digikey.co.uk/en/products/detail/mikroelektronika/MIKROE-5995/22258297',
-      note: 'Listed at £25.94. Check whether it needs an antenna plugged in before ordering.' },
-    { id: 'display', group: 'electronics', title: 'Screen', does: 'Stands in for the watch\'s screen, which is the same kind but smaller.',
-      name: '0.42" OLED 72x40, I2C', qty: 3, price: 2.95, shop: 'BuyDisplay', url: OLED_URL, note: 'Extras for soldering mistakes. For writing the code and testing the hidden window: its glass is too tall for the watch itself.' },
-    { id: 'cover', group: 'electronics', title: 'Hidden window test', does: 'Print your dial on clear film, back it with black, and lay it over the screen.',
+    { id: 'board', group: 'electronics', title: 'Main board', does: 'The brain. Runs the golf software and feels each swing with its built-in motion sensor.',
+      name: 'Seeed XIAO nRF52840 Sense, pre-soldered', price: 16.90, shop: 'Seeed Studio', url: 'https://www.seeedstudio.com/Seeed-Studio-XIAO-nRF52840-Sense-Pre-Soldered-p-6330.html',
+      note: 'It must say Sense: the plain one has no motion sensor. Pre-soldered means its pins are already on. In stock at the China warehouse.' },
+    { id: 'gps', group: 'electronics', title: 'GPS board', does: 'Finds where you are, to work out the yards to the hole.',
+      name: 'L76K GPS module for XIAO, with antenna', price: 10.90, shop: 'Seeed Studio', url: 'https://www.seeedstudio.com/L76K-GNSS-Module-for-Seeed-Studio-XIAO-p-5864.html',
+      note: 'Not the watch\'s own GPS chip, but it reports position in the same standard format. The board with the watch\'s chip costs $59, plus $14.40 for an antenna. Solder on the sockets it comes with, then plug jumper wires into them.' },
+    { id: 'display', group: 'electronics', title: 'Screen', does: 'Shows the yards. Stands in for the watch\'s smaller screen, which is the same kind.',
+      name: '0.42" OLED 72x40, I2C', qty: 2, price: 2.95, shop: 'BuyDisplay', url: OLED_URL, note: 'One is a spare. Its glass is too tall for the watch itself.' },
+    { id: 'cover', group: 'electronics', title: 'Hidden window test', does: 'Print the dial on this and lay it over the screen, to see if you can read through it in full sun.',
       name: 'Inkjet transparency film', price: 12, est: true, shop: 'Amazon', url: AMAZON + 'inkjet+transparency+film',
-      note: 'Find how much ink hides the screen when off but still lets it read when on. Then the dial printer matches that.' },
-    { id: 'buttons', group: 'electronics', title: 'Buttons', does: 'Stand in for the two pushers.',
-      name: 'Tactile buttons 6x6 mm assortment', price: 6, est: true, shop: 'Amazon', url: AMAZON + '6x6mm+tactile+push+button+assortment',
-      note: 'The watch\'s tiny edge switches can\'t go on a breadboard, but a switch is a switch: the code is the same.' },
-    { id: 'buzz', group: 'electronics', title: 'Buzzer', does: 'The watch\'s own tiny buzzer. Buzzes when a shot is saved.',
-      name: 'Tiny vibration motor, about 5 mm', qty: 2, price: 3, est: true, shop: 'Amazon', url: AMAZON + 'micro+vibration+motor+smallest',
-      note: 'One for the desk, one for the watch. Solder thin wires to it.' },
-    { id: 'switch', group: 'electronics', title: 'Buzzer switch', does: 'The board can\'t power the buzzer by itself, so a transistor switches it.',
-      name: 'Transistor, diode and resistor kit', price: 10, est: true, shop: 'Amazon', url: AMAZON + '2n2222+1n4148+resistor+kit',
-      note: 'You need one NPN transistor (2N2222 or similar), one 1N4148 diode and one 1k resistor. The ring board has the same three parts.' },
-    { id: 'battery', group: 'electronics', title: 'Battery', does: 'The watch\'s own thin battery. Test whether it lasts a round.',
-      name: 'Ultra-thin LiPo, about 2 x 18 x 24 mm', qty: 2, price: 10, est: true, shop: 'PowerStream or DNK Power', url: 'https://www.powerstream.com/',
-      note: 'One for the desk, one for the watch. Often made to order, so order early. Check + and - before connecting.' },
-    { id: 'movement', group: 'electronics', title: 'Quartz movement', does: 'Runs on its own coin cell. Practice fitting hands on it.',
-      name: 'Miyota 2035', qty: 2, price: 9.59, shop: 'eBay', url: MIYOTA_URL, note: 'One to practice on, one for the watch.' },
-    { id: 'practiceHands', group: 'bench', name: 'Watch hands for Miyota 2035', price: 5, est: true, shop: 'eBay',
-      url: 'https://www.ebay.de/itm/126919097322', note: 'Hour, minute and second, 14/11/8 mm. For practice. Check the holes are 1.20, 0.70 and 0.17 mm.' },
-    { id: 'breadboard', group: 'bench', name: 'Breadboard + jumper wire kit', price: 10, est: true, shop: 'Amazon',
-      url: AMAZON + 'half+size+breadboard+jumper+wire+kit', note: 'Test everything without soldering.' },
-    { id: 'wire', group: 'bench', name: '30 AWG wire', price: 8, est: true, shop: 'Amazon', url: AMAZON + '30+awg+silicone+wire' },
-    { id: 'kapton', group: 'bench', name: 'Kapton tape', price: 7, est: true, shop: 'Amazon', url: AMAZON + 'kapton+tape',
-      note: 'Insulates metal parts so nothing shorts.' },
-    { id: 'iron', group: 'tools', name: 'Pinecil v2 soldering iron', price: 25.99, shop: 'PINE64', url: 'https://pine64.com/?p=158078',
-      note: 'Sale price. Plus about $12 shipping.' },
-    { id: 'charger', group: 'tools', name: 'USB-C PD charger 45W+', price: 20, est: true, shop: 'Amazon', url: AMAZON + 'usb+c+pd+charger+65w',
-      note: 'Powers the Pinecil.' },
-    { id: 'solder', group: 'tools', name: 'Solder wire (thin, rosin core)', price: 8, est: true, shop: 'Amazon', url: AMAZON + '0.6mm+rosin+core+solder' },
-    { id: 'meter', group: 'tools', name: 'Digital multimeter', price: 25, est: true, shop: 'Amazon', url: AMAZON + 'digital+multimeter',
-      note: 'Measures how fast the battery drains, which decides the watch battery\'s size.' },
+      note: 'Skip it if a print shop can print one sheet for you. Get laser film if your printer is a laser one.' },
+    { id: 'buttons', group: 'electronics', title: 'Buttons', does: 'Stand in for the watch\'s two pushers.',
+      name: 'Tactile buttons, 6x6 mm', price: 6, est: true, shop: 'Amazon', url: AMAZON + '6x6mm+tactile+push+button+assortment' },
+    { id: 'buzz', group: 'electronics', title: 'Buzzer', does: 'Buzzes when a shot is saved.',
+      name: 'Mini vibration motor', price: 1.95, shop: 'Adafruit', url: ADAFRUIT + '1201', note: 'For the desk only. The watch needs a smaller one, about 5 mm.' },
+    { id: 'switch', group: 'electronics', title: 'Buzzer switch', does: 'The main board can\'t power the buzzer by itself, so this turns it on and off.',
+      name: 'PN2222 transistors, pack of 10', price: 1.95, shop: 'Adafruit', url: ADAFRUIT + '756', note: 'You use one.' },
+    { id: 'diode', group: 'electronics', does: 'Protects the board from the small voltage kick when the buzzer stops.',
+      name: '1N4148 diodes, pack of 10', price: 1.50, shop: 'Adafruit', url: ADAFRUIT + '1641', note: 'You use one.' },
+    { id: 'resistor', group: 'electronics', does: 'Limits the current from the board to the transistor.',
+      name: 'Resistor kit with 1k (1,000 ohm)', price: 6, est: true, shop: 'Amazon', url: AMAZON + '1k+ohm+resistor+1/4w', note: 'You use one. The smallest pack is fine.' },
+    { id: 'battery', group: 'electronics', title: 'Battery', does: 'Runs it without a USB cable, so you can walk a hole with it.',
+      name: '3.7 V LiPo battery, 100 mAh', price: 5.95, shop: 'Adafruit', url: ADAFRUIT + '1570',
+      note: 'For the desk only. The thin watch battery comes later. Check + and - before connecting.' },
+    { id: 'batteryCable', group: 'electronics', does: 'Lets the battery plug in and unplug. Solder it to the main board.',
+      name: 'Battery plug cable (JST PH)', price: 0.75, shop: 'Adafruit', url: ADAFRUIT + '3814' },
+    { id: 'movement', group: 'electronics', title: 'Quartz movement', does: 'Turns the watch\'s hands. This one goes in the finished watch.',
+      name: 'Miyota 2035', price: 9.29, shop: 'eBay', url: 'https://www.ebay.com/itm/297232789351', note: 'Free US shipping. It can wait until you print the test case.' },
+    { id: 'breadboard', group: 'bench', does: 'Holds the parts and connects them without soldering.',
+      name: 'Breadboard', price: 5.95, shop: 'Adafruit', url: ADAFRUIT + '239' },
+    { id: 'jumpers', group: 'bench', does: 'Connect the parts on the breadboard.',
+      name: 'Jumper wires, pack of 20', price: 1.95, shop: 'Adafruit', url: ADAFRUIT + '1957' },
+    { id: 'wire', group: 'bench', does: 'Lengthens the buzzer\'s hair-thin leads. Used again in the watch.',
+      name: 'Thin wire (30 AWG), 2 m', price: 0.75, shop: 'Adafruit', url: ADAFRUIT + '2003' },
+    { id: 'iron', group: 'tools', does: 'Joins the GPS sockets, battery cable and buzzer. Used again for the watch.',
+      name: 'Adjustable 60 W soldering iron', price: 19.95, shop: 'Adafruit', url: ADAFRUIT + '3685', note: 'Plugs into the wall, so it needs no separate charger. Skip it if you own one with adjustable heat.' },
+    { id: 'solder', group: 'tools', does: 'The metal that melts to make each joint.',
+      name: 'Thin solder with rosin core', price: 8, est: true, shop: 'Amazon', url: AMAZON + '0.6mm+rosin+core+solder' },
+    { id: 'meter', group: 'tools', does: 'Checks + and - before you connect a battery, and finds bad joints.',
+      name: 'Digital multimeter', price: 20, est: true, shop: 'Amazon', url: AMAZON + 'digital+multimeter', note: 'Skip it if you own one. A basic one is fine.' },
   ];
 }
 
@@ -194,7 +192,7 @@ function watchParts(look) {
     { id: 'gnss', group: 'electronics', title: 'GPS chip', does: 'Your position. Tiny and low-power, so a small battery lasts a round.',
       name: 'u-blox MIA-M10Q GPS module', price: 10.31, est: true, shop: 'DigiKey',
       url: 'https://www.digikey.com/en/products/detail/u-blox/MIA-M10Q-00B/16034297',
-      note: 'The same chip as the desk build\'s GPS board, without the board. 4.5 x 4.5 mm, about 10 mA while tracking.' },
+      note: 'A smaller, lower-power chip than the desk build\'s. 4.5 x 4.5 mm, about 10 mA while tracking.' },
     { id: 'antenna', group: 'electronics', title: 'GPS antenna', does: 'Sits at 12 under the logo, with only the dial and crystal above it.',
       name: 'Pulse W3011 GPS chip antenna, 3.2 x 1.6 mm', price: 0.54, shop: 'JLCPCB parts', url: 'https://www.lcsc.com/product-detail/C6604735.html',
       note: 'Hears less than the desk antenna. Test a fix with it inside the case before ordering many boards.' },
@@ -212,13 +210,13 @@ function watchParts(look) {
     { id: 'movement', group: 'electronics', title: 'Quartz movement', does: 'Runs the hands by itself on its own coin cell. The crown sets the time.',
       name: 'Miyota 2035', price: 0, shop: 'From the desk build', url: MIYOTA_URL, note: '18.2 mm from 12 to 6, 15.3 mm from 3 to 9, 3.15 mm thick (Miyota\'s drawing).' },
     { id: 'buzz', group: 'electronics', title: 'Buzzer', does: 'A buzz on your wrist when a shot is saved.',
-      name: 'Tiny vibration motor, about 5 mm', price: 0, shop: 'From the desk build', url: AMAZON + 'micro+vibration+motor+smallest',
-      note: 'You bought 2 for the desk. If it won\'t fit beside the screen, flash the screen instead.' },
+      name: 'Tiny vibration motor, about 5 mm', price: 3, est: true, shop: 'Amazon', url: AMAZON + 'micro+vibration+motor+smallest',
+      note: 'Must be 5 mm across and 2 mm thick or less. If it won\'t fit beside the screen, flash the screen instead.' },
     { id: 'switches', group: 'electronics', title: 'Pusher switches', does: 'On the board\'s edge, right behind the two pushers.',
       name: 'Panasonic EVQP7C side-push switches, pair', price: 0.18, shop: 'JLCPCB parts', url: 'https://www.lcsc.com/product-detail/C388883.html' },
     { id: 'battery', group: 'electronics', title: 'Thin battery', does: 'Sits under the movement. About 80 mAh: roughly 6 hours of GPS.',
-      name: 'Ultra-thin LiPo, about 2 x 18 x 24 mm', price: 0, shop: 'From the desk build', url: 'https://www.powerstream.com/',
-      note: 'You bought 2 for the desk, and tested that it lasts a round.' },
+      name: 'Ultra-thin LiPo, about 2 x 18 x 24 mm', price: 12, est: true, shop: 'PowerStream', url: 'https://www.powerstream.com/thin-lithium-ion.htm',
+      note: 'PowerStream does not stock this exact size: its small ones are $7.50 to $15 each. Ask them for the closest, with a protection circuit, before the final case.' },
     { id: 'holder', group: 'electronics', name: 'Movement holder and battery spacer, 3D-printed', price: 10, est: true, shop: 'JLC3DP', url: 'https://jlc3dp.com/',
       note: 'Hold the movement, board and battery in place, and the dial at the right height. Files: ' +
         ['movement-holder', 'battery-spacer'].map((name) => `<a href="3d-models/${look.shape}/${name}.stl" download>${name}</a>`).join(', ') + '.' },
@@ -558,7 +556,7 @@ function deskSvg(look, parts) {
     ${r(-34, 4, 25, 28, '#a8323e', 'rx="5"')}
     ${r(-24, 13, 4.5, 4.5, '#c9ced2', 'rx="1"')}
     ${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => r(-32.5, 6 + i * 2.54, 1, 1, '#d9a441') + r(-11.5, 6 + i * 2.54, 1, 1, '#d9a441')).join('')}
-    <text x="${X(-21.5)}" y="${Y(23)}" text-anchor="middle" class="onPart">MIA-M10Q</text>
+    <text x="${X(-21.5)}" y="${Y(23)}" text-anchor="middle" class="onPart">GPS</text>
     ${wire('#d13b2f', [-11, 6, -2, 6, 0, 8, 6.5, 12.5])}
     ${wire('#222', [-11, 8.5, -3, 9, 0, 11, 6.5, 14.5])}
     ${wire('#7c4dbd', [-11, 11, -4, 12, 0, 25, 6.5, 26])}
@@ -591,7 +589,7 @@ function deskSvg(look, parts) {
     ${wire('#d13b2f', [15, 62, 14, 50, 12, 40, 11, 29.5])}
     ${wire('#222', [18, 62, 18, 50, 16, 40, 13, 29.5])}
     ${r(6, 62, 24, 18, '#c8cdd1', 'rx="5"')}${r(6, 62, 1.6, 18, '#d8a13a')}
-    <text x="${X(18.5)}" y="${Y(72.5)}" text-anchor="middle" class="onPart dark">2 mm thin</text>
+    <text x="${X(18.5)}" y="${Y(72.5)}" text-anchor="middle" class="onPart dark">100 mAh</text>
 
     ${r(64, 63, 18.5, 15.3, '#44484c', 'rx="16"')}${c(77, 68, 3, '#d7dade')}
     ${r(82, 70, 5, 0.9, '#bfc4c8')}${r(86.5, 69.2, 2, 2.5, '#9aa0a5', 'rx="3"')}
@@ -600,9 +598,9 @@ function deskSvg(look, parts) {
 
   const tags = `
     ${tag('board', 4.5, -3.6)}
-    ${tag(null, 6.7, -0.6, '<tspan class="dim">same chips as the watch</tspan>')}
+    ${tag(null, 6.7, -0.6, '<tspan class="dim">big sister of the watch chip</tspan>')}
     ${tag('gps', -34, 36.5)}
-    ${tag(null, -31.8, 40, '<tspan class="dim">the watch\'s own GPS chip</tspan>')}    ${tag('display', 40, -2)}
+    ${tag(null, -31.8, 40, '<tspan class="dim">comes with its antenna</tspan>')}    ${tag('display', 40, -2)}
     ${tag('cover', 57, 9.5)}
     ${tag('buttons', 38, 46)}
     ${tag('switch', 56, 59.5)}
@@ -629,7 +627,7 @@ function deskStack(look) {
     { id: 'movement', mm: 3.15, w: 18.2, fill: '#44484c', extras: [{ id: 'display', x: 12, w: 5, mm: 1.2, at: 0, fill: '#1a1c1e' }] },
     { id: 'board', mm: 3.3, w: 21, fill: '#2b3035' },
     { id: 'gps', mm: 3.0, w: 25, fill: '#a8323e' },
-    { id: 'battery', mm: 2.0, w: 18, fill: '#c8cdd1' },
+    { id: 'battery', mm: 3.8, w: 11.5, fill: '#c8cdd1' },
     { name: 'Case back', mm: 1.2, w: 33, fill: '#9aa0a5' },
   ];
 }
@@ -734,10 +732,9 @@ const TOP_VIEW = {
 };
 
 const SIDE_NOTE = {
-  desk: () => `<b>Same chips as the watch, but on ready-made boards, which is why they can't go in the case.</b> The XIAO and
-    the GPS board carry nearly the same main chip as the watch, and its own motion sensor and GPS chip, plus pins, connectors and a USB port so you
-    can breadboard them. That extra board stacks up about twice as tall as the room in a case. The watch build puts the
-    same chips on one thin ring board, so the code you write here carries straight over.`,
+  desk: () => `<b>These are ready-made boards, which is why they can't go in the case.</b> The XIAO has nearly the same main chip as the
+    watch, and the same motion sensor. The GPS is a cheaper chip than the watch's. Their extra board, pins and USB port stack up
+    about twice as tall as the room in a case. The watch puts its chips on one thin ring board, and most of the code carries over.`,
   watch: (total) => `<b>About ${total.toFixed(1)} mm thick: under your 10 mm.</b> Nothing stacks on the movement except the dial.
     The board wraps around it, and only a 2 mm battery goes underneath. <b>The desk's 0.42 inch screen does not
     fit.</b> A 0.32 inch one does, using a pocket in the case at 6, and so do LED digits. The Build steps tab compares them. Also, the movement's coin cell is under the battery, so changing it every few years means lifting the battery out.`,
