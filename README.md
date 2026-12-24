@@ -77,8 +77,8 @@ remembers the last look you chose.
   battery sits underneath.
 
 Prices don't update by themselves: edit `price` and `PRICES_CHECKED` there.
-The menus above the price list group it by shop or by how you get each part (set in
-`HOW_BY_ID`), sort it, and list both builds together.
+The menus above the price list show either build or both, group it by shop or by how you get each part (set in
+`HOW_BY_ID`), and sort it.
 `est: true` marks an estimate. Open `index.html#desk` to start on the desk build.
 
 ## 3D-printed parts

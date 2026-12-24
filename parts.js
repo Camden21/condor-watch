@@ -762,7 +762,7 @@ function showParts(look) {
 
 function showPriceList(look) {
   const el = (id) => document.getElementById(id);
-  const which = el('listBoth').checked ? 'both' : currentBuild;
+  const which = el('listBuild').value;
   el('priceList').innerHTML = priceListHtml(listedParts(look, which), listedSections(which), el('groupBy').value, el('sortBy').value);
 }
 
@@ -770,6 +770,7 @@ function showPriceList(look) {
   const section = document.getElementById('parts');
   const button = document.getElementById('openCase');
   if (location.hash === '#desk') currentBuild = 'desk'; // a link straight to the desk build
+  document.getElementById('listBuild').value = currentBuild;
   button.addEventListener('click', () => {
     const closed = section.classList.toggle('closed');
     button.textContent = closed ? 'Open the case' : 'Close the case';
@@ -777,10 +778,12 @@ function showPriceList(look) {
   for (const b of document.querySelectorAll('[data-build]')) {
     b.addEventListener('click', () => {
       currentBuild = b.dataset.build;
+      const list = document.getElementById('listBuild');
+      if (list.value !== 'both') list.value = currentBuild; // the price list follows, unless it shows both
       if (shownLook) showParts(shownLook);
     });
   }
-  for (const id of ['groupBy', 'sortBy', 'listBoth']) {
+  for (const id of ['listBuild', 'groupBy', 'sortBy']) {
     document.getElementById(id).addEventListener('change', () => { if (shownLook) showPriceList(shownLook); });
   }
   // Pointing at a part lights it up in the drawings and the list.

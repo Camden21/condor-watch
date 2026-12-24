@@ -83,6 +83,13 @@
         sensor misses or mistakes. Putts are too soft to feel, so they aren't marked.</p>
       <h2>Parts and prices</h2>
       <div class="listOptions">
+        <label>Show
+          <select id="listBuild">
+            <option value="desk">Desk build only</option>
+            <option value="watch" selected>Watch build only</option>
+            <option value="both">Both, desk build first</option>
+          </select>
+        </label>
         <label>Group by
           <select id="groupBy">
             <option value="section">Part of the build</option>
@@ -99,7 +106,6 @@
             <option value="name">Name</option>
           </select>
         </label>
-        <label class="check"><input id="listBoth" type="checkbox"> List both builds together</label>
       </div>
       <div id="priceList"></div>
     </section>
