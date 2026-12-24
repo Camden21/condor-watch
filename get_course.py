@@ -637,10 +637,14 @@ def summary(slug, data):
     numbers = {h["n"] for h in mapped}
     last = max(numbers, default=0)
     pars = [h["par"] for h in mapped]
+    spots = [p for h in data["holes"] for p in h["line"] + ([h["tee"]] if h["tee"] else []) + ([h["green"]["c"]] if h["green"] else [])]
+    lats, lons = zip(*spots)
     return {"id": slug, "name": data["name"], "city": data.get("city", ""), "area": data.get("area", "Other"),
             "holes": len(mapped), "par": sum(pars) if all(pars) else 0, "yards": round(sum(map(hole_yards, mapped))),
             "missing": [n for n in range(1, (last if last > 18 else 18 if last > 9 else 9) + 1) if n not in numbers],
-            "noGreen": [h["n"] for h in mapped if not h["green"]]}
+            "noGreen": [h["n"] for h in mapped if not h["green"]],
+            # south, west, north, east: how the watch finds the course you are at
+            "box": [round(v, 4) for v in (min(lats), min(lons), max(lats), max(lons))]}
 
 
 def rebuild_bundle():

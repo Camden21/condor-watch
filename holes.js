@@ -57,6 +57,7 @@
     const path = playLine(hole);
     return `<article class="hole" data-hole="${hole.n}">
       <h3>Hole ${hole.n} <span>${hole.par ? `Par ${hole.par}` : 'Par not mapped'}${path ? ` · ${Math.round(lengthOf(path))} yards` : ''}</span></h3>
+      <p class="shots" hidden></p>
       <canvas class="holeMap" width="520" height="620" role="img" aria-label="Map of hole ${hole.n}"></canvas>
       ${path ? `<div class="seen"><canvas class="holeScreen" width="${LCD_WIDTH}" height="${LCD_HEIGHT}" role="img" aria-label="What the watch shows"></canvas>
         <dl><dt>Front</dt><dd data-to="f"></dd><dt>Center</dt><dd data-to="c"></dd><dt>Back</dt><dd data-to="b"></dd></dl></div>
@@ -74,6 +75,10 @@
         <input id="along" type="range" min="0" max="100" value="0"></label>
     </div>
     <p id="courseSummary"></p>
+    <h2 id="my-rounds">Round Replay</h2>
+    <p>Every shot you mark is saved with the round. Open one to see the shots on the hole maps below. <button id="playSample">Make a sample round on this course</button></p>
+    <div id="roundList"></div>
+    <h2 id="holes">The holes</h2>
     <div id="holeGrid"></div>
     <p class="note">Lengths run from the mapped tee along the dashed line to the middle of the green. Your scorecard may differ, because it depends on the
       tee box you play and the map is drawn by volunteers. Red dot: you. F and B: front and back of the green. Small red dot on the green: the mapped pin,
@@ -89,8 +94,8 @@
     <h2 id="find-hole">How the watch knows the course and the hole</h2>
     <p>GPS only gives the watch a position: two numbers. It compares them with the course maps stored in its memory.</p>
     <ol>
-      <li><b>Course:</b> it picks the stored course you are standing on. <i>Planned. In the simulator you choose the course yourself.</i></li>
-      <li><b>First hole:</b> it picks the closest tee, so starting on the 10th works too. <i>Planned.</i></li>
+      <li><b>Course:</b> it picks the stored course you are standing on. If two courses have tees side by side, press the crown to switch. <i>Works in the simulator: use "Arrive here, let the watch find it".</i></li>
+      <li><b>First hole:</b> it picks the closest tee, so starting on the 10th works too. It must be within 60 yards. <i>Works in the simulator.</i></li>
       <li><b>Next hole:</b> once you have been within 40 yards of the green, it waits until you are within 30 yards of the next tee, then moves on. <i>Works in the simulator.</i></li>
       <li><b>If it is wrong:</b> hold the crown for 1 second to move to the next hole. <i>Works in the simulator.</i></li>
     </ol>
@@ -101,6 +106,7 @@
   const $in = (id) => document.getElementById(id);
   if (!courseList.length) { $in('courseSummary').textContent = 'No courses are loaded.'; return; }
   let course = { holes: [] };
+  let replay = null; // the saved round being shown
 
   function showPosition() {
     const share = Number($in('along').value) / 100;
@@ -109,7 +115,11 @@
       const el = box.querySelector(`[data-hole="${hole.n}"]`);
       const path = playLine(hole);
       const me = path ? pointAlong(path, lengthOf(path) * share) : [0, 0]; // 0,0 is far away, so no red dot
-      drawHoleMap(el.querySelector('.holeMap'), hole, me);
+      const shots = replay ? withLengths(replay.shots).filter((s) => s.hole === hole.n) : [];
+      drawHoleMap(el.querySelector('.holeMap'), hole, replay ? [0, 0] : me, shots); // no red dot during a replay
+      const note = el.querySelector('.shots');
+      note.hidden = !replay;
+      note.innerHTML = shots.length ? `<b>Your shots:</b> ${shots.map((s) => (s.yards === null ? 'then to the green' : s.yards)).join(', ')}` : 'No shots saved on this hole.';
       if (!path) continue;
       const to = (p) => (p ? Math.round(yardsBetween(me, p)) : -1);
       const green = hole.green || {};
@@ -119,16 +129,42 @@
     }
   }
 
-  function openCourse() {
+  // The rounds saved in this browser, newest first.
+  function showRounds() {
+    const rounds = savedRounds();
+    if (replay && !rounds.some((r) => r.startedAt === replay.startedAt)) replay = null;
+    $in('roundList').innerHTML = rounds.length ? `<div class="tableWrap"><table><thead><tr><th>Date</th><th>Course</th><th>Holes</th><th>Shots</th><th>Longest</th><th></th></tr></thead><tbody>${
+      rounds.map((r) => {
+        const { shots, holes, longest } = roundSummary(r.shots);
+        const open = replay && replay.startedAt === r.startedAt;
+        return `<tr><td>${new Date(r.startedAt).toLocaleDateString()}${r.sample ? ' (sample)' : ''}</td><td data-name></td><td>${holes}</td><td>${shots}</td><td>${longest < 0 ? '-' : longest + ' yards'}</td>
+          <td><button data-replay="${r.startedAt}">${open ? 'Close' : 'Open'}</button> <button data-forget="${r.startedAt}">Delete</button></td></tr>`;
+      }).join('')}</tbody></table></div>
+      <p class="note">Shots don't include putts, because the watch can't feel them. Rounds are kept in this browser only.</p>` : '<p class="note">No rounds yet.</p>';
+    $in('roundList').querySelectorAll('[data-name]').forEach((td, i) => { td.textContent = rounds[i].name; }); // may come from a loaded file
+  }
+
+  function openRound(round) {
+    const known = !round || courseList.some((c) => c.id === round.id); // not one from a loaded file
+    if (!known) { $in('courseSummary').textContent = `${round.name} isn't in the course list, so its holes can't be drawn.`; return; }
+    replay = round;
+    showRounds();
+    if (!round || $in('tabCourse').value === round.id) { showPosition(); return; }
+    $in('tabArea').value = '';
+    fillCourses(round.id, true);
+  }
+
+  function openCourse(keepReplay) {
     const id = $in('tabCourse').value;
+    if (keepReplay !== true && replay) { replay = null; showRounds(); }
     loadCourse(id).then((data) => { if ($in('tabCourse').value === id) showCourse(data); })
       .catch(() => { $in('courseSummary').textContent = 'That course file could not be opened.'; });
   }
 
-  function fillCourses(id) {
+  function fillCourses(id, keepReplay) {
     $in('tabCourse').replaceChildren(...courseOptions($in('tabArea').value));
     if (id) $in('tabCourse').value = id;
-    openCourse();
+    openCourse(keepReplay);
   }
 
   function showCourse(data) {
@@ -144,7 +180,19 @@
   }
   $in('tabCourse').addEventListener('change', openCourse);
   $in('tabArea').addEventListener('change', () => fillCourses());
+  $in('playSample').addEventListener('click', () => {
+    const round = sampleRound($in('tabCourse').value, course, Date.now());
+    saveRound(round);
+    openRound(round);
+  });
+  document.addEventListener('roundschanged', () => { const was = replay; showRounds(); if (was && !replay) showPosition(); });
   box.addEventListener('click', (e) => {
+    const { replay: startedAt, forget } = e.target.dataset;
+    if (forget) deleteRound(Number(forget));
+    if (startedAt) {
+      const round = savedRounds().find((r) => r.startedAt === Number(startedAt));
+      openRound(replay && replay.startedAt === round.startedAt ? null : round);
+    }
     const id = e.target.dataset.open;
     if (!id) return;
     $in('tabArea').value = '';
@@ -152,5 +200,6 @@
     box.scrollIntoView();
   });
   $in('along').addEventListener('input', showPosition);
+  showRounds();
   fillCourses(courseList.some((c) => c.id === FIRST_COURSE) ? FIRST_COURSE : '');
 })();

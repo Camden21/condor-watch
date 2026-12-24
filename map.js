@@ -1,7 +1,8 @@
 // map.js - side panel map of the current hole. Simulator only, not for the watch.
 // Drawn with the direction of play pointing up.
 
-function drawHoleMap(canvas, hole, me) {
+// shots: where you hit from on this hole, from withLengths() in round.js.
+function drawHoleMap(canvas, hole, me, shots = []) {
   const ctx = canvas.getContext('2d');
   const W = canvas.width, H = canvas.height;
   ctx.fillStyle = '#dfe8d2';
@@ -33,6 +34,7 @@ function drawHoleMap(canvas, hole, me) {
   const shown = [start, end, ...hole.line, ...(green ? green.p : []),
     ...hole.haz.flatMap((h) => h.p)].map(place);
   if (nearby) shown.push(meAt);
+  shown.push(...shots.map((s) => place([s.lat, s.lon])));
   const xs = shown.map((p) => p.x), ys = shown.map((p) => p.y);
   const minX = Math.min(...xs), maxX = Math.max(...xs);
   const minY = Math.min(...ys), maxY = Math.max(...ys);
@@ -93,6 +95,34 @@ function drawHoleMap(canvas, hole, me) {
     dot(at(green.c), 4, '#222'); // no label: it would cover F and B
   }
   if (hole.pin) dot(at(hole.pin), 4, '#c33');
+  if (shots.length) {
+    const spots = shots.map((s) => [s.lat, s.lon]);
+    const line = (points, dashes) => {
+      trace(points);
+      ctx.setLineDash(dashes);
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 6;
+      ctx.stroke();
+      ctx.strokeStyle = '#1d4fa3';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.setLineDash([]);
+    };
+    line(spots, []);
+    if (green) line([spots.at(-1), green.c], [4, 7]); // where the last one finished isn't known
+    spots.forEach((p) => dot(at(p), 6, '#1d4fa3'));
+    ctx.textAlign = 'left';
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = '#fff';
+    shots.forEach((s, i) => {
+      if (s.yards === null) return;
+      const [a, b] = [at(spots[i]), at(spots[i + 1])];
+      const [x, y] = [(a[0] + b[0]) / 2 + 12, (a[1] + b[1]) / 2 + 7];
+      ctx.strokeText(s.yards, x, y);
+      ctx.fillStyle = '#1d4fa3';
+      ctx.fillText(s.yards, x, y);
+    });
+  }
   if (nearby) {
     const [x, y] = toCanvas(meAt);
     dot([x, y], 9, '#fff');

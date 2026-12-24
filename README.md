@@ -202,6 +202,18 @@ This is a design study, not a proven build. Open questions:
 - **Ring board:** drafted, and it passes KiCad's checks. It has not been reviewed or built.
   See `ring-board/SPEC.md`.
 
-Porting: `screens.js` uses Adafruit GFX call names, plus its own stroke-drawn
+## Course finder and Round Replay
+
+`round.js` works out the course and hole from your position, and keeps the shots of a
+round. It opens only the courses within 500 yards (the `box` in `courses.js`), then picks
+the closest tee within 60 yards. In the simulator, choose a course and hole and press
+"Arrive here, let the watch find it". A round is saved when you hold the pusher on the
+ROUND page, leave the course or start another one. The Courses tab draws saved rounds on
+the hole maps. Rounds stay in your browser: nothing is uploaded.
+
+A shot's length is known only once you mark the next one, so the last shot on each hole
+has none. Marking a shot by feeling the swing needs the real motion sensor.
+
+Porting: `round.js` has the course finder and shots. `screens.js` uses Adafruit GFX call names, plus its own stroke-drawn
 numerals. `geo.js` has the distance and sunset math. Use `double` for latitude and
 longitude, not `float`.

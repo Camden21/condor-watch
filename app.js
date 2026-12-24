@@ -19,6 +19,8 @@ const STEPS_PER_YARD = 1.2;
 const TIMER_START = 300;       // seconds, until you set your own
 const FAST_MS = 100;           // holding the pusher while setting counts this fast
 const BLINK_MS = 400;
+const FOUND_MS = 6000;         // how long the course it found stays up
+const LOOK_AGAIN_MS = 5000;    // between looks for a tee, once you are at a course
 const WALK_YARDS = 20;         // per press, along the hole line
 const NEXT_TEE_YARDS = 30;     // auto-advance this close to the next tee...
 const AT_GREEN_YARDS = 40;     // ...but only after being this close to the green
@@ -30,8 +32,11 @@ const display = new GFX(LCD_WIDTH, LCD_HEIGHT);
 const state = {
   lat: 34.05, lon: -118.25,
   mode: 'golf',          // or 'everyday'
-  marks: [],             // where you hit from: [{ lat, lon }], newest last
-  round: null,           // { startedAt, holes }: for the pace
+  marks: [],             // this round's shots: [{ hole, lat, lon, at }], newest last
+  round: null,           // { id, name, startedAt, holes }: holes finished, for the pace
+  lastRound: null,       // the summary of the round you just finished
+  finding: null,         // { readyAt, quiet, busy } while it looks for the course you are at
+  found: null,           // { list, i }: the courses it found, and the one in use
   steps: 0, stepsDay: null,
   // total: what it is set to. left: seconds left while paused. setting: 'min', 'sec' or null
   timer: { total: TIMER_START, left: null, endsAt: null, setting: null },
@@ -165,16 +170,81 @@ function fillCourseList() {
   $('course').replaceChildren(new Option('None (trail mode)', ''), ...courseOptions());
 }
 
-// Choosing a course starts a round: golf mode, at the first tee.
-function selectCourse(course) {
+// Starts a round where you stand. Shots from an unfinished one are saved first.
+function startCourse(course, id, holeNumber) {
+  finishRound();
   state.course = course;
   state.page = 0;
-  state.marks = [];
-  state.round = course && { startedAt: nowUtc(), holes: 0 };
+  state.finding = state.found = state.lastRound = null;
+  state.round = course && newRound(id);
   const numbers = course ? course.holes.map((h) => h.n) : [];
   $('hole').replaceChildren(...numbers.map((n) => new Option(n, n)));
-  setHole(course ? numbers[0] : 1);
+  setHole(course ? holeNumber || numbers[0] : 1);
+}
+
+// Choosing a course from the menu also moves you to its first tee.
+function selectCourse(course, id = $('course').value) {
+  startCourse(course, id);
   goToTee(state.holeNumber);
+}
+
+// ----------------------------------------------------------- course finder
+
+const here = () => [state.lat, state.lon];
+const atCourse = () => state.course && yardsOutside(here(), boxOf(state.course)) <= NEAR_COURSE_YARDS;
+
+function lookForCourse() {
+  startCourse(null);
+  $('course').value = '';
+  state.finding = { readyAt: Date.now() + GPS_START_MS, quiet: false, busy: false };
+}
+
+function runCourseFinder() {
+  const job = state.finding;
+  if (!job || job.busy || state.mode !== 'golf' || $('fix').value !== 'fix' || Date.now() < job.readyAt) return;
+  job.busy = true;
+  findCourse(here(), courseList, loadCourse).then(({ near, found }) => {
+    if (state.finding !== job) return; // a course was chosen meanwhile
+    job.busy = false;
+    if (found.length) { useFound(found, 0); return; }
+    if (!near) state.finding = null;
+    else job.readyAt = Date.now() + LOOK_AGAIN_MS; // in the car park, say: keep looking
+    if (!job.quiet) show(0, near ? drawGoToTee : drawNoCourse);
+    job.quiet = true;
+  });
+}
+
+function useFound(list, i) {
+  const { id, course, hole } = list[i];
+  startCourse(course, id, hole);
+  state.found = { list, i };
+  $('course').value = id;
+  show(0, drawFound(shortName(course.name), hole, list.length > 1));
+  state.notice.until = Date.now() + FOUND_MS;
+  state.shownUntil = state.notice.until + SHOW_GOLF_MS;
+}
+
+const showingFound = () => state.found && isShowing() && state.notice && Date.now() < state.notice.until;
+
+// ------------------------------------------------------------ round replay
+
+const newRound = (id) => ({ id, name: state.course.name, startedAt: nowUtc(), holes: 0 });
+
+// Saves the round if it has any shots. True if it did.
+function finishRound() {
+  const { round, marks } = state;
+  state.marks = [];
+  state.round = null;
+  if (!round || !marks.length) return false;
+  saveRound({ id: round.id, name: round.name, startedAt: round.startedAt, endedAt: nowUtc(), shots: marks });
+  state.lastRound = roundSummary(marks);
+  return true;
+}
+
+// Leaving the course ends the round, in case you forget to.
+function checkLeftCourse() {
+  if (state.mode !== 'golf' || $('fix').value !== 'fix' || !state.round || !state.marks.length || atCourse()) return;
+  if (finishRound()) show(state.page, drawRoundSaved);
 }
 
 async function loadCourseFile(file) {
@@ -185,7 +255,7 @@ async function loadCourseFile(file) {
     gotCourse(id, data);
     $('course').append(new Option(data.name, id));
     $('course').value = id;
-    selectCourse(data);
+    selectCourse(data, id);
   } catch (e) {
     alert(file.name + ' is not a course file made by get_course.py.');
   }
@@ -219,6 +289,7 @@ function buildData() {
     lastShotYards: yards(state.marks.length && [state.marks.at(-1).lat, state.marks.at(-1).lon]),
     bend: hole && hole.line.length > 2 ? nextBend([state.lat, state.lon], [...hole.line.slice(0, -1), holeEnd(hole)]) : null,
     pace: paceSoFar(now),
+    round: state.marks.length ? roundSummary(state.marks) : state.lastRound,
     steps: state.steps,
     timer: { seconds: timerSeconds(), setting: state.timer.setting, paused: state.timer.left !== null,
       blink: Date.now() - state.timer.changedAt > BLINK_MS && Math.floor(Date.now() / BLINK_MS) % 2 === 1 },
@@ -277,6 +348,12 @@ function pressCrown() {
   if (settingTimer()) { // minutes, then seconds, then done
     state.timer.setting = state.timer.setting === 'min' ? 'sec' : null;
     show(state.page);
+    return;
+  }
+  if (showingFound()) { // the other course here, or on to the yards
+    const { list, i } = state.found;
+    if (list.length > 1) useFound(list, (i + 1) % list.length);
+    else show(0);
     return;
   }
   show(isShowing() ? (state.page + 1) % pages().length : wakePage());
@@ -358,6 +435,7 @@ function pressPusher() {
 
 function changeMode() {
   state.mode = state.mode === 'golf' ? 'everyday' : 'golf';
+  if (state.mode === 'golf' && !state.finding && !atCourse()) lookForCourse();
   show(0, state.mode === 'golf' ? drawGolfMode : drawEverydayMode);
 }
 
@@ -365,14 +443,17 @@ const shotPage = () => pages().findIndex((p) => p.name === 'LAST SHOT');
 
 function markShot() {
   if ($('fix').value !== 'fix') { show(shotPage(), drawNoFix); return; }
-  state.marks.push({ lat: state.lat, lon: state.lon });
+  if (state.course && !state.round) state.round = newRound($('course').value); // the first shot after finishing one
+  state.marks.push({ hole: state.holeNumber, lat: state.lat, lon: state.lon, at: nowUtc() });
   show(shotPage(), drawMarked);
 }
 
 function holdPusher() {
   if (settingTimer()) return countUp; // again and again until you let go
   presses = [];
-  if (state.mode === 'golf') {
+  if (state.mode === 'golf' && pageIs('ROUND')) {
+    show(state.page, finishRound() ? drawRoundSaved : drawNothingToDelete);
+  } else if (state.mode === 'golf') {
     show(shotPage(), state.marks.pop() ? drawMarkDeleted : drawNothingToDelete);
   } else if (pageIs('MY CAR')) {
     state.carGps = { job: 'save', readyAt: Date.now() + GPS_START_MS, seenAt: Date.now() };
@@ -589,7 +670,7 @@ function drawWindow() {
   const data = buildData();
   const notice = state.notice && Date.now() < state.notice.until;
   // At rest the screen is off, so that spot looks like the rest of the dial.
-  if (isShowing()) (notice ? state.notice.draw : state.carGps?.job === 'save' && pageIs('MY CAR') ? drawSavingCar : pages()[state.page].draw)(display, data);
+  if (isShowing()) (notice ? state.notice.draw : state.finding && !state.finding.quiet && state.mode === 'golf' ? drawFinding : state.carGps?.job === 'save' && pageIs('MY CAR') ? drawSavingCar : pages()[state.page].draw)(display, data);
 
   const look = currentLook();
   const dark = darkBehindScreen(look);
@@ -613,6 +694,8 @@ function drawWindow() {
 function update() {
   checkTimer();
   runCarGps();
+  runCourseFinder();
+  checkLeftCourse();
   checkAutoAdvance();
   drawWindow();
 
@@ -637,7 +720,7 @@ function update() {
   const hole = findHole(state.holeNumber);
   const next = findHole(nextHoleNumber());
   $('hole').disabled = $('walk').disabled = !hole;
-  $('goTee').disabled = !hole || !hole.tee;
+  $('goTee').disabled = $('arrive').disabled = !hole || !hole.tee;
   $('goNextTee').disabled = !next || !next.tee;
   $('greenDistance').textContent = hole
     ? Math.round(yardsTo(holeEnd(hole))).toLocaleString() + ' yards to the green center' : '';
@@ -648,7 +731,7 @@ function update() {
     ? 'From the tee, front to carry: ' + hole.haz.map((h) =>
       `${h.t === 'w' ? 'water' : 'bunker'} ${h.f}-${h.c}`).join(', ')
     : 'No hazards mapped on this hole.';
-  drawHoleMap($('map'), hole, [state.lat, state.lon]);
+  drawHoleMap($('map'), hole, here(), withLengths(state.marks).filter((s) => s.hole === state.holeNumber));
 }
 
 // ------------------------------------------------------------------- hands
@@ -721,6 +804,15 @@ $('walkCar').addEventListener('click', () => {
   update();
 });
 
+// Pretend you just got there: at the tee of the hole in the menu, with nothing chosen.
+$('arrive').addEventListener('click', () => {
+  const hole = findHole(state.holeNumber);
+  if (!hole || !hole.tee) return;
+  if (state.mode !== 'golf') state.mode = 'golf';
+  moveTo(hole.tee[0] + 0.00005, hole.tee[1] + 0.00005); // a few yards off, like real GPS
+  lookForCourse();
+  show(0);
+});
 $('goTee').addEventListener('click', () => goToTee(state.holeNumber));
 $('goNextTee').addEventListener('click', () => goToTee(nextHoleNumber()));
 // Choosing a hole here also moves you to its tee. Holding the crown does not.
@@ -731,7 +823,7 @@ $('hole').addEventListener('input', () => {
 $('course').addEventListener('input', () => {
   const id = $('course').value;
   if (!id) { selectCourse(null); return; }
-  loadCourse(id).then((course) => { if ($('course').value === id) selectCourse(course); })
+  loadCourse(id).then((course) => { if ($('course').value === id) selectCourse(course, id); })
     .catch(() => alert('That course file could not be opened.'));
 });
 $('courseFile').addEventListener('change', () => {
@@ -796,7 +888,7 @@ if (firstCourse) {
   loadCourse(firstCourse.id).then((course) => {
     if ($('course').value) return; // someone was quicker
     $('course').value = firstCourse.id;
-    selectCourse(course);
+    selectCourse(course, firstCourse.id);
   }).catch(() => {});
 }
 animate();

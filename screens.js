@@ -227,6 +227,12 @@ function drawPace(d, data) {
   row(d, 'DONE', data.pace ? clockTime(data.pace.finish) : '--', 20);
 }
 
+// This round, or the last one you finished.
+function drawRound(d, data) {
+  row(d, 'SHOT', data.round ? String(data.round.shots) : '--', 2);
+  row(d, 'LONG', data.round ? formatYards(data.round.longest) : '--', 20);
+}
+
 function drawSteps(d, data) {
   const str = String(Math.min(99999, data.steps));
   label(d, 'STEPS', 32, 1);
@@ -324,6 +330,16 @@ const drawEverydayMode = message('EVERYDAY', 'MODE');
 const drawCarSaved = message('CAR SAVED');
 const drawSavingCar = message('SAVING', 'YOUR SPOT');
 const drawTimeUp = message('TIME IS UP');
+const drawRoundSaved = message('ROUND', 'SAVED');
+const drawFinding = message('FINDING', 'COURSE');
+const drawNoCourse = message('NO COURSE', 'NEARBY');
+const drawGoToTee = message('WALK TO', 'A TEE');
+// The course it found. more: there is another one here, so the crown can switch.
+const drawFound = (lines, hole, more) => (d) => {
+  const all = [...lines, 'HOLE ' + hole, ...(more ? ['CROWN=NEXT'] : [])];
+  const step = all.length > 3 ? 9 : 11;
+  all.forEach((text, i) => label(d, text, 32, Math.round(18 - all.length * step / 2) + 1 + i * step));
+};
 
 // Each press of the crown shows the next page. The first one comes up first.
 const GOLF_PAGES = [
@@ -333,6 +349,7 @@ const GOLF_PAGES = [
   { name: 'LAST SHOT', draw: drawShot },
   { name: 'HOLE', draw: drawHole },
   { name: 'PACE', draw: drawPace },
+  { name: 'ROUND', draw: drawRound },
   { name: 'SUNSET', draw: drawSunset },
   { name: 'SUN TIMES', draw: drawSunTimes },
   { name: 'GPS', draw: drawPosition },
