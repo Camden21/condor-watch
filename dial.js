@@ -184,6 +184,7 @@ const DESIGNS = [
   { name: 'Clubhouse',   shape: 'cushion', style: 'roman', hands: 'baton',    dial: 'green',  case: 'steel',      strap: 'rubberDial' },
   { name: 'Tonneau',     shape: 'tonneau', style: 'bridges', hands: 'baton',  dial: 'graphite', case: 'blackResin', strap: 'rubberRed' },
   { name: 'Sandpiper',   shape: 'tonneau', style: 'sandpiper', hands: 'baton', dial: 'graphite', case: 'blackResin', strap: 'rubberSand' },
+  { name: 'Sandpiper Green', shape: 'tonneau', style: 'sandpiper', hands: 'leaf', dial: 'green', case: 'steel', strap: 'rubber' },
   { name: 'Lagoon',      shape: 'cushionRound', style: 'plain', hands: 'baton', dial: 'turquoise', case: 'steel', strap: 'bracelet' },
   { name: 'Lagoon Dimple', shape: 'cushionRound', style: 'dimples', hands: 'baton', dial: 'turquoise', case: 'steel', strap: 'rubberDial' },
   { name: 'Back Nine',   shape: 'cushionRound', style: 'racing', hands: 'baton', dial: 'racing', case: 'blackResin', strap: 'rubber' },
@@ -525,7 +526,7 @@ function sandpiperFace(colors) {
   const { tee, green, greenShape, bunkers } = SANDPIPER;
   const line = (d, stroke, width, more = '') => `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round" ${more}/>`;
   const area = (points, fill) => polygon(points, fill, `stroke="${fill}" stroke-width=".3" stroke-linejoin="round"`);
-  const jewel = ([x, y]) => `<circle cx="${x}" cy="${y}" r=".62" fill="${STEEL(70)}"/><circle cx="${x}" cy="${y}" r=".42" fill="${colors.accent}"/>` +
+  const jewel = ([x, y]) => `<circle cx="${x}" cy="${y}" r=".62" fill="${STEEL(70)}"/><circle cx="${x}" cy="${y}" r=".42" fill="${colors.accent || '#000'}"/>` +
     `<circle cx="${x - 0.12}" cy="${y - 0.14}" r=".12" fill="#fff" opacity=".6"/>`;
   let out = `<circle r="${WATCH.dialRadius}" fill="#000" opacity=".25"/>`;
   // Height lines around the high tee, where the first Tonneau has gears
