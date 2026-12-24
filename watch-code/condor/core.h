@@ -1,0 +1,173 @@
+// core.h - the watch's rules: course finder, yards, shots, rounds and everyday mode.
+// Nothing here touches the board, so it can also run in a test on a computer.
+// The rules match round.js and app.js in the simulator.
+#pragma once
+#include <stdint.h>
+
+struct Point { double lat, lon; };
+
+struct CourseInfo {
+  const char *id;
+  const char *shortName;             // one or two lines, split by \n
+  int32_t south, west, north, east;  // millionths of a degree
+  uint32_t offset;                   // where its holes start in COURSE_DATA
+  uint8_t holes;
+};
+
+const int MAX_LINE = 24;
+struct Hole {
+  uint8_t n, par;
+  bool hasTee, hasGreen, hasEdges;
+  Point tee, center, front, back;
+  Point line[MAX_LINE];
+  int lineCount;
+};
+
+struct Shot { int32_t lat, lon; uint32_t at; uint8_t hole; };
+const int MAX_SHOTS = 200;
+struct Round {
+  char course[64];
+  uint32_t startedAt, endedAt;  // seconds since 1970, UTC
+  uint16_t count;
+  Shot shots[MAX_SHOTS];
+};
+
+struct Bend { bool ahead; float yards, turn; };
+
+double yardsBetween(Point a, Point b);
+Bend nextBend(Point pos, const Point *path, int count);
+// Seconds since 1970, UTC. False when there is no sunset (far north or south).
+bool nextSunset(uint32_t now, int32_t zoneSeconds, Point pos, uint32_t *sunset, uint32_t *sunrise);
+int32_t zoneSeconds(uint32_t utc, double lon);  // US time zones, good enough for the desk
+
+// Reads one hole and returns where the next one starts.
+const uint8_t *readHole(const uint8_t *data, Hole *hole);
+
+// What a round adds up to. longest is -1 until two shots are on the same hole.
+void addUp(const Round &round, int *shots, int *longest);
+
+// course: the way you are moving, 0 is north. Only true while moving is true.
+struct GpsFix { bool valid; int sats; Point pos; uint32_t utc; bool moving; float course; };
+
+float moonPhase(uint32_t utc);  // 0 new, 0.5 full, 1 new again
+
+// Reads the text a GPS chip sends, one character at a time.
+class GpsReader {
+ public:
+  bool feed(char c);  // true when a new position, or the loss of one, has arrived
+  GpsFix fix = {};
+ private:
+  char line[100];
+  int length = 0;
+  bool readLine();
+};
+
+enum Page { CENTER, FRONT_BACK, BEND, LAST_SHOT, HOLE, PACE, ROUND, SUNSET, SUN_TIMES, GPS, STEPS, MY_CAR, TIMER, MOON };
+enum Notice { NONE, MARKED, DELETED, NO_SHOTS, NO_FIX, NEW_HOLE, FOUND, FINDING, NO_COURSE, GO_TO_TEE, ROUND_SAVED, FULL,
+  GOLF_MODE, EVERYDAY_MODE, CAR_SAVED, TIME_UP };
+enum Setting { NOT_SETTING, MINUTES, SECONDS };
+enum CarStatus { NO_CAR, SAVING, CAR_FINDING, CAR_FOUND, AT_CAR };
+
+// What the board does for the rules.
+class Board {
+ public:
+  virtual void buzz(int ms) = 0;
+  virtual void keepRound(const Round &round) = 0;    // after every shot, in case the battery dies
+  virtual void finishRound(const Round &round) = 0;  // moves it to the saved rounds
+  virtual void keepCar(Point car) = 0;
+};
+
+class Watch {
+ public:
+  Watch(Board &board, const CourseInfo *courses, int count, const uint8_t *data)
+    : board(board), courses(courses), courseCount(count), courseData(data) {}
+
+  // Call these. now is milliseconds since the watch started.
+  void setFix(const GpsFix &fix, uint32_t now);
+  void tick(uint32_t now);
+  void pressCrown(uint32_t now);   // next page
+  void holdCrown(uint32_t now);    // next hole
+  void pressPusher(uint32_t now);  // mark a shot
+  // Deletes the last shot, or finishes the round. True while setting the timer:
+  // then call countUp every tenth of a second until the pusher is let go.
+  bool holdPusher(uint32_t now);
+  void countUp(uint32_t now);
+  void setSteps(uint16_t counter, uint32_t now);  // the sensor's own count, which never resets
+  void setCar(Point p) { car = p; hasCar = true; }  // the one saved before the power went off
+  void chooseCourse(int i, int holeNumber, uint32_t now);
+
+  bool screenOn(uint32_t now) const { return int32_t(shownUntil - now) > 0; }
+  Notice showing(uint32_t now) const;
+
+  // What the screen reads.
+  bool golf = true;                // or everyday mode
+  bool wantsGps() const { return golf || carJob != IDLE; }
+  uint32_t utc(uint32_t now) const { return gps.utc ? gps.utc + (now - fixAt) / 1000 : 0; }
+  GpsFix gps = {};
+  Page page = CENTER;
+  int course = -1;                 // -1: none
+  Hole hole = {};
+  bool moreCourses() const { return foundCount > 1; }
+  int yardsTo(bool known, Point p) const;  // -1 when it can't tell
+  int lastShotYards() const;
+  Bend bend() const;
+  bool pace(uint32_t now, float *minutes, uint32_t *finish) const;
+  bool roundTotals(int *shots, int *longest) const;
+  int stepsToday = 0;
+  Setting setting = NOT_SETTING;
+  int timerSeconds(uint32_t now) const;
+  bool timerPaused() const { return timer.left >= 0; }
+  bool timerBlink(uint32_t now) const { return now - changedAt > 400 && now / 400 % 2; }
+  CarStatus carStatus(uint32_t now) const;
+  int carYards() const;
+  bool carArrow(uint32_t now, float *angle) const;  // only while you walk: there is no compass
+
+ private:
+  struct Found { int course; uint8_t hole; double yards; };
+  Board &board;
+  const CourseInfo *courses;
+  int courseCount;
+  const uint8_t *courseData;
+
+  uint32_t shownUntil = 0, noticeUntil = 0, lookAt = 0;
+  Notice notice = NONE;
+  bool looking = true, quiet = false, reachedGreen = false, inRound = false;
+  static const int MAX_FOUND = 4;
+  Found found[MAX_FOUND];
+  int foundCount = 0, foundNow = 0;
+  Round round = {};
+  enum CarJob { IDLE, SAVE, FIND } carJob = IDLE;
+  struct Timer { int total = 300, left = -1; bool running = false; uint32_t endsAt = 0; } timer;
+  uint32_t sentUtc = 0, fixAt = 0, pageSince = 0, changedAt = 0, carSeenAt = 0, movedAt = 0;
+  bool hasCar = false, atCar = false, hasMoved = false, freshFix = false;
+  Point car = {0, 0};
+  float heading = 0;
+  uint32_t presses[2] = {0, 0};    // the last two pusher presses, for the triple press
+  int pressCount = 0, countBefore = 0;
+  bool roundBefore = false;
+  Timer timerBefore;
+  bool stepsStarted = false;
+  uint16_t lastCounter = 0;
+  uint32_t stepDay = 0;
+
+  bool pageIs(Page p, uint32_t now) const { return page == p && screenOn(now); }
+  bool settingTimer(uint32_t now);
+  Page wakePage(uint32_t now) const;
+  Page nextPage() const;
+  void changeMode(uint32_t now);
+  void markShot(uint32_t now);
+  void runTimer(uint32_t now);
+  void runCar(uint32_t now);
+  int holesDone = 0;
+  uint32_t startedAt = 0;          // of the course, for the pace
+  int lastShots = -1, lastLongest = -1;
+
+  void show(Page page, uint32_t now, Notice notice = NONE);
+  void look(uint32_t now);
+  void useFound(int i, uint32_t now);
+  bool loadHole(int number);       // false when the course has no such hole
+  int nextHole() const;
+  bool nearCourse(int i, double yards) const;
+  Point holeEnd() const;
+  bool endRound();
+};

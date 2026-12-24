@@ -1,0 +1,259 @@
+// condor.ino - the desk build: Seeed XIAO nRF52840 Sense, L76K GPS, 0.66 inch
+// 64 x 48 OLED, two buttons and a buzzer. The golf rules are in core.cpp.
+//
+//   Screen   SDA D4, SCL D5, 3V3, GND
+//   GPS      its TX to D7, its RX to D6, 3V3, GND
+//   Crown    a button between D1 and GND
+//   Pusher   a button between D2 and GND
+//   Buzzer   D3, through the resistors and transistor
+//   Steps    counted by the motion sensor already on the board
+//
+// In the Serial Monitor (115200): r lists the saved rounds, g shows the raw GPS text.
+#include <Adafruit_LittleFS.h>
+#include <InternalFileSystem.h>
+#include <Wire.h>
+#include <initializer_list>
+#include "core.h"
+#include "courses_data.h"
+#include "screen.h"
+
+using namespace Adafruit_LittleFS_Namespace;
+
+const int CROWN = D1, PUSHER = D2, BUZZER = D3;
+const uint32_t HOLD_MS = 1000, DEBOUNCE_MS = 25;
+const int SAVED_ROUNDS = 8;
+const char *NOW_FILE = "/now", *CAR_FILE = "/car";
+
+// ------------------------------------------------------------- the screen
+
+const uint8_t OLED = 0x3C;
+bool lit = false;
+
+void oledCommand(std::initializer_list<uint8_t> bytes) {
+  Wire.beginTransmission(OLED);
+  Wire.write(uint8_t(0));
+  for (uint8_t b : bytes) Wire.write(b);
+  Wire.endTransmission();
+}
+
+void oledStart() {
+  oledCommand({0xAE, 0xD5, 0x80, 0xA8, 47, 0xD3, 0, 0x40, 0x8D, 0x14, 0x20, 0x00, 0xA1, 0xC8,
+    0xDA, 0x12, 0x81, 0xCF, 0xD9, 0xF1, 0xDB, 0x40, 0xA4, 0xA6});
+}
+
+// The picture is 36 rows tall and the glass has 48, so it sits 6 rows down.
+void oledShow(const Screen &screen) {
+  oledCommand({0x21, 32, 95, 0x22, 0, 5});  // this glass starts at column 32
+  for (int part = 0; part < 6 * SCREEN_W; part += 16) {
+    Wire.beginTransmission(OLED);
+    Wire.write(uint8_t(0x40));
+    for (int i = part; i < part + 16; i++) {
+      uint8_t bits = 0;
+      for (int k = 0; k < 8; k++) {
+        int y = i / SCREEN_W * 8 + k - 6;
+        if (y >= 0 && y < SCREEN_H && screen.pixels[y][i % SCREEN_W]) bits |= 1 << k;
+      }
+      Wire.write(bits);
+    }
+    Wire.endTransmission();
+  }
+}
+
+// ------------------------------------------------- buzzer and saved rounds
+
+uint32_t buzzUntil = 0;
+
+void roundName(int i, char *out) { sprintf(out, "/r%d", i); }
+size_t roundSize(const Round &r) { return sizeof(Round) - sizeof(Shot) * (MAX_SHOTS - r.count); }
+
+void writeRound(const char *name, const Round &r) {
+  InternalFS.remove(name);
+  File f(InternalFS);
+  if (!f.open(name, FILE_O_WRITE)) { Serial.println("Could not save the round"); return; }
+  f.write(reinterpret_cast<const uint8_t *>(&r), roundSize(r));
+  f.close();
+}
+
+bool readRound(const char *name, Round *r) {
+  File f(InternalFS);
+  if (!f.open(name, FILE_O_READ)) return false;
+  memset(r, 0, sizeof *r);
+  int size = f.read(reinterpret_cast<uint8_t *>(r), sizeof *r);
+  f.close();
+  return size >= int(sizeof(Round) - sizeof(Shot) * MAX_SHOTS) && r->count <= MAX_SHOTS && size == int(roundSize(*r));
+}
+
+class DeskBoard : public Board {
+ public:
+  void buzz(int ms) override { digitalWrite(BUZZER, HIGH); buzzUntil = millis() + ms; }
+  void keepRound(const Round &r) override { writeRound(NOW_FILE, r); }
+  void finishRound(const Round &r) override {  // newest is r0, and the oldest drops off
+    char from[8], to[8];
+    roundName(SAVED_ROUNDS - 1, to);
+    InternalFS.remove(to);
+    for (int i = SAVED_ROUNDS - 2; i >= 0; i--) {
+      roundName(i, from);
+      roundName(i + 1, to);
+      if (InternalFS.exists(from)) InternalFS.rename(from, to);
+    }
+    writeRound("/r0", r);
+    InternalFS.remove(NOW_FILE);
+  }
+  void keepCar(Point car) override {
+    InternalFS.remove(CAR_FILE);
+    File f(InternalFS);
+    if (!f.open(CAR_FILE, FILE_O_WRITE)) return;
+    f.write(reinterpret_cast<const uint8_t *>(&car), sizeof car);
+    f.close();
+  }
+} board;
+
+void listRounds() {
+  static Round r;
+  char name[8];
+  int found = 0;
+  for (int i = 0; i < SAVED_ROUNDS; i++) {
+    roundName(i, name);
+    if (!readRound(name, &r)) continue;
+    found++;
+    int shots, longest;
+    addUp(r, &shots, &longest);
+    Serial.printf("%s, %d shots, longest %d yards\n", r.course[0] ? r.course : "no course", shots, longest);
+    for (int k = 0; k < r.count; k++) {
+      const Shot &s = r.shots[k];
+      Serial.printf("  hole %d, %ld, %ld, %lu\n", s.hole, long(s.lat), long(s.lon), (unsigned long)s.at);
+    }
+  }
+  if (!found) Serial.println("No saved rounds yet");
+}
+
+// ------------------------------------------------ the built-in step counter
+
+const uint8_t MOTION = 0x6A;  // LSM6DS3TR-C
+bool motionWorks = false;
+
+void motionWrite(uint8_t where, uint8_t value) {
+  Wire1.beginTransmission(MOTION);
+  Wire1.write(where);
+  Wire1.write(value);
+  Wire1.endTransmission();
+}
+
+bool motionRead(uint8_t where, uint8_t *out, int count) {
+  Wire1.beginTransmission(MOTION);
+  Wire1.write(where);
+  if (Wire1.endTransmission(false) || Wire1.requestFrom(MOTION, count) != count) return false;
+  for (int i = 0; i < count; i++) out[i] = Wire1.read();
+  return true;
+}
+
+void motionStart() {
+  pinMode(PIN_LSM6DS3TR_C_POWER, OUTPUT);
+  digitalWrite(PIN_LSM6DS3TR_C_POWER, HIGH);
+  delay(30);
+  Wire1.begin();
+  uint8_t id = 0;
+  motionWorks = motionRead(0x0F, &id, 1) && id == 0x6A;
+  if (!motionWorks) { Serial.println("The motion sensor did not answer"); return; }
+  motionWrite(0x10, 0x20);  // 26 readings a second, the slowest that counts steps
+  motionWrite(0x19, 0x14);  // turn on its step counter
+}
+
+// --------------------------------------------------------------- the rest
+
+Watch watch(board, COURSES, COURSE_COUNT, COURSE_DATA);
+GpsReader gps;
+Screen screen;
+bool echoGps = false;
+
+struct Button {
+  Button(int pin, void (Watch::*press)(uint32_t), bool (*hold)(uint32_t)) : pin(pin), press(press), hold(hold) {}
+  int pin;
+  void (Watch::*press)(uint32_t);
+  bool (*hold)(uint32_t);  // true: call countUp until it is let go
+  bool down = false, held = false, repeats = false;
+  uint32_t since = 0, repeatedAt = 0;
+
+  bool check(uint32_t now) {  // true when it did something
+    bool isDown = digitalRead(pin) == LOW;
+    if (isDown != down && now - since >= DEBOUNCE_MS) {
+      down = isDown;
+      since = now;
+      if (down) { held = repeats = false; return false; }
+      if (!held) { (watch.*press)(now); return true; }
+    } else if (down && !held && now - since >= HOLD_MS) {
+      held = true;
+      repeats = hold(now);
+      repeatedAt = now;
+      return true;
+    } else if (down && repeats && now - repeatedAt >= 100) {
+      repeatedAt = now;
+      watch.countUp(now);
+      return true;
+    }
+    return false;
+  }
+};
+Button crown(CROWN, &Watch::pressCrown, [](uint32_t now) { watch.holdCrown(now); return false; });
+Button pusher(PUSHER, &Watch::pressPusher, [](uint32_t now) { return watch.holdPusher(now); });
+
+void setup() {
+  pinMode(BUZZER, OUTPUT);
+  digitalWrite(BUZZER, LOW);
+  pinMode(CROWN, INPUT_PULLUP);
+  pinMode(PUSHER, INPUT_PULLUP);
+  Serial.begin(115200);
+  Serial1.begin(9600);
+  Wire.begin();
+  Wire.setClock(400000);
+  oledStart();
+  InternalFS.begin();
+  static Round left;  // the battery died, or the cable came out, during a round
+  if (readRound(NOW_FILE, &left) && left.count) board.finishRound(left);
+  File f(InternalFS);
+  Point car;
+  if (f.open(CAR_FILE, FILE_O_READ)) {
+    if (f.read(reinterpret_cast<uint8_t *>(&car), sizeof car) == int(sizeof car)) watch.setCar(car);
+    f.close();
+  }
+  motionStart();
+  watch.pressCrown(millis());
+}
+
+void loop() {
+  uint32_t now = millis();
+  static uint32_t drawnAt = 0;
+  bool changed = false;
+  while (Serial1.available()) {
+    char c = Serial1.read();
+    if (echoGps) Serial.write(c);
+    if (gps.feed(c)) { watch.setFix(gps.fix, now); changed = true; }
+  }
+  changed |= crown.check(now);
+  changed |= pusher.check(now);
+  static uint32_t steppedAt = 0;
+  uint8_t steps[2];
+  if (motionWorks && now - steppedAt >= 1000) {
+    steppedAt = now;
+    if (motionRead(0x4B, steps, 2)) watch.setSteps(steps[0] | steps[1] << 8, now);
+  }
+  watch.tick(now);
+  if (buzzUntil && int32_t(now - buzzUntil) >= 0) { digitalWrite(BUZZER, LOW); buzzUntil = 0; }
+  if (Serial.available()) {
+    char c = Serial.read();
+    if (c == 'r') listRounds();
+    if (c == 'g') echoGps = !echoGps;
+  }
+
+  bool on = watch.screenOn(now);
+  if (on && (changed || !lit || now - drawnAt >= 250)) {
+    screen.draw(watch, COURSES, now);
+    oledShow(screen);
+    drawnAt = now;
+  }
+  if (on != lit) {
+    oledCommand({uint8_t(on ? 0xAF : 0xAE)});
+    lit = on;
+  }
+  delay(5);  // lets the chip rest
+}

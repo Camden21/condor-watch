@@ -1,0 +1,54 @@
+# Watch code
+
+The software for the desk build: a Seeed XIAO nRF52840 Sense, an L76K GPS, a 0.66 inch
+64 x 48 screen, two buttons and a buzzer. It follows the same rules as the simulator.
+
+**It has passed its tests on a computer. It has not run on a real board yet.**
+
+| File | What it does |
+|---|---|
+| `condor/core.cpp` | The rules: course finder, yards, shots, rounds, steps, timer, find my car |
+| `condor/screen.cpp` | Draws the pages |
+| `condor/condor.ino` | The board: GPS, screen, buttons, buzzer, step counter, saved rounds |
+| `condor/courses_data.h`, `font_data.h` | Made by `make_data.py` from the simulator |
+| `test/` | Checks the rules and the screens without a watch |
+
+## Wiring
+
+| Part | Board pin |
+|---|---|
+| Screen | SDA to D4, SCL to D5, power to 3V3, ground to GND |
+| GPS | its TX to D7, its RX to D6, power to 3V3, ground to GND |
+| Crown button | D1 and GND |
+| Pusher button | D2 and GND |
+| Buzzer | D3, through the resistors and transistor |
+
+## Build and load
+
+Uses [Arduino CLI](https://arduino.github.io/arduino-cli/) with the "Seeed nRF52 Boards" package:
+
+    arduino-cli compile -b Seeeduino:nrf52:xiaonRF52840Sense watch-code/condor
+    arduino-cli upload -b Seeeduino:nrf52:xiaonRF52840Sense -p COM3 watch-code/condor
+
+Change COM3 to your board's port. In the Serial Monitor (115200), `r` lists the saved rounds
+and `g` shows the raw GPS text.
+
+After the courses change, run `python watch-code/make_data.py`.
+
+## Test
+
+Any C++ compiler works. With Zig (`pip install ziglang`), from this folder:
+
+    python -m ziglang c++ -std=c++11 -O2 -D_USE_MATH_DEFINES test/test.cpp condor/core.cpp condor/screen.cpp -o test.exe
+    test.exe reference.txt
+
+`reference.txt` holds screens drawn by the simulator. To make it, open a copy of
+`index.html` that also loads `test/reference.js`, and save the text it shows.
+
+## Not done yet
+
+- Marking a shot by feeling the swing. It needs tuning on a real wrist.
+- Turning the GPS off to save power. The rules already say when it isn't needed, but the desk
+  build leaves it on.
+- Sending saved rounds to the Courses tab.
+- Time zones cover the mainland US only.

@@ -33,7 +33,7 @@ function deskOrder() {
 const PHASES = [
   ['order1', '1. Order the desk parts', `All of this is safe to buy today. <b>About ${dollars(sumCost(deskParts()))} in all</b>, before shipping and tax. "About" marks my estimate.
     It comes from as few shops as possible. Seeed may add import duty at checkout.`, deskOrder()],
-  ['desk', '2. Build it on the desk', 'I write the software during this step. There is none yet: the simulator only shows how it should behave.', [
+  ['desk', '2. Build it on the desk', 'The <a href="https://github.com/Camden21/condor-watch/tree/main/watch-code" target="_blank">watch software</a> is written and tested on a computer, but not on a real board yet.', [
     ['d-blink', 'Plug in the XIAO by USB and load a test program', `Uses the free ${link('https://www.arduino.cc/en/software', 'Arduino app')}. This proves the board and cable work.`, 'XIAO'],
     ['d-screen', 'Wire up the screen, then the GPS', 'One at a time, testing after each. Get a GPS fix outdoors.', 'XIAO, screen, GPS board'],
     ['d-golf', 'Load the golf software and a course', 'Walk a hole and compare the yards with a range finder.', 'Screen and GPS working'],
@@ -87,7 +87,7 @@ const STEP_NOTES = `
     ['Battery and vibration motor', '<b>No.</b> The desk ones are too thick. The watch needs a 2 mm battery and a 5 mm motor.'],
     ['Software and golf courses', '<b>Mostly.</b> Same motion sensor, and a smaller version of the same main chip. The pin numbers, GPS set-up and some screen code change.'],
     ['Tools, film, wire', 'Used again for the watch.'],
-    ['0.42 inch screen', '<b>No.</b> Too tall for the space. The 0.32 inch one is the same kind, so the code is close.'],
+    ['0.66 inch screen', '<b>No.</b> Too tall for the space. The 0.32 inch one is the same kind, so the code is close.'],
     ['XIAO, GPS board, breadboard, buttons', '<b>No.</b> The ring board replaces them. Keep them for testing new software.'],
   ])}
 
@@ -97,7 +97,7 @@ const STEP_NOTES = `
     [`<b>A. ${link(OLED32, '0.32 inch OLED')}</b><br>60 x 32 dots. Same kind of screen as the desk one`, '<b>Yes, with a pocket</b> now cut in the case at 6. The glass is 9.96 x 8.85 x 1.2 mm, and its lit part (7.1 x 3.8 mm) lands in the window. Not in the round case.', '<b>Yes.</b> Any words, as in the simulator', 'Weak. The maker says not sunlight readable', '$0.91 each'],
     ['<b>B. LED digits with lit words</b><br>Three digits, with HOLE and SHOT hidden in the dial. Only one word lights at a time', '<b>Yes.</b> Built on the ring board', '<b>Yes</b>, by the lit word. Only the words we print', 'Best of the hidden ones', 'About $5 in parts, plus design'],
     [`<b>C. ${link('https://focuslcds.com/journals/what-is-the-tooling-cost-for-a-custom-segment-lcd/', 'Custom-made LCD')}</b><br>Digits with HOLE and SHOT, like a Casio`, '<b>Maybe.</b> Made to size, but I have not found a maker who confirms one this small', '<b>Yes</b>, by fixed words', 'Excellent, and uses the least power', '$600 to $4,500 set-up'],
-    ['0.42 inch OLED (desk screen)', '<b>No.</b> Glass is 12 x 11 mm', 'Yes', 'Weak', '$2.95'],
+    ['0.42 inch OLED', '<b>No.</b> Glass is 12 x 11 mm', 'Yes', 'Weak', '$2.95'],
     [`${link('https://sharpsecd.com/memory-in-pixel-lcds-product', 'Sharp 1.08 inch LCD')}, the smallest they list`, '<b>No.</b> 32 x 14 mm', 'Yes', 'Excellent', 'About $7'],
   ])}
   <p><b>What a lit word is:</b> the words are printed in the dial and stay invisible until a tiny light behind one turns on, like the symbols on a car dashboard.

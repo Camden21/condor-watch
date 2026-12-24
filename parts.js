@@ -116,7 +116,7 @@ function deskParts() {
       note: 'Use two in a row, end to end. That makes 940 ohm, close enough to the 1,000 it needs. The 1,000 ohm pack was out of stock.' },
     { id: 'battery', group: 'electronics', title: 'Battery', does: 'Runs it without a USB cable, so you can walk a hole with it.',
       name: '3.7 V LiPo battery, 500 mAh', price: 7.95, shop: 'Adafruit', url: ADAFRUIT + '1578',
-      note: 'For the desk only: its GPS uses more power than the watch\'s. The thin watch battery comes later. Check + and - before connecting.' },
+      note: 'Buy it later, once the desk build runs by USB. In the Adafruit cart it also makes shipping cost more. For the desk only: its GPS uses more power than the watch\'s. The thin watch battery comes later. Check + and - before connecting.' },
     { id: 'batteryCable', group: 'electronics', does: 'Lets the battery plug in and unplug. Solder it to the main board.',
       name: 'Battery plug cable (JST PH)', price: 0.75, shop: 'Adafruit', url: ADAFRUIT + '3814' },
     { id: 'breadboard', group: 'bench', does: 'Holds the parts and connects them without soldering.',
@@ -220,7 +220,7 @@ function watchParts(look) {
       note: 'The 73832, not the 73831: its status pin is safe for the 3 V main module.' },
     { id: 'display', group: 'electronics', title: 'Screen', does: 'Shows yards through the dial at 6. Not chosen yet.',
       name: 'Screen for the watch: LED digits with lit words, or a 0.32" OLED', price: 5, est: true, shop: 'Not chosen yet', url: '#s-screens',
-      note: 'The desk\'s 0.42" screen is too tall. The Build steps tab compares the choices.' },
+      note: 'The desk\'s 0.66" screen is too tall. The Build steps tab compares the choices.' },
     { id: 'movement', group: 'electronics', title: 'Quartz movement', does: 'Runs the hands by itself on its own coin cell. The crown sets the time.',
       name: 'Miyota 2035', price: 0, shop: 'From the desk build', url: MIYOTA_URL, note: '18.2 mm from 12 to 6, 15.3 mm from 3 to 9, 3.15 mm thick (Miyota\'s drawing).' },
     { id: 'buzz', group: 'electronics', title: 'Buzzer', does: 'A buzz on your wrist when a shot is saved.',
@@ -750,7 +750,7 @@ const SIDE_NOTE = {
     watch, and the same motion sensor. The GPS is a cheaper chip than the watch's. Their extra board, pins and USB port stack up
     about twice as tall as the room in a case. The watch puts its chips on one thin ring board, and most of the code carries over.`,
   watch: (total) => `<b>About ${total.toFixed(1)} mm thick: under your 10 mm.</b> Nothing stacks on the movement except the dial.
-    The board wraps around it, and only a 2 mm battery goes underneath. <b>The desk's 0.42 inch screen does not
+    The board wraps around it, and only a 2 mm battery goes underneath. <b>The desk's 0.66 inch screen does not
     fit.</b> A 0.32 inch one does, using a pocket in the case at 6, and so do LED digits. The Build steps tab compares them. Also, the movement's coin cell is under the battery, so changing it every few years means lifting the battery out.`,
 };
 

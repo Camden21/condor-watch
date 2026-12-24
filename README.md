@@ -136,7 +136,7 @@ paying for metal, measure these on the real parts and correct them at the top of
 
 - `HANDS_ROOM`, the space the hands need under the crystal.
 - The screen. Every case but the round one has a pocket at 6 for a 0.32 inch OLED (9.96 x 8.85 x 1.2 mm). LED digits
-  also fit. The desk build's 0.42 inch one does not. See the Build steps tab.
+  also fit. The desk build's 0.66 inch one does not. See the Build steps tab.
 
 You also need a 32.0 x 1.0 mm crystal (glued in), four M1.6 x 5 mm countersunk screws,
 an M1.6 tap, an o-ring 0.7 mm thick and about 33.7 mm inside, two size 1.2 E-clips for
@@ -194,7 +194,7 @@ License: https://www.openstreetmap.org/copyright. Keep this credit with the data
 
 This is a design study, not a proven build. Open questions:
 
-- **Hidden window:** can the 0.42 inch OLED be read through the dial print in
+- **Hidden window:** can the OLED be read through the dial print in
   sunlight, and does it vanish when off? Test it with printed transparency film.
 - **GPS:** the watch's tiny antenna hears less than a desk board's, and metal blocks
   signal. Test it inside the case, and before committing to steel.
@@ -213,6 +213,8 @@ the hole maps. Rounds stay in your browser: nothing is uploaded.
 
 A shot's length is known only once you mark the next one, so the last shot on each hole
 has none. Marking a shot by feeling the swing needs the real motion sensor.
+
+The real watch's software is in `watch-code/`, with its own README.
 
 Porting: `round.js` has the course finder and shots. `screens.js` uses Adafruit GFX call names, plus its own stroke-drawn
 numerals. `geo.js` has the distance and sunset math. Use `double` for latitude and
