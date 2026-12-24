@@ -28,10 +28,15 @@ const DIALS = {
   graphite: { label: 'Graphite, red accents', center: '#3b3e42', edge: '#101113', stripe: 0.04, print: '#e6e6e2', lit: '#dde1d8', ground: '#17191b', strap: '#97272a', accent: '#d8342c' },
   silver: { label: 'Silver',        center: '#f1f1ec', edge: '#c3c5c3', stripe: 0.07,  print: '#33383d', lit: '#23272b', ground: '#dcddd8', strap: '#a9acab', light: true },
   cream:  { label: 'Cream',         center: '#f6efdd', edge: '#d8ccb0', stripe: 0.06,  print: '#2e2a26', lit: '#2a2622', ground: '#e9e0ca', strap: '#b7a788', light: true },
+  // Our own turquoise: a famous jeweler owns a very similar blue as a trademark.
+  turquoise: { label: 'Lagoon turquoise', center: '#7fd0c8', edge: '#4fa8a4', stripe: 0.05, print: '#12363a', lit: '#ffffff', ground: '#5fb5b0', strap: '#1c4a4d' },
+  creamGold: { label: 'Cream and gold', center: '#f8f1e0', edge: '#dccfb2', stripe: 0.05, print: '#4a3524', lit: '#2a2622', ground: '#e9e0ca', strap: '#5b4230', light: true, gold: true },
+  racing: { label: 'Racing charcoal, orange', center: '#33373a', edge: '#0f1112', stripe: 0.04, print: '#f0efe9', lit: '#dde1d8', ground: '#17191b', strap: '#202224', accent: '#f26a1b' },
 };
 
 const clampLight = (l) => Math.max(18, Math.min(98, l));
 const STEEL = (l) => `hsl(212 6% ${clampLight(l).toFixed(1)}%)`;
+const GOLD = (l) => `hsl(41 48% ${(clampLight(l) * 0.72).toFixed(1)}%)`;
 const BLUED = (l) => `hsl(218 58% ${(clampLight(l) * 0.46).toFixed(1)}%)`;
 
 // tone turns a steel lightness (18-98) into this material's color.
@@ -62,6 +67,10 @@ const DIAL_STYLES = {
   bridges: { label: 'Printed bridges, big 12' },  // looks like a see-through movement; it's only print
   chrono:  { label: 'Chronograph sub-dials' },
   sandpiper: { label: 'Sandpiper, hole 11, big 12' },
+  plain: { label: 'Plain, baton markers' },
+  dimples: { label: 'Golf ball dimples, baton markers' },
+  racing: { label: 'Racing: big numbers, bold track' },
+  classic: { label: 'Classic: slim markers' },
 };
 
 // Outlines of the bezel: a list of points at about radius r.
@@ -175,6 +184,10 @@ const DESIGNS = [
   { name: 'Clubhouse',   shape: 'cushion', style: 'roman', hands: 'baton',    dial: 'green',  case: 'steel',      strap: 'rubberDial' },
   { name: 'Tonneau',     shape: 'tonneau', style: 'bridges', hands: 'baton',  dial: 'graphite', case: 'blackResin', strap: 'rubberRed' },
   { name: 'Sandpiper',   shape: 'tonneau', style: 'sandpiper', hands: 'baton', dial: 'graphite', case: 'blackResin', strap: 'rubberSand' },
+  { name: 'Lagoon',      shape: 'cushionRound', style: 'plain', hands: 'baton', dial: 'turquoise', case: 'steel', strap: 'bracelet' },
+  { name: 'Lagoon Dimple', shape: 'cushionRound', style: 'dimples', hands: 'baton', dial: 'turquoise', case: 'steel', strap: 'rubberDial' },
+  { name: 'Back Nine',   shape: 'cushionRound', style: 'racing', hands: 'baton', dial: 'racing', case: 'blackResin', strap: 'rubber' },
+  { name: 'Gold Tee',    shape: 'cushionRound', style: 'classic', hands: 'dauphine', dial: 'creamGold', case: 'steel', strap: 'leather', subdial: 'dark' },
   { name: 'Clubhouse Sport', shape: 'cushionRound', style: 'fairway', hands: 'baton', dial: 'green', case: 'steel',  strap: 'rubberDial' },
   { name: 'Bunker', shape: 'cushionRound', style: 'fairway', hands: 'baton', dial: 'cream', case: 'steel', strap: 'rubberSand' },
   { name: 'Links', shape: 'cushionRound', style: 'fairway', hands: 'baton', dial: 'green', case: 'sandResin', strap: 'rubberSand' },
@@ -393,7 +406,49 @@ function bigTwelve(lumeOnly) {
   return line('#000', 0.95, 'opacity=".45" transform="translate(.1 .14)"') + line(STEEL(86), 0.85) + line(LUME, 0.42);
 }
 
+// Big numbers with rounded ends, like the ones in the window. 6 is left for the screen.
+function racingMarkers(lumeOnly, { accent, print }) {
+  let out = '';
+  for (const hour of [12, 2, 4, 8, 10]) {
+    const [cx, cy] = polar(hour * 30, hour === 12 ? 11.3 : 10.7);
+    const h = hour === 12 ? 3.3 : 3, w = h * 0.5, gap = 0.75;
+    const digits = [...String(hour)].map((ch) => NUMERALS[ch]);
+    let x = cx - (digits.reduce((sum, d) => sum + d.w * w + gap, -gap)) / 2;
+    let d = '';
+    for (const digit of digits) {
+      for (const stroke of digit.strokes) d += 'M' + stroke.map(([u, v]) => `${(x + u * digit.w * w).toFixed(2)} ${(cy + (v - 0.5) * h).toFixed(2)}`).join('L');
+      x += digit.w * w + gap;
+    }
+    const line = (stroke, width) => `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    out += lumeOnly ? line(GLOW, 0.45) : line(print, 0.72) + line(LUME, 0.36);
+  }
+  for (const hour of [3, 9]) {
+    out += `<rect transform="rotate(${hour * 30})" x="-.55" y="-13" width="1.1" height="2.7" rx=".2" fill="${lumeOnly ? GLOW : accent}"/>`;
+  }
+  return out;
+}
+
+// Slim markers with a small glowing dot outside each.
+function slimMarkers(lumeOnly, tone) {
+  let out = '';
+  for (let hour = 0; hour < 12; hour++) {
+    if (hour === 6) continue;
+    const inner = hour === 5 || hour === 7 ? 12.4 : 9.9, angle = hour * 30;
+    for (const dx of hour === 0 ? [-0.45, 0.45] : [0]) {
+      if (lumeOnly) continue;
+      out += `<g transform="rotate(${angle})"><rect x="${dx - 0.2}" y="-13.9" width=".52" height="${14.05 - inner}" opacity=".25"/>` +
+        `<path d="M${dx - 0.25} -14L${dx} -14V${-inner + 0.35}L${dx - 0.25} ${-inner}Z" fill="${tone(70 + 27 * facing(angle - 90))}"/>` +
+        `<path d="M${dx + 0.25} -14L${dx} -14V${-inner + 0.35}L${dx + 0.25} ${-inner}Z" fill="${tone(70 + 27 * facing(angle + 90))}"/></g>`;
+    }
+    const [x, y] = polar(angle, 14.8);
+    out += `<circle cx="${x}" cy="${y}" r=".24" fill="${lumeOnly ? GLOW : LUME}" ${lumeOnly ? '' : `stroke="${tone(60)}" stroke-width=".08"`}/>`;
+  }
+  return out;
+}
+
 function markers(look, lumeOnly) {
+  if (look.style === 'racing') return racingMarkers(lumeOnly, { accent: ACCENT, ...DIALS[look.dial] });
+  if (look.style === 'classic') return slimMarkers(lumeOnly, DIALS[look.dial].gold ? GOLD : STEEL);
   if (look.style === 'roman') return romanMarkers(lumeOnly, DIALS[look.dial].print);
   if (look.style === 'bridges' || look.style === 'sandpiper') return batonMarkers(lumeOnly, [0]) + bigTwelve(lumeOnly);
   if (look.style === 'chrono') return batonMarkers(lumeOnly, [3, 9]); // the sub-dials are here
@@ -578,6 +633,28 @@ function dialFaceSvg(look) {
     out += bridgesFace(colors);
   } else if (look.style === 'sandpiper') {
     out += sandpiperFace(colors);
+  } else if (look.style === 'plain') {
+    // Nothing but the color
+  } else if (look.style === 'dimples') {
+    // Rows of golf ball dimples: each has a shaded top and a lit bottom
+    const step = 1.5;
+    for (let row = -13; row <= 13; row++) {
+      for (let col = -12; col <= 12; col++) {
+        const x = (col + (row % 2 ? 0.5 : 0)) * step, y = row * step * 0.866;
+        if (Math.hypot(x, y) > r) continue;
+        out += `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r=".6" fill="#000" opacity=".1"/><circle cx="${(x + 0.07).toFixed(2)}" cy="${(y + 0.12).toFixed(2)}" r=".5" fill="${colors.center}" opacity=".75"/>`;
+      }
+    }
+  } else if (look.style === 'racing') {
+    // A dark band for the minutes, with the first quarter hour in the accent color
+    const accent = colors.accent || ACCENT;
+    out += `<circle r="14.55" fill="none" stroke="#000" stroke-width="2.7" opacity=".45"/><circle r="13.2" fill="none" stroke="${colors.print}" stroke-width=".12" opacity=".7"/>`;
+    out += `<path d="M${xy(polar(0, 15.55))}A15.55 15.55 0 0 1 ${xy(polar(90, 15.55))}" fill="none" stroke="${accent}" stroke-width=".7"/>`;
+    for (const x of [-1.05, 1.05]) out += `<path d="M${x} ${-r}V${r}" stroke="${accent}" stroke-width=".5" opacity=".28"/>`;
+  } else if (look.style === 'classic') {
+    // Fine rays, very faint, and a thin ring
+    for (let a = 0; a < 360; a += 2) out += `<path d="M${xy(polar(a, 1))}L${xy(polar(a, r))}" stroke="${a % 4 ? '#fff' : '#000'}" stroke-width=".09" opacity=".08"/>`;
+    out += `<circle r="9.2" fill="none" stroke="${colors.gold ? GOLD(75) : colors.print}" stroke-width=".1" opacity=".55"/>`;
   } else if (look.style === 'fairway') {
     // Wide mowing stripes on a slant, bold enough to print
     out += '<g transform="rotate(32)">';
@@ -603,7 +680,7 @@ function dialSvg(look) {
   out += `<circle r="${r}" fill="none" stroke="#000" stroke-width=".5" opacity=".35"/>`;
   for (let m = 0; m < 60; m++) {
     const five = m % 5 === 0;
-    if (five && look.style === 'roman') continue; // a dot goes here
+    if (five && (look.style === 'roman' || look.style === 'classic')) continue; // a dot goes here
     out += `<path d="M${xy(polar(m * 6, 15.2))}L${xy(polar(m * 6, five ? 14.45 : 14.75))}" stroke="${colors.print}" stroke-width="${five ? 0.18 : 0.09}" opacity=".9"/>`;
   }
   if (WATCH.name) out += nameSvg(look, colors.print);
@@ -714,7 +791,7 @@ function buildWatch(svg, look) {
     <g id="pusher" class="control" transform="rotate(-31)"><title>Pusher: mark your shot</title>
       <rect x="${shape.pusher - 1}" y="-3.4" width="5" height="6.8" fill="transparent"/>
       <rect x="${shape.pusher}" y="-1.9" width="2.7" height="3.8" rx=".5" fill="url(#polish)"/>
-      ${!['roman', 'bridges', 'sandpiper'].includes(look.style) ? `<rect x="${shape.pusher + 1.75}" y="-1.9" width=".95" height="3.8" rx=".4" fill="${ACCENT}"/>` : ''}
+      ${!['roman', 'bridges', 'sandpiper'].includes(look.style) ? `<rect x="${shape.pusher + 1.75}" y="-1.9" width=".95" height="3.8" rx=".4" fill="${colors.gold ? GOLD(85) : colors.accent || ACCENT}"/>` : ''}
     </g>
     ${shape.lugs ? lugsSvg() : ''}
     <path d="${shape.path}" fill="url(#caseTop)"/>
@@ -743,7 +820,7 @@ function turnHand(svg, id, angle) {
   }
   const { style, hands, dial } = svg.look;
   const dressy = style === 'roman' || hands === 'leaf' || hands === 'breguet';
-  const tone = dressy && (dial === 'silver' || dial === 'cream') ? BLUED : STEEL;
+  const tone = DIALS[dial].gold ? GOLD : dressy && (dial === 'silver' || dial === 'cream') ? BLUED : STEEL;
   const hand = svg.querySelector(`.${id}.hand`);
   hand.querySelector('.left').setAttribute('fill', tone(68 + 29 * facing(angle - 90)));
   hand.querySelector('.right').setAttribute('fill', tone(68 + 29 * facing(angle + 90)));

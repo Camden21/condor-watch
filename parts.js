@@ -63,6 +63,9 @@ function strapPart(look) {
     green: () => barton('Army green silicone strap', 20.99, 'army-green-silicone-rubber-quick-release-watch-band'),
     black,
     graphite: black,
+    racing: black,
+    turquoise: () => ({ name: `Dark teal rubber strap, ${mm} mm`, price: 21, est: true, shop: 'Any watch strap shop', url: SEARCH + 'dark+teal+rubber+watch+strap+' + mm + 'mm' }),
+    creamGold: () => ({ name: `Brown rubber strap, ${mm} mm`, price: 21, est: true, shop: 'Any watch strap shop', url: SEARCH + 'brown+rubber+watch+strap+' + mm + 'mm' }),
     silver: () => barton('Grey silicone strap', 20.99, 'smokey-grey-silicone-rubber-quick-release-watch-band-strap'),
     cream: () => barton('Khaki silicone strap', 28.99, 'khaki-tan-top-black-bottom-elite-silicone', small),
   }[look.dial]();
@@ -178,6 +181,7 @@ function watchParts(look) {
         roman: 'printed numerals',
         bridges: 'printed bridges and big 12',
         sandpiper: 'printed golf hole and big 12',
+        racing: 'printed numbers',
         chrono: 'printed sub-dials at 3 and 9',
       }[look.style] || 'with applied markers'}`,
       price: 60, est: true, shop: 'LCSC front panels', url: 'https://www.lcsc.com/front-panel/custom-quote',
@@ -413,7 +417,7 @@ function chipSvg(c, fill = c.fill) {
 function watchLayers(look) {
   const { tone } = CASES[look.case];
   const shape = SHAPES[look.shape];
-  const light = look.dial === 'silver' || look.dial === 'cream';
+  const light = DIALS[look.dial].light;
   const handColor = light && (look.style === 'roman' || look.hands === 'leaf' || look.hands === 'breguet') ? BLUED(95) : STEEL(88);
   const hand = (length, width, angle) => `<g transform="rotate(${angle})">` +
     [-1, 1].map((s) => polygon(HANDS[look.hands].half(s, length, width / 2), handColor, 'stroke="#222" stroke-width=".12"')).join('') + '</g>';
