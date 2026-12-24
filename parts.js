@@ -3,7 +3,7 @@
 // Prices are US dollars without shipping or tax.
 //
 // est: true marks my own estimate. Every other price was read from the shop's
-// page, or from the parts Sheet, on PRICES_CHECKED. To update one, change it here.
+// page, from search results of it (DigiKey), or from the parts Sheet, on PRICES_CHECKED. To update one, change it here.
 
 const PRICES_CHECKED = 'December 21 to 23, 2026';
 
@@ -11,7 +11,6 @@ const BARTON = 'https://www.bartonwatchbands.com/products/';
 const NAMOKI = 'https://www.namokimods.com/products/';
 const AMAZON = 'https://www.amazon.com/s?k=';
 const SEARCH = 'https://www.google.com/search?q=';
-const OLED_URL = 'https://www.buydisplay.com/i2c-white-0-42-inch-oled-display-module-72x40-arduino-raspberry-pi';
 const MIYOTA_URL = 'https://www.ebay.com/p/628822780';
 
 // The one set found with the Miyota 2035's hole sizes and lengths that suit this dial.
@@ -84,49 +83,53 @@ const BUILDS = {
 };
 
 // does: what the part is for. The Build steps checklist shows it, so every desk part needs one.
-const ADAFRUIT = 'https://www.adafruit.com/product/';
+// Nearly all of it comes from DigiKey, so it ships in one box. dk: DigiKey's product page.
+const dk = (path) => 'https://www.digikey.com/en/products/detail/' + path;
 function deskParts() {
+  const D = { shop: 'DigiKey' };
   return [
     { id: 'board', group: 'electronics', title: 'Main board', does: 'The brain. Runs the golf software and feels each swing with its built-in motion sensor.',
-      name: 'Seeed XIAO nRF52840 Sense, pre-soldered', price: 16.90, shop: 'Seeed Studio', url: 'https://www.seeedstudio.com/Seeed-Studio-XIAO-nRF52840-Sense-Pre-Soldered-p-6330.html',
-      note: 'It must say Sense: the plain one has no motion sensor. Pre-soldered means its pins are already on. In stock at the China warehouse.' },
+      name: 'Seeed XIAO nRF52840 Sense, pre-soldered', price: 16.90, est: true, ...D, url: dk('seeed-technology-co-ltd/102010632/26553897'),
+      note: 'Part 102010632. It must say Sense: the plain one has no motion sensor. Pre-soldered means its pins are already on. $16.90 is Seeed\'s own price.' },
     { id: 'gps', group: 'electronics', title: 'GPS board', does: 'Finds where you are, to work out the yards to the hole.',
-      name: 'L76K GPS module for XIAO, with antenna', price: 10.90, shop: 'Seeed Studio', url: 'https://www.seeedstudio.com/L76K-GNSS-Module-for-Seeed-Studio-XIAO-p-5864.html',
-      note: 'Not the watch\'s own GPS chip, but it reports position in the same standard format. The board with the watch\'s chip costs $59, plus $14.40 for an antenna. Solder on the sockets it comes with, then plug jumper wires into them.' },
+      name: 'L76K GPS module for XIAO, with antenna', price: 16.18, ...D, url: dk('seeed-technology-co-ltd/109100021/22469664'),
+      note: 'Part 109100021. Seeed sells it for $10.90, but that means a second shipment. Not the watch\'s own GPS chip, but it reports position in the same standard format. Solder on the sockets it comes with, then plug jumper wires into them.' },
     { id: 'display', group: 'electronics', title: 'Screen', does: 'Shows the yards. Stands in for the watch\'s smaller screen, which is the same kind.',
-      name: '0.42" OLED 72x40, I2C', qty: 2, price: 2.95, shop: 'BuyDisplay', url: OLED_URL, note: 'One is a spare. Its glass is too tall for the watch itself.' },
-    { id: 'cover', group: 'electronics', title: 'Hidden window test', does: 'Print the dial on this and lay it over the screen, to see if you can read through it in full sun.',
-      name: 'Inkjet transparency film', price: 12, est: true, shop: 'Amazon', url: AMAZON + 'inkjet+transparency+film',
-      note: 'Skip it if a print shop can print one sheet for you. Get laser film if your printer is a laser one.' },
+      name: 'M5Stack Mini OLED, 0.42", 72x40', price: 3.95, ...D, url: dk('m5stack-technology-co-ltd/U166/21286968'), note: 'Part U166. Needs the plug wires below. Too big for the watch itself.' },
+    { id: 'displayCable', group: 'electronics', does: 'Connects the screen\'s small white plug to the breadboard.',
+      name: 'Grove plug to 4 pins, pack of 5', price: 3.20, ...D, url: dk('seeed-technology-co-ltd/110990210/5482570'), note: 'Part 110990210. You use one.' },
     { id: 'buttons', group: 'electronics', title: 'Buttons', does: 'Stand in for the watch\'s two pushers.',
-      name: 'Tactile buttons, 6x6 mm', price: 6, est: true, shop: 'Amazon', url: AMAZON + '6x6mm+tactile+push+button+assortment' },
+      name: 'Tactile button, 6x6 mm', qty: 2, price: 0.35, ...D, url: dk('aratas-america-llc/B3F-1000/33150'), note: 'Part B3F-1000.' },
     { id: 'buzz', group: 'electronics', title: 'Buzzer', does: 'Buzzes when a shot is saved.',
-      name: 'Mini vibration motor', price: 1.95, shop: 'Adafruit', url: ADAFRUIT + '1201', note: 'For the desk only. The watch needs a smaller one, about 5 mm.' },
+      name: 'Mini vibration motor', price: 1.95, ...D, url: dk('adafruit-industries-llc/1201/5353637'), note: 'Adafruit 1201. For the desk only. The watch needs a smaller one, about 5 mm.' },
     { id: 'switch', group: 'electronics', title: 'Buzzer switch', does: 'The main board can\'t power the buzzer by itself, so this turns it on and off.',
-      name: 'PN2222 transistors, pack of 10', price: 1.95, shop: 'Adafruit', url: ADAFRUIT + '756', note: 'You use one.' },
+      name: 'PN2222A transistor', qty: 2, price: 0.32, ...D, url: dk('onsemi/PN2222ABU/6534'), note: 'Part PN2222ABU. One is a spare.' },
     { id: 'diode', group: 'electronics', does: 'Protects the board from the small voltage kick when the buzzer stops.',
-      name: '1N4148 diodes, pack of 10', price: 1.50, shop: 'Adafruit', url: ADAFRUIT + '1641', note: 'You use one.' },
+      name: '1N4148 diode with wire legs', qty: 2, price: 0.10, est: true, ...D, url: 'https://www.digikey.com/en/products/result?keywords=1N4148%20through%20hole', note: 'One is a spare.' },
     { id: 'resistor', group: 'electronics', does: 'Limits the current from the board to the transistor.',
-      name: 'Resistor kit with 1k (1,000 ohm)', price: 6, est: true, shop: 'Amazon', url: AMAZON + '1k+ohm+resistor+1/4w', note: 'You use one. The smallest pack is fine.' },
+      name: '1k (1,000 ohm) resistor, 1/4 W', qty: 2, price: 0.10, est: true, ...D, url: 'https://www.digikey.com/en/products/result?keywords=CF14JT1K00', note: 'Part CF14JT1K00. One is a spare.' },
     { id: 'battery', group: 'electronics', title: 'Battery', does: 'Runs it without a USB cable, so you can walk a hole with it.',
-      name: '3.7 V LiPo battery, 100 mAh', price: 5.95, shop: 'Adafruit', url: ADAFRUIT + '1570',
-      note: 'For the desk only. The thin watch battery comes later. Check + and - before connecting.' },
+      name: '3.7 V LiPo battery, 100 mAh', price: 5.95, ...D, url: dk('adafruit-industries-llc/1570/5054546'),
+      note: 'Adafruit 1570. For the desk only. The thin watch battery comes later. Check + and - before connecting.' },
     { id: 'batteryCable', group: 'electronics', does: 'Lets the battery plug in and unplug. Solder it to the main board.',
-      name: 'Battery plug cable (JST PH)', price: 0.75, shop: 'Adafruit', url: ADAFRUIT + '3814' },
+      name: 'Battery plug cable (JST PH)', price: 0.75, ...D, url: 'https://www.digikey.com/en/products/result?keywords=Adafruit%203814', note: 'Adafruit 3814.' },
+    { id: 'breadboard', group: 'bench', does: 'Holds the parts and connects them without soldering.',
+      name: 'Breadboard', price: 5.95, ...D, url: dk('adafruit-industries-llc/239/7244929'), note: 'Adafruit 239.' },
+    { id: 'jumpers', group: 'bench', does: 'Connect the parts on the breadboard.',
+      name: 'Jumper wires, pack of 20', price: 1.95, ...D, url: dk('adafruit-industries-llc/1957/6827090'), note: 'Adafruit 1957.' },
+    { id: 'wire', group: 'bench', does: 'Lengthens the buzzer\'s hair-thin leads. Used again in the watch.',
+      name: 'Thin wire (30 AWG), 2 m', price: 0.75, ...D, url: dk('adafruit-industries-llc/2003/6827150'), note: 'Adafruit 2003.' },
+    { id: 'iron', group: 'tools', does: 'Joins the GPS sockets, battery cable and buzzer. Used again for the watch.',
+      name: 'Adjustable 60 W soldering iron', price: 28.82, ...D, url: dk('sparkfun-electronics/TOL-14456/7902306'), note: 'Part TOL-14456. Plugs into the wall. Skip it if you own one with adjustable heat.' },
+    { id: 'solder', group: 'tools', does: 'The metal that melts to make each joint.',
+      name: 'Solder with rosin core, small tube', price: 4.45, ...D, url: dk('chip-quik-inc/RASW-031-7OZ/9681994'), note: 'Part RASW.031 .7OZ. Contains lead: wash your hands after using it.' },
+    { id: 'meter', group: 'tools', does: 'Checks + and - before you connect a battery, and finds bad joints.',
+      name: 'Digital multimeter', price: 17.47, ...D, url: dk('olimex-ltd/DIGITAL-MULTIMETER-9205/22078305'), note: 'Part DIGITAL-MULTIMETER 9205. Skip it if you own one.' },
     { id: 'movement', group: 'electronics', title: 'Quartz movement', does: 'Turns the watch\'s hands. This one goes in the finished watch.',
       name: 'Miyota 2035', price: 9.29, shop: 'eBay', url: 'https://www.ebay.com/itm/297232789351', note: 'Free US shipping. It can wait until you print the test case.' },
-    { id: 'breadboard', group: 'bench', does: 'Holds the parts and connects them without soldering.',
-      name: 'Breadboard', price: 5.95, shop: 'Adafruit', url: ADAFRUIT + '239' },
-    { id: 'jumpers', group: 'bench', does: 'Connect the parts on the breadboard.',
-      name: 'Jumper wires, pack of 20', price: 1.95, shop: 'Adafruit', url: ADAFRUIT + '1957' },
-    { id: 'wire', group: 'bench', does: 'Lengthens the buzzer\'s hair-thin leads. Used again in the watch.',
-      name: 'Thin wire (30 AWG), 2 m', price: 0.75, shop: 'Adafruit', url: ADAFRUIT + '2003' },
-    { id: 'iron', group: 'tools', does: 'Joins the GPS sockets, battery cable and buzzer. Used again for the watch.',
-      name: 'Adjustable 60 W soldering iron', price: 19.95, shop: 'Adafruit', url: ADAFRUIT + '3685', note: 'Plugs into the wall, so it needs no separate charger. Skip it if you own one with adjustable heat.' },
-    { id: 'solder', group: 'tools', does: 'The metal that melts to make each joint.',
-      name: 'Thin solder with rosin core', price: 8, est: true, shop: 'Amazon', url: AMAZON + '0.6mm+rosin+core+solder' },
-    { id: 'meter', group: 'tools', does: 'Checks + and - before you connect a battery, and finds bad joints.',
-      name: 'Digital multimeter', price: 20, est: true, shop: 'Amazon', url: AMAZON + 'digital+multimeter', note: 'Skip it if you own one. A basic one is fine.' },
+    { id: 'cover', group: 'electronics', title: 'Hidden window test', does: 'Print the dial on this and lay it over the screen, to see if you can read through it in full sun.',
+      name: 'One sheet printed on clear transparency film', price: 3, est: true, shop: 'Local print shop', url: SEARCH + 'transparency+film+printing+near+me',
+      note: 'Call first: not every shop does it. Nothing to ship. Bring the <a href="dial-artwork/film-test.pdf" target="_blank">film test page</a> and print it at 100%.' },
   ];
 }
 
@@ -324,7 +327,7 @@ function priceListHtml(parts, sections, by = 'section', sort = 'listed') {
   return `<table>${groupParts(parts, by, sections).map(group).join('')}
     <tfoot><tr><th colspan="2" scope="row">Total</th><td class="price">${dollars(sumCost(parts))}</td></tr></tfoot></table>
     <p class="note">${dollars(estimated)} of this is my estimate, marked "about": get a quote for those. The other prices were
-    read from the shops or your Sheet on ${PRICES_CHECKED}. Shipping and tax are extra.</p>`;
+    read from the shops or your Sheet on ${PRICES_CHECKED}. DigiKey's came from saved copies of its pages, so check them in your cart. Shipping and tax are extra.</p>`;
 }
 
 // ------------------------------------------------------------- shared shapes

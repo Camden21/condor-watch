@@ -32,7 +32,7 @@ function deskOrder() {
 }
 const PHASES = [
   ['order1', '1. Order the desk parts', `All of this is safe to buy today. <b>About ${dollars(sumCost(deskParts()))} in all</b>, before shipping and tax. "About" marks my estimate.
-    Amazon links open a search, so compare a few.`, deskOrder()],
+    Nearly all of it comes from DigiKey in one box. Import tariffs may be added at checkout.`, deskOrder()],
   ['desk', '2. Build it on the desk', 'I write the software during this step. There is none yet: the simulator only shows how it should behave.', [
     ['d-blink', 'Plug in the XIAO by USB and load a test program', `Uses the free ${link('https://www.arduino.cc/en/software', 'Arduino app')}. This proves the board and cable work.`, 'XIAO'],
     ['d-screen', 'Wire up the screen, then the GPS', 'One at a time, testing after each. Get a GPS fix outdoors.', 'XIAO, screen, GPS board'],
