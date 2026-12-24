@@ -81,6 +81,11 @@ The menus above the price list show either build or both, group it by shop or by
 `HOW_BY_ID`), and sort it.
 `est: true` marks an estimate. Open `index.html#desk` to start on the desk build.
 
+## Tabs
+
+`tabs.js` switches between the pages. The Courses tab (`holes.js`) shows every hole of each course in
+`courses/`, with the yards the watch would show from any spot between tee and green.
+
 ## Build steps and dial artwork
 
 The Build steps tab comes from `steps.js`. `dial-artwork/` has the Tonneau dial at real

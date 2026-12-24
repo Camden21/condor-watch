@@ -52,9 +52,10 @@ const PHASES = [
     ['f-fit', 'Put the movement, battery, crown and crystal in the test case', 'Measure anything that rubs and tell me. I correct the files, and you print again.', 'Test case, Miyota, battery'],
   ]],
   ['custom', '5. Order the custom parts', '', [
-    ['b-cable', `Order the ${watch('charging', '4-pin magnetic USB cable')}`, 'Buy it first. The four contacts on the case back are placed to match its pins. It must carry data, not only power.'],
-    ['b-kicad', `Send the ${link(SPEC, 'ring board request')} to a circuit board designer`, `Attach the <a href="ring-board/outline.dxf" download>board outline</a>. Ask for a price and answers to its questions. See <a href="#s-board">Ordering the ring board</a>.`, 'Desk build works, screen chosen, test case fits'],
-    ['b-order', `${watch('ring', 'JLCPCB')}: order 5 ring boards with the chips placed`, 'Upload the Gerber, parts list and position files the designer gives you.', 'Finished design'],
+    ['b-cable', `Order the ${watch('charging', '4-pin magnetic USB cable')}`, 'Buy it first. The four contacts on the case back are placed to match its pins. The desk build does not need one.'],
+    ['b-circuit', 'Get the circuit diagram (schematic) drawn and checked', `I can draft it from the ${link(SPEC, 'ring board request')}. Have an electronics engineer check it before you pay for boards.`, 'Desk build works, screen chosen, test case fits'],
+    ['b-kicad', `Send it to ${watch('design', 'JLCPCB\'s layout service')}`, `From $100. Attach the request and the <a href="ring-board/outline.dxf" download>board outline</a>. See <a href="#s-board">Ordering the ring board</a>.`, 'Checked circuit diagram'],
+    ['b-order', `${watch('ring', 'JLCPCB')}: order 5 ring boards with the chips placed`, 'Upload the Gerber, parts list and position files from the layout.', 'Finished layout'],
     ['b-probe', `Order the programmer: ${watch('probe', 'Raspberry Pi Debug Probe')}`, `Or a ${link('https://www.segger.com/products/debug-probes/j-link/models/j-link-edu-mini/', 'J-Link EDU Mini')}.`],
     ['b-dial', `LCSC: send the dial files for a ${watch('dial', 'front panel quote')}`, `Ask the questions in the <a href="${DIAL}ORDER-NOTES.txt" target="_blank">notes</a>. Order a proof before the final one.`, 'Film test, screen chosen, test case fits'],
     ['b-hands', `Buy the ${watch('hands', 'final hands')} and a ${amazon('20mm+red+rubber+watch+strap', '20 mm strap')}`, `Hour 9 mm, minute and second 13 mm. Ask the seller about the finish and weight. If they run out, Esslinger's ${
@@ -97,6 +98,12 @@ const STEP_NOTES = `
     ['0.42 inch OLED (desk screen)', '<b>No.</b> Glass is 12 x 11 mm', 'Yes', 'Weak', '$2.95'],
     [`${link('https://sharpsecd.com/memory-in-pixel-lcds-product', 'Sharp 1.08 inch LCD')}, the smallest they list`, '<b>No.</b> 32 x 14 mm', 'Yes', 'Excellent', 'About $7'],
   ])}
+  <p><b>What a lit word is:</b> the words are printed in the dial and stay invisible until a tiny light behind one turns on, like the symbols on a car dashboard.
+    The word that is lit tells you what the number means.</p>
+  <div class="lit">${[['HOLE', '152', '152 yards to the green'], ['SHOT', '231', 'Your last shot went 231 yards'], ['', '', 'At rest: nothing shows']].map(([word, digits, says]) =>
+    `<figure><svg viewBox="0 0 96 49" role="img" aria-label="${says}"><rect width="96" height="49" fill="#101214"/>
+      <text x="48" y="34" text-anchor="middle" font-family="Consolas, monospace" font-size="34" font-weight="700" letter-spacing="4" fill="#f4f8ff">${digits}</text>
+      <text x="${word === 'HOLE' ? 25 : 71}" y="45" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9" font-weight="700" fill="#ffd97a">${word}</text></svg>${says}</figure>`).join('')}</div>
   <p><b>My pick:</b> A if the desk screen passes the film test in full sun, otherwise B. Skip C for now. Besides the set-up cost, an LCD needs outside light,
     so it can't hide behind the dark dial: you would always see a clear window.</p>
   <p>Still to prove for A: that its ribbon can fold back and reach the ring board. For B: that light doesn't leak from one part of a digit to the next.</p>
@@ -107,7 +114,12 @@ const STEP_NOTES = `
     ['Good for', 'Checking the fit: smooth, with fine detail', 'Daily wear: it bends a little instead of cracking'],
     ['Weak spot', 'Can crack at the thin back, screw holes and strap bars if dropped', 'Slightly grainy, and can soak up sweat unless sealed'],
     ['GPS', 'Passes through', 'Passes through'],
+    [`Price at ${link('https://jlc3dp.com/', 'JLC3DP')}`, 'From $0.30 a part', `From $1.00 a part. ${link('https://jlc3dp.com/blog/drastic-material-price-cuts-and-adjusted-post-processing-service-fees', '$0.275 a gram')} for MJF`],
+    ['Whole Tonneau set (6 pieces, about 9 g)', 'About $2 to $10, my estimate', 'About $6 to $15, my estimate'],
   ])}
+  <p>Shipping, tax, dyeing and sanding are extra, and shipping may cost more than the parts. Upload the files to see the real price.</p>
+  <p><b>What G-Shock uses:</b> mostly molded plastic. Casio calls it resin, and some models add carbon fiber. The outer bumper is often soft urethane.
+    It is not the brittle resin used in 3D printing: nylon is the closer match. A G-Shock is also tough because its insides are cushioned, which a 10 mm watch has little room for.</p>
   <p>Neither is waterproof as printed. The o-ring needs a smooth surface, so sand and seal the nylon groove with clear coat. The case back is only 1.0 mm
     thick, so check that the shop accepts it in nylon.</p>
 
@@ -148,13 +160,13 @@ const STEP_NOTES = `
   <h2 id="s-board">Ordering the ring board</h2>
   <p><b>Yes, you order one custom board with everything built in.</b> The main module, GPS, motion sensor, charger, memory, power regulator, clock crystal, antenna and
     pusher switches arrive already soldered on. You solder on the battery, vibration motor and charging wires, and connect the screen.</p>
-  <p>JLCPCB makes and assembles boards from finished design files, and we don't have those yet. So it goes in this order:</p>
-  <ol>
-    <li>Send a circuit board designer the ${link(SPEC, 'ring board request')} and the outline (<a href="ring-board/outline.dxf" download>DXF</a> or <a href="ring-board/outline.step" download>STEP</a>). It lists every size, position, part and connection.</li>
-    <li>They send back the design files. I check them against the 3D case.</li>
-    <li>Upload those to JLCPCB and order 5, assembled.</li>
-  </ol>
-  <p>The designer is an extra cost the parts list doesn't include. Get a quote.</p>
+  <p><b>Why it isn't ready to order:</b> I have made the list of parts, sizes and positions. That is like a floor plan. The factory also needs the wiring, and that has not been drawn yet.</p>
+  ${table(['Step', 'Who', 'Cost'], [
+    [`<b>1. Circuit diagram</b> (schematic): which pin connects to which. Starts from the ${link(SPEC, 'ring board request')}`, 'I can draft it. An electronics engineer should check it, above all the antennas and charging', `Draft: free. Check: about 2 to 5 hours at ${link('https://fiverr.com/resources/guides/costs/electronics-design-engineer', '$45 to $80 an hour')}, my estimate`],
+    [`<b>2. Layout:</b> placing the parts and drawing the copper. Attach the outline (<a href="ring-board/outline.dxf" download>DXF</a> or <a href="ring-board/outline.step" download>STEP</a>)`, `${link('https://design.jlcpcb.com/', 'JLCPCB\'s layout service')}. They work from your diagram, and ${link('https://jlcpcb.com/help/article/pcb-layout-faqs', 'do not draw or check it')}`, 'From $100'],
+    ['<b>3. Making 5 boards</b> with the chips soldered on', `${link('https://jlcpcb.com', 'JLCPCB')}`, 'About $60 plus chips, my estimate'],
+  ])}
+  <p><b>Or hire one freelancer for steps 1 and 2.</b> I would expect roughly $600 to $2,900 for a board like this. Get two or three quotes. Budget for a second round of boards too: a first try often has a mistake.</p>
 
   <h2 id="s-software">Getting the software onto the board</h2>
   <p>The main module comes blank, so the first load needs a small programmer.</p>
@@ -168,10 +180,13 @@ const STEP_NOTES = `
   <h2 id="s-charging">Charging</h2>
   <p>There is no USB port in the watch. A port is too tall, and it lets water in. Instead, a magnetic cable snaps onto <b>four contacts</b> on the case back and
     plugs into any USB charger or computer. Two contacts carry power and two carry data. The charger chip is on the ring board.</p>
+  <p><b>The cable:</b> ${watch('charging', 'Adafruit 5412')}, $4.95, sold out when I checked. ${link('https://www.digikey.com/en/products/detail/adafruit-industries-llc/5412/24639132', 'DigiKey')} lists it too.
+    The watch side needs two small pieces of steel for its magnets to grab. Keep strong magnets out of the watch itself, because they can stop a quartz movement.</p>
+  <p><b>The desk version does not use it.</b> The XIAO has its own USB-C port, and its built-in charger charges the battery. Any normal USB-C data cable works.</p>
 
   <h2 id="s-courses">How many golf courses fit</h2>
   <p>Your four courses are 12 to 22 KB each. The main module has 512 KB, shared with the software, so I added a 2 MB memory chip to the board.
-    That holds <b>about 100 courses</b> as they are now. Packed into a smaller format, I estimate 2 to 4 KB each, so 500 or more.</p>
+    That holds <b>about 100 courses</b> as they are now. Packed into a smaller format, I estimate 2 to 4 KB each, so 500 or more. See them all on the <a href="#courses">Courses tab</a>.</p>
 
   <h2 id="s-sizes">Sizing problems I found</h2>
   <p>I checked the layout against the makers' drawings. Some of my earlier numbers were wrong.</p>
@@ -206,26 +221,4 @@ const STEP_NOTES = `
     e.target.closest('.step').classList.toggle('done', e.target.checked);
     try { localStorage.setItem('watchSteps', JSON.stringify(done)); } catch (err) { /* not available */ }
   });
-
-  // The address remembers the tab: index.html#steps opens this one.
-  const show = (steps) => {
-    document.body.classList.toggle('showSteps', steps);
-    for (const b of document.querySelectorAll('[data-tab]')) b.setAttribute('aria-pressed', (b.dataset.tab === 'steps') === steps);
-  };
-  const follow = () => {
-    const id = location.hash.slice(1), target = id && document.getElementById(id);
-    const steps = !!target && box.contains(target);
-    show(steps);
-    if (target) (steps && target !== box ? target : document.body).scrollIntoView();
-    if (target && !steps) target.scrollIntoView();
-  };
-  for (const b of document.querySelectorAll('[data-tab]')) {
-    b.addEventListener('click', () => {
-      history.replaceState(null, '', b.dataset.tab === 'steps' ? '#steps' : location.pathname + location.search);
-      show(b.dataset.tab === 'steps');
-      window.scrollTo(0, 0);
-    });
-  }
-  window.addEventListener('hashchange', follow);
-  follow();
 })();

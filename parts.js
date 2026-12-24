@@ -180,8 +180,10 @@ function watchParts(look) {
 
     { id: 'ring', group: 'electronics', title: 'Ring board', does: 'One thin custom board. The movement drops into its hole, and every chip sits beside it.',
       name: 'Custom ring board, made and assembled', price: 60, est: true, shop: 'JLCPCB', url: 'https://jlcpcb.com',
-      note: 'Boards only, for 5 with the chips placed. The circuit has to be designed first, which costs extra. ' +
-        '<a href="https://github.com/Camden21/condor-watch/blob/main/ring-board/SPEC.md" target="_blank" rel="noopener">The full request to send a designer</a>.' },
+      note: 'Boards only, for 5 with the chips placed. The board has to be designed first. ' +
+        '<a href="https://github.com/Camden21/condor-watch/blob/main/ring-board/SPEC.md" target="_blank" rel="noopener">The full list of what it needs</a>.' },
+    { id: 'design', group: 'electronics', name: 'Ring board layout, drawn by JLCPCB', price: 100, est: true, shop: 'JLCPCB', url: 'https://design.jlcpcb.com/',
+      note: '$100 is their minimum. They need a finished circuit diagram first, and paying someone to draw or check that is extra.' },
     { id: 'mcu', group: 'electronics', title: 'Main module', does: 'The brain, with its crystal and Bluetooth antenna already inside.',
       name: 'u-blox ANNA-B402 module', price: 12, est: true, shop: 'DigiKey', url: 'https://www.digikey.ca/en/products/detail/u-blox/ANNA-B402-00B/15929819',
       note: '6.5 x 6.5 x 1.2 mm. Its nRF52833 is the smaller sister of the XIAO\'s chip, so the desk code carries over with small changes. ' +
@@ -220,8 +222,10 @@ function watchParts(look) {
       note: 'Hold the movement, board and battery in place, and the dial at the right height. Files: ' +
         ['movement-holder', 'battery-spacer'].map((name) => `<a href="3d-models/${look.shape}/${name}.stl" download>${name}</a>`).join(', ') + '.' },
     { id: 'charging', group: 'electronics', title: 'Charging pins', does: 'A magnetic USB cable snaps onto four contacts in the case back.',
-      name: '4-pin magnetic USB watch cable, 2.54 mm pin spacing', price: 10, est: true, shop: 'Amazon', url: AMAZON + '4+pin+magnetic+usb+watch+charging+cable+2.54mm+data',
-      note: 'It must carry data, not only power. Buy it before the case is final, because the four contacts are placed to match it.' },
+      name: 'Magnetic USB cable, 4 pins', price: 4.95, shop: 'Adafruit', url: 'https://www.adafruit.com/product/5412',
+      note: 'Carries power and data. Sold out when checked, so sign up for the alert or try ' +
+        '<a href="https://www.digikey.com/en/products/detail/adafruit-industries-llc/5412/24639132" target="_blank" rel="noopener">DigiKey</a>. ' +
+        'Its matching socket is too thick for the watch, so the case back gets four flat contacts instead.' },
 
     { id: 'watchmaker', group: 'service', name: 'Watchmaker: drill case back + pressure test', price: 60, est: true,
       shop: 'Local watch repair shop', url: 'https://www.google.com/maps/search/watch+repair',
@@ -255,7 +259,7 @@ const HOW = {
   have: 'No extra cost (from the desk build or included)',
 };
 const HOW_BY_ID = {
-  case: 'print', holder: 'print', dial: 'custom', ring: 'custom', watchmaker: 'service',
+  case: 'print', holder: 'print', dial: 'custom', ring: 'custom', design: 'custom', watchmaker: 'service',
   mcu: 'chips', memory: 'chips', gnss: 'chips', antenna: 'chips', imu: 'chips', chargerChip: 'chips', switches: 'chips',
 };
 function howToGet(part) {

@@ -153,19 +153,19 @@ body.night #beforeAfter figcaption { color: #aab0b6; }
   aside { border-left: 0; border-top: 1px solid #cbc9c4; }
 }
 
-/* The two tabs, and the build steps */
+/* The tabs, the build steps and the courses */
 #tabs { display: flex; justify-content: center; margin-bottom: 16px; }
 #tabs button { margin: 0; padding: 10px 20px; font-weight: 600; border-radius: 0; }
 #tabs button:first-child { border-radius: 5px 0 0 5px; }
 #tabs button:last-child { border-radius: 0 5px 5px 0; border-left: 0; }
 #tabs button[aria-pressed=true] { background: #33506b; border-color: #33506b; color: #fff; }
-#steps { display: none; scroll-margin-top: 90px; max-width: 860px; margin: 0 auto; padding: 18px 22px; border-radius: 8px; background: #fbfaf8; color: #24272a; font-size: 15px; line-height: 1.5; }
-body.showSteps { grid-template-columns: minmax(0, 1fr); }
-body.showSteps aside, body.showSteps main > :not(#tabs):not(#steps) { display: none; }
-body.showSteps #steps { display: block; }
-#steps h2 { margin: 30px 0 6px; font-size: 20px; }
-#steps h2:first-child { margin-top: 0; }
-#steps a { color: #2b5f8c; }
+.page { display: none; scroll-margin-top: 90px; max-width: 860px; margin: 0 auto; padding: 18px 22px; border-radius: 8px; background: #fbfaf8; color: #24272a; font-size: 15px; line-height: 1.5; }
+body[data-show] { grid-template-columns: minmax(0, 1fr); }
+body[data-show] aside, body[data-show] main > :not(#tabs):not(.page) { display: none; }
+body[data-show=steps] #steps, body[data-show=courses] #courses { display: block; }
+.page h2 { margin: 30px 0 6px; font-size: 20px; }
+.page h2:first-child { margin-top: 0; }
+.page a { color: #2b5f8c; }
 #steps .warning { margin: 12px 0; padding: 10px 14px; border-radius: 5px; background: #fdf0d2; }
 #steps .jump { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 8px 0; }
 #steps .step { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; margin: 0; padding: 10px 0; border-bottom: 1px solid #e2dfd9; }
@@ -176,3 +176,22 @@ body.showSteps #steps { display: block; }
 #steps .tableWrap { overflow-x: auto; }
 #steps table { width: 100%; border-collapse: collapse; }
 #steps th, #steps td { padding: 7px 10px 7px 0; border-bottom: 1px solid #e2dfd9; text-align: left; vertical-align: top; }
+#steps .lit { display: flex; flex-wrap: wrap; gap: 14px; margin: 10px 0; }
+#steps .lit figure { margin: 0; width: 210px; font-size: 13.5px; }
+#steps .lit svg { display: block; width: 210px; margin-bottom: 4px; border-radius: 5px; }
+#courses { max-width: 1240px; }
+#courses .holeControls { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; gap: 10px 28px; padding: 10px 0; background: #fbfaf8; border-bottom: 1px solid #e2dfd9; }
+#courses .holeControls label { flex: 1 1 260px; }
+#courses .holeControls select, #courses .holeControls input { display: block; width: 100%; margin-top: 4px; font: inherit; }
+#courses .holeControls select { padding: 8px; }
+#holeGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+.hole { padding: 12px; border: 1px solid #dcd9d2; border-radius: 6px; background: #fff; font-size: 14px; }
+.hole h3 { display: flex; justify-content: space-between; margin: 0 0 8px; font-size: 17px; }
+.hole h3 span { color: #575c61; font-size: 14px; font-weight: 400; }
+.hole p { margin: 8px 0 0; }
+.holeMap { display: block; width: 100%; border-radius: 4px; }
+.seen { display: flex; align-items: center; gap: 14px; margin-top: 8px; }
+.holeScreen { width: 112px; border-radius: 3px; image-rendering: pixelated; }
+.seen dl { display: grid; grid-template-columns: auto auto; gap: 0 12px; margin: 0; font-variant-numeric: tabular-nums; }
+.seen dt { color: #575c61; }
+.seen dd { margin: 0; font-weight: 600; text-align: right; }
