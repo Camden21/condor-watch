@@ -55,8 +55,8 @@ SCREEN_TOP = 9.25         # its edge nearest the center, just clear of the movem
 Z_PLATE = Z_BOARD + 2.05  # underside of the holder's plate, just above the chips
 # lug: inner x, outer x, start y, end y, spring bar y
 SHAPES = {
-    'tonneau': dict(bezel=(18.9, 18.1), lug=None, screw=(10.5, 18.5), bar=22.9),
-    'cushion': dict(bezel=(18.9, 18.1), lug=(11.2, 13.0, 19.0, 26.4, 24.7), screw=(14.2, 15.2)),
+    'tonneau': dict(bezel=(18.9, 18.1), lug=None, screw=(13.5, 14.8), bar=21.5),
+    'cushion': dict(bezel=(18.9, 18.1), lug=(11.2, 13.0, 18.0, 24.6, 23.0), screw=(13.5, 14.8)),
     'round': dict(bezel=(18.9, 18.1), lug=None, screw=(12.5, 16.5), bar=22.9),
     'square': dict(bezel=(19.3, 18.5), lug=(11.2, 13.0, 18.0, 25.4, 23.7), screw=(14.2, 15.2)),
 }
@@ -71,21 +71,21 @@ def outline(shape, z):
     if shape == 'round':
         return w.circle(20)
     if shape == 'cushion':
-        return (w.moveTo(-13, 22).lineTo(13, 22)
-                .bezier([(13, 22), (17.5, 20.5), (20, 12), (20, 0)])
-                .bezier([(20, 0), (20, -12), (17.5, -20.5), (13, -22)])
-                .lineTo(-13, -22)
-                .bezier([(-13, -22), (-17.5, -20.5), (-20, -12), (-20, 0)])
-                .bezier([(-20, 0), (-20, 12), (-17.5, 20.5), (-13, 22)]).close())
+        return (w.moveTo(-13, 21).lineTo(13, 21)
+                .bezier([(13, 21), (17.2, 19.5), (19.5, 11.5), (19.5, 0)])
+                .bezier([(19.5, 0), (19.5, -11.5), (17.2, -19.5), (13, -21)])
+                .lineTo(-13, -21)
+                .bezier([(-13, -21), (-17.2, -19.5), (-19.5, -11.5), (-19.5, 0)])
+                .bezier([(-19.5, 0), (-19.5, 11.5), (-17.2, 19.5), (-13, 21)]).close())
     if shape == 'tonneau':
-        side = 14.1 + 46 - math.sqrt(46 ** 2 - 22.4 ** 2)   # widest, at 3 and 9
-        return (w.moveTo(-11.4, 24.1)
-                .bezier([(-11.4, 24.1), (0, 25), (11.4, 24.1)]).bezier([(11.4, 24.1), (13.4, 23.9), (14.1, 22.4)])
-                .threePointArc((side, 0), (14.1, -22.4))
-                .bezier([(14.1, -22.4), (13.4, -23.9), (11.4, -24.1)]).bezier([(11.4, -24.1), (0, -25), (-11.4, -24.1)])
-                .bezier([(-11.4, -24.1), (-13.4, -23.9), (-14.1, -22.4)])
-                .threePointArc((-side, 0), (-14.1, 22.4))
-                .bezier([(-14.1, 22.4), (-13.4, 23.9), (-11.4, 24.1)]).close())
+        side = 14.1 + 43 - math.sqrt(43 ** 2 - 20.85 ** 2)   # widest, at 3 and 9
+        return (w.moveTo(-11.4, 22.7)
+                .bezier([(-11.4, 22.7), (0, 23.3), (11.4, 22.7)]).bezier([(11.4, 22.7), (13.4, 22.45), (14.1, 20.85)])
+                .threePointArc((side, 0), (14.1, -20.85))
+                .bezier([(14.1, -20.85), (13.4, -22.45), (11.4, -22.7)]).bezier([(11.4, -22.7), (0, -23.3), (-11.4, -22.7)])
+                .bezier([(-11.4, -22.7), (-13.4, -22.45), (-14.1, -20.85)])
+                .threePointArc((-side, 0), (-14.1, 20.85))
+                .bezier([(-14.1, 20.85), (-13.4, 22.45), (-11.4, 22.7)]).close())
     return (w.moveTo(-12.5, 21).lineTo(12.5, 21)
             .bezier([(12.5, 21), (17.5, 21), (19.5, 19), (19.5, 14)]).lineTo(19.5, -14)
             .bezier([(19.5, -14), (19.5, -19), (17.5, -21), (12.5, -21)]).lineTo(-12.5, -21)
@@ -106,7 +106,7 @@ def bezel(shape):
             for i in range(96):
                 s, c = math.sin(i * math.pi / 48), math.cos(i * math.pi / 48)
                 k = (abs(s) ** 2.7 + abs(c) ** 2.7) ** (-1 / 2.7)
-                result.append((s * k * r * (1 - 0.2 * (c * k) ** 2), c * k * r * 1.16))
+                result.append((s * k * r * (1 - 0.2 * (c * k) ** 2), c * k * r * 1.1))
             return result
         for i in range(72):
             x, y = math.sin(math.radians(i * 5)), math.cos(math.radians(i * 5))
@@ -133,7 +133,7 @@ def along_x(r, x0, x1, angle=0, z=Z_STEM):
 
 def strap_notches():
     """The barrel case hides its spring bars: a 20 mm strap tucks in under each end."""
-    return (plane(-1).pushPoints([(0, 26), (0, -26)]).rect(20.4, 10.2).extrude(BACK + 5.4))
+    return (plane(-1).pushPoints([(0, 24.8), (0, -24.8)]).rect(20.4, 10.2).extrude(BACK + 5.4))
 
 
 def make_body(shape):
@@ -159,7 +159,7 @@ def make_body(shape):
         body = body.cut(strap_notches())
     body = body.union(bezel(shape))
     if shape == 'tonneau':
-        for y in (18.5, -18.5):   # shallow seats for a 1.8 mm red bead at 12 and 6
+        for y in (18.1, -18.1):   # shallow seats for a 1.8 mm red bead at 12 and 6
             body = body.cut(cylinder(0.95, Z_TOP - 0.6, Z_TOP + 1).translate((0, y, 0)))
     solid = body
 

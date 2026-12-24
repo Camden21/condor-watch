@@ -140,10 +140,10 @@ const STEP_NOTES = `
   <p>The sizes are inside the files. An STL holds the numbers but not the unit, so if the site asks, choose <b>millimeters</b>.
     A STEP file holds the unit too. After uploading, check the size the site shows against this table. It should match to about 0.1 mm. If it is 25 times off, the unit is wrong.</p>
   ${table(['Tonneau file', 'How many', 'Size it should show'], [
-    ['<a href="3d-models/tonneau/case-body.stl" download>case-body.stl</a>', '1', '39.8 x 49.1 x 8.9 mm'],
-    ['<a href="3d-models/tonneau/case-back.stl" download>case-back.stl</a>', '1', '39.8 x 48.4 x 1.0 mm'],
-    ['<a href="3d-models/tonneau/pusher.stl" download>pusher.stl</a>', '2', '9.5 x 7.2 x 3.2 mm'],
-    ['<a href="3d-models/tonneau/movement-holder.stl" download>movement-holder.stl</a>', '1', '32.6 x 31.8 x 2.6 mm'],
+    ['<a href="3d-models/tonneau/case-body.stl" download>case-body.stl</a>', '1', '39.0 x 46.0 x 8.9 mm'],
+    ['<a href="3d-models/tonneau/case-back.stl" download>case-back.stl</a>', '1', '39.0 x 45.5 x 1.0 mm'],
+    ['<a href="3d-models/tonneau/pusher.stl" download>pusher.stl</a>', '2', '9.0 x 6.9 x 3.2 mm'],
+    ['<a href="3d-models/tonneau/movement-holder.stl" download>movement-holder.stl</a>', '1', '32.6 x 31.7 x 2.5 mm'],
     ['<a href="3d-models/tonneau/battery-spacer.stl" download>battery-spacer.stl</a>', '1', '32.6 x 32.6 x 2.1 mm'],
   ])}
   <p><b>Settings:</b> SLA resin in any color for this test, no threads. You cut the four M1.6 screw threads yourself with the tap.

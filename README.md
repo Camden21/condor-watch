@@ -5,7 +5,7 @@
 *Design image: the watch hasn't been built yet. Photo by [Frederik Rosar](https://unsplash.com/@segerfredo) on
 Unsplash, with our watch added. More on the Photos tab.*
 
-A 40 mm steel sports watch that is quietly a golf range finder. It has two real
+A 39 mm sports watch that is quietly a golf range finder. It has two real
 hands, run by a Miyota 2035 quartz movement, and a small OLED window at 6 o'clock
 hidden under the dial print until you ask it for yards. Double-click `index.html` to open it. Nothing to install, and no internet
 needed.
@@ -117,7 +117,7 @@ print on transparency film for testing.
 
 ## 3D-printed parts
 
-`3d-models/` has a folder for each case shape: `tonneau`, `cushion` (Clubhouse),
+`3d-models/` has a folder for each case shape: `tonneau` (39 x 46 mm), `cushion` (Clubhouse, 39 x 42 mm and 49 mm from tip to tip),
 `round` and `square`. Upload the STL to a print service, or open the STEP in a CAD
 program to edit it. Units are millimeters, and the closed case is 9.85 mm thick.
 

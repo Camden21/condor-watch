@@ -70,16 +70,16 @@ const softSquare = (r) => Array.from({ length: 72 }, (_, i) => {
 const barrel = (r) => Array.from({ length: 96 }, (_, i) => {
   const t = i * 2 * Math.PI / 96, s = Math.sin(t), c = -Math.cos(t), n = 2.7;
   const k = (Math.abs(s) ** n + Math.abs(c) ** n) ** (-1 / n);
-  const y = c * k * r * 1.16;
-  return [s * k * r * (1 - 0.2 * (y / (r * 1.16)) ** 2), y];
+  const y = c * k * r * 1.1;
+  return [s * k * r * (1 - 0.2 * (y / (r * 1.1)) ** 2), y];
 });
 
 // strap: where it starts (mm from the center) and its width there.
 // pusher: how far out the mark pusher sits.
 const SHAPES = {
   cushion: {
-    label: 'Cushion, 12-sided bezel', bezel: ring(12), strap: { start: 22, width: 25.4 }, pusher: 21,
-    path: 'M-13-22L13-22C17.5-20.5 20-12 20 0C20 12 17.5 20.5 13 22L-13 22C-17.5 20.5-20 12-20 0C-20-12-17.5-20.5-13-22Z',
+    label: 'Cushion, 12-sided bezel', bezel: ring(12), strap: { start: 21, width: 25.4 }, pusher: 20.5,
+    path: 'M-13-21L13-21C17.2-19.5 19.5-11.5 19.5 0C19.5 11.5 17.2 19.5 13 21L-13 21C-17.2 19.5-19.5 11.5-19.5 0C-19.5-11.5-17.2-19.5-13-21Z',
   },
   round: {
     label: 'Round with lugs', bezel: ring(72), strap: { start: 16.5, width: 19.4 }, pusher: 19.2, lugs: true,
@@ -92,9 +92,9 @@ const SHAPES = {
   // step: a line around the side at mid-height, so it reads as two layers.
   // inserts: two round inserts in the bezel, at 12 (over the GPS antenna) and 6 (over the screen).
   tonneau: {
-    label: 'Tonneau (barrel)', bezel: barrel, strap: { start: 23, width: 24.5 }, pusher: 22.3, step: true, inserts: true,
+    label: 'Tonneau (barrel)', bezel: barrel, strap: { start: 21.5, width: 24.5 }, pusher: 21.7, step: true, inserts: true,
     // each side is one arc, widest at 3 and 9, with small rounded corners
-    path: 'M-11.4-24.1Q0-25 11.4-24.1Q13.4-23.9 14.1-22.4A46 46 0 0 1 14.1 22.4Q13.4 23.9 11.4 24.1Q0 25-11.4 24.1Q-13.4 23.9-14.1 22.4A46 46 0 0 1-14.1-22.4Q-13.4-23.9-11.4-24.1Z',
+    path: 'M-11.4-22.7Q0-23.3 11.4-22.7Q13.4-22.45 14.1-20.85A43 43 0 0 1 14.1 20.85Q13.4 22.45 11.4 22.7Q0 23.3-11.4 22.7Q-13.4 22.45-14.1 20.85A43 43 0 0 1-14.1-20.85Q-13.4-22.45-11.4-22.7Z',
   },
 };
 
@@ -327,7 +327,7 @@ function caseStepSvg(shape, tone) {
 function bezelInsertsSvg(colors) {
   const accent = colors.accent || colors.print;
   return [-1, 1].map((s) => {
-    const y = s * 18.3;
+    const y = s * 18.1;
     return `<circle cy="${y + 0.12}" r="1.2" fill="#000" opacity=".35"/>` +
       `<circle cy="${y}" r="1.1" fill="url(#polish)"/>` +
       `<circle cy="${y}" r=".72" fill="${accent}"/>` +
