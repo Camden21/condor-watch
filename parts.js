@@ -89,8 +89,8 @@ function deskParts() {
   const D = { shop: 'DigiKey' };
   return [
     { id: 'board', group: 'electronics', title: 'Main board', does: 'The brain. Runs the golf software and feels each swing with its built-in motion sensor.',
-      name: 'Seeed XIAO nRF52840 Sense, pre-soldered', price: 16.90, est: true, ...D, url: dk('seeed-technology-co-ltd/102010632/26553897'),
-      note: 'Part 102010632. It must say Sense: the plain one has no motion sensor. Pre-soldered means its pins are already on. $16.90 is Seeed\'s own price.' },
+      name: 'Seeed XIAO nRF52840 Sense', price: 15.90, ...D, url: dk('seeed-technology-co-ltd/102010469/16652896'),
+      note: 'Part 102010469. It must say Sense: the plain one has no motion sensor. It comes with two loose strips of 7 pins to solder on. The pre-soldered one (102010632) was out of stock.' },
     { id: 'gps', group: 'electronics', title: 'GPS board', does: 'Finds where you are, to work out the yards to the hole.',
       name: 'L76K GPS module for XIAO, with antenna', price: 16.18, ...D, url: dk('seeed-technology-co-ltd/109100021/22469664'),
       note: 'Part 109100021. Seeed sells it for $10.90, but that means a second shipment. Not the watch\'s own GPS chip, but it reports position in the same standard format. Solder on the sockets it comes with, then plug jumper wires into them.' },
@@ -119,7 +119,7 @@ function deskParts() {
       name: 'Jumper wires, pack of 20', price: 1.95, ...D, url: dk('adafruit-industries-llc/1957/6827090'), note: 'Adafruit 1957.' },
     { id: 'wire', group: 'bench', does: 'Lengthens the buzzer\'s hair-thin leads. Used again in the watch.',
       name: 'Thin wire (30 AWG), 2 m', price: 0.75, ...D, url: dk('adafruit-industries-llc/2003/6827150'), note: 'Adafruit 2003.' },
-    { id: 'iron', group: 'tools', does: 'Joins the GPS sockets, battery cable and buzzer. Used again for the watch.',
+    { id: 'iron', group: 'tools', does: 'Joins the main board\'s pins, GPS sockets, battery cable and buzzer. Used again for the watch.',
       name: 'Adjustable 60 W soldering iron', price: 28.82, ...D, url: dk('sparkfun-electronics/TOL-14456/7902306'), note: 'Part TOL-14456. Plugs into the wall. Skip it if you own one with adjustable heat.' },
     { id: 'solder', group: 'tools', does: 'The metal that melts to make each joint.',
       name: 'Solder with rosin core, small tube', price: 4.45, ...D, url: dk('chip-quik-inc/RASW-031-7OZ/9681994'), note: 'Part RASW.031 .7OZ. Contains lead: wash your hands after using it.' },
