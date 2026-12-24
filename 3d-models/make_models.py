@@ -241,21 +241,26 @@ def inside_parts(shape):
     stem = along_x(0.5, 7.65, 16.6)
     hole = block(-7.75, 7.75, -9.2, 9.2, 0, 20).intersect(cylinder(9.35, 0, 20))
     chip = lambda x, y, w, h, tall: block(x - w / 2, x + w / 2, y - h / 2, y + h / 2, Z_BOARD, Z_BOARD + tall)
+    turned = lambda r, a, w, h, tall: chip(r, 0, w, h, tall).rotate((0, 0, 0), (0, 0, 1), a)  # w points outward
     parts = {
         'movement': movement, 'stem': stem,
         'board': cylinder(BOARD_R, Z_BOARD - BOARD, Z_BOARD).cut(hole),
         'battery': block(-12, 12, -9, 9, BACK, Z_FOAM),
         'crystal': cylinder(16.0, Z_SEAT, Z_SEAT + CRYSTAL),
-        'antenna': chip(0, 14, 3.2, 1.6, 0.9), 'gps': chip(-10.1, 6, 4.5, 4.5, 1.0),
-        'main module': chip(-11.05, 0, 6.5, 6.5, 1.2), 'motion sensor': chip(-5.5, 11.2, 2.5, 3, 0.9),
-        'charger chip': chip(5.2, 11, 2.9, 2.8, 1.3), 'memory and regulator': chip(8.2, 10.3, 2.5, 2, 1.0),
-        'buzzer': cylinder(2.5, Z_BOARD, Z_BOARD + 2).translate((-9.4, -7.95, 0)),
+        # Where the ring board's draft layout (ring-board/condor-ring.kicad_pcb) puts the bigger parts
+        'antenna': chip(0, 14, 3.2, 1.6, 1.1), 'main module': chip(-11.05, 0, 6.5, 6.5, 1.25),
+        'gps': turned(12.1, 134.6, 4.5, 4.5, 1.0), 'motion sensor': turned(10.98, 110.1, 2.5, 3.0, 0.9),
+        'regulator': turned(12.45, 70.3, 2.6, 3.0, 1.15), 'USB protection': turned(12.4, 54, 1.7, 1.7, 0.6),
+        'charger chip': turned(12.5, -54, 3.0, 3.0, 1.45), 'memory': chip(2.4, -13.2, 3.0, 2.0, 0.6),
+        'slow clock': chip(-10.72, -4.5, 2.05, 1.2, 0.6), 'motor switch': turned(10.6, 239.5, 1.7, 1.7, 0.9),
+        'buzzer': cylinder(2.5, Z_BOARD, Z_BOARD + 2).translate((-9.0, -8.39, 0)),
     }
     if shape != 'round':
         w, h, thick = SCREEN
         parts['0.32 inch screen'] = block(-w / 2, w / 2, -SCREEN_TOP - h, -SCREEN_TOP, Z_CAVITY - thick, Z_CAVITY)
     for angle in (31, -31):
-        parts[f'switch {angle}'] = chip(13.6, 0, 3.4, 2.4, 1.5).rotate((0, 0, 0), (0, 0, 1), angle)
+        # Panasonic EVQP7C: 3.5 mm wide, with a 1.7 mm wide button facing out
+        parts[f'switch {angle}'] = turned(13.2, angle, 2.9, 3.5, 1.35).union(turned(14.9, angle, 0.8, 1.7, 1.2))
     return parts
 
 def reach(solid, half_width, half_height, angle, z=Z_STEM):

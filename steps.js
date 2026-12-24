@@ -53,9 +53,9 @@ const PHASES = [
   ]],
   ['custom', '5. Order the custom parts', '', [
     ['b-cable', `Order the ${watch('charging', '4-pin magnetic USB cable')}`, 'Buy it first. The four contacts on the case back are placed to match its pins. The desk build does not need one.'],
-    ['b-circuit', 'Get the circuit diagram (schematic) drawn and checked', `I can draft it from the ${link(SPEC, 'ring board request')}. Have an electronics engineer check it before you pay for boards.`, 'Desk build works, screen chosen, test case fits'],
-    ['b-kicad', `Send it to ${watch('design', 'JLCPCB\'s layout service')}`, `From $100. Attach the request and the <a href="ring-board/outline.dxf" download>board outline</a>. See <a href="#s-board">Ordering the ring board</a>.`, 'Checked circuit diagram'],
-    ['b-order', `${watch('ring', 'JLCPCB')}: order 5 ring boards, 2 with the chips placed`, 'Upload the Gerber, parts list and position files from the layout.', 'Finished layout'],
+    ['b-circuit', 'Have an engineer check the ring board', `I have drawn the circuit and the layout. Send them the ${link('https://github.com/Camden21/condor-watch/tree/main/ring-board', 'ring board folder')} and its list of things to review. See <a href="#s-board">Ordering the ring board</a>.`, 'Desk build works, screen chosen, test case fits'],
+    ['b-kicad', 'Have me fix what the engineer finds', `If the layout needs a professional redo, ${link('https://design.jlcpcb.com/', 'JLCPCB\'s layout service')} quoted $170.`, 'Engineer\'s notes'],
+    ['b-order', `${watch('ring', 'JLCPCB')}: order 5 ring boards, 2 with the chips placed`, 'Upload the Gerber, parts list and position files. Settings are in <a href="#s-board">Ordering the ring board</a>.', 'Checked and corrected design'],
     ['b-probe', `Order the programmer: ${watch('probe', 'Raspberry Pi Debug Probe')}`, `Or a ${link('https://www.segger.com/products/debug-probes/j-link/models/j-link-edu-mini/', 'J-Link EDU Mini')}.`],
     ['b-dial', `LCSC: send the dial files for a ${watch('dial', 'front panel quote')}`, `Ask the questions in the <a href="${DIAL}ORDER-NOTES.txt" target="_blank">notes</a>. Order a proof before the final one.`, 'Film test, screen chosen, test case fits'],
     ['b-hands', `Buy the ${watch('hands', 'final hands')} and a ${amazon('20mm+red+rubber+watch+strap', '20 mm strap')}`, `Hour 9 mm, minute and second 13 mm. Ask the seller about the finish and weight. If they run out, Esslinger's ${
@@ -106,7 +106,7 @@ const STEP_NOTES = `
       <text x="${word === 'HOLE' ? 25 : 71}" y="45" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9" font-weight="700" fill="#ffd97a">${word}</text></svg>${says}</figure>`).join('')}</div>
   <p><b>My pick:</b> A if the desk screen passes the film test in full sun, otherwise B. Skip C for now. Besides the set-up cost, an LCD needs outside light,
     so it can't hide behind the dark dial: you would always see a clear window.</p>
-  <p>Still to prove for A: that its ribbon can fold back and reach the ring board. For B: that light doesn't leak from one part of a digit to the next.</p>
+  <p>The drafted ring board is for A. Still to prove for A: that its ribbon can fold back and reach the board's pads. For B: that light doesn't leak from one part of a digit to the next.</p>
 
   <h2 id="s-material">Resin or nylon</h2>
   <p><b>Resin for the test case, black MJF nylon for the one you wear.</b></p>
@@ -160,15 +160,35 @@ const STEP_NOTES = `
   <h2 id="s-board">Ordering the ring board</h2>
   <p><b>Yes, you order one custom board with everything built in.</b> The main module, GPS, motion sensor, charger, memory, power regulator, clock crystal, antenna and
     pusher switches arrive already soldered on. You solder on the battery, vibration motor and charging wires, and connect the screen.</p>
-  <p><b>Why it isn't ready to order:</b> I have made the list of parts, sizes and positions. That is like a floor plan. The factory also needs the wiring, and that has not been drawn yet.</p>
-  ${table(['Step', 'Who', 'Cost'], [
-    [`<b>1. Circuit diagram</b> (schematic): which pin connects to which. Starts from the ${link(SPEC, 'ring board request')}`, 'I can draft it. An electronics engineer should check it, above all the antennas and charging', `Draft: free. Check: about 2 to 5 hours at ${link('https://fiverr.com/resources/guides/costs/electronics-design-engineer', '$45 to $80 an hour')}, my estimate`],
-    [`<b>2. Layout:</b> placing the parts and drawing the copper. Attach the outline (<a href="ring-board/outline.dxf" download>DXF</a> or <a href="ring-board/outline.step" download>STEP</a>)`, `${link('https://design.jlcpcb.com/', 'JLCPCB\'s layout service')}. They work from your diagram, and ${link('https://jlcpcb.com/help/article/pcb-layout-faqs', 'do not draw or check it')}`, 'From $100'],
-    ['<b>3. Making 5 boards</b>, 2 of them with the chips soldered on', `${link('https://jlcpcb.com', 'JLCPCB')}`, 'About $160, my estimate: $60 for boards and assembly, and $50 of chips for each of the 2'],
+  <p><b>Where it stands:</b> I have drawn the circuit and laid out the whole board. Every wire is connected, and it passes the design program's checks.
+    It has not been built, and no engineer has looked at it yet. <b>Have it checked before you pay for boards.</b></p>
+  <p><img src="ring-board/condor-ring-board.png" alt="The drafted ring board seen from the dial side, with its chips around the hole for the movement" style="max-width:min(100%,420px);height:auto"></p>
+  <p><a href="ring-board/condor-ring-circuit.pdf" target="_blank">Circuit diagram</a> · <a href="ring-board/factory/condor-ring-gerbers-DRAFT.zip" download>Gerber file</a> ·
+    <a href="ring-board/factory/condor-ring-parts-DRAFT.csv" download>Parts list (BOM)</a> · <a href="ring-board/factory/condor-ring-positions-DRAFT.csv" download>Part positions (CPL)</a> ·
+    ${link(SPEC, 'What was checked, and what to review')}</p>
+  ${table(['What is left', 'Who', 'Cost'], [
+    ['<b>1. Check the design</b>, above all the two antennas and charging', `${link('https://pcbsignoff.com/', 'PCBSignoff')}, or ${link('https://salitronic.com/services/design-review.html', 'Salitronic')} for a deeper look. Ask first if they check antennas`,
+      '$249 for the full board ($99 for the circuit only), or $800 to $1,500'],
+    ['<b>2. Make 5 boards</b>, 2 of them with the chips on', `${link('https://jlcpcb.com', 'JLCPCB')}`, 'About $130 to $210 plus shipping, my estimate. See below'],
+    [`<b>Only if the check finds big layout problems:</b> pay for a new layout`, `${link('https://design.jlcpcb.com/', 'JLCPCB\'s layout service')}`, 'Quoted at $170'],
   ])}
-  <p><b>In all: about $350 to $660,</b> my estimate. Most of that is paid once. Making more boards later costs only step 3.</p>
-  <p><b>Optional:</b> instead of steps 1 and 2, you can hire a freelancer to do the whole design, for roughly $600 to $2,900. You don't need to. Budget for a second round of boards too: a first try often has a mistake.</p>
-
+  <p><b>In all: about $380 to $460</b> with the $249 check, plus shipping. Budget for a second round of boards too: a first try often has a mistake.</p>
+  <p><b>What the $130 to $210 is made of:</b> about $77 in ${link('https://jlcpcb.com/help/article/pcb-assembly-price', 'JLCPCB\'s assembly fees')} (set-up, stencil, holder and loading 25 kinds of part),
+    $10 to $40 for the bare boards (a guess until you upload the Gerber), and $22 to $48 of chips for each of the 2.</p>
+  <h3>What to choose on JLCPCB's quote page</h3>
+  ${table(['Option', 'Choose'], [
+    ['Gerber file', 'Upload the zip above'], ['Layers', '4'], ['Size', '30.8 x 30.8 mm'], ['Quantity', '5'], ['Thickness', '<b>0.6 mm</b>'], ['Surface finish', 'ENIG (gold)'],
+    ['PCB Assembly', 'On. Standard, top side, 2 boards. Then upload the parts list and positions'], ['Everything else', 'Leave as it is'],
+  ])}
+  <p>A price of a few dollars is for bare boards with no chips. <b>Two chips are the hold-up:</b> the GPS module was sold out at JLCPCB's parts shop on December 23, and the main module is not listed.
+    ${watch('gnss', 'DigiKey')} sells both, so ask JLCPCB to order them in.</p>
+  <h3>Other companies</h3>
+  ${table(['Company', 'Smallest order', 'Price I found'], [
+    [`${link('https://www.pcbway.com/pcb-assembly.html', 'PCBWay')}`, '1 to 20 boards', '$29 assembly offer, with boards and parts extra. Orders of 5 on their page ran from $87 to $557'],
+    [`${link('https://www.seeedstudio.com/pcb-assembly.html', 'Seeed Fusion')}`, '1 board', 'No current price found. Older articles say $25 set-up'],
+    [`${link('https://www.pcbpower.us/pcb-assembly', 'PCB Power')} (US)`, '1 board', 'By quote only'],
+    [`${link('https://www.pcbmay.com/low-volume-pcb-assembly', 'PCBMay')}`, '1 board', 'By quote only'],
+  ])}
   <h2 id="s-software">Getting the software onto the board</h2>
   <p>The main module comes blank, so the first load needs a small programmer.</p>
   <ol>
@@ -197,7 +217,7 @@ const STEP_NOTES = `
     ['The crown hole was 0.5 mm too low.', 'Fixed, from Miyota\'s drawing.'],
     ['The dial\'s center hole was 2.0 mm. Miyota asks for 1.70 mm.', 'Fixed.'],
     ['The hands in the parts list were for a bigger movement.', 'Fixed. The new set has the right holes and lengths. Its weight is not listed, so ask.'],
-    ['The ring board sketch was missing a power regulator, a crystal and the programming pads.', 'Fixed in the request for the designer. The circuit itself is still to be made.'],
+    ['The ring board sketch was missing a power regulator, a crystal and the programming pads.', 'Fixed. All three are on the drafted board.'],
   ])}`;
 
 (function setUpSteps() {

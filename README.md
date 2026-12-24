@@ -121,7 +121,8 @@ the pushers, a crown with a 0.9 mm thread, and thin foam tape under the movement
 20 mm on the tonneau and round cases. There are no holes for the charging pins yet,
 and it is not waterproof.
 
-`ring-board/` has the board's outline and `SPEC.md`, the request to send a circuit board designer.
+`ring-board/` has the drafted board: a KiCad 10 project, the circuit as a PDF, draft factory files, and
+`SPEC.md`, which says what was checked and what an engineer should review.
 
 ## Golf courses
 
@@ -171,8 +172,8 @@ This is a design study, not a proven build. Open questions:
 - **GPS:** the watch's tiny antenna hears less than a desk board's, and metal blocks
   signal. Test it inside the case, and before committing to steel.
 - **Battery:** measure on the desk build whether about 80 mAh lasts a round.
-- **Ring board:** it is only a layout so far. A designer still has to draw it, from
-  `ring-board/SPEC.md`.
+- **Ring board:** drafted, and it passes KiCad's checks. It has not been reviewed or built.
+  See `ring-board/SPEC.md`.
 
 Porting: `screens.js` uses Adafruit GFX call names, plus its own stroke-drawn
 numerals. `geo.js` has the distance and sunset math. Use `double` for latitude and
