@@ -877,7 +877,7 @@ $('tzOffset').value = -new Date().getTimezoneOffset() / 60;
 fillTimeInput();
 for (const [id, [, table]] of Object.entries(LOOK_MENUS)) fillMenu(id, table);
 makeGallery();
-// index.html?design=Panda opens on that design from the gallery.
+// index.html?design=Bunker opens on that design from the gallery.
 const linked = DESIGNS.find((d) => d.name === new URLSearchParams(location.search).get('design'));
 applyLook(linked || savedLook());
 fillCourseList();

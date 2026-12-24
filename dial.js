@@ -52,7 +52,7 @@ const STRAPS = {
   rubberRed:    { label: 'Red rubber', rubber: '#97272a' },
 };
 
-// The accent color on the Clubhouse Sport's pusher.
+// The accent color on the pusher. The Clubhouse and Tonneau dials keep a plain one.
 const ACCENT = '#e9b52c';
 
 const DIAL_STYLES = {
@@ -87,7 +87,7 @@ const SHAPES = {
     path: 'M-13-21L13-21C17.2-19.5 19.5-11.5 19.5 0C19.5 11.5 17.2 19.5 13 21L-13 21C-17.2 19.5-19.5 11.5-19.5 0C-19.5-11.5-17.2-19.5-13-21Z',
   },
   cushionRound: { // the cushion case with a plain round bezel
-    label: 'Cushion, round bezel', accentPusher: true, bezel: ring(120), strap: { start: 21, width: 25.4 }, pusher: 20.5,
+    label: 'Cushion, round bezel', bezel: ring(120), strap: { start: 21, width: 25.4 }, pusher: 20.5,
     path: 'M-13-21L13-21C17.2-19.5 19.5-11.5 19.5 0C19.5 11.5 17.2 19.5 13 21L-13 21C-17.2 19.5-19.5 11.5-19.5 0C-19.5-11.5-17.2-19.5-13-21Z',
   },
   round: {
@@ -171,22 +171,16 @@ function subDialSvg(look) {
 }
 
 const DESIGNS = [
-  { name: 'Sport',       shape: 'cushion', style: 'baton', hands: 'baton',    dial: 'blue',   case: 'steel',      strap: 'bracelet' },
-  { name: 'Tonneau',     shape: 'tonneau', style: 'bridges', hands: 'baton',  dial: 'graphite', case: 'blackResin', strap: 'rubberRed' },
-  { name: 'Chrono',      shape: 'round',   style: 'chrono', hands: 'dauphine', dial: 'silver', case: 'steel',     strap: 'bracelet', subdial: 'dark' },
-  { name: 'Panda',       shape: 'round',   style: 'baton', hands: 'dauphine', dial: 'silver', case: 'steel',      strap: 'leatherBlack', subdial: 'dark' },
-  { name: 'Roman',       shape: 'cushion', style: 'roman', hands: 'baton',    dial: 'silver', case: 'steel',      strap: 'bracelet' },
   { name: 'Clubhouse',   shape: 'cushion', style: 'roman', hands: 'baton',    dial: 'green',  case: 'steel',      strap: 'rubberDial' },
+  { name: 'Tonneau',     shape: 'tonneau', style: 'bridges', hands: 'baton',  dial: 'graphite', case: 'blackResin', strap: 'rubberRed' },
   { name: 'Clubhouse Sport', shape: 'cushionRound', style: 'fairway', hands: 'baton', dial: 'green', case: 'steel',  strap: 'rubberDial' },
-  { name: 'Fairway',     shape: 'cushion', style: 'baton', hands: 'baton',    dial: 'green',  case: 'steel',      strap: 'rubber' },
-  { name: 'Stealth',     shape: 'cushion', style: 'baton', hands: 'baton',    dial: 'black',  case: 'blackResin', strap: 'bracelet' },
-  { name: 'Roman resin', shape: 'cushion', style: 'roman', hands: 'baton',    dial: 'cream',  case: 'blackResin', strap: 'rubber' },
-  { name: 'Links',       shape: 'cushion', style: 'baton', hands: 'baton',    dial: 'cream',  case: 'sandResin',  strap: 'rubberDial' },
-  { name: 'Heritage',    shape: 'round',   style: 'roman', hands: 'breguet',  dial: 'cream',  case: 'steel',      strap: 'leather' },
-  { name: 'Evening',     shape: 'round',   style: 'baton', hands: 'dauphine', dial: 'silver', case: 'steel',      strap: 'leatherBlack' },
-  { name: 'Captain',     shape: 'round',   style: 'baton', hands: 'dauphine', dial: 'blue',   case: 'steel',      strap: 'bracelet' },
-  { name: 'Gallery',     shape: 'square',  style: 'roman', hands: 'leaf',     dial: 'silver', case: 'steel',      strap: 'leather' },
-  { name: 'Trail',       shape: 'square',  style: 'baton', hands: 'baton',    dial: 'black',  case: 'blackResin', strap: 'rubber' },
+  { name: 'Bunker', shape: 'cushionRound', style: 'fairway', hands: 'baton', dial: 'cream', case: 'steel', strap: 'rubberSand' },
+  { name: 'Links', shape: 'cushionRound', style: 'fairway', hands: 'baton', dial: 'green', case: 'sandResin', strap: 'rubberSand' },
+  { name: 'Twilight', shape: 'cushionRound', style: 'fairway', hands: 'baton', dial: 'black', case: 'blackResin', strap: 'rubber' },
+  { name: 'Nineteenth', shape: 'round', style: 'fairway', hands: 'dauphine', dial: 'green', case: 'steel', strap: 'leather' },
+  { name: 'Member', shape: 'round', style: 'baton', hands: 'leaf', dial: 'cream', case: 'steel', strap: 'leatherBlack' },
+  { name: 'Scorecard', shape: 'round', style: 'chrono', hands: 'dauphine', dial: 'cream', case: 'steel', strap: 'leather', subdial: 'dark' },
+  { name: 'Range', shape: 'square', style: 'fairway', hands: 'baton', dial: 'green', case: 'blackResin', strap: 'rubber' },
 ];
 
 const LUME = '#dfe6cf';
@@ -669,7 +663,7 @@ function buildWatch(svg, look) {
     <g id="pusher" class="control" transform="rotate(-31)"><title>Pusher: mark your shot</title>
       <rect x="${shape.pusher - 1}" y="-3.4" width="5" height="6.8" fill="transparent"/>
       <rect x="${shape.pusher}" y="-1.9" width="2.7" height="3.8" rx=".5" fill="url(#polish)"/>
-      ${shape.accentPusher ? `<rect x="${shape.pusher + 1.75}" y="-1.9" width=".95" height="3.8" rx=".4" fill="${ACCENT}"/>` : ''}
+      ${look.style !== 'roman' && look.style !== 'bridges' ? `<rect x="${shape.pusher + 1.75}" y="-1.9" width=".95" height="3.8" rx=".4" fill="${ACCENT}"/>` : ''}
     </g>
     ${shape.lugs ? lugsSvg() : ''}
     <path d="${shape.path}" fill="url(#caseTop)"/>
