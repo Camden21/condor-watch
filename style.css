@@ -51,6 +51,7 @@ kbd { margin-left: 4px; color: #6c7176; font-size: 12px; }
 aside { padding: 16px; background: #f6f5f2; border-left: 1px solid #cbc9c4; }
 fieldset { min-width: 0; margin: 0 0 14px; padding: 8px 12px 12px; border: 1px solid #cbc9c4; border-radius: 5px; }
 legend { padding: 0 4px; font-weight: 600; }
+summary { margin-top: 4px; font-weight: 600; cursor: pointer; }
 label { display: block; margin: 6px 0; }
 input:not([type=checkbox]), select {
   display: block;

@@ -55,7 +55,7 @@ const PHASES = [
     ['b-cable', `Order the ${watch('charging', '4-pin magnetic USB cable')}`, 'Buy it first. The four contacts on the case back are placed to match its pins. The desk build does not need one.'],
     ['b-circuit', 'Get the circuit diagram (schematic) drawn and checked', `I can draft it from the ${link(SPEC, 'ring board request')}. Have an electronics engineer check it before you pay for boards.`, 'Desk build works, screen chosen, test case fits'],
     ['b-kicad', `Send it to ${watch('design', 'JLCPCB\'s layout service')}`, `From $100. Attach the request and the <a href="ring-board/outline.dxf" download>board outline</a>. See <a href="#s-board">Ordering the ring board</a>.`, 'Checked circuit diagram'],
-    ['b-order', `${watch('ring', 'JLCPCB')}: order 5 ring boards with the chips placed`, 'Upload the Gerber, parts list and position files from the layout.', 'Finished layout'],
+    ['b-order', `${watch('ring', 'JLCPCB')}: order 5 ring boards, 2 with the chips placed`, 'Upload the Gerber, parts list and position files from the layout.', 'Finished layout'],
     ['b-probe', `Order the programmer: ${watch('probe', 'Raspberry Pi Debug Probe')}`, `Or a ${link('https://www.segger.com/products/debug-probes/j-link/models/j-link-edu-mini/', 'J-Link EDU Mini')}.`],
     ['b-dial', `LCSC: send the dial files for a ${watch('dial', 'front panel quote')}`, `Ask the questions in the <a href="${DIAL}ORDER-NOTES.txt" target="_blank">notes</a>. Order a proof before the final one.`, 'Film test, screen chosen, test case fits'],
     ['b-hands', `Buy the ${watch('hands', 'final hands')} and a ${amazon('20mm+red+rubber+watch+strap', '20 mm strap')}`, `Hour 9 mm, minute and second 13 mm. Ask the seller about the finish and weight. If they run out, Esslinger's ${
@@ -164,9 +164,10 @@ const STEP_NOTES = `
   ${table(['Step', 'Who', 'Cost'], [
     [`<b>1. Circuit diagram</b> (schematic): which pin connects to which. Starts from the ${link(SPEC, 'ring board request')}`, 'I can draft it. An electronics engineer should check it, above all the antennas and charging', `Draft: free. Check: about 2 to 5 hours at ${link('https://fiverr.com/resources/guides/costs/electronics-design-engineer', '$45 to $80 an hour')}, my estimate`],
     [`<b>2. Layout:</b> placing the parts and drawing the copper. Attach the outline (<a href="ring-board/outline.dxf" download>DXF</a> or <a href="ring-board/outline.step" download>STEP</a>)`, `${link('https://design.jlcpcb.com/', 'JLCPCB\'s layout service')}. They work from your diagram, and ${link('https://jlcpcb.com/help/article/pcb-layout-faqs', 'do not draw or check it')}`, 'From $100'],
-    ['<b>3. Making 5 boards</b> with the chips soldered on', `${link('https://jlcpcb.com', 'JLCPCB')}`, 'About $60 plus chips, my estimate'],
+    ['<b>3. Making 5 boards</b>, 2 of them with the chips soldered on', `${link('https://jlcpcb.com', 'JLCPCB')}`, 'About $160, my estimate: $60 for boards and assembly, and $50 of chips for each of the 2'],
   ])}
-  <p><b>Or hire one freelancer for steps 1 and 2.</b> I would expect roughly $600 to $2,900 for a board like this. Get two or three quotes. Budget for a second round of boards too: a first try often has a mistake.</p>
+  <p><b>In all: about $350 to $660,</b> my estimate. Most of that is paid once. Making more boards later costs only step 3.</p>
+  <p><b>Optional:</b> instead of steps 1 and 2, you can hire a freelancer to do the whole design, for roughly $600 to $2,900. You don't need to. Budget for a second round of boards too: a first try often has a mistake.</p>
 
   <h2 id="s-software">Getting the software onto the board</h2>
   <p>The main module comes blank, so the first load needs a small programmer.</p>

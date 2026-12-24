@@ -158,7 +158,9 @@
     </fieldset>
 
     <fieldset>
-      <legend>Fake GPS</legend>
+      <details>
+        <summary>Simulated position (for testing)</summary>
+        <p class="note">Stands in for the watch's GPS chip. Choosing a hole or walking fills it in.</p>
       <label>Latitude <input id="lat" type="number" min="-90" max="90" step="any" required></label>
       <label>Longitude <input id="lon" type="number" min="-180" max="180" step="any" required></label>
       <label>Status
@@ -169,6 +171,7 @@
         </select>
       </label>
       <label>Satellites <input id="sats" type="number" min="0" max="40" value="9"></label>
+      </details>
     </fieldset>
 
     <fieldset>

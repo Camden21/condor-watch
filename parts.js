@@ -180,7 +180,7 @@ function watchParts(look) {
 
     { id: 'ring', group: 'electronics', title: 'Ring board', does: 'One thin custom board. The movement drops into its hole, and every chip sits beside it.',
       name: 'Custom ring board, made and assembled', price: 60, est: true, shop: 'JLCPCB', url: 'https://jlcpcb.com',
-      note: 'Boards only, for 5 with the chips placed. The board has to be designed first. ' +
+      note: 'For 5 boards, with the chips placed on 2. The chips below are priced for one board, so allow about $50 more for the second. The board has to be designed first. ' +
         '<a href="https://github.com/Camden21/condor-watch/blob/main/ring-board/SPEC.md" target="_blank" rel="noopener">The full list of what it needs</a>.' },
     { id: 'design', group: 'electronics', name: 'Ring board layout, drawn by JLCPCB', price: 100, est: true, shop: 'JLCPCB', url: 'https://design.jlcpcb.com/',
       note: '$100 is their minimum. They need a finished circuit diagram first, and paying someone to draw or check that is extra.' },
