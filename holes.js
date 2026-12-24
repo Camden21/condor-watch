@@ -2,7 +2,6 @@
 // would show from any spot between the tee and the green.
 
 (function setUpHoles() {
-  const list = (window.COURSES || []).map((c) => c.data);
   const box = document.getElementById('courses');
   const screen = new GFX(LCD_WIDTH, LCD_HEIGHT);
   const yardsBetween = (a, b) => haversineYards(a[0], a[1], b[0], b[1]);
@@ -37,6 +36,20 @@
     screen.buffer.forEach((v, i) => { if (v === BLACK) ctx.fillRect(i % LCD_WIDTH, Math.floor(i / LCD_WIDTH), 1, 1); });
   }
 
+  const stillMissing = (c) => [
+    c.missing.length ? `${c.missing.length > 1 ? 'Holes' : 'Hole'} ${c.missing.join(', ')}` : '',
+    c.noGreen.length ? `${c.noGreen.length === c.holes ? 'All greens' : `Green ${c.noGreen.join(', ')}`} (yards go to the end of the hole line)` : '',
+  ].filter(Boolean).join('. ') || 'Nothing';
+  // Checked in December 2026. Someone can add these at openstreetmap.org.
+  const NOT_MAPPED = {
+    'Ventura County': 'Camarillo Springs, Las Posas, Spanish Hills, Saticoy Regional, Mountain View (Santa Paula)',
+    'Los Angeles': 'Malibu, Oakmont, Porter Valley, Azusa Greens, Oaks at Valencia, Rolling Hills',
+    'Orange County and Corona': 'Mesa Verde, San Juan Hills, Newport Beach, Yorba Linda',
+    'Santa Barbara': 'Rancho San Marcos, Alisal Ranch, Alisal River',
+    Austin: 'Balcones, Great Hills, Grey Rock, Pedernales, Highland Lakes, Harvey Penick, Berry Creek, Blackhawk. Live Oak is left out because its hole numbers look mixed up',
+    Dallas: 'Dallas Country Club, Preston Trail, Oak Cliff, Lakewood, Royal Oaks, Sherrill Park, Gleneagles, Lantana, Prairie Lakes',
+  };
+
   const hazards = (hole) => (hole.haz.length
     ? hole.haz.map((h) => `${h.t === 'w' ? 'Water' : 'Bunker'} ${h.f === h.c ? (h.f > 100 ? 'behind the green' : `at ${h.f}`) : `${h.f}-${h.c}`}`).join(', ') : 'None mapped');
 
@@ -54,7 +67,9 @@
 
   box.innerHTML = `<h2>Courses</h2>
     <div class="holeControls">
-      <label>Course <select id="tabCourse">${list.map((c, i) => `<option value="${i}">${c.name}</option>`).join('')}</select></label>
+      <label>Area <select id="tabArea"><option value="">All areas (${courseList.length} courses)</option>${courseAreas.map((a) =>
+    `<option value="${a}">${a} (${courseList.filter((c) => c.area === a).length})</option>`).join('')}</select></label>
+      <label>Course <select id="tabCourse"></select></label>
       <label>Where you are standing: <b id="alongText"></b>
         <input id="along" type="range" min="0" max="100" value="0"></label>
     </div>
@@ -63,6 +78,14 @@
     <p class="note">Lengths run from the mapped tee along the dashed line to the middle of the green. Your scorecard may differ, because it depends on the
       tee box you play and the map is drawn by volunteers. Red dot: you. F and B: front and back of the green. Small red dot on the green: the mapped pin,
       which the watch ignores because pins move. Map data © OpenStreetMap contributors.</p>
+    <h2 id="course-list">All ${courseList.length} courses</h2>
+    <p>Choose a name to open it. ${courseList.filter((c) => !c.missing.length && !c.noGreen.length).length} have every hole and green mapped. The others say what is missing.</p>
+    ${courseAreas.map((a) => {
+    const rows = courseList.filter((c) => c.area === a).sort((x, y) => x.name.localeCompare(y.name));
+    return `<details><summary>${a} (${rows.length})</summary><div class="tableWrap"><table><thead><tr><th>Course</th><th>City</th><th>Holes</th><th>Par</th><th>Yards</th><th>Still missing</th></tr></thead>
+      <tbody>${rows.map((c) => `<tr><td><button class="link" data-open="${c.id}">${c.name}</button></td><td>${c.city}</td><td>${c.holes}</td><td>${c.par || '-'}</td><td>${c.yards.toLocaleString()}</td><td>${stillMissing(c)}</td></tr>`).join('')}</tbody></table></div>
+      ${NOT_MAPPED[a] ? `<p><b>Not included, because the free map doesn't have enough of their holes:</b> ${NOT_MAPPED[a]}.</p>` : ''}</details>`;
+  }).join('')}
     <h2 id="find-hole">How the watch knows the course and the hole</h2>
     <p>GPS only gives the watch a position: two numbers. It compares them with the course maps stored in its memory.</p>
     <ol>
@@ -76,8 +99,8 @@
     <p><b>Your shots:</b> the watch saves your position when you swing, then measures the distance from there to where you stand now.</p>`;
 
   const $in = (id) => document.getElementById(id);
-  if (!list.length) { $in('courseSummary').textContent = 'No courses are loaded.'; return; }
-  let course = list[0];
+  if (!courseList.length) { $in('courseSummary').textContent = 'No courses are loaded.'; return; }
+  let course = { holes: [] };
 
   function showPosition() {
     const share = Number($in('along').value) / 100;
@@ -96,18 +119,38 @@
     }
   }
 
-  function showCourse() {
-    course = list[Number($in('tabCourse').value)];
+  function openCourse() {
+    const id = $in('tabCourse').value;
+    loadCourse(id).then((data) => { if ($in('tabCourse').value === id) showCourse(data); })
+      .catch(() => { $in('courseSummary').textContent = 'That course file could not be opened.'; });
+  }
+
+  function fillCourses(id) {
+    $in('tabCourse').replaceChildren(...courseOptions($in('tabArea').value));
+    if (id) $in('tabCourse').value = id;
+    openCourse();
+  }
+
+  function showCourse(data) {
+    course = data;
     const mapped = course.holes.filter(playLine);
     const total = mapped.reduce((sum, h) => sum + Math.round(lengthOf(playLine(h))), 0);
     const par = mapped.reduce((sum, h) => sum + (h.par || 0), 0);
-    const missing = course.holes.length - mapped.length;
-    $in('courseSummary').innerHTML = `<b>${course.name}:</b> ${total.toLocaleString()} yards, par ${par}, ${mapped.length} holes mapped.${
-      missing ? ` The other ${missing} holes have only their greens on the map, so they are not in the totals.` : ''}`;
+    const { missing } = courseList.find((c) => c.id === $in('tabCourse').value);
+    $in('courseSummary').innerHTML = `<b>${course.name}:</b> ${total.toLocaleString()} yards, ${mapped.every((h) => h.par) ? `par ${par}` : 'par not fully mapped'}, ${mapped.length} holes mapped.${
+      missing.length ? ` Not on the map: ${missing.length > 1 ? 'holes' : 'hole'} ${missing.join(', ')}, so the totals are too low.` : ''}`;
     $in('holeGrid').innerHTML = course.holes.map(card).join('');
     showPosition();
   }
-  $in('tabCourse').addEventListener('change', showCourse);
+  $in('tabCourse').addEventListener('change', openCourse);
+  $in('tabArea').addEventListener('change', () => fillCourses());
+  box.addEventListener('click', (e) => {
+    const id = e.target.dataset.open;
+    if (!id) return;
+    $in('tabArea').value = '';
+    fillCourses(id);
+    box.scrollIntoView();
+  });
   $in('along').addEventListener('input', showPosition);
-  showCourse();
+  fillCourses(courseList.some((c) => c.id === FIRST_COURSE) ? FIRST_COURSE : '');
 })();

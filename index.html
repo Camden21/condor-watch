@@ -5,15 +5,34 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Watch simulator</title>
   <!-- Change every ?v= number when publishing, so browsers don't mix old and new files. -->
-  <link rel="stylesheet" href="style.css?v=202612232124">
+  <link rel="stylesheet" href="style.css?v=202612232216">
 </head>
 <body>
   <main>
     <nav id="tabs" aria-label="Pages">
       <button data-tab="watch">Watch and parts</button>
+      <button data-tab="photos">Photos</button>
       <button data-tab="steps">Build steps</button>
       <button data-tab="courses">Courses</button>
     </nav>
+    <section id="photos" class="page" hidden>
+      <h2>The Tonneau on the course</h2>
+      <p class="warning"><b>These are design images.</b> The watch hasn't been built yet. It is a computer picture made from the real case files,
+        added to a photo.</p>
+      <figure><img src="photos/tonneau-glove.jpg" width="1800" height="1012" alt="Design image: a golfer closing a white glove, wearing the black Tonneau with a red strap">
+        <figcaption><b>Glove on, yards ready.</b> 152 to the middle of the green, one press away.</figcaption></figure>
+      <div class="pair">
+        <figure><img src="photos/tonneau-cart.jpg" loading="lazy" width="1200" height="1799" alt="Design image: a gloved hand on a golf cart wheel, wearing the Tonneau">
+          <figcaption><b>On the way to the ball.</b> Real hands for the time, a hidden screen for the yards.</figcaption></figure>
+        <figure><img src="photos/tonneau-close.jpg" loading="lazy" width="1200" height="1799" alt="Design image: close-up of the Tonneau dial, with 152 glowing through it">
+          <figcaption><b>Up close.</b> Press again and the numbers vanish back into the dial.</figcaption></figure>
+      </div>
+      <p class="note">The two golf photos are by <a href="https://unsplash.com/@segerfredo" target="_blank" rel="noopener">Frederik Rosar</a> on Unsplash
+        (<a href="https://unsplash.com/photos/a-close-up-of-a-person-holding-a-golf-club-FrO3JxiD5Vs" target="_blank" rel="noopener">glove</a>,
+        <a href="https://unsplash.com/photos/a-person-holding-a-watch-OljyHotCvDo" target="_blank" rel="noopener">cart</a>), free to use and edit under the
+        <a href="https://unsplash.com/license" target="_blank" rel="noopener">Unsplash License</a>. Changes: the watch was replaced with ours and a glove logo was removed.
+        The photographer and the people pictured have no connection with this project.</p>
+    </section>
     <section id="steps" class="page" hidden></section>
     <section id="courses" class="page" hidden></section>
     <div id="gallery" role="group" aria-label="Designs"></div>
@@ -21,10 +40,21 @@
 
     <div class="buttons">
       <button id="btnCrown">Crown <kbd>M</kbd></button>
-      <button id="btnMark">Mark shot <kbd>K</kbd></button>
+      <button id="btnMark">Pusher <kbd>K</kbd></button>
+      <button id="btnMode">Mode: <b id="modeName">Golf</b></button>
     </div>
-    <p class="note">Press the crown for yards, and again for more. Hold it 1 second for the next hole.
-      The screen turns off again after 8 seconds.</p>
+    <p class="note">Press the pusher three times quickly to switch between golf and everyday mode. The screen turns off
+      after 8 seconds.</p>
+    <div class="tableWrap"><table id="modes">
+      <thead><tr><th></th><th>Golf mode</th><th>Everyday mode</th></tr></thead>
+      <tbody>
+        <tr><th>Press the crown</th><td>Center, front and back, next bend, last shot, hole, pace, sunset, GPS</td><td>Steps, timer, moon, my car, sunset</td></tr>
+        <tr><th>Hold the crown</th><td>Next hole</td><td>Same as a press</td></tr>
+        <tr><th>Press the pusher</th><td>Marks your shot</td><td>On the timer: 5, 10 or 30 minutes</td></tr>
+        <tr><th>Hold the pusher</th><td>Deletes the last mark</td><td>On the timer: start or cancel. On my car: save this spot</td></tr>
+        <tr><th>Pusher three times</th><td>To everyday mode</td><td>To golf mode</td></tr>
+      </tbody>
+    </table></div>
 
     <div id="beforeAfter">
       <figure>
@@ -151,6 +181,8 @@
       <button id="walk">Walk 20 yards to green</button>
       <button id="goTee">Go to tee</button>
       <button id="goNextTee">Go to next tee</button>
+      <button id="walkAway">Walk 100 yards away</button>
+      <button id="walkCar">Walk 20 yards to my car</button>
       <p class="note" id="greenDistance"></p>
       <canvas id="map" width="520" height="620"></canvas>
       <p class="note" id="hazards"></p>
@@ -186,17 +218,18 @@
     </fieldset>
   </aside>
 
-  <script src="gfx.js?v=202612232124"></script>
-  <script src="geo.js?v=202612232124"></script>
-  <script src="screens.js?v=202612232124"></script>
-  <script src="dial.js?v=202612232124"></script>
-  <script src="map.js?v=202612232124"></script>
-  <!-- Made by get_course.py. Missing until a course is downloaded, which is fine. -->
-  <script src="courses/courses.js?v=202612232124"></script>
-  <script src="parts.js?v=202612232124"></script>
-  <script src="steps.js?v=202612232124"></script>
-  <script src="holes.js?v=202612232124"></script>
-  <script src="app.js?v=202612232124"></script>
-  <script src="tabs.js?v=202612232124"></script>
+  <script src="gfx.js?v=202612232216"></script>
+  <script src="geo.js?v=202612232216"></script>
+  <script src="screens.js?v=202612232216"></script>
+  <script src="dial.js?v=202612232216"></script>
+  <script src="map.js?v=202612232216"></script>
+  <!-- Made by get_course.py: the list of courses. Each one is loaded when it is chosen. -->
+  <script src="courses/courses.js?v=202612232216"></script>
+  <script src="courselist.js?v=202612232216"></script>
+  <script src="parts.js?v=202612232216"></script>
+  <script src="steps.js?v=202612232216"></script>
+  <script src="holes.js?v=202612232216"></script>
+  <script src="app.js?v=202612232216"></script>
+  <script src="tabs.js?v=202612232216"></script>
 </body>
 </html>

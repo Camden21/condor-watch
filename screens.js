@@ -195,20 +195,107 @@ function drawPosition(d, data) {
   label(d, Math.abs(data.lon).toFixed(4) + (data.lon < 0 ? ' W' : ' E'), 32, 25);
 }
 
-function drawMarked(d) { label(d, 'MARKED', 32, 14); }
-function drawNoFix(d) { label(d, 'NO GPS', 32, 14); }
+// An arrow with its middle at cx, cy. angle: 0 points up, 90 right.
+function drawArrow(d, cx, cy, size, angle) {
+  const a = toRad(angle);
+  const line = (x0, y0, x1, y1) => {
+    for (let y = 0; y < LCD_HEIGHT; y++) {
+      for (let x = 0; x < LCD_WIDTH; x++) {
+        if (distanceToSegment(x + 0.5, y + 0.5, x0, y0, x1, y1) <= 1.3) d.drawPixel(x, y, BLACK);
+      }
+    }
+  };
+  const at = (x, y) => [cx + (x * Math.cos(a) - y * Math.sin(a)) * size, cy + (x * Math.sin(a) + y * Math.cos(a)) * size];
+  line(...at(0, 1), ...at(0, -1));
+  line(...at(0, -1), ...at(-0.65, -0.3));
+  line(...at(0, -1), ...at(0.65, -0.3));
+}
+
+// The next bend in the hole: how far, and which way it turns.
+function drawBend(d, data) {
+  if (data.fix !== 'fix') { label(d, 'NO GPS', 32, 14); return; }
+  if (!data.bend) { label(d, 'STRAIGHT', 32, 9); label(d, 'TO GREEN', 32, 20); return; }
+  const str = formatYards(Math.round(data.bend.yards));
+  label(d, 'BEND', 22, 1);
+  numberCenter(d, str, 22, 12, str.length > 3 ? NUM_ROW_4 : NUM_MEDIUM);
+  drawArrow(d, 53, 20, 9, Math.max(-120, Math.min(120, data.bend.turn)));
+}
+
+// Minutes per hole so far, and when you would finish at that pace.
+function drawPace(d, data) {
+  row(d, 'PACE', data.pace ? String(Math.min(99, Math.round(data.pace.minutes))) : '--', 2);
+  row(d, 'DONE', data.pace ? clockTime(data.pace.finish) : '--', 20);
+}
+
+function drawSteps(d, data) {
+  const str = String(Math.min(99999, data.steps));
+  label(d, 'STEPS', 32, 1);
+  numberCenter(d, str, 32, 12, str.length > 4 ? { ...NUM_BIG_4, w: 10, t: 2.4 } : str.length > 3 ? NUM_BIG_4 : NUM_BIG);
+}
+
+function drawTimer(d, data) {
+  const { seconds, running } = data.timer;
+  label(d, running ? 'TIMER' : 'SET TIMER', 32, 1);
+  numberCenter(d, `${Math.floor(seconds / 60)}:${pad2(seconds % 60)}`, 32, 12, NUM_MEDIUM);
+}
+
+// The lit part of the moon, as it looks from the northern half of the world.
+function drawMoon(d, data) {
+  const cx = 14, cy = 18, r = 12;
+  const lit = Math.round((1 - Math.cos(2 * Math.PI * data.moon)) * 50);
+  for (let y = -r; y <= r; y++) {
+    const half = Math.sqrt(r * r - y * y);
+    const edge = half * Math.cos(2 * Math.PI * data.moon);
+    for (let x = -r; x <= r; x++) {
+      if (Math.abs(x) <= half && (data.moon < 0.5 ? x > edge : x < -edge)) d.drawPixel(cx + x, cy + y, BLACK);
+    }
+  }
+  d.drawCircle(cx, cy, r, BLACK);
+  label(d, 'MOON', 45, 5);
+  label(d, lit + '%', 45, 15);
+  label(d, lit > 97 ? 'FULL' : lit < 3 ? 'NEW' : data.moon < 0.5 ? 'WAXING' : 'WANING', 45, 25);
+}
+
+// Yards back to the saved spot. The arrow needs you to be walking, because the
+// watch has no compass: GPS only knows which way you are moving.
+function drawCar(d, data) {
+  if (!data.car) { label(d, 'MY CAR', 32, 3); label(d, 'HOLD TO', 32, 15); label(d, 'SAVE', 32, 25); return; }
+  if (data.fix !== 'fix') { label(d, 'NO GPS', 32, 14); return; }
+  const str = formatYards(data.car.yards);
+  if (data.car.arrow === null) { bigYards(d, 'MY CAR', data.car.yards); return; }
+  label(d, 'MY CAR', 22, 1);
+  numberCenter(d, str, 21, 12, str.length > 3 ? NUM_ROW_4 : NUM_MEDIUM);
+  drawArrow(d, 53, 20, 9, data.car.arrow);
+}
+
+const message = (...lines) => (d) => lines.forEach((text, i) => label(d, text, 32, 19 - lines.length * 5 + i * 11));
+const drawMarked = message('MARKED');
+const drawMarkDeleted = message('DELETED');
+const drawNothingToDelete = message('NO SHOTS');
+const drawNoFix = message('NO GPS');
+const drawGolfMode = message('GOLF', 'MODE');
+const drawEverydayMode = message('EVERYDAY', 'MODE');
+const drawCarSaved = message('CAR SAVED');
+const drawTimeUp = message('TIME IS UP');
 
 // Each press of the crown shows the next page. The first one comes up first.
 const GOLF_PAGES = [
   { name: 'CENTER', draw: drawCenter },
   { name: 'FRONT/BACK', draw: drawFrontBack },
+  { name: 'BEND', draw: drawBend },
   { name: 'LAST SHOT', draw: drawShot },
   { name: 'HOLE', draw: drawHole },
+  { name: 'PACE', draw: drawPace },
   { name: 'SUNSET', draw: drawSunset },
   { name: 'SUN TIMES', draw: drawSunTimes },
   { name: 'GPS', draw: drawPosition },
 ];
-// With no course loaded, for hiking.
-const TRAIL_PAGES = GOLF_PAGES.filter((p) =>
-  ['SUNSET', 'SUN TIMES', 'LAST SHOT', 'GPS'].includes(p.name))
-  .sort((a, b) => (b.name.startsWith('SUN') - a.name.startsWith('SUN')));
+// Golf mode with no course loaded, for hiking.
+const TRAIL_PAGES = ['SUNSET', 'SUN TIMES', 'LAST SHOT', 'GPS'].map((name) => GOLF_PAGES.find((p) => p.name === name));
+const EVERYDAY_PAGES = [
+  { name: 'STEPS', draw: drawSteps },
+  { name: 'TIMER', draw: drawTimer },
+  { name: 'MOON', draw: drawMoon },
+  { name: 'MY CAR', draw: drawCar },
+  { name: 'SUNSET', draw: drawSunset },
+];

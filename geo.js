@@ -78,6 +78,41 @@ function walkPath(pos, path, yards) {
   return stepToward(pos[0], pos[1], target[0], target[1], yards);
 }
 
+// Compass direction from one point to another: 0 is north, 90 is east.
+function bearing(from, to) {
+  const { x, y } = toLocalYards(from, to);
+  return (toDeg(Math.atan2(x, y)) + 360) % 360;
+}
+
+// The next bend in a hole that is still ahead: yards to it, and how many
+// degrees it turns (right is positive). Null when the rest is straight.
+const BEND_DEGREES = 15;
+function nextBend(pos, path) {
+  const points = path.map((p) => toLocalYards(pos, p)); // pos is at 0,0
+  let nearest = { offset: Infinity, i: 0 };
+  for (let i = 0; i + 1 < points.length; i++) {
+    const a = points[i], b = points[i + 1];
+    const ex = b.x - a.x, ey = b.y - a.y;
+    const length2 = ex * ex + ey * ey;
+    const t = length2 ? Math.max(0, Math.min(1, -(a.x * ex + a.y * ey) / length2)) : 0;
+    const offset = Math.hypot(a.x + t * ex, a.y + t * ey);
+    if (offset < nearest.offset) nearest = { offset, i };
+  }
+  for (let i = nearest.i + 1; i + 1 < path.length; i++) {
+    const turn = (bearing(path[i], path[i + 1]) - bearing(path[i - 1], path[i]) + 540) % 360 - 180;
+    if (Math.abs(turn) >= BEND_DEGREES) return { yards: haversineYards(...pos, ...path[i]), turn };
+  }
+  return null;
+}
+
+// How far through its cycle the moon is: 0 new, 0.5 full, 1 new again.
+const NEW_MOON = Date.UTC(2000, 0, 6, 18, 14);
+const LUNAR_MONTH_DAYS = 29.530588853;
+function moonPhase(utcMs) {
+  const age = (utcMs - NEW_MOON) / DAY_MS / LUNAR_MONTH_DAYS;
+  return age - Math.floor(age);
+}
+
 // NOAA solar calculator: declination (degrees) and equation of time (minutes).
 function solarPosition(utcMs) {
   const julianDay = utcMs / DAY_MS + 2440587.5;

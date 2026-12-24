@@ -4,7 +4,11 @@ const $ = (id) => document.getElementById(id);
 
 const SHOW_MS = 8000;          // the window returns to the date after this
 const NOTICE_MS = 1500;        // "MARKED" and new hole messages
-const HOLD_MS = 1000;          // hold the crown this long for the next hole
+const HOLD_MS = 1000;          // hold a button this long for its second job
+const TRIPLE_MS = 1000;        // three pusher presses within this change the mode
+const WALKING_MS = 10000;      // the car arrow shows this long after you last moved
+const STEPS_PER_YARD = 1.2;
+const TIMER_MINUTES = [5, 10, 30];
 const WALK_YARDS = 20;         // per press, along the hole line
 const NEXT_TEE_YARDS = 30;     // auto-advance this close to the next tee...
 const AT_GREEN_YARDS = 40;     // ...but only after being this close to the green
@@ -15,7 +19,13 @@ const display = new GFX(LCD_WIDTH, LCD_HEIGHT);
 
 const state = {
   lat: 34.05, lon: -118.25,
-  mark: null,            // { lat, lon } once the pusher is pressed
+  mode: 'golf',          // or 'everyday'
+  marks: [],             // where you hit from: [{ lat, lon }], newest last
+  round: null,           // { startedAt, holes }: for the pace
+  steps: 0, stepsDay: null,
+  timer: { minutes: TIMER_MINUTES[0], endsAt: null },
+  car: null,             // { lat, lon } once saved
+  heading: null,         // { degrees, at }: which way you last moved, and when
   page: 0,
   shownUntil: 0,         // the window shows yards until then, otherwise the date
   notice: null,          // { draw, until }: a short message before the page
@@ -66,8 +76,6 @@ function fillTimeInput() {
 
 // ------------------------------------------------------------------ course
 
-const courses = (window.COURSES || []).map((c) => c.data); // from courses/courses.js
-
 function findHole(number) {
   return state.course ? state.course.holes.find((h) => h.n === number) : null;
 }
@@ -99,8 +107,31 @@ function checkAutoAdvance() {
   if (yardsTo(holeEnd(hole)) <= AT_GREEN_YARDS) state.reachedGreen = true;
   const next = findHole(nextHoleNumber());
   if (state.reachedGreen && next.n > hole.n && next.tee && yardsTo(next.tee) <= NEXT_TEE_YARDS) {
+    finishHole();
     setHole(next.n);
   }
+}
+
+function finishHole() {
+  if (state.round) state.round.holes++;
+}
+
+// Moving also sets which way you are heading, and counts steps.
+function walkTo(lat, lon) {
+  const from = [state.lat, state.lon];
+  const yards = haversineYards(...from, lat, lon);
+  if (yards < 0.5) return;
+  state.heading = { degrees: bearing(from, [lat, lon]), at: Date.now() };
+  countSteps(Math.round(yards * STEPS_PER_YARD));
+  moveTo(lat, lon);
+}
+
+// Steps start again at midnight.
+function countSteps(steps) {
+  const day = localDate(nowUtc()).getUTCDate();
+  if (day !== state.stepsDay) state.steps = 0;
+  state.stepsDay = day;
+  state.steps += steps;
 }
 
 function moveTo(lat, lon) {
@@ -117,15 +148,16 @@ function goToTee(number) {
 }
 
 function fillCourseList() {
-  const options = courses.map((c, i) => new Option(c.name, i));
-  $('course').replaceChildren(new Option('None (trail mode)', ''), ...options);
+  $('course').replaceChildren(new Option('None (trail mode)', ''), ...courseOptions());
 }
 
-// Choosing a course also moves the fake GPS to its first tee.
+// Choosing a course starts a round: golf mode, at the first tee.
 function selectCourse(course) {
   state.course = course;
   state.page = 0;
-  $('course').value = course ? courses.indexOf(course) : '';
+  state.marks = [];
+  if (course) state.mode = 'golf';
+  state.round = course && { startedAt: nowUtc(), holes: 0 };
   const numbers = course ? course.holes.map((h) => h.n) : [];
   $('hole').replaceChildren(...numbers.map((n) => new Option(n, n)));
   setHole(course ? numbers[0] : 1);
@@ -136,8 +168,10 @@ async function loadCourseFile(file) {
   try {
     const data = JSON.parse(await file.text());
     if (!data.name || !Array.isArray(data.holes) || !data.holes.length) throw new Error();
-    courses.push(data);
-    fillCourseList();
+    const id = 'file ' + file.name;
+    gotCourse(id, data);
+    $('course').append(new Option(data.name, id));
+    $('course').value = id;
     selectCourse(data);
   } catch (e) {
     alert(file.name + ' is not a course file made by get_course.py.');
@@ -169,13 +203,40 @@ function buildData() {
     frontYards: yards(green.f),
     centerYards: yards(green.c),
     backYards: yards(green.b),
-    lastShotYards: yards(state.mark && [state.mark.lat, state.mark.lon]),
+    lastShotYards: yards(state.marks.length && [state.marks.at(-1).lat, state.marks.at(-1).lon]),
+    bend: hole && hole.line.length > 2 ? nextBend([state.lat, state.lon], [...hole.line.slice(0, -1), holeEnd(hole)]) : null,
+    pace: paceSoFar(now),
+    steps: state.steps,
+    timer: { seconds: timerSeconds(now), running: Boolean(state.timer.endsAt) },
+    moon: moonPhase(now),
+    car: carFrom(yards),
   };
+}
+
+function paceSoFar(now) {
+  if (!state.course || !state.round || !state.round.holes) return null;
+  const minutes = (now - state.round.startedAt) / 60000 / state.round.holes;
+  return { minutes, finish: hourMinute(state.round.startedAt + minutes * state.course.holes.length * 60000) };
+}
+
+function timerSeconds(now) {
+  const { minutes, endsAt } = state.timer;
+  return endsAt ? Math.max(0, Math.ceil((endsAt - Date.now()) / 1000)) : minutes * 60;
+}
+
+// The arrow is where the car is compared with the way you are walking.
+function carFrom(yards) {
+  if (!state.car) return null;
+  const { lat, lon } = state.car;
+  const walking = state.heading && Date.now() - state.heading.at < WALKING_MS;
+  return { yards: yards([lat, lon]),
+    arrow: walking && yards([lat, lon]) > 10 ? bearing([state.lat, state.lon], [lat, lon]) - state.heading.degrees : null };
 }
 
 // --------------------------------------------------------- crown and pusher
 
-const pages = () => (state.course ? GOLF_PAGES : TRAIL_PAGES);
+const pages = () => (state.mode === 'everyday' ? EVERYDAY_PAGES : state.course ? GOLF_PAGES : TRAIL_PAGES);
+const pageIs = (name) => isShowing() && pages()[state.page].name === name;
 const isShowing = () => Date.now() < state.shownUntil;
 
 function show(page, notice = null) {
@@ -191,65 +252,108 @@ function pressCrown() {
 }
 
 function holdCrown() {
-  if (!state.course) { pressCrown(); return; }
+  if (!state.course || state.mode !== 'golf') { pressCrown(); return; }
+  finishHole();
   setHole(nextHoleNumber());
   show(0, drawHole);
 }
 
+// The pusher acts at once. If two more presses follow quickly, it takes that
+// back and changes the mode instead, so changing mode never leaves a false shot.
+let presses = [];
+let beforePresses = null;
 function pressPusher() {
-  const shotPage = pages().findIndex((p) => p.name === 'LAST SHOT');
-  if ($('fix').value !== 'fix') { show(shotPage, drawNoFix); return; }
-  state.mark = { lat: state.lat, lon: state.lon };
-  show(shotPage, drawMarked);
+  const now = Date.now();
+  presses = presses.filter((t) => now - t < TRIPLE_MS);
+  if (!presses.length) beforePresses = { marks: [...state.marks], minutes: state.timer.minutes };
+  presses.push(now);
+  if (presses.length === 3) {
+    presses = [];
+    state.marks = beforePresses.marks;
+    state.timer.minutes = beforePresses.minutes;
+    changeMode();
+  } else if (state.mode === 'golf') {
+    markShot();
+  } else if (pageIs('TIMER') && !state.timer.endsAt) {
+    state.timer.minutes = TIMER_MINUTES[(TIMER_MINUTES.indexOf(state.timer.minutes) + 1) % TIMER_MINUTES.length];
+    show(state.page);
+  } else {
+    show(isShowing() ? state.page : 0);
+  }
 }
 
-let crownIsDown = false;
-let holdTimer = 0;
-
-function crownDown() {
-  if (crownIsDown) return;
-  crownIsDown = true;
-  holdTimer = setTimeout(() => {
-    crownIsDown = false; // so the release does nothing
-    holdCrown();
-  }, HOLD_MS);
+function changeMode() {
+  state.mode = state.mode === 'golf' ? 'everyday' : 'golf';
+  show(0, state.mode === 'golf' ? drawGolfMode : drawEverydayMode);
 }
 
-function crownCancel() {
-  clearTimeout(holdTimer);
-  crownIsDown = false;
+const shotPage = () => pages().findIndex((p) => p.name === 'LAST SHOT');
+
+function markShot() {
+  if ($('fix').value !== 'fix') { show(shotPage(), drawNoFix); return; }
+  state.marks.push({ lat: state.lat, lon: state.lon });
+  show(shotPage(), drawMarked);
 }
 
-function crownUp() {
-  if (!crownIsDown) return;
-  crownCancel();
-  pressCrown();
+function holdPusher() {
+  presses = [];
+  if (state.mode === 'golf') {
+    show(shotPage(), state.marks.pop() ? drawMarkDeleted : drawNothingToDelete);
+  } else if (pageIs('MY CAR')) {
+    if ($('fix').value !== 'fix') { show(state.page, drawNoFix); return; }
+    state.car = { lat: state.lat, lon: state.lon };
+    show(state.page, drawCarSaved);
+  } else if (pageIs('TIMER')) {
+    state.timer.endsAt = state.timer.endsAt ? null : Date.now() + state.timer.minutes * 60000;
+    show(state.page);
+  }
 }
 
-function bindCrown(el) {
-  el.addEventListener('pointerdown', (e) => { if (e.button === 0) crownDown(); });
-  el.addEventListener('pointerup', crownUp);
-  el.addEventListener('pointerleave', crownCancel);
-  el.addEventListener('pointercancel', crownCancel);
+function checkTimer() {
+  if (!state.timer.endsAt || Date.now() < state.timer.endsAt) return;
+  state.timer.endsAt = null;
+  state.mode = 'everyday';
+  show(EVERYDAY_PAGES.findIndex((p) => p.name === 'TIMER'), drawTimeUp); // and the watch buzzes
 }
 
-bindCrown($('btnCrown'));
-$('btnCrown').addEventListener('click', (e) => {
-  if (e.detail === 0) pressCrown(); // pressed with Enter or Space
-});
-$('btnMark').addEventListener('click', pressPusher);
-window.addEventListener('blur', crownCancel);
+// A button with two jobs: a short press, and holding it for a second.
+function twoJobs(press, hold) {
+  let isDown = false;
+  let holdTimer = 0;
+  const cancel = () => { clearTimeout(holdTimer); isDown = false; };
+  const down = () => {
+    if (isDown) return;
+    isDown = true;
+    holdTimer = setTimeout(() => { isDown = false; hold(); }, HOLD_MS); // so the release does nothing
+  };
+  const up = () => { if (isDown) { cancel(); press(); } };
+  const bind = (el) => {
+    el.addEventListener('pointerdown', (e) => { if (e.button === 0) down(); });
+    el.addEventListener('pointerup', up);
+    el.addEventListener('pointerleave', cancel);
+    el.addEventListener('pointercancel', cancel);
+    el.addEventListener('click', (e) => { if (e.detail === 0) press(); }); // pressed with Enter or Space
+  };
+  window.addEventListener('blur', cancel);
+  return { down, up, bind };
+}
+const crown = twoJobs(pressCrown, holdCrown);
+const pusher = twoJobs(pressPusher, holdPusher);
+crown.bind($('btnCrown'));
+pusher.bind($('btnMark'));
+$('btnMode').addEventListener('click', changeMode);
 
 document.addEventListener('keydown', (e) => {
   if (e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
   // Leave keys alone while typing in a field.
   if (e.target.matches('select, input[type=number], input[type=datetime-local]')) return;
   const key = e.key.toLowerCase();
-  if (key === 'm') crownDown();
-  if (key === 'k') pressPusher();
+  if (key === 'm') crown.down();
+  if (key === 'k') pusher.down();
 });
 document.addEventListener('keyup', (e) => {
-  if (e.key.toLowerCase() === 'm') crownUp();
+  if (e.key.toLowerCase() === 'm') crown.up();
+  if (e.key.toLowerCase() === 'k') pusher.up();
 });
 
 // -------------------------------------------------------------- showing it
@@ -349,8 +453,8 @@ function savedLook() {
 
 function makeWatch() {
   buildWatch(svg, currentLook());
-  bindCrown($('crown'));
-  $('pusher').addEventListener('click', pressPusher);
+  crown.bind($('crown'));
+  pusher.bind($('pusher'));
   lastImage = '';
   if (state.hands) applyHands();
 }
@@ -397,6 +501,7 @@ function drawWindow() {
 }
 
 function update() {
+  checkTimer();
   checkAutoAdvance();
   drawWindow();
 
@@ -425,6 +530,8 @@ function update() {
   $('goNextTee').disabled = !next || !next.tee;
   $('greenDistance').textContent = hole
     ? Math.round(yardsTo(holeEnd(hole))).toLocaleString() + ' yards to the green center' : '';
+  $('modeName').textContent = state.mode === 'golf' ? 'Golf' : 'Everyday';
+  $('walkCar').disabled = !state.car;
   $('hazards').textContent = !hole ? '' : hole.haz.length
     ? 'From the tee, front to carry: ' + hole.haz.map((h) =>
       `${h.t === 'w' ? 'water' : 'bunker'} ${h.f}-${h.c}`).join(', ')
@@ -489,7 +596,16 @@ $('walk').addEventListener('click', () => {
   const path = hole.green ? [...hole.line.slice(0, -1), hole.green.c] : hole.line;
   const next = walkPath([state.lat, state.lon],
     path.length > 1 ? path : [path[0], path[0]], WALK_YARDS);
-  moveTo(next.lat, next.lon);
+  walkTo(next.lat, next.lon);
+  update();
+});
+$('walkAway').addEventListener('click', () => {
+  walkTo(state.lat + 0.0006, state.lon + 0.0006);
+  update();
+});
+$('walkCar').addEventListener('click', () => {
+  const next = stepToward(state.lat, state.lon, state.car.lat, state.car.lon, WALK_YARDS);
+  walkTo(next.lat, next.lon);
   update();
 });
 
@@ -501,7 +617,10 @@ $('hole').addEventListener('input', () => {
   goToTee(state.holeNumber);
 });
 $('course').addEventListener('input', () => {
-  selectCourse($('course').value === '' ? null : courses[Number($('course').value)]);
+  const id = $('course').value;
+  if (!id) { selectCourse(null); return; }
+  loadCourse(id).then((course) => { if ($('course').value === id) selectCourse(course); })
+    .catch(() => alert('That course file could not be opened.'));
 });
 $('courseFile').addEventListener('change', () => {
   const file = $('courseFile').files[0];
@@ -559,6 +678,14 @@ const linked = DESIGNS.find((d) => d.name === new URLSearchParams(location.searc
 applyLook(linked || savedLook());
 fillCourseList();
 moveTo(state.lat, state.lon);
-selectCourse(courses.find((c) => c.name.startsWith('Rancho')) || courses[0] || null);
+selectCourse(null);
+const firstCourse = courseList.find((c) => c.id === FIRST_COURSE) || courseList[0];
+if (firstCourse) {
+  loadCourse(firstCourse.id).then((course) => {
+    if ($('course').value) return; // someone was quicker
+    $('course').value = firstCourse.id;
+    selectCourse(course);
+  }).catch(() => {});
+}
 animate();
 setInterval(() => { update(); moveHands(); }, 100); // also moves when frames are scarce

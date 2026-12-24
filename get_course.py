@@ -1,4 +1,5 @@
 """Download a golf course from OpenStreetMap into a small JSON file for the watch.
+get_area.py does the same for every course in a whole area.
 
     python get_course.py "Rancho Park Golf Course"
     python get_course.py 34.0447,-118.4130        (a point on or near the course)
@@ -15,6 +16,7 @@ import math
 import re
 import sys
 import time
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -519,6 +521,17 @@ def green_only_hole(number, green, grid):
     }
 
 
+def joined_hole(number, tees, green):
+    """A hole with no line, but whose tee and green carry its number: join them.
+    The line is straight, so a hole that bends comes out a little short."""
+    start = max(tees, key=lambda p: math.dist(p, green["center"]))  # the back tee
+    length = math.dist(start, green["center"])
+    if not 50 <= length <= 650:
+        return None
+    return {"n": number, "par": green["par"], "label": "", "green": green["index"],
+            "line": [start, green["center"]], "length": length}
+
+
 def build_courses(course, elements):
     """Returns ([course data, ...], [notes for the report])."""
     notes = []
@@ -533,6 +546,7 @@ def build_courses(course, elements):
         return sum(inside(p, edges) for p in points) * 2 >= len(points) > 0
 
     greens, pins, hazards, hole_elements = [], [], [], []
+    tees = {}  # hole number: the middle of each tee box that says which hole it is for
     for el in elements:
         tags = el.get("tags", {})
         kind = tags.get("golf")
@@ -545,7 +559,10 @@ def build_courses(course, elements):
         elif kind == "green":
             ring = max(shapes, key=len)
             greens.append({"ring": ring, "center": centroid(ring), "n": hole_number(tags),
+                           "index": len(greens), "par": whole_number(tags.get("par")),
                            "on_course": on_course([grid.latlon(p) for p in ring])})
+        elif kind == "tee" and hole_number(tags) and on_course(rings(el)[0]):
+            tees.setdefault(hole_number(tags), []).append(centroid(max(shapes, key=len)))
         elif kind == "pin" and el["type"] == "node":
             pins.append(shapes[0][0])
         elif kind == "bunker":
@@ -555,6 +572,13 @@ def build_courses(course, elements):
             hazards += [("w", shape) for shape in shapes]
 
     holes = [h for el in hole_elements if (h := read_hole(el, grid, greens, notes))]
+    lined = {h["n"] for h in holes}
+    for number in sorted(set(tees) - lined):
+        numbered = [gr for gr in greens if gr["n"] == number and gr["on_course"]]
+        hole = joined_hole(number, tees[number], numbered[0]) if len(numbered) == 1 else None
+        if hole:
+            holes.append(hole)
+            notes.append(f"Hole {number} has no line, so its tee was joined straight to its green.")
     groups = split_courses(drop_duplicates(holes, notes), notes) if holes else [("", [])]
 
     base_name = course.get("tags", {}).get("name", "Golf course")
@@ -591,28 +615,53 @@ def build_courses(course, elements):
 
 # ------------------------------------------------------------------ output
 
+def slug_of(name):
+    plain = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "-", plain.lower()).strip("-") or "course"
+
+
 def save(data):
     COURSES_DIR.mkdir(exist_ok=True)
-    slug = re.sub(r"[^a-z0-9]+", "-", data["name"].lower()).strip("-") or "course"
-    path = COURSES_DIR / f"{slug}.json"
+    path = COURSES_DIR / f"{slug_of(data['name'])}.json"
+    if path.exists():  # keep the city and area that get_area.py looked up
+        old = json.loads(path.read_text(encoding="utf-8"))
+        data = {**{k: old[k] for k in ("city", "area") if k in old}, **data}
     path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")),
                     encoding="utf-8")
     return path
 
 
+def summary(slug, data):
+    """What the course picker needs to know without opening the course."""
+    mapped = [h for h in data["holes"] if h["line"]]
+    numbers = {h["n"] for h in mapped}
+    last = max(numbers, default=0)
+    pars = [h["par"] for h in mapped]
+    return {"id": slug, "name": data["name"], "city": data.get("city", ""), "area": data.get("area", "Other"),
+            "holes": len(mapped), "par": sum(pars) if all(pars) else 0, "yards": round(sum(map(hole_yards, mapped))),
+            "missing": [n for n in range(1, (last if last > 18 else 18 if last > 9 else 9) + 1) if n not in numbers],
+            "noGreen": [h["n"] for h in mapped if not h["green"]]}
+
+
 def rebuild_bundle():
-    """A page opened by double-click cannot read .json files, only scripts."""
-    courses = []
+    """A page opened by double-click cannot read .json files, only scripts. So each
+    course also gets a small .js file, and courses.js lists them all."""
+    listing = []
+    today = time.strftime("%Y%m%d%H%M")
     for path in sorted(COURSES_DIR.glob("*.json")):
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
         except ValueError:
-            print(f"Left {path.name} out of courses.js: it is not valid JSON.")
+            print(f"Left {path.name} out: it is not valid JSON.")
             continue
-        courses.append({"file": path.name, "data": data})
-    text = json.dumps(courses, ensure_ascii=False, separators=(",", ":"))
+        text = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+        path.with_suffix(".js").write_text(
+            f"// Made by get_course.py. {ATTRIBUTION}\ngotCourse({json.dumps(path.stem)}, {text});\n",
+            encoding="utf-8")
+        listing.append(summary(path.stem, data))
+    text = ",\n".join(json.dumps(c, ensure_ascii=False, separators=(",", ":")) for c in listing)
     (COURSES_DIR / "courses.js").write_text(
-        f"// Made by get_course.py. {ATTRIBUTION}\nwindow.COURSES = {text};\n",
+        f"// Made by get_course.py. {ATTRIBUTION}\nwindow.COURSE_VERSION = '{today}';\nwindow.COURSE_LIST = [\n{text}\n];\n",
         encoding="utf-8")
 
 

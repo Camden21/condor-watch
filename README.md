@@ -1,5 +1,10 @@
 # Watch simulator
 
+![Design image of the Tonneau on a golfer's wrist. The watch has not been built yet.](photos/tonneau-glove.jpg)
+
+*Design image: the watch hasn't been built yet. Photo by [Frederik Rosar](https://unsplash.com/@segerfredo) on
+Unsplash, with our watch added. More on the Photos tab.*
+
 A 40 mm steel sports watch that is quietly a golf range finder. It has two real
 hands, run by a Miyota 2035 quartz movement, and a small OLED window at 6 o'clock
 hidden under the dial print until you ask it for yards. Double-click `index.html` to open it. Nothing to install, and no internet
@@ -11,12 +16,19 @@ The earlier Casio-style version is in `old-digital-design/`.
 
 | Control | Key | Action |
 |---|---|---|
-| Crown, press | M | Show yards to the center of the green. Press again for the next page |
-| Crown, hold 1 second | hold M | Go to the next hole |
-| Pusher at 2 o'clock | K | Mark where you are hitting from |
+| Crown, press | M | Show the first page. Press again for the next one |
+| Crown, hold 1 second | hold M | Golf: go to the next hole |
+| Pusher at 2 o'clock, press | K | Golf: mark where you are hitting from. Timer page: choose 5, 10 or 30 minutes |
+| Pusher, hold 1 second | hold K | Golf: delete the last mark. Timer page: start or cancel. My car page: save this spot |
+| Pusher, 3 quick presses | K K K | Switch between golf and everyday mode |
 
-You can also click the crown and pusher on the drawing. The pages are CENTER,
-BACK and FRONT, LAST SHOT, HOLE and PAR, SUNSET, sun times, and GPS. The screen
+The first of three quick presses does its normal job at once, and the third takes it back, so changing mode never
+leaves a false shot. Choosing a course switches to golf mode.
+
+You can also click the crown and pusher on the drawing. The golf pages are CENTER,
+BACK and FRONT, BEND (yards to the next bend and which way it goes), LAST SHOT, HOLE and PAR, PACE (minutes per hole
+and when you would finish), SUNSET, sun times, and GPS. The everyday pages are STEPS, TIMER, MOON, MY CAR and SUNSET.
+The car arrow only shows while you walk, because the watch has no compass. The screen
 turns off after 8 seconds and disappears into the dial. The dial is printed on
 clear plastic with black behind it (a "dead front"), so there is no cut-out;
 `COVER_LIGHT` in `dial.js` sets how much of the screen's light gets through. With no course loaded it starts with
@@ -26,7 +38,7 @@ The quartz movement turns the hands by itself, so now and then they pass over th
 window.
 
 The hole also advances by itself within 30 yards of the next tee, but only after
-you have been within 40 yards of the current green. The last mark is kept.
+you have been within 40 yards of the current green. The marks are kept.
 
 ## Changing the design
 
@@ -83,7 +95,7 @@ The menus above the price list show either build or both, group it by shop or by
 
 ## Tabs
 
-`tabs.js` switches between the pages. The Courses tab (`holes.js`) shows every hole of each course in
+`tabs.js` switches between the pages. The Photos tab shows design images. The Courses tab (`holes.js`) shows every hole of each course in
 `courses/`, with the yards the watch would show from any spot between tee and green.
 
 ## Build steps and dial artwork
@@ -144,8 +156,12 @@ Refresh the simulator and choose the course in the side panel. Choosing a course
 or hole there moves you to its tee. Holding the crown does not, as on a real
 watch. **Walk** moves you along the hole.
 
-The picker lists what is in `courses/courses.js`, which the script rebuilds from
-every `.json` file in `courses/` on each run.
+`python get_area.py` downloads every well-mapped course around Ventura, Los Angeles, Orange County, Santa Barbara,
+Austin and Dallas. It leaves out courses with too few holes on the map. Some pars come from scorecards (`PARS`), used only
+where the order of the hole lengths matches. A hole with no line but a numbered tee and green gets a straight line.
+
+Both scripts rebuild `courses/courses.js`, the list for the picker, and one small `.js` file per course from
+every `.json` file in `courses/`. A course is loaded only when it is chosen (`courselist.js`).
 
 ### Course file format
 
