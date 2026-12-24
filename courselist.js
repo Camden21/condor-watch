@@ -5,7 +5,7 @@ const courseList = window.COURSE_LIST || [];
 const FIRST_COURSE = 'rancho-park-golf-course'; // the one that is open at the start
 const AREA_ORDER = ['Ventura County', 'Los Angeles', 'Orange County and Corona', 'Santa Barbara', 'Austin', 'Dallas'];
 const courseAreas = [...new Set(courseList.map((c) => c.area))]
-  .sort((a, b) => (AREA_ORDER.indexOf(a) + 99) % 99 - (AREA_ORDER.indexOf(b) + 99) % 99);
+  .sort((a, b) => (AREA_ORDER.indexOf(a) + 99) % 99 - (AREA_ORDER.indexOf(b) + 99) % 99 || a.localeCompare(b)); // then the states, A to Z
 const loadedCourses = {};
 
 function gotCourse(id, data) { loadedCourses[id] = data; } // each course file calls this
