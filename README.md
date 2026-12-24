@@ -74,6 +74,8 @@ labels are too short for serifs, so they stay plain.
 **The watch itself** is in `dial.js`, in millimeters from the center of the dial.
 `WATCH` holds the main sizes and an optional name for the dial.
 
+"My builds" (`builds.js`) lets anyone name and save their own mix. Those stay in that browser only.
+
 The gallery comes from the `DESIGNS` list. To add a design, copy a line and change
 its parts, using the keys from these tables:
 

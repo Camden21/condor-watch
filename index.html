@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Watch simulator</title>
   <!-- Change every ?v= number when publishing, so browsers don't mix old and new files. -->
-  <link rel="stylesheet" href="style.css?v=202612240239">
+  <link rel="stylesheet" href="style.css?v=202612240245">
 </head>
 <body>
   <main>
@@ -61,6 +61,13 @@
     <section id="steps" class="page" hidden></section>
     <section id="lesson" class="page" hidden></section>
     <section id="courses" class="page" hidden></section>
+    <form id="myBuilds" aria-label="My builds">
+      <div id="buildRow" role="group" aria-label="Saved builds" hidden></div>
+      <label for="buildName">My builds</label>
+      <input id="buildName" type="text" maxlength="24" placeholder="Name this watch" autocomplete="off">
+      <button>Save this build</button>
+      <span id="buildSays" role="status"></span>
+    </form>
     <div id="gallery" role="group" aria-label="Designs"></div>
     <svg id="watch" role="img" aria-label="Steel sports watch with a small window at 6 o'clock"></svg>
 
@@ -249,21 +256,22 @@
     </fieldset>
   </aside>
 
-  <script src="gfx.js?v=202612240239"></script>
-  <script src="geo.js?v=202612240239"></script>
-  <script src="screens.js?v=202612240239"></script>
-  <script src="dial.js?v=202612240239"></script>
-  <script src="round.js?v=202612240239"></script>
-  <script src="map.js?v=202612240239"></script>
+  <script src="gfx.js?v=202612240245"></script>
+  <script src="geo.js?v=202612240245"></script>
+  <script src="screens.js?v=202612240245"></script>
+  <script src="dial.js?v=202612240245"></script>
+  <script src="round.js?v=202612240245"></script>
+  <script src="map.js?v=202612240245"></script>
   <!-- Made by get_course.py: the list of courses. Each one is loaded when it is chosen. -->
-  <script src="courses/courses.js?v=202612240239"></script>
-  <script src="courselist.js?v=202612240239"></script>
-  <script src="parts.js?v=202612240239"></script>
-  <script src="steps.js?v=202612240239"></script>
-  <script src="lesson-art.js?v=202612240239"></script>
-  <script src="lesson.js?v=202612240239"></script>
-  <script src="holes.js?v=202612240239"></script>
-  <script src="app.js?v=202612240239"></script>
-  <script src="tabs.js?v=202612240239"></script>
+  <script src="courses/courses.js?v=202612240245"></script>
+  <script src="courselist.js?v=202612240245"></script>
+  <script src="parts.js?v=202612240245"></script>
+  <script src="steps.js?v=202612240245"></script>
+  <script src="lesson-art.js?v=202612240245"></script>
+  <script src="lesson.js?v=202612240245"></script>
+  <script src="holes.js?v=202612240245"></script>
+  <script src="app.js?v=202612240245"></script>
+  <script src="builds.js?v=202612240245"></script>
+  <script src="tabs.js?v=202612240245"></script>
 </body>
 </html>

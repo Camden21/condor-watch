@@ -14,11 +14,17 @@ body {
 main { padding: 20px; overflow: auto; }
 main > .note { text-align: center; }
 
-#gallery { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 14px; }
-#gallery button { width: 72px; margin: 0; padding: 5px 2px; border-color: transparent; background: #f1efea; font-size: 12px; }
-#gallery button:hover { background: #fff; }
-#gallery button[aria-pressed=true] { border-color: #33506b; background: #fff; box-shadow: 0 0 0 1px #33506b; }
-#gallery img { display: block; width: 60px; height: 77px; margin: 0 auto 3px; }
+#gallery, #buildRow { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 14px; }
+#myBuilds { margin-bottom: 14px; text-align: center; }
+#myBuilds label { display: inline; margin-right: 6px; font-weight: 600; }
+#myBuilds input { display: inline-block; width: 190px; margin: 0 4px 0 0; padding: 6px 8px; font: inherit; }
+#buildRow div { position: relative; }
+#buildRow .remove { position: absolute; top: 2px; right: 2px; width: 22px; height: 22px; margin: 0; padding: 0; border-color: transparent; background: #ffffffcc; line-height: 1; }
+#buildRow .remove:hover, #buildRow .remove:focus-visible { border-color: #94989c; background: #fff; }
+#gallery button, #buildRow .open { width: 72px; margin: 0; padding: 5px 2px; border-color: transparent; background: #f1efea; font-size: 12px; }
+#gallery button:hover, #buildRow .open:hover { background: #fff; }
+#gallery button[aria-pressed=true], #buildRow .open[aria-pressed=true] { border-color: #33506b; background: #fff; box-shadow: 0 0 0 1px #33506b; }
+#gallery img, #buildRow img { display: block; width: 60px; height: 77px; margin: 0 auto 3px; }
 
 #watch { display: block; margin: 0 auto; user-select: none; }
 #watch .control { cursor: pointer; touch-action: none; }

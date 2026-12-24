@@ -185,6 +185,7 @@ const DESIGNS = [
   { name: 'Tonneau',     shape: 'tonneau', style: 'bridges', hands: 'baton',  dial: 'graphite', case: 'blackResin', strap: 'rubberRed' },
   { name: 'Sandpiper',   shape: 'tonneau', style: 'sandpiper', hands: 'baton', dial: 'graphite', case: 'blackResin', strap: 'rubberSand' },
   { name: 'Sandpiper Green', shape: 'tonneau', style: 'sandpiper', hands: 'leaf', dial: 'green', case: 'steel', strap: 'rubber' },
+  { name: 'Ironworks',   shape: 'cushion', style: 'bridges', hands: 'baton', dial: 'racing', case: 'steel', strap: 'rubber' },
   { name: 'Lagoon',      shape: 'cushionRound', style: 'plain', hands: 'baton', dial: 'turquoise', case: 'steel', strap: 'bracelet' },
   { name: 'Lagoon Dimple', shape: 'cushionRound', style: 'dimples', hands: 'baton', dial: 'turquoise', case: 'steel', strap: 'rubberDial' },
   { name: 'Back Nine',   shape: 'cushionRound', style: 'racing', hands: 'baton', dial: 'racing', case: 'blackResin', strap: 'rubber' },

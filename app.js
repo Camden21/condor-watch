@@ -585,6 +585,7 @@ function lookChanged() {
     $('gallery').children[i].setAttribute('aria-pressed', sameLook(design, look)));
   showParts(look);
   showBeforeAfter(look);
+  document.dispatchEvent(new Event('lookchanged')); // for builds.js
   try { localStorage.setItem('watchLook', JSON.stringify(look)); } catch (e) { /* not available */ }
   update();
 }
