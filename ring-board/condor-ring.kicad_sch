@@ -4990,7 +4990,7 @@
 		)
 		(uuid "8d1dea91-5115-5abf-ab2e-2a21f1cbd20b")
 	)
-	(text "Motion sensor I2C address 0x6A, screen 0x3C or 0x3D. Memory is 2 MB."
+	(text "Motion sensor I2C address 0x6A, screen 0x3C or 0x3D. Memory is 8 MB."
 		(exclude_from_sim no)
 		(at 14 186 0)
 		(effects
@@ -7696,7 +7696,7 @@
 				)
 			)
 		)
-		(property "Value" "W25Q16JVUXIQ"
+		(property "Value" "PY25Q64HA-UXH-IR"
 			(at 111.76 141.1 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7738,7 +7738,7 @@
 				)
 			)
 		)
-		(property "MPN" "W25Q16JVUXIQ"
+		(property "MPN" "PY25Q64HA-UXH-IR"
 			(at 111.76 132.08 0)
 			(hide yes)
 			(show_name no)
@@ -7749,7 +7749,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C2843335"
+		(property "LCSC" ""
 			(at 111.76 132.08 0)
 			(hide yes)
 			(show_name no)

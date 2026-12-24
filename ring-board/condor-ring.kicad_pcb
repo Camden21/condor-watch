@@ -7868,7 +7868,7 @@
 				)
 			)
 		)
-		(property "Value" "W25Q16JVUXIQ"
+		(property "Value" "PY25Q64HA-UXH-IR"
 			(at 0 1.95 0)
 			(layer "F.Fab")
 			(uuid "addec9f5-3b2b-4e27-9b9f-b6d913bd0899")
@@ -7913,7 +7913,7 @@
 				)
 			)
 		)
-		(property "MPN" "W25Q16JVUXIQ"
+		(property "MPN" "PY25Q64HA-UXH-IR"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -7924,7 +7924,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C2843335"
+		(property "LCSC" ""
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)

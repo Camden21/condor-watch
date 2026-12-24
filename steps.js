@@ -214,8 +214,9 @@ const STEP_NOTES = `
   <p><b>The desk version does not use it.</b> The XIAO has its own USB-C port, and its built-in charger charges the battery. Any normal USB-C data cable works.</p>
 
   <h2 id="s-courses">How many golf courses fit</h2>
-  <p>A course is about 19 KB, and there are ${courseList.length} to choose from. The main module has 512 KB, shared with the software, so I added a 2 MB memory chip to the board.
-    That holds <b>about 100 courses</b> as they are now, so you would load the ones you play. Packed into a smaller format, I estimate 2 to 4 KB each, so all of them should fit. See them all on the <a href="#courses">Courses tab</a>.</p>
+  <p>There are ${courseList.length.toLocaleString()} courses to choose from. The board has an 8 MB memory chip, which holds <b>about 2,800 courses</b> once they are packed small, with a fifth of
+    it left for your rounds and settings. In a test on 302 courses, packing took them from about 18 KB to 2.4 KB each, with every point unchanged. The watch software for this still has to be written. See the courses on the
+    <a href="#courses">Courses tab</a>.</p>
 
   <h2 id="s-sizes">Sizing problems I found</h2>
   <p>I checked the layout against the makers' drawings. Some of my earlier numbers were wrong.</p>

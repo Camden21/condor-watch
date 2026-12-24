@@ -64,7 +64,7 @@ Seen from the dial side. x points to 3 o'clock, y to 12, measured from the cente
 | USB protection, USBLC6-2P6 | 7.3, 10.0 |
 | Pusher switches, EVQP7C | 11.3, 6.8 and 11.3, -6.8 |
 | Charger, MCP73832, 40 mA | 7.3, -10.1 |
-| Course memory, W25Q16, 2 MB | 2.4, -13.2 |
+| Course memory, Puya PY25Q64HA-UXH-IR, 8 MB. Same 3 x 2 mm pads and pin order as the W25Q16 (2 MB), which also works | 2.4, -13.2 |
 | Screen ribbon pads (14) | 0, -10.6. Contact 1 on the 9 o'clock side |
 | Vibration motor, 5 mm, on wires | -9.0, -8.4 |
 | Pads underneath | USB at 1 o'clock, battery at 5, programming at 6, motor at 7 |

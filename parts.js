@@ -187,8 +187,8 @@ function watchParts(look) {
       note: '6.5 x 6.5 x 1.2 mm. Its nRF52833 is the smaller sister of the XIAO\'s chip, so the desk code carries over with small changes. ' +
         'Replaces the bare chip, which needed a crystal and antenna added around it.' },
     { id: 'memory', group: 'electronics', title: 'Memory and power', does: 'Stores golf courses, and keeps the power at a steady 3 V.',
-      name: '2 MB flash chip (W25Q16) + 3.0 V regulator (MCP1700)', price: 1.02, shop: 'JLCPCB parts', url: 'https://www.lcsc.com/product-detail/C2843335.html',
-      note: 'Two tiny chips. The <a href="https://www.lcsc.com/product-detail/C62244.html" target="_blank" rel="noopener">regulator</a> sits at 1 o\'clock, the memory under the screen.' },
+      name: '8 MB flash chip (Puya PY25Q64HA-UXH-IR) + 3.0 V regulator (MCP1700)', price: 2, est: true, shop: 'Ask for a quote', url: 'https://www.puyasemi.com/en/h_series153/3099.html',
+      note: 'Two tiny chips. I found no shop price for the memory in this 3 x 2 mm size, so get a quote before ordering boards. If nobody has it, the <a href="https://www.lcsc.com/product-detail/C2843335.html" target="_blank" rel="noopener">2 MB W25Q16</a> fits the same spot. The <a href="https://www.lcsc.com/product-detail/C62244.html" target="_blank" rel="noopener">regulator</a> sits at 1 o\'clock, the memory under the screen.' },
     { id: 'gnss', group: 'electronics', title: 'GPS chip', does: 'Your position. Tiny and low-power, so a small battery lasts a round.',
       name: 'u-blox MIA-M10Q GPS module', price: 10.31, est: true, shop: 'DigiKey',
       url: 'https://www.digikey.com/en/products/detail/u-blox/MIA-M10Q-00B/16034297',
