@@ -152,3 +152,27 @@ body.night #beforeAfter figcaption { color: #aab0b6; }
   body { grid-template-columns: minmax(0, 1fr); }
   aside { border-left: 0; border-top: 1px solid #cbc9c4; }
 }
+
+/* The two tabs, and the build steps */
+#tabs { display: flex; justify-content: center; margin-bottom: 16px; }
+#tabs button { margin: 0; padding: 10px 20px; font-weight: 600; border-radius: 0; }
+#tabs button:first-child { border-radius: 5px 0 0 5px; }
+#tabs button:last-child { border-radius: 0 5px 5px 0; border-left: 0; }
+#tabs button[aria-pressed=true] { background: #33506b; border-color: #33506b; color: #fff; }
+#steps { display: none; scroll-margin-top: 90px; max-width: 860px; margin: 0 auto; padding: 18px 22px; border-radius: 8px; background: #fbfaf8; color: #24272a; font-size: 15px; line-height: 1.5; }
+body.showSteps { grid-template-columns: minmax(0, 1fr); }
+body.showSteps aside, body.showSteps main > :not(#tabs):not(#steps) { display: none; }
+body.showSteps #steps { display: block; }
+#steps h2 { margin: 30px 0 6px; font-size: 20px; }
+#steps h2:first-child { margin-top: 0; }
+#steps a { color: #2b5f8c; }
+#steps .warning { margin: 12px 0; padding: 10px 14px; border-radius: 5px; background: #fdf0d2; }
+#steps .jump { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 8px 0; }
+#steps .step { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; margin: 0; padding: 10px 0; border-bottom: 1px solid #e2dfd9; }
+#steps .step input { width: 18px; height: 18px; margin: 3px 0 0; }
+#steps .step p { margin: 2px 0 0; color: #474c51; }
+#steps .step.done b { color: #6c7176; text-decoration: line-through; }
+#steps .needs { display: block; margin-top: 3px; color: #8a4b00; font-size: 13.5px; }
+#steps .tableWrap { overflow-x: auto; }
+#steps table { width: 100%; border-collapse: collapse; }
+#steps th, #steps td { padding: 7px 10px 7px 0; border-bottom: 1px solid #e2dfd9; text-align: left; vertical-align: top; }

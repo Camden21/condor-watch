@@ -16,7 +16,7 @@ const SEEED_SENSE = 'https://wiki.seeedstudio.com/XIAO_BLE/';
 const OLED_URL = 'https://www.buydisplay.com/i2c-white-0-42-inch-oled-display-module-72x40-arduino-raspberry-pi';
 const MIYOTA_URL = 'https://www.ebay.com/p/628822780';
 
-const HAND_FIT = 'Shown for the style. These fit Seiko NH35 movements, and the Miyota 2035 needs smaller holes, so buy this style in 2035 size.';
+const HAND_FIT = 'Shown for the style. These fit Seiko NH35 movements, and the Miyota 2035 needs smaller holes, so buy this style with 1.20 mm (hour), 0.70 mm (minute) and 0.17 mm (second) holes. Pick light aluminum ones: this small movement can only turn light hands.';
 
 function handsPart(look) {
   const light = look.dial === 'silver' || look.dial === 'cream';
@@ -109,7 +109,7 @@ function deskParts() {
       url: 'https://www.digikey.co.uk/en/products/detail/mikroelektronika/MIKROE-5995/22258297',
       note: 'Listed at £25.94. Check whether it needs an antenna plugged in before ordering.' },
     { id: 'display', group: 'electronics', title: 'Screen', does: 'The 0.42 inch OLED that goes in the watch.',
-      name: '0.42" OLED 72x40, I2C', qty: 3, price: 2.95, shop: 'BuyDisplay', url: OLED_URL, note: 'Extras for soldering mistakes.' },
+      name: '0.42" OLED 72x40, I2C', qty: 3, price: 2.95, shop: 'BuyDisplay', url: OLED_URL, note: 'Extras for soldering mistakes. For writing the code and testing the hidden window: its glass is too tall for the watch itself.' },
     { id: 'cover', group: 'electronics', title: 'Hidden window test', does: 'Print your dial on clear film, back it with black, and lay it over the screen.',
       name: 'Inkjet transparency film', price: 12, est: true, shop: 'Amazon', url: AMAZON + 'inkjet+transparency+film',
       note: 'Find how much ink hides the screen when off but still lets it read when on. Then the dial printer matches that.' },
@@ -128,7 +128,7 @@ function deskParts() {
     { id: 'movement', group: 'electronics', title: 'Quartz movement', does: 'Runs on its own coin cell. Practice fitting hands on it.',
       name: 'Miyota 2035', qty: 2, price: 9.59, shop: 'eBay', url: MIYOTA_URL, note: 'One to practice on, one for the watch.' },
     { id: 'practiceHands', group: 'bench', name: 'Watch hands for Miyota 2035', price: 5, est: true, shop: 'eBay',
-      url: 'https://www.ebay.de/itm/126919097322', note: 'Hour, minute and second, 14/11/8 mm. For practice.' },
+      url: 'https://www.ebay.de/itm/126919097322', note: 'Hour, minute and second, 14/11/8 mm. For practice. Check the holes are 1.20, 0.70 and 0.17 mm.' },
     { id: 'breadboard', group: 'bench', name: 'Breadboard + jumper wire kit', price: 10, est: true, shop: 'Amazon',
       url: AMAZON + 'half+size+breadboard+jumper+wire+kit', note: 'Test everything without soldering.' },
     { id: 'wire', group: 'bench', name: '30 AWG wire', price: 8, est: true, shop: 'Amazon', url: AMAZON + '30+awg+silicone+wire' },
@@ -145,7 +145,7 @@ function deskParts() {
 }
 
 // Links to the files to upload to a 3D-printing shop.
-const modelLinks = (shape) => 'Files: ' + ['case-body', 'case-back', 'crown', 'pusher']
+const modelLinks = (shape) => 'Files: ' + ['case-body', 'case-back', 'pusher']
   .map((name) => `<a href="3d-models/${shape}/${name}.stl" download>${name}</a>`).join(', ') + ' (print two pushers).';
 
 function watchParts(look) {
@@ -155,12 +155,14 @@ function watchParts(look) {
       name: 'Flat sapphire crystal, about 32 x 1.0 mm', price: 23, est: true, shop: 'Jewelers Supplies',
       url: 'https://www.jewelerssupplies.com/product10753.html',
       note: '1.0 mm thick instead of the usual 1.5, to save half a millimeter. Size it to the case.' },
-    { id: 'case', group: 'look', title: 'Slim case', does: 'Holds everything, 10 mm or less. Includes the crown and two pushers.',
+    { id: 'case', group: 'look', title: 'Slim case', does: 'Holds everything, 10 mm or less. Includes two pushers.',
       name: `${SHAPES[look.shape].label} case, ${steel ? '316L steel' : 'resin or nylon'}, 10 mm`, price: steel ? 60 : 12, est: true,
       shop: 'JLC3DP', url: 'https://jlc3dp.com/',
       note: look.shape === 'tonneau'
         ? 'Print it in resin first: cheap, and best for GPS. It takes a 20 mm strap, which tucks in under each end. ' + modelLinks(look.shape)
         : 'Print it in resin first to check the fit, before paying for steel. ' + modelLinks(look.shape) },
+    { id: 'crown', group: 'look', name: 'Ready-made crown, 0.9 mm thread (tap 10)', price: 5, est: true, shop: 'Esslinger',
+      url: 'https://www.esslinger.com/watch-crowns/', note: 'Screws onto the Miyota\'s stem. Buy this one: the thread is too fine to 3D print.' },
     { id: 'hands', group: 'look', title: 'Hands', does: 'Show the time. The movement turns them, so now and then they pass over the window.', ...handsPart(look) },
     { id: 'dial', group: 'look', title: 'Dial', does: 'The face, 0.4 mm thick, printed on see-through plastic. No cut-out, and not metal, so GPS gets through.',
       name: `${DIALS[look.dial].label} dial on clear plastic (PET), ${{
@@ -169,7 +171,8 @@ function watchParts(look) {
         chrono: 'printed sub-dials at 3 and 9',
       }[look.style] || 'with applied markers'}`,
       price: 60, est: true, shop: 'LCSC front panels', url: 'https://www.lcsc.com/front-panel/custom-quote',
-      note: 'Choose "Graphic Overlay": 0.4 mm clear glossy PET, printed on the back, no adhesive, cut to the dial\'s outline. ' +
+      note: (look.style === 'bridges' ? 'Files: <a href="dial-artwork/tonneau-dial-1-artwork.svg" download>artwork</a>, <a href="dial-artwork/tonneau-dial-2-backing.svg" download>backing</a>, <a href="dial-artwork/ORDER-NOTES.txt" download>notes for the printer</a>. Wait for the film test before ordering. ' : '') +
+        'Choose "Graphic Overlay": 0.4 mm clear glossy PET, printed on the back, no adhesive, cut to the dial\'s outline. ' +
         'Ask frontpanel@lcsc.com first about the minimum order, the tiny center hole, and a "dead front" (black you can\'t see ' +
         'through until the screen lights up). They cut to about 0.3 mm, and lines must be thicker than 0.25 mm. ' +
         'Make a cheap one on transparency film first (the desk build\'s test).' },
@@ -200,15 +203,16 @@ function watchParts(look) {
     { id: 'imu', group: 'electronics', title: 'Motion sensor', does: 'Feels each swing, to mark shots by itself.',
       name: 'LSM6DS3TR-C motion sensor', price: 3, est: true, shop: 'JLCPCB parts', url: 'https://jlcpcb.com/parts',
       note: 'The same sensor as the XIAO Sense, so the desk code carries over.' },
+    { id: 'probe', group: 'electronics', name: 'Programmer: Raspberry Pi Debug Probe', price: 12, est: true, shop: 'DigiKey',
+      url: 'https://www.raspberrypi.com/products/debug-probe/', note: 'Puts the first software on the finished board, whose main chip arrives blank.' },
     { id: 'chargerChip', group: 'electronics', title: 'Charger chip', does: 'Charges the battery from the two pins on the back.',
       name: 'MCP73831 charger chip', price: 1, est: true, shop: 'JLCPCB parts', url: 'https://jlcpcb.com/parts' },
-    { id: 'display', group: 'electronics', title: 'Screen', does: 'The 0.42 inch OLED, glued under the dial at 6. Pure black when off.',
-      name: '0.42" OLED 72x40, I2C', price: 0, shop: 'From the desk build', url: OLED_URL,
-      note: 'You bought 3 for the desk.' + (!darkBehindScreen(look)
-        ? ' On this light dial the picture shows black text. An OLED can\'t make black, so that needs a reflective ' +
-          'screen (a memory LCD) instead, and I found none small enough for sale. Or use a dark sub-dial at 6.' : '') },
+    { id: 'display', group: 'electronics', title: 'Screen', does: 'Shows yards through the dial at 6. This is the space it has, not a finished choice.',
+      name: 'Screen for the watch: not chosen yet', price: 15, est: true, shop: 'Decide after the desk test', url: '#steps',
+      note: 'The desk build\'s 0.42" screen does not fit: its glass is 12 x 11 mm, and the free space at 6 is about 9.6 x 4.9 mm. ' +
+        'See the Build steps tab for the choices.' },
     { id: 'movement', group: 'electronics', title: 'Quartz movement', does: 'Runs the hands by itself on its own coin cell. The crown sets the time.',
-      name: 'Miyota 2035', price: 0, shop: 'From the desk build', url: MIYOTA_URL, note: 'About 18.5 x 15.3 x 3.15 mm.' },
+      name: 'Miyota 2035', price: 0, shop: 'From the desk build', url: MIYOTA_URL, note: '18.2 mm from 12 to 6, 15.3 mm from 3 to 9, 3.15 mm thick (Miyota\'s drawing).' },
     { id: 'buzz', group: 'electronics', title: 'Buzzer', does: 'A buzz on your wrist when a shot is saved.',
       name: 'Tiny vibration motor, about 5 mm', price: 0, shop: 'From the desk build', url: AMAZON + 'micro+vibration+motor+smallest',
       note: 'You bought 2 for the desk. If it won\'t fit beside the screen, flash the screen instead.' },
@@ -353,18 +357,18 @@ function roundRectPath(w, h, r) {
 // in the hole, so nothing on the board stacks on top of it.
 const BOARD = {
   radius: 15.4,
-  hole: { w: 18.5, h: 15.3, r: 3 },
+  hole: { w: 15.5, h: 18.4, r: 4 },
   // side: which side of the drawing its label goes on.
   chips: [
     { id: 'antenna', x: 0, y: -14, w: 3.2, h: 1.6, fill: '#e9e9e6', side: 'left' },
-    { id: 'gnss', x: -5.3, y: -10.4, w: 4.5, h: 4.5, fill: '#c9ced2', side: 'left' },
-    { id: 'mcu', x: 5, y: -10.3, w: 3.6, h: 3.6, fill: '#1b1d1f', side: 'right' },
+    { id: 'gnss', x: -10.4, y: -5.6, w: 4.5, h: 4.5, fill: '#c9ced2', side: 'left' },
+    { id: 'mcu', x: 5.2, y: -11, w: 3.6, h: 3.6, fill: '#1b1d1f', side: 'right' },
     { id: 'switches', x: 11.66, y: -7, w: 3.4, h: 2.4, turn: -31, fill: '#d7dade', side: 'right' },
     { id: 'switches', x: 11.66, y: 7, w: 3.4, h: 2.4, turn: 31, fill: '#d7dade' },
-    { id: 'imu', x: -12, y: -3, w: 2.5, h: 3, fill: '#1b1d1f', side: 'left' },
+    { id: 'imu', x: -5.5, y: -11.2, w: 2.5, h: 3, fill: '#1b1d1f', side: 'left' },
     { id: 'chargerChip', x: -12, y: 3.5, w: 2.9, h: 2.8, fill: '#1b1d1f', side: 'left' },
-    { id: 'buzz', x: 8.6, y: 9.7, r: 2.5, fill: '#b9bec3', side: 'right' },
-    { id: 'display', x: 0, y: 10.7, w: 12, h: 6.8, fill: '#0b0c0d', side: 'right' },
+    { id: 'buzz', x: -9.4, y: 7.95, r: 2.5, fill: '#b9bec3', side: 'left' },
+    { id: 'display', x: 0, y: 11.95, w: 9.6, h: 4.9, fill: '#0b0c0d', side: 'right' },
   ],
 };
 
@@ -413,14 +417,14 @@ function watchLayers(look) {
       art: solid(disc(0, 0, WATCH.dialRadius), 0.4, '#55585b', '#777', dialSvg(look) +
         `<rect x="${win.x}" y="${win.y}" width="${win.w}" height="${win.h}" rx=".25" fill="none"
           stroke="${dial.print}" stroke-width=".15" stroke-dasharray=".6 .4" opacity=".6"/>`) },
-    // The OLED is glued under the window, lit up here to show it. The movement
+    // The screen's space, lit up here to show it. The movement
     // sits at the same height, in the middle.
-    { left: ['movement', -9.25, 0], right: ['display', 6, oled.y],
-      art: solid(box(0, 0, 18.5, 15.3, 3), 3.15, '#26282a', '#44484c',
+    { left: ['movement', -7.65, 0], right: ['display', 4.8, oled.y],
+      art: solid(box(0, 0, 15.3, 18.2, 4), 3.15, '#26282a', '#44484c',
         disc(4.6, -2.2, 3.4)('#d7dade') + disc(4.6, -2.2, 2.6)('#c3c7cb') + disc(0, 0, 1.2)('#c9a54a') +
-        box(12.5, 0, 7, 0.9, 0.2)('#bfc4c8') + mmText(-4, 4.5, 2.6, '#9aa0a5', 'MIYOTA')) +
+        box(11.8, 0, 8.4, 0.9, 0.2)('#bfc4c8') + mmText(0, 5.5, 2.4, '#9aa0a5', 'MIYOTA')) +
         solid(box(0, oled.y, oled.w, oled.h, 0.3), 1.2, '#2a2d30', '#0b0c0d',
-          box(0, oled.y - oled.h / 2 - 1, 5, 2, 0.2)('#c88a2c') + mmText(0, oled.y + 1.6, 4.4, '#eef2ee', '152', 'font-weight="700"')) },
+          mmText(0, oled.y + 1.4, 4, '#eef2ee', '152', 'font-weight="700"')) },
     { left: ['ring', -13.6, 4], right: ['antenna', 1.6, -14],
       art: solid(boardShape, 0.6, '#123a26', '#1f6a43',
         onBoard.map((c) => chipSvg(c)).join('') + box(12.4, 0, 6, 1, 0.2)('#bfc4c8') +
@@ -479,9 +483,9 @@ function boardSvg(parts) {
       <rect x="-12" y="-9" width="24" height="18" rx="1" fill="none" stroke="#8e959b" stroke-width=".1" stroke-dasharray=".5 .3"/>
       ${boardShape('#1f6a43')}
       <path d="${holePath}" fill="#f4f2ec" stroke="#d9a441" stroke-width=".18"/>
-      <rect x="9.25" y="-.5" width="6.4" height="1" fill="#bfc4c8"/>
+      <rect x="7.65" y="-.5" width="8" height="1" fill="#bfc4c8"/>
       ${BOARD.chips.map((c) => chipSvg(c)).join('')}
-      ${mmText(0, 10.7 + 1.3, 3.4, '#eef2ee', '152', 'font-weight="700"')}
+      ${mmText(0, 11.95 + 1.3, 3.4, '#eef2ee', '152', 'font-weight="700"')}
       ${[-1.6, 1.6].map((x) => `<circle cx="${x}" cy="12.5" r=".9" fill="none" stroke="#e0b04a" stroke-width=".18" stroke-dasharray=".3 .2"/>`).join('')}
     </g>
     <text x="${cx}" y="${cy - 2.6 * s}" text-anchor="middle" class="dim">The movement drops in here</text>
@@ -493,7 +497,7 @@ function boardSvg(parts) {
   let labels = '';
   for (const side of ['left', 'right']) {
     const list = BOARD.chips.filter((c) => c.side === side).sort((a, b) => a.y - b.y);
-    if (side === 'left') list.push({ id: 'ring', x: -13.6, y: 8.5 });
+    if (side === 'left') list.push({ id: 'ring', x: -7, y: 12.6 });
     if (side === 'right') list.push({ id: 'charging', x: 1.6, y: 12.5 });
     let lastY = -99;
     for (const c of list) {
@@ -617,7 +621,7 @@ function deskStack(look) {
     { name: 'Crystal', mm: 1.5, w: 33, fill: '#cfe6f0' },
     { name: 'Room for the hands', mm: 1.0 },
     { name: 'Dial', mm: 0.5, w: 31.8, fill: DIALS[look.dial].center },
-    { id: 'movement', mm: 3.15, w: 15.3, fill: '#44484c', extras: [{ id: 'display', x: 10.8, w: 6, mm: 1.2, at: 0, fill: '#1a1c1e' }] },
+    { id: 'movement', mm: 3.15, w: 18.2, fill: '#44484c', extras: [{ id: 'display', x: 12, w: 5, mm: 1.2, at: 0, fill: '#1a1c1e' }] },
     { id: 'board', mm: 3.3, w: 21, fill: '#2b3035' },
     { id: 'gps', mm: 3.0, w: 25, fill: '#a8323e' },
     { id: 'battery', mm: 2.0, w: 18, fill: '#c8cdd1' },
@@ -632,11 +636,11 @@ function watchStack(look) {
     { id: 'crystal', mm: 1.0, w: 31.4, fill: '#cfe6f0' },
     { name: 'Room for the hands', mm: 1.7 },
     { id: 'dial', mm: 0.4, w: 31.8, fill: dial.center },
-    { id: 'movement', mm: 3.15, w: 15.3, fill: '#44484c', extras: [
-      { id: 'display', x: 10.7, w: 6.8, mm: 1.2, at: 0, fill: '#1a1c1e' },
+    { id: 'movement', mm: 3.15, w: 18.2, fill: '#44484c', extras: [
+      { id: 'display', x: 11.95, w: 4.9, mm: 1.2, at: 0, fill: '#1a1c1e' },
       { id: 'antenna', x: -14, w: 1.6, mm: 0.9, at: 1.65, fill: '#e9e9e6' },
-      { id: 'ring', x: -11.5, w: 7.7, mm: 0.6, at: 2.55, fill: '#1f6a43' },
-      { id: 'ring', x: 11.5, w: 7.7, mm: 0.6, at: 2.55, fill: '#1f6a43' },
+      { id: 'ring', x: -12.35, w: 6.1, mm: 0.6, at: 2.55, fill: '#1f6a43' },
+      { id: 'ring', x: 12.35, w: 6.1, mm: 0.6, at: 2.55, fill: '#1f6a43' },
     ] },
     { name: 'Clearance', mm: 0.3 },
     { id: 'battery', mm: 2.0, w: 18, fill: '#c8cdd1' },
@@ -720,7 +724,7 @@ const TOP_VIEW = {
   watch: {
     title: 'The ring board, from above',
     note: 'Drawn 14 times real size. Nothing on the board sits on top of the movement, so the board adds only its own 0.6 mm. ' +
-      'Not drawn: about 20 tiny resistors and capacitors, which fit in the gaps.',
+      'A rough layout, not a finished circuit. Not drawn: a 3.3 V regulator, the main chip\'s crystal, the programming pads and about 20 tiny parts.',
   },
 };
 
@@ -730,9 +734,9 @@ const SIDE_NOTE = {
     can breadboard them. That extra board stacks up about twice as tall as the room in a case. The watch build puts the
     same chips on one thin ring board, so the code you write here carries straight over.`,
   watch: (total) => `<b>About ${total.toFixed(1)} mm thick: under your 10 mm.</b> Nothing stacks on the movement except the dial.
-    The board wraps around it, and only a 2 mm battery goes underneath. Tight spots to check with real parts: the screen's
-    glass reaches a hair past the movement's edge, so the screen may move down half a millimeter; the buzzer is the smallest
-    made; and the movement's coin cell is under the battery, so changing it every few years means lifting the battery out.`,
+    The board wraps around it, and only a 2 mm battery goes underneath. <b>One part does not fit yet:</b> the 0.42 inch
+    screen's glass is 11 mm tall, and only about 5 mm is free between the movement and the dial's edge. The Build steps tab has
+    the choices. Also, the movement's coin cell is under the battery, so changing it every few years means lifting the battery out.`,
 };
 
 let currentBuild = 'watch';

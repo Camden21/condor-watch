@@ -1,0 +1,25 @@
+TONNEAU WATCH DIAL - NOTES FOR THE PRINTER
+
+Files are at real size, in millimeters, drawn as seen from the FRONT.
+Print on the BACK of the clear sheet, so mirror the artwork as your process needs.
+
+Material      Clear glossy PET, 0.40 mm (+/- 0.04). No adhesive.
+Outline       Round, 31.6 mm across. It must not be larger than 31.9 mm.
+Center hole   1.70 mm (+/- 0.04), exactly in the center. If you can't hold that,
+              leave it uncut and print a small center dot. We will drill it.
+Magenta lines Cut lines. Do not print them.
+
+File 1, artwork
+  FACE        Opaque.
+  BAND        The black area below the red line. See-through ("dead front") black:
+              looks solid black until a light behind it is on. Please tell us which
+              light transmission you can do. We expect to want about 20 to 30 percent.
+  MARKERS     Opaque, with white ink behind the light colors.
+File 2, backing
+  Solid black behind everything, except the rectangle, which stays open so the
+  light can come through. Its edge must not show from the front.
+
+Questions before we order
+  1. What is the smallest order, and the price for 1 to 5 pieces?
+  2. Can you do the see-through black, and send a proof?
+  3. Can you cut the 1.70 mm hole?

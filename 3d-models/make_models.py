@@ -18,7 +18,7 @@ BATTERY = 2.0
 FOAM = 0.3              # thin foam tape that presses the movement up against the dial
 MOVEMENT = 3.15         # Miyota 2035
 DIAL = 0.4              # printed clear plastic
-HANDS_ROOM = 1.7        # between dial and crystal; measure your hands once fitted
+HANDS_ROOM = 1.7        # between dial and crystal; the hand posts take up 1.2 of it
 CRYSTAL = 1.0
 CRYSTAL_EDGE = 0.3      # the bezel stands this far above the crystal, to protect it
 BEZEL = 1.2             # height of the bezel above the case
@@ -27,12 +27,12 @@ LIMIT = 10.0
 BOARD = 0.6             # the ring board
 BOARD_R = 15.4
 BOARD_BELOW_DIAL = 2.55 # dial down to the top of the board
-STEM_BELOW_DIAL = 1.6   # ESTIMATE: measure from the dial side of a real 2035 to its stem
+STEM_BELOW_DIAL = 1.1   # from Miyota's drawing of the 2035
 
 CAVITY_R = 16.5
-DIAL_R = 15.9
+DIAL_R = 15.8           # a little loose, because dial printers cut to about 0.3 mm
 DIAL_SEAT_R = 16.05
-DIAL_HOLE_R = 1.0
+DIAL_HOLE_R = 0.85       # Miyota asks for a 1.70 mm hole
 OPENING_R = 15.5        # the lip the dial rests against
 CRYSTAL_SEAT_R = 16.1   # for a 32.0 mm crystal, glued in
 SCREW = 1.6             # M1.6 countersunk screws, 5 mm long
@@ -49,6 +49,8 @@ Z_TOP = Z_SEAT + CRYSTAL + CRYSTAL_EDGE
 Z_CASE = Z_TOP - BEZEL
 Z_BOARD = Z_CAVITY - BOARD_BELOW_DIAL   # top of the board
 Z_STEM = Z_CAVITY - STEM_BELOW_DIAL
+Z_PUSH = Z_BOARD + 0.8    # the pushers, level with the switches on the board
+Z_PLATE = Z_BOARD + 2.05  # underside of the holder's plate, just above the chips
 # lug: inner x, outer x, start y, end y, spring bar y
 SHAPES = {
     'tonneau': dict(bezel=(18.9, 18.1), lug=None, screw=(10.5, 18.5), bar=22.9),
@@ -121,9 +123,9 @@ def cylinder(r, z0, z1):
     return plane(z0).circle(r).extrude(z1 - z0)
 
 
-def along_x(r, x0, x1, angle=0):
-    """A round bar pointing out from the middle of the case at stem height."""
-    bar = cq.Workplane('YZ', origin=(x0, 0, Z_STEM)).circle(r).extrude(x1 - x0)
+def along_x(r, x0, x1, angle=0, z=Z_STEM):
+    """A round bar pointing out from the middle of the case, at stem height unless told otherwise."""
+    bar = cq.Workplane('YZ', origin=(x0, 0, z)).circle(r).extrude(x1 - x0)
     return bar.rotate((0, 0, 0), (0, 0, 1), angle)
 
 
@@ -169,7 +171,7 @@ def make_body(shape):
         hole = cq.Workplane('YZ', origin=(-12.2, sy * bar, BACK + 2.4)).circle(0.5).extrude(24.4)
         body = body.cut(hole)
     for angle in (0, 31, -31):   # the crown, and a pusher on each side of it
-        body = body.cut(along_x(STEM_HOLE_R, 14, 30, angle))
+        body = body.cut(along_x(STEM_HOLE_R, 14, 30, angle, Z_PUSH if angle else Z_STEM))
     return body, solid
 
 
@@ -207,21 +209,19 @@ def make_holder():
     z0, z1 = Z_BOARD, Z_CAVITY
     ring = cylinder(16.3, z0, z1).cut(cylinder(15.0, z0 - 1, z1 + 1))
     # Arms reach in between the chips to the movement's two short sides.
-    arms = (block(-15.5, -9.35, -1.8, 1.2, z0, z1).union(block(-10.25, -9.35, -1.8, 1.2, z0, z1))
-            .union(block(9.35, 15.5, -3, 3, z0, z1)))
+    arms = block(-15.5, -7.75, -1.6, 2.9, z0, z1).union(block(7.75, 15.5, -3, 3, z0, z1))
     holder = ring.union(arms)
-    holder = holder.cut(block(9, 17, -0.8, 0.8, z0 - 1, Z_STEM + 0.8))      # the movement's stem
+    holder = holder.cut(block(7, 17, -0.8, 0.8, z0 - 1, Z_STEM + 0.8))      # the movement's stem
     holder = holder.cut(block(15.2, 17, -1.3, 1.3, z0 - 1, Z_STEM + 1.3))   # the end of the crown
     for angle in (31, -31):   # switches, pusher ends and their clips
-        gap = block(11, 17, -2.2, 2.2, z0 - 1, Z_STEM + 1.75).rotate((0, 0, 0), (0, 0, 1), angle)
+        gap = block(11, 17, -2.2, 2.2, z0 - 1, z1 + 1).rotate((0, 0, 0), (0, 0, 1), angle)
         holder = holder.cut(gap)
-    holder = holder.cut(cylinder(2.6, z0 - 1, z1 + 1).translate((8.6, -9.7, 0)))   # the buzzer
     # A thin plate over the chips ties it together. Notched where the pushers' clips are.
-    plate = cylinder(16.3, Z_STEM + 1.1, z1).cut(cylinder(13, z0, z1 + 1))
+    plate = cylinder(16.3, Z_PLATE, z1).cut(cylinder(13, z0, z1 + 1))
     for angle in (31, -31):
         plate = plate.cut(block(15.6, 17, -2, 2, z0, z1 + 1).rotate((0, 0, 0), (0, 0, 1), angle))
     holder = holder.union(plate)
-    return holder.cut(block(-6.3, 6.3, -17, -7, z0 - 1, z1 + 1))           # the screen
+    return holder.cut(block(-5.2, 5.2, -17, -7, z0 - 1, z1 + 1))           # the screen
 
 
 def make_spacer():
@@ -232,36 +232,37 @@ def make_spacer():
 
 def inside_parts():
     """Rough copies of the bought parts, only used to check that everything fits."""
-    movement = block(-9.25, 9.25, -7.65, 7.65, Z_MOVEMENT, Z_CAVITY).edges('|Z').fillet(3)
-    stem = along_x(0.45, 9.25, 16.6)
-    hole = block(-9.25, 9.25, -7.65, 7.65, 0, 20).edges('|Z').fillet(3)
+    # 18.2 mm from 12 to 6 and 15.3 mm from 3 to 9, with cut-off corners
+    movement = block(-7.65, 7.65, -9.1, 9.1, Z_MOVEMENT, Z_CAVITY).intersect(cylinder(9.25, 0, 20))
+    stem = along_x(0.5, 7.65, 16.6)
+    hole = block(-7.75, 7.75, -9.2, 9.2, 0, 20).intersect(cylinder(9.35, 0, 20))
     chip = lambda x, y, w, h, tall: block(x - w / 2, x + w / 2, y - h / 2, y + h / 2, Z_BOARD, Z_BOARD + tall)
     parts = {
         'movement': movement, 'stem': stem,
         'board': cylinder(BOARD_R, Z_BOARD - BOARD, Z_BOARD).cut(hole),
         'battery': block(-12, 12, -9, 9, BACK, Z_FOAM),
         'crystal': cylinder(16.0, Z_SEAT, Z_SEAT + CRYSTAL),
-        # half a millimeter lower than drawn in parts.js, to clear the movement
-        'screen': block(-6, 6, -14.6, -7.8, Z_CAVITY - 1.2, Z_CAVITY),
-        'antenna': chip(0, 14, 3.2, 1.6, 0.9), 'gps': chip(-5.3, 10.4, 4.5, 4.5, 1.2),
-        'main chip': chip(5, 10.3, 3.6, 3.6, 0.9), 'motion sensor': chip(-12, 3, 2.5, 3, 0.9),
+        # Only the space a screen could use. The 0.42 inch OLED's glass is 12 x 11 mm and does NOT fit it.
+        'screen space': block(-4.8, 4.8, -14.4, -9.5, Z_CAVITY - 1.6, Z_CAVITY),
+        'antenna': chip(0, 14, 3.2, 1.6, 0.9), 'gps': chip(-10.4, 5.6, 4.5, 4.5, 1.2),
+        'main chip': chip(5.2, 11, 3.6, 3.6, 0.9), 'motion sensor': chip(-5.5, 11.2, 2.5, 3, 0.9),
         'charger chip': chip(-12, -3.5, 2.9, 2.8, 1.0),
-        'buzzer': cylinder(2.5, Z_BOARD, Z_BOARD + 2).translate((8.6, -9.7, 0)),
+        'buzzer': cylinder(2.5, Z_BOARD, Z_BOARD + 2).translate((-9.4, -7.95, 0)),
     }
     for angle in (31, -31):
         parts[f'switch {angle}'] = chip(13.6, 0, 3.4, 2.4, 1.5).rotate((0, 0, 0), (0, 0, 1), angle)
     return parts
 
-def reach(solid, half_width, half_height, angle):
+def reach(solid, half_width, half_height, angle, z=Z_STEM):
     """How far out the case goes where a button sits."""
-    probe = cq.Workplane('XY').box(40, 2 * half_width, 2 * half_height).translate((20, 0, Z_STEM))
+    probe = cq.Workplane('XY').box(40, 2 * half_width, 2 * half_height).translate((20, 0, z))
     cut = solid.rotate((0, 0, 0), (0, 0, 1), -angle).intersect(probe)
     return cut.val().BoundingBox().xmax
 
 
-def make_stem(cap_x, angle=0):
-    stem = along_x(STEM_R, 15.4, cap_x + 0.5)
-    ring = along_x(STEM_R + 1, 15.8, 16.2).cut(along_x(0.6, 15, 17))  # groove for a size 1.2 E-clip
+def make_stem(cap_x):
+    stem = along_x(STEM_R, 15.4, cap_x + 0.5, z=Z_PUSH)
+    ring = along_x(STEM_R + 1, 15.8, 16.2, z=Z_PUSH).cut(along_x(0.6, 15, 17, z=Z_PUSH))  # groove for a size 1.2 E-clip
     return stem.cut(ring)
 
 
@@ -280,9 +281,9 @@ def make_crown(solid):
 
 
 def make_pusher(solid):
-    x = reach(solid, 1.9, 1.6, 31) + PRESS
+    x = reach(solid, 1.9, 1.6, 31, Z_PUSH) + PRESS
     cap = (cq.Workplane('XY').box(2.2, 3.8, 3.2).edges('|X').fillet(0.8).faces('>X').edges().chamfer(0.3)
-           .translate((x + 1.1, 0, Z_STEM)))
+           .translate((x + 1.1, 0, Z_PUSH)))
     return cap.union(make_stem(x)).rotate((0, 0, 0), (0, 0, 1), 31)
 
 

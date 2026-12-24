@@ -81,6 +81,12 @@ The menus above the price list show either build or both, group it by shop or by
 `HOW_BY_ID`), and sort it.
 `est: true` marks an estimate. Open `index.html#desk` to start on the desk build.
 
+## Build steps and dial artwork
+
+The Build steps tab comes from `steps.js`. `dial-artwork/` has the Tonneau dial at real
+size, made by `make_dial.py`: two SVG files and notes for the printer, plus a page to
+print on transparency film for testing.
+
 ## 3D-printed parts
 
 `3d-models/` has a folder for each case shape: `tonneau`, `cushion` (Clubhouse),
@@ -90,7 +96,7 @@ program to edit it. Units are millimeters, and the closed case is 9.85 mm thick.
 | File | What it is |
 |---|---|
 | `case-body`, `case-back` | The case. Four screws hold the back on |
-| `crown` | Screws onto the movement's stem |
+| `crown` | For looks. Buy a ready-made one: the 0.9 mm thread is too fine to print |
 | `pusher` | Print two |
 | `movement-holder` | Holds the movement, and the dial against its lip |
 | `battery-spacer` | Holds up the ring board, around the battery |
@@ -100,15 +106,13 @@ These have only been checked on a computer, so print a cheap resin set first. Be
 paying for metal, measure these on the real parts and correct them at the top of
 `make_models.py`:
 
-- `STEM_BELOW_DIAL`, the height of the movement's stem. It is an estimate, and it
-  sets where the crown hole goes.
 - `HANDS_ROOM`, the space the hands need under the crystal.
-- The screen has to sit 0.5 mm lower than the drawing shows, to clear the movement.
+- The screen. The 0.42 inch OLED's glass (12 x 11 mm) does not fit beside the movement,
+  so the models only keep a 9.6 x 4.9 mm space free. See the Build steps tab.
 
 You also need a 32.0 x 1.0 mm crystal (glued in), four M1.6 x 5 mm countersunk screws,
 an M1.6 tap, an o-ring 0.7 mm thick and about 33.7 mm inside, two size 1.2 E-clips for
-the pushers, and thin foam tape under the movement. The printed crown needs a 0.9 mm
-thread cut with a tap; a ready-made Miyota crown is sturdier. The strap is 22 mm, or
+the pushers, a crown with a 0.9 mm thread, and thin foam tape under the movement. The strap is 22 mm, or
 20 mm on the tonneau and round cases. There are no holes for the charging pins yet,
 and it is not waterproof.
 ## Golf courses
