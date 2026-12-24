@@ -260,7 +260,7 @@ void Screen::page(const Watch &watch, uint32_t now) {
       strcpy(b, "--");
       if (watch.pace(now, &minutes, &finish)) {
         sprintf(a, "%d", int(fminf(99, nearest(minutes))));
-        clockText(finish, zoneSeconds(finish, watch.gps.pos.lon), b);
+        clockText(finish, zoneSeconds(finish, watch.gps.pos), b);
       }
       row("PACE", a, 2);
       row("DONE", b, 20);
@@ -278,7 +278,7 @@ void Screen::page(const Watch &watch, uint32_t now) {
     case SUNSET:
     case SUN_TIMES: {
       uint32_t set, rise;
-      int32_t zone = zoneSeconds(time, watch.gps.pos.lon);
+      int32_t zone = zoneSeconds(time, watch.gps.pos);
       if (!time || !watch.gps.pos.lat) { message("NO GPS"); break; }
       if (!nextSunset(time, zone, watch.gps.pos, &set, &rise)) { message("NO SUNSET"); break; }
       if (watch.page == SUN_TIMES) {

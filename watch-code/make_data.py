@@ -1,7 +1,8 @@
 """Turns the simulator's courses, font and numerals into tables the watch can read.
 
-    python watch-code/make_data.py            all courses
-    python watch-code/make_data.py Dallas     only these areas
+    python watch-code/make_data.py                    the areas in HOME below
+    python watch-code/make_data.py Hawaii Dallas      only these areas
+    python watch-code/make_data.py all                everything: too big for the desk board
 
 Writes condor/courses_data.h and condor/font_data.h. Run it after the courses change.
 """
@@ -16,6 +17,8 @@ from pathlib import Path
 HERE = Path(__file__).parent
 SITE = HERE.parent
 OUT = HERE / "condor"
+# What the desk board carries. It has room for roughly 600 KB of courses.
+HOME = ["Ventura County", "Los Angeles", "Orange County and Corona", "Santa Barbara", "Austin", "Dallas"]
 CREDIT = "// Made by make_data.py. Do not edit."
 
 
@@ -23,7 +26,8 @@ def short_name(name):
     """The same rule as shortName() in round.js."""
     text = re.sub("[\u0300-\u036f']", "", unicodedata.normalize("NFKD", name)).upper()
     text = re.sub(r"\b(GOLF|COUNTRY) (&|AND) (GOLF|COUNTRY) CLUB\b|\b(GOLF|COUNTRY) (COURSE|CLUB|LINKS)\b", " ", text, flags=re.A)
-    words = re.sub(r"^THE ", "", re.sub(r"[^A-Z0-9-]+", " ", text)).split()
+    text = re.sub(r"^THE ", "", re.sub(r"[^A-Z0-9-]+", " ", text).replace(" - ", " ").strip())
+    words = re.sub(r"^((CLUB|COURSE|LINKS) )?AT (THE )?", "", text).split()
     while len(words) > 1 and words[-1] in ("COURSE", "CLUB", "GOLF"):
         words.pop()
     lines = [""]
@@ -37,6 +41,8 @@ def short_name(name):
             lines.append(word[:10])
         else:
             lines[1] = words[-1][:10]
+            if len(lines[0]) <= 4:   # LOS says too little
+                lines[0] = f"{words[0]} {words[1]}"[:10].strip()
             break
     return "\n".join(lines)
 
@@ -128,5 +134,6 @@ def write_font():
 
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
-    write_courses(sys.argv[1:])
+    areas = sys.argv[1:] or HOME
+    write_courses([] if areas == ["all"] else areas)
     write_font()

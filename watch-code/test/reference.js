@@ -5,6 +5,14 @@ window.addEventListener('load', () => setTimeout(async () => {
   const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   const out = [];
   let time = 0;
+  // The time zone by state, checked by hand, so it doesn't repeat the watch's own rule.
+  const ZONES = { '-10': 'Hawaii', '-9': 'Alaska', '-8': 'Ventura County|Los Angeles|Orange County and Corona|Santa Barbara|Washington|Oregon|Nevada',
+    '-7': 'Arizona|Colorado|Idaho|Montana|New Mexico|Utah|Wyoming', '-6': 'Austin|Dallas|Alabama|Arkansas|Illinois|Iowa|Kansas|Louisiana|Minnesota|Mississippi|Missouri|Nebraska|North Dakota|Oklahoma|South Dakota|Wisconsin' };
+  const CENTRAL_PART = ['bear-trace-golf-course', 'mineral-mound-state-park-golf-course']; // the parts of Tennessee and Kentucky on Central time
+  const hoursFromUtc = (area, summer) => {
+    const winter = Number(Object.keys(ZONES).find((z) => ZONES[z].split('|').includes(area)) || -5);
+    return winter + (summer && area !== 'Arizona' && area !== 'Hawaii' ? 1 : 0);
+  };
   nowUtc = () => time;
   $('tzAuto').checked = false;
   useSerifNumerals(false);
@@ -26,7 +34,7 @@ window.addEventListener('load', () => setTimeout(async () => {
     setHole(hole.n);
     const a = hole.tee || hole.green.c, b = (hole.green && hole.green.c) || hole.line.at(-1), f = random();
     moveTo(Number((a[0] + (b[0] - a[0]) * f + (random() - 0.5) * 5e-4).toFixed(7)), Number((a[1] + (b[1] - a[1]) * f + (random() - 0.5) * 5e-4).toFixed(7)));
-    $('tzOffset').value = (state.lon < -114.6 ? -8 : state.lon < -102 ? -7 : -6) + summer;
+    $('tzOffset').value = hoursFromUtc(CENTRAL_PART.includes(courseList[index].id) ? 'Alabama' : courseList[index].area, summer);
     state.steps = Math.floor(random() ** 3 * 30000);
     ['CENTER', 'FRONT/BACK', 'BEND', 'LAST SHOT', 'HOLE', 'PACE', 'ROUND', 'SUNSET', 'SUN TIMES', 'GPS'].forEach((name, id) => take(index, { name, id, golf: true }));
     take(index, { name: 'STEPS', id: '10:' + state.steps });

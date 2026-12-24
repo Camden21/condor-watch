@@ -167,6 +167,9 @@ Refresh the simulator and choose the course in the side panel. Choosing a course
 or hole there moves you to its tee. Holding the crown does not, as on a real
 watch. **Walk** moves you along the hole.
 
+`python get_top.py --saved FOLDER` adds up to 20 well-known courses for every other state, from the names in `top_courses.txt`.
+The names are a personal pick, not an official ranking.
+
 `python get_area.py` downloads every well-mapped course around Ventura, Los Angeles, Orange County, Santa Barbara,
 Austin and Dallas. It leaves out courses with too few holes on the map. Some pars come from scorecards (`PARS`), used only
 where the order of the hole lengths matches. A hole with no line but a numbered tee and green gets a straight line.

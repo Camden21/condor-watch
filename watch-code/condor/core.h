@@ -38,7 +38,7 @@ double yardsBetween(Point a, Point b);
 Bend nextBend(Point pos, const Point *path, int count);
 // Seconds since 1970, UTC. False when there is no sunset (far north or south).
 bool nextSunset(uint32_t now, int32_t zoneSeconds, Point pos, uint32_t *sunset, uint32_t *sunrise);
-int32_t zoneSeconds(uint32_t utc, double lon);  // US time zones, good enough for the desk
+int32_t zoneSeconds(uint32_t utc, Point pos);  // US time zones
 
 // Reads one hole and returns where the next one starts.
 const uint8_t *readHole(const uint8_t *data, Hole *hole);

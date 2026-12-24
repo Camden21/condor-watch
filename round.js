@@ -50,7 +50,7 @@ async function findCourse(pos, list, open) {
 function shortName(name) {
   const words = name.normalize('NFKD').replace(/[\u0300-\u036f']/g, '').toUpperCase()
     .replace(/\b(GOLF|COUNTRY) (&|AND) (GOLF|COUNTRY) CLUB\b|\b(GOLF|COUNTRY) (COURSE|CLUB|LINKS)\b/g, ' ')
-    .replace(/[^A-Z0-9-]+/g, ' ').replace(/^THE /, '').trim().split(' ').filter(Boolean);
+    .replace(/[^A-Z0-9-]+/g, ' ').replace(/ - /g, ' ').trim().replace(/^THE /, '').replace(/^((CLUB|COURSE|LINKS) )?AT (THE )?/, '').trim().split(' ').filter(Boolean);
   while (words.length > 1 && /^(COURSE|CLUB|GOLF)$/.test(words.at(-1))) words.pop();
   const lines = [''];
   for (const word of words.length ? words : ['COURSE']) {
@@ -60,6 +60,7 @@ function shortName(name) {
     else if (lines.length < 2) lines.push(word.slice(0, 10));
     else { // too long: the last word tells a club's courses apart
       lines[1] = words.at(-1).slice(0, 10);
+      if (lines[0].length <= 4) lines[0] = `${words[0]} ${words[1]}`.slice(0, 10).trim(); // LOS says too little
       break;
     }
   }

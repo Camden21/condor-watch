@@ -36,7 +36,8 @@ Uses [Arduino CLI](https://arduino.github.io/arduino-cli/) with the "Seeed nRF52
 Change COM3 to your board's port. In the Serial Monitor (115200), `r` lists the saved rounds
 and `g` shows the raw GPS text.
 
-After the courses change, run `python watch-code/make_data.py`.
+After the courses change, run `python watch-code/make_data.py`. That stores the Southern California and Texas
+courses. The desk board can't hold every state, so name the ones you want, like `make_data.py Hawaii Dallas "New York"`.
 
 ## Test
 

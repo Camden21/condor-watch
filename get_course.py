@@ -622,6 +622,9 @@ def slug_of(name):
 
 def save(data):
     COURSES_DIR.mkdir(exist_ok=True)
+    for hole in data["holes"]:
+        if hole["par"] and not 3 <= hole["par"] <= 6:   # a typo on the map, like par 44
+            hole["par"] = None
     path = COURSES_DIR / f"{slug_of(data['name'])}.json"
     if path.exists():  # keep the city and area that get_area.py looked up
         old = json.loads(path.read_text(encoding="utf-8"))

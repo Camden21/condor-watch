@@ -116,8 +116,22 @@ static int32_t daysFrom1970(int y, int m, int d) {
   return era * 146097 + yoe * 365 + yoe / 4 - yoe / 100 + doy - 719468;
 }
 
-int32_t zoneSeconds(uint32_t utc, double lon) {
-  int32_t standard = (lon < -114.6 ? -8 : lon < -102 ? -7 : lon < -87 ? -6 : -5) * 3600;
+// Hours from UTC in winter. The borders are straight lines, so within a few dozen
+// miles of a real one it can be an hour off.
+static int winterHours(Point p) {
+  double lat = p.lat, lon = p.lon;
+  if (lon < -154 && lat < 30) return -10;  // Hawaii
+  if (lon < -129) return -9;               // Alaska
+  double pacific = lat < 35 ? -114.6 : lat < 42 ? -114.04 : lat < 45.5 ? -117.03 : -115.7;
+  double mountain = lat < 32 ? -104.9 : lat < 37 ? -103.04 : lat < 41 ? -102.04 : lat < 43 ? -101 : lat < 46 ? -100.5 : lat < 47.5 ? -102 : -104.05;
+  double central = lat < 31 ? -85 : lat < 35 ? -85.4 : lat < 36.6 ? -85.1 : lat < 38 ? -86 : lat < 41.8 ? -87.53 : lat < 46 ? -87 : -90;
+  return lon < pacific ? -8 : lon < mountain ? -7 : lon < central ? -6 : -5;
+}
+
+int32_t zoneSeconds(uint32_t utc, Point p) {
+  int32_t standard = winterHours(p) * 3600;
+  bool arizona = p.lat > 31.3 && p.lat < 37 && p.lon > -114.6 && p.lon < -109.05;
+  if (standard == -36000 || arizona) return standard;  // no daylight time there
   int year = 1970 + int(utc / 31556952);
   // Daylight time: second Sunday in March to first Sunday in November, at 2 am.
   auto sunday = [&](int month, int nth) {
@@ -606,7 +620,7 @@ void Watch::setSteps(uint16_t counter, uint32_t now) {
   lastCounter = counter;
   uint32_t time = utc(now);
   if (!time) return;
-  uint32_t day = (time + zoneSeconds(time, gps.pos.lon)) / DAY;
+  uint32_t day = (time + zoneSeconds(time, gps.pos)) / DAY;
   if (stepDay && day != stepDay) stepsToday = 0;  // midnight
   stepDay = day;
 }
