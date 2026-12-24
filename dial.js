@@ -1,0 +1,687 @@
+// dial.js - draws the physical watch: case, strap, dial and hands.
+// Everything is in millimeters with 0,0 at the center of the dial, so these
+// numbers can be used for a real case. Angles are clockwise from 12 o'clock.
+
+const WATCH = {
+  viewWidth: 54,
+  viewHeight: 84,
+  name: 'CONDOR',      // optional small text under 12 o'clock
+  bezelOuter: 18.9,
+  bezelFlat: 18.1,     // inside the polished edge
+  dialRadius: 15.9,
+  pixel: 0.157,        // window pixel size, assumed; check against the real part
+  windowTop: 7,
+  hourHand: 9.2,
+  minuteHand: 13.6,
+};
+WATCH.windowWidth = LCD_WIDTH * WATCH.pixel;
+WATCH.windowHeight = LCD_HEIGHT * WATCH.pixel;
+
+// ---------------------------------------------------------- design options
+
+// lit/ground are the two colors of the 1-bit window. strap is the color of a
+// rubber strap made to match the dial.
+const DIALS = {
+  blue:   { label: 'Midnight blue', center: '#2c4a66', edge: '#0c1826', stripe: 0.055, print: '#dfe5ea', lit: '#dde1d8', ground: '#122234', strap: '#1d3247' },
+  green:  { label: 'Fairway green', center: '#2f5344', edge: '#0c1c16', stripe: 0.055, print: '#e2e8e0', lit: '#dde1d8', ground: '#12271f', strap: '#22402f' },
+  black:  { label: 'Black',         center: '#34373a', edge: '#0c0d0e', stripe: 0.045, print: '#e4e4e0', lit: '#dde1d8', ground: '#17191b', strap: '#222426' },
+  graphite: { label: 'Graphite, red accents', center: '#3b3e42', edge: '#101113', stripe: 0.04, print: '#e6e6e2', lit: '#dde1d8', ground: '#17191b', strap: '#97272a', accent: '#d8342c' },
+  silver: { label: 'Silver',        center: '#f1f1ec', edge: '#c3c5c3', stripe: 0.07,  print: '#33383d', lit: '#23272b', ground: '#dcddd8', strap: '#a9acab', light: true },
+  cream:  { label: 'Cream',         center: '#f6efdd', edge: '#d8ccb0', stripe: 0.06,  print: '#2e2a26', lit: '#2a2622', ground: '#e9e0ca', strap: '#b7a788', light: true },
+};
+
+const clampLight = (l) => Math.max(18, Math.min(98, l));
+const STEEL = (l) => `hsl(212 6% ${clampLight(l).toFixed(1)}%)`;
+const BLUED = (l) => `hsl(218 58% ${(clampLight(l) * 0.46).toFixed(1)}%)`;
+
+// tone turns a steel lightness (18-98) into this material's color.
+// brushed is how strongly the brushing shows; resin has none.
+const CASES = {
+  steel:      { label: 'Stainless steel', brushed: 1, tone: STEEL },
+  blackResin: { label: 'Black resin', brushed: 0, tone: (l) => `hsl(215 7% ${(6 + clampLight(l) * 0.2).toFixed(1)}%)` },
+  sandResin:  { label: 'Sand resin', brushed: 0, tone: (l) => `hsl(38 20% ${(38 + clampLight(l) * 0.4).toFixed(1)}%)` },
+};
+
+const STRAPS = {
+  bracelet:     { label: 'Integrated bracelet' },  // same material as the case
+  rubber:       { label: 'Black rubber', rubber: '#202224' },
+  rubberDial:   { label: 'Rubber in dial color' },
+  leather:      { label: 'Brown leather', leather: '#6b4128', thread: '#d9c3a0' },
+  leatherBlack: { label: 'Black leather', leather: '#27262a', thread: '#77757a' },
+  rubberRed:    { label: 'Red rubber', rubber: '#97272a' },
+};
+
+const DIAL_STYLES = {
+  baton:   { label: 'Baton markers' },
+  roman:   { label: 'Roman numerals' },
+  bridges: { label: 'Printed bridges, big 12' },  // looks like a see-through movement; it's only print
+  chrono:  { label: 'Chronograph sub-dials' },
+};
+
+// Outlines of the bezel: a list of points at about radius r.
+const ring = (count) => (r) => Array.from({ length: count }, (_, i) => polar(i * 360 / count, r));
+const softSquare = (r) => Array.from({ length: 72 }, (_, i) => {
+  const [x, y] = polar(i * 5, 1);
+  const k = 0.947 * r / (x ** 4 + y ** 4) ** 0.25;
+  return [x * k, y * k];
+});
+
+// A barrel: taller than wide, the sides bulging, the ends a little narrower.
+const barrel = (r) => Array.from({ length: 96 }, (_, i) => {
+  const t = i * 2 * Math.PI / 96, s = Math.sin(t), c = -Math.cos(t), n = 2.7;
+  const k = (Math.abs(s) ** n + Math.abs(c) ** n) ** (-1 / n);
+  const y = c * k * r * 1.16;
+  return [s * k * r * (1 - 0.2 * (y / (r * 1.16)) ** 2), y];
+});
+
+// strap: where it starts (mm from the center) and its width there.
+// pusher: how far out the mark pusher sits.
+const SHAPES = {
+  cushion: {
+    label: 'Cushion, 12-sided bezel', bezel: ring(12), strap: { start: 22, width: 25.4 }, pusher: 21,
+    path: 'M-13-22L13-22C17.5-20.5 20-12 20 0C20 12 17.5 20.5 13 22L-13 22C-17.5 20.5-20 12-20 0C-20-12-17.5-20.5-13-22Z',
+  },
+  round: {
+    label: 'Round with lugs', bezel: ring(72), strap: { start: 16.5, width: 19.4 }, pusher: 19.2, lugs: true,
+    path: 'M0-20A20 20 0 0 1 0 20A20 20 0 0 1 0-20Z',
+  },
+  square: {
+    label: 'Soft square', bezel: softSquare, strap: { start: 21, width: 25 }, pusher: 21.7,
+    path: 'M-12.5-21H12.5C17.5-21 19.5-19 19.5-14V14C19.5 19 17.5 21 12.5 21H-12.5C-17.5 21-19.5 19-19.5 14V-14C-19.5-19-17.5-21-12.5-21Z',
+  },
+  // step: a line around the side at mid-height, so it reads as two layers.
+  // inserts: two round inserts in the bezel, at 12 (over the GPS antenna) and 6 (over the screen).
+  tonneau: {
+    label: 'Tonneau (barrel)', bezel: barrel, strap: { start: 23, width: 24.5 }, pusher: 22.3, step: true, inserts: true,
+    // each side is one arc, widest at 3 and 9, with small rounded corners
+    path: 'M-11.4-24.1Q0-25 11.4-24.1Q13.4-23.9 14.1-22.4A46 46 0 0 1 14.1 22.4Q13.4 23.9 11.4 24.1Q0 25-11.4 24.1Q-13.4 23.9-14.1 22.4A46 46 0 0 1-14.1-22.4Q-13.4-23.9-11.4-24.1Z',
+  },
+};
+
+// half(s, length, w) is the outline of one side of a hand (s is -1 or 1),
+// pointing up from 0,0. lume is its luminous strip, or null for none.
+const strip = (w, length) => [[-w, -length + 1], [w, -length + 1], [w, -3], [-w, -3]];
+const leafEdge = (s, length, w) => Array.from({ length: 21 }, (_, i) =>
+  [s * (0.14 + w * Math.sin(Math.PI * (i / 20) ** 0.8)) * (i === 20 ? 0 : 1), -0.8 - (length - 0.8) * i / 20]);
+const halfCircle = (s, y, r, from, to) => Array.from({ length: 17 }, (_, i) => {
+  const a = (from + (to - from) * i / 16) * Math.PI / 180; // 0 = bottom, 180 = top
+  return [s * r * Math.sin(a), y + r * Math.cos(a)];
+});
+const HANDS = {
+  baton: {
+    label: 'Baton',
+    half: (s, length, w) => [[0, 2.6], [s * w, 2.6], [s * w, 0], [s * w * 0.72, -length + 0.5], [0, -length]],
+    lume: (length, w) => strip(w * 0.34, length),
+  },
+  dauphine: {
+    label: 'Dauphine',
+    half: (s, length, w) => [[0, 2.8], [s * w * 1.75, -0.8], [0, -length]],
+    lume: (length, w) => [[-w * 0.6, -2.6], [0, -length + 2.2], [w * 0.6, -2.6]],
+  },
+  leaf: {
+    label: 'Leaf',
+    half: (s, length, w) => [[0, 2.6], [s * 0.2, 2.6], ...leafEdge(s, length, w * 1.25), [0, -length]],
+    lume: (length, w) => strip(w * 0.22, length * 0.86),
+  },
+  breguet: {
+    label: 'Breguet (no glow)',
+    half: (s, length, w) => {
+      const y = -length * 0.72, r = 0.45 + w * 0.75, hole = r - 0.34;
+      return [[0, 2.8], [s * 0.24, 2.8], [s * 0.2, y + r], ...halfCircle(s, y, r, 12, 168),
+        [s * 0.16, y - r], [0, -length], [0, y - hole], ...halfCircle(s, y, hole, 180, 0)];
+    },
+    lume: () => null,
+  },
+};
+
+// The gallery. Each one is a starting point; the menus change single parts.
+// A dark circle printed at 6, chronograph style. The screen hides inside it,
+// which lets a light dial show light text (a "panda" dial).
+const SUBDIALS = {
+  none: { label: 'None' },
+  dark: { label: 'Dark circle at 6 (panda)' },
+};
+const SUB = { y: 9.6, r: 5.9 }; // just covers the screen's corners
+
+// Light text needs something dark behind the screen: a dark dial, or the sub-dial.
+const darkBehindScreen = (look) => !DIALS[look.dial].light || look.subdial === 'dark';
+
+function subDialSvg(look) {
+  if (look.subdial !== 'dark') return '';
+  const colors = DIALS[look.dial];
+  const fill = colors.light ? colors.print : colors.edge;
+  const edge = colors.light ? '#9a9ea3' : colors.print;
+  let rings = ''; // fine circular grain, as on real sub-dials
+  for (let r = 0.6; r < SUB.r; r += 0.32) {
+    rings += `<circle cy="${SUB.y}" r="${r.toFixed(2)}" fill="none" stroke="#fff" stroke-width=".05" opacity=".07"/>`;
+  }
+  return `<circle cy="${SUB.y + 0.12}" r="${SUB.r + 0.2}" fill="#000" opacity=".25"/>` +
+    `<circle cy="${SUB.y}" r="${SUB.r}" fill="${fill}"/>${rings}` +
+    `<circle cy="${SUB.y}" r="${SUB.r - 0.1}" fill="none" stroke="${edge}" stroke-width=".16" opacity=".8"/>` +
+    `<text y="${SUB.y + 4.75}" text-anchor="middle" font-size="1.05" letter-spacing=".18" font-family="system-ui, sans-serif" fill="${edge}">YDS</text>`;
+}
+
+const DESIGNS = [
+  { name: 'Sport',       shape: 'cushion', style: 'baton', hands: 'baton',    dial: 'blue',   case: 'steel',      strap: 'bracelet' },
+  { name: 'Tonneau',     shape: 'tonneau', style: 'bridges', hands: 'baton',  dial: 'graphite', case: 'blackResin', strap: 'rubberRed' },
+  { name: 'Chrono',      shape: 'round',   style: 'chrono', hands: 'dauphine', dial: 'silver', case: 'steel',     strap: 'bracelet', subdial: 'dark' },
+  { name: 'Panda',       shape: 'round',   style: 'baton', hands: 'dauphine', dial: 'silver', case: 'steel',      strap: 'leatherBlack', subdial: 'dark' },
+  { name: 'Roman',       shape: 'cushion', style: 'roman', hands: 'baton',    dial: 'silver', case: 'steel',      strap: 'bracelet' },
+  { name: 'Clubhouse',   shape: 'cushion', style: 'roman', hands: 'baton',    dial: 'green',  case: 'steel',      strap: 'rubberDial' },
+  { name: 'Fairway',     shape: 'cushion', style: 'baton', hands: 'baton',    dial: 'green',  case: 'steel',      strap: 'rubber' },
+  { name: 'Stealth',     shape: 'cushion', style: 'baton', hands: 'baton',    dial: 'black',  case: 'blackResin', strap: 'bracelet' },
+  { name: 'Roman resin', shape: 'cushion', style: 'roman', hands: 'baton',    dial: 'cream',  case: 'blackResin', strap: 'rubber' },
+  { name: 'Links',       shape: 'cushion', style: 'baton', hands: 'baton',    dial: 'cream',  case: 'sandResin',  strap: 'rubberDial' },
+  { name: 'Heritage',    shape: 'round',   style: 'roman', hands: 'breguet',  dial: 'cream',  case: 'steel',      strap: 'leather' },
+  { name: 'Evening',     shape: 'round',   style: 'baton', hands: 'dauphine', dial: 'silver', case: 'steel',      strap: 'leatherBlack' },
+  { name: 'Captain',     shape: 'round',   style: 'baton', hands: 'dauphine', dial: 'blue',   case: 'steel',      strap: 'bracelet' },
+  { name: 'Gallery',     shape: 'square',  style: 'roman', hands: 'leaf',     dial: 'silver', case: 'steel',      strap: 'leather' },
+  { name: 'Trail',       shape: 'square',  style: 'baton', hands: 'baton',    dial: 'black',  case: 'blackResin', strap: 'rubber' },
+];
+
+const LUME = '#dfe6cf';
+const GLOW = '#8dffc4';
+const LIGHT_FROM = 315; // the light comes from the upper left
+
+// ---------------------------------------------------------------- helpers
+
+function polar(angle, r) {
+  const a = angle * Math.PI / 180;
+  return [r * Math.sin(a), -r * Math.cos(a)];
+}
+const xy = (p) => p.map((v) => v.toFixed(3)).join(',');
+const polygon = (points, fill, extra = '') =>
+  `<polygon points="${points.map(xy).join(' ')}" fill="${fill}" ${extra}/>`;
+const facing = (angle) => Math.cos((angle - LIGHT_FROM) * Math.PI / 180);
+
+// Repeatable "random" numbers, so the brushing looks the same every time.
+function noise(seed) {
+  const v = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
+  return v - Math.floor(v);
+}
+
+function brushing(x0, x1, y0, y1) {
+  let out = '';
+  for (let x = x0, i = 0; x < x1; x += 0.11, i++) {
+    const tone = noise(i) < 0.5 ? '#fff' : '#000';
+    out += `<path d="M${x.toFixed(2)} ${y0}V${y1}" stroke="${tone}" stroke-width=".07" opacity="${(noise(i + 900) * 0.16).toFixed(3)}"/>`;
+  }
+  return out;
+}
+
+// --------------------------------------------------------- case and straps
+
+// Half the strap's width at y mm from the center, and its outline on both sides.
+const strapHalf = ({ start, width }, y) => width / 2 * (1 - (y - start) * 0.0095);
+function strapPath(strap, inset = 0) {
+  const a = strapHalf(strap, strap.start) - inset, b = strapHalf(strap, 42) - inset;
+  return [-1, 1].map((s) =>
+    `M${-a} ${s * strap.start}L${-b} ${s * 42}H${b}L${a} ${s * strap.start}Z`).join('');
+}
+
+function braceletSvg(strap, { tone, brushed }) {
+  const k = strap.width / 25.4;
+  let out = `<path d="${strapPath(strap, 0.5)}" fill="${tone(20)}"/>`;
+  for (const side of [-1, 1]) {
+    for (let i = Math.ceil((42 - strap.start) / 4.75) - 1; i >= 0; i--) {
+      const near = strap.start + i * 4.75;
+      const width = 2 * strapHalf(strap, near);
+      const y = side > 0 ? near : -near - 4.1;
+      const gapY = side > 0 ? near + 3.5 : -near - 5.4;
+      for (const x of [-width * 0.27, width * 0.27]) {
+        out += `<rect x="${x - 2.1 * k}" y="${gapY}" width="${4.2 * k}" height="1.9" rx=".5" fill="url(#smallLink)" stroke="${tone(24)}" stroke-width=".12"/>`;
+      }
+      out += `<rect x="${-width / 2}" y="${y}" width="${width}" height="4.1" rx=".75" fill="url(#link)" stroke="${tone(34)}" stroke-width=".14"/>`;
+      out += `<rect x="${-width / 2 + 0.3}" y="${y + 0.2}" width="${width - 0.6}" height=".28" rx=".14" fill="#fff" opacity="${brushed ? 0.6 : 0.12}"/>`;
+    }
+  }
+  if (brushed) out += `<g clip-path="url(#strapClip)">${brushing(-12.6, 12.6, -42, 42)}</g>`;
+  return out;
+}
+
+// A line down the strap at a fraction of its half width, on both sides.
+function strapLines(strap, fraction, shift, extra) {
+  const a = strapHalf(strap, strap.start) * fraction, b = strapHalf(strap, 42) * fraction;
+  return `<path d="M${-a + shift} ${strap.start}L${-b + shift} 42M${a + shift} ${strap.start}L${b + shift} 42" fill="none" ${extra}/>`;
+}
+
+const bothEnds = (half) => `<g>${half}</g><g transform="rotate(180)">${half}</g>`;
+
+// A molded strap that continues the case: soft edges and a ribbed center.
+function rubberSvg(strap, color) {
+  let half = strapLines(strap, 0.57, 0, 'stroke="#000" stroke-width=".45" opacity=".5"');
+  half += strapLines(strap, 0.57, 0.35, 'stroke="#fff" stroke-width=".16" opacity=".16"');
+  for (let y = strap.start + 2.4; y < 42; y += 2.15) {
+    const w = strapHalf(strap, y) * 0.49;
+    half += `<rect x="${-w}" y="${y}" width="${2 * w}" height=".5" rx=".25" opacity=".42"/>`;
+    half += `<rect x="${-w}" y="${y + 0.5}" width="${2 * w}" height=".13" fill="#fff" opacity=".13"/>`;
+  }
+  return `<path d="${strapPath(strap)}" fill="${color}"/><path d="${strapPath(strap)}" fill="url(#strapShade)"/>${bothEnds(half)}`;
+}
+
+// Padded leather with a soft alligator pattern and stitched edges.
+function leatherSvg(strap, { leather, thread }) {
+  let half = '';
+  for (let y = strap.start, i = 0; y < 42; y += 2.7, i++) {
+    const w = strapHalf(strap, y) * 0.8;
+    const cuts = [-1, -0.62, -0.2 + 0.1 * noise(i), 0.2 + 0.1 * noise(i + 50), 0.62, 1];
+    for (let c = 0; c < 5; c++) {
+      const x = cuts[c] * w, width = (cuts[c + 1] - cuts[c]) * w;
+      const drop = (noise(i * 7 + c) - 0.5) * 0.5;
+      half += `<rect x="${x + 0.1}" y="${y + 0.1 + drop}" width="${width - 0.2}" height="2.5" rx=".65" fill="#fff" fill-opacity="${(0.02 + noise(i * 5 + c + 9) * 0.05).toFixed(3)}" stroke="#000" stroke-opacity=".38" stroke-width=".16"/>`;
+    }
+  }
+  half += strapLines(strap, 0.88, 0, `stroke="${thread}" stroke-width=".26" stroke-dasharray=".95 .55" stroke-linecap="round"`);
+  return `<path d="${strapPath(strap)}" fill="${leather}"/><g clip-path="url(#strapClip)">${bothEnds(half)}</g><path d="${strapPath(strap)}" fill="url(#strapShade)"/>`;
+}
+
+function strapSvg(look) {
+  const { strap } = SHAPES[look.shape];
+  const kind = STRAPS[look.strap];
+  if (kind.leather) return leatherSvg(strap, kind);
+  if (look.strap === 'bracelet') return braceletSvg(strap, CASES[look.case]);
+  return rubberSvg(strap, kind.rubber || DIALS[look.dial].strap);
+}
+
+// Four lugs that hold the strap of a round case
+function lugsSvg() {
+  let out = '';
+  for (const sx of [-1, 1]) {
+    for (const sy of [-1, 1]) {
+      const p = (x, y) => `${sx * x} ${sy * y}`;
+      out += `<path d="M${p(9.9, 12)}L${p(9.9, 22.4)}Q${p(9.9, 23.4)} ${p(10.9, 23.4)}L${p(11.3, 23.4)}Q${p(12.4, 23.2)} ${p(12.9, 21.4)}L${p(17.6, 9.5)}Z" fill="url(#caseTop)" stroke="url(#caseEdge)" stroke-width=".4"/>`;
+    }
+  }
+  return out;
+}
+
+function bezelSvg(shape, { tone, brushed }) {
+  const outer = shape.bezel(WATCH.bezelOuter), flat = shape.bezel(WATCH.bezelFlat);
+  let out = `<g transform="translate(.25 .5)" opacity=".35" filter="url(#soft)">${polygon(outer, '#000')}</g>`;
+  // Edge: facets that each catch the light according to the way they face
+  outer.forEach((a, i) => {
+    const j = (i + 1) % outer.length;
+    const b = outer[j];
+    const normal = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
+    const color = tone(64 + 32 * facing(normal));
+    out += polygon([a, b, flat[j], flat[i]], color,
+      `stroke="${outer.length > 12 ? color : tone(33)}" stroke-width=".04"`);
+  });
+  // Circular brushing on the flat top, or a plain matte surface for resin
+  out += '<g clip-path="url(#bezelClip)">';
+  for (let a = 0; a < 360; a += 1) {
+    const shine = 72 + (brushed ? 13 : 5) * Math.cos(2 * (a - LIGHT_FROM) * Math.PI / 180) +
+      5 * brushed * (noise(a) - 0.5);
+    out += `<path d="M${xy(polar(a, 15))}L${xy(polar(a, 25))}" stroke="${tone(shine)}" stroke-width=".45"/>`;
+  }
+  return out + '</g><circle r="16.25" fill="none" stroke="url(#innerRing)" stroke-width=".7"/>';
+}
+
+// A line around the case just inside its edge, so the side reads as two layers.
+function caseStepSvg(shape, tone) {
+  return `<path d="${shape.path}" transform="scale(.955 .965)" fill="none" stroke="${tone(30)}" stroke-width=".3"/>` +
+    `<path d="${shape.path}" transform="translate(-.12 -.12) scale(.955 .965)" fill="none" stroke="${tone(96)}" stroke-width=".1" opacity=".7"/>`;
+}
+
+// Two round inserts in the bezel: at 12 over the GPS antenna, at 6 over the screen.
+function bezelInsertsSvg(colors) {
+  const accent = colors.accent || colors.print;
+  return [-1, 1].map((s) => {
+    const y = s * 18.3;
+    return `<circle cy="${y + 0.12}" r="1.2" fill="#000" opacity=".35"/>` +
+      `<circle cy="${y}" r="1.1" fill="url(#polish)"/>` +
+      `<circle cy="${y}" r=".72" fill="${accent}"/>` +
+      `<circle cx="-.2" cy="${y - 0.22}" r=".22" fill="#fff" opacity=".35"/>`;
+  }).join('');
+}
+
+// ------------------------------------------------------------------- dial
+
+// skip: hours with no marker (the screen is always at 6).
+function batonMarkers(lumeOnly, skip = []) {
+  let out = '';
+  for (let hour = 0; hour < 12; hour++) {
+    if (hour === 6 || skip.includes(hour)) continue; // the window is here
+    const beside = hour === 5 || hour === 7;
+    const inner = beside ? 12.3 : 10.9, outer = 14.1, half = 0.46;
+    const angle = hour * 30;
+    for (const dx of hour === 0 ? [-0.72, 0.72] : [0]) {
+      out += `<g transform="rotate(${angle})">`;
+      if (!lumeOnly) {
+        out += `<rect x="${dx - half + 0.1}" y="${-outer + 0.14}" width="${2 * half}" height="${outer - inner}" opacity=".4"/>`;
+        out += `<rect x="${dx - half}" y="${-outer}" width="${half}" height="${outer - inner}" fill="${STEEL(70 + 27 * facing(angle - 90))}"/>`;
+        out += `<rect x="${dx}" y="${-outer}" width="${half}" height="${outer - inner}" fill="${STEEL(70 + 27 * facing(angle + 90))}"/>`;
+      }
+      out += `<rect x="${dx - 0.17}" y="${-outer + 0.35}" width=".34" height="${outer - inner - 0.7}" rx=".1" fill="${lumeOnly ? GLOW : LUME}"/></g>`;
+    }
+  }
+  return out;
+}
+
+// Slim printed numerals with their feet toward the center, and IIII for 4 as
+// on most classic dials. Small luminous dots sit on the minute track.
+const ROMAN = ['XII', 'I', 'II', 'III', 'IIII', 'V', '', 'VII', 'VIII', 'IX', 'X', 'XI'];
+
+function romanMarkers(lumeOnly, print) {
+  let out = '';
+  for (let hour = 0; hour < 12; hour++) {
+    const [x, y] = polar(hour * 30, 14.85);
+    out += `<circle cx="${x}" cy="${y}" r=".23" fill="${lumeOnly ? GLOW : LUME}" ${lumeOnly ? '' : `stroke="${print}" stroke-width=".07"`}/>`;
+    if (lumeOnly || !ROMAN[hour]) continue;
+    const beside = hour === 5 || hour === 7; // smaller, next to the window
+    const base = beside ? 12.4 : 10.6;
+    const size = (14.1 - base) / 0.66; // capitals are about 0.66 of the font size
+    out += `<text transform="rotate(${hour * 30}) translate(0 ${-base}) scale(${beside ? 0.66 : 0.6} 1)" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="${size}" fill="${print}">${ROMAN[hour]}</text>`;
+  }
+  return out;
+}
+
+// A big, tall, narrow 12 of our own drawing, filled with lume.
+function bigTwelve(lumeOnly) {
+  const top = -14, bottom = -9.4;
+  const d = `M-1.55 ${top + 0.8}L-1.05 ${top}V${bottom}` +
+    `M-.1 ${top + 1.1}Q-.1 ${top} .7 ${top}Q1.5 ${top} 1.5 ${top + 1.2}Q1.5 ${top + 2.1} -.1 ${bottom}H1.55`;
+  const line = (stroke, width, extra = '') =>
+    `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
+  if (lumeOnly) return line(GLOW, 0.45);
+  return line('#000', 0.95, 'opacity=".45" transform="translate(.1 .14)"') + line(STEEL(86), 0.85) + line(LUME, 0.42);
+}
+
+function markers(look, lumeOnly) {
+  if (look.style === 'roman') return romanMarkers(lumeOnly, DIALS[look.dial].print);
+  if (look.style === 'bridges') return batonMarkers(lumeOnly, [0]) + bigTwelve(lumeOnly);
+  if (look.style === 'chrono') return batonMarkers(lumeOnly, [3, 9]); // the sub-dials are here
+  return batonMarkers(lumeOnly);
+}
+
+// Capitals for the name on baton dials, drawn with round-ended strokes like the
+// numerals in the window. Points run from 0,0 (top left) to 1,1; w is the width
+// compared with the height.
+const LETTERS = {
+  A: { w: 0.85, strokes: [[[0, 1], [0.5, 0], [1, 1]], [[0.18, 0.66], [0.82, 0.66]]] },
+  B: { w: 0.7, strokes: [[[0, 0.48], [0.55, 0.48], ...arc(0.55, 0.74, 0.45, 0.26, -90, 90),
+    [0, 1], [0, 0], [0.52, 0], ...arc(0.52, 0.24, 0.4, 0.24, -90, 90)]] },
+  C: { w: 0.9, strokes: [arc(0.5, 0.5, 0.5, 0.5, -45, -315)] },
+  D: { w: 0.85, strokes: [[[0.4, 1], [0, 1], [0, 0], [0.4, 0], ...arc(0.4, 0.5, 0.6, 0.5, -90, 90)]] },
+  E: { w: 0.62, strokes: [[[1, 0], [0, 0], [0, 1], [1, 1]], [[0, 0.48], [0.88, 0.48]]] },
+  F: { w: 0.6, strokes: [[[1, 0], [0, 0], [0, 1]], [[0, 0.48], [0.88, 0.48]]] },
+  G: { w: 0.92, strokes: [[...arc(0.5, 0.5, 0.5, 0.5, -45, -360), [0.58, 0.5]]] },
+  H: { w: 0.8, strokes: [[[0, 0], [0, 1]], [[1, 0], [1, 1]], [[0, 0.48], [1, 0.48]]] },
+  I: { w: 0, strokes: [[[0, 0], [0, 1]]] },
+  J: { w: 0.5, strokes: [[[1, 0], ...arc(0.5, 0.72, 0.5, 0.28, 0, 160)]] },
+  K: { w: 0.75, strokes: [[[0, 0], [0, 1]], [[0.95, 0], [0, 0.62]], [[0.35, 0.4], [1, 1]]] },
+  L: { w: 0.58, strokes: [[[0, 0], [0, 1], [1, 1]]] },
+  M: { w: 0.95, strokes: [[[0, 1], [0, 0], [0.5, 0.75], [1, 0], [1, 1]]] },
+  N: { w: 0.82, strokes: [[[0, 1], [0, 0], [1, 1], [1, 0]]] },
+  O: { w: 1, strokes: [arc(0.5, 0.5, 0.5, 0.5, 0, 360)] },
+  P: { w: 0.68, strokes: [[[0, 1], [0, 0], [0.52, 0], ...arc(0.52, 0.27, 0.48, 0.27, -90, 90), [0, 0.54]]] },
+  Q: { w: 1, strokes: [arc(0.5, 0.5, 0.5, 0.5, 0, 360), [[0.62, 0.7], [0.98, 1.04]]] },
+  R: { w: 0.72, strokes: [[[0, 1], [0, 0], [0.5, 0], ...arc(0.5, 0.27, 0.45, 0.27, -90, 90), [0, 0.54]],
+    [[0.5, 0.54], [1, 1]]] },
+  S: { w: 0.68, strokes: [[...arc(0.5, 0.245, 0.45, 0.245, -25, -270), ...arc(0.5, 0.745, 0.5, 0.255, -90, 155)]] },
+  T: { w: 0.78, strokes: [[[0, 0], [1, 0]], [[0.5, 0], [0.5, 1]]] },
+  U: { w: 0.8, strokes: [[[0, 0], ...arc(0.5, 0.62, 0.5, 0.38, 180, 0), [1, 0]]] },
+  V: { w: 0.82, strokes: [[[0, 0], [0.5, 1], [1, 0]]] },
+  W: { w: 1.2, strokes: [[[0, 0], [0.25, 1], [0.5, 0.1], [0.75, 1], [1, 0]]] },
+  X: { w: 0.78, strokes: [[[0, 0], [1, 1]], [[1, 0], [0, 1]]] },
+  Y: { w: 0.8, strokes: [[[0, 0], [0.5, 0.5], [1, 0]], [[0.5, 0.5], [0.5, 1]]] },
+  Z: { w: 0.75, strokes: [[[0, 0], [1, 0], [0, 1], [1, 1]]] },
+  ' ': { w: 0.3, strokes: [] },
+};
+
+// The name under 12 o'clock, in the same kind of lettering as the window:
+// serif on Roman dials, round-ended strokes on baton dials.
+function nameSvg(look, color) {
+  const base = -7.4;
+  if (look.style === 'roman') {
+    return `<text y="${base}" text-anchor="middle" font-family="Georgia, serif" font-size="1.5" letter-spacing=".25" fill="${color}">${WATCH.name}</text>`;
+  }
+  const height = 0.92, thick = 0.14, gap = 0.5;
+  const letters = [...WATCH.name.toUpperCase()].map((ch) => LETTERS[ch]).filter(Boolean);
+  let x = -(letters.reduce((sum, l) => sum + l.w * height + gap, -gap)) / 2;
+  let path = '';
+  for (const { w, strokes } of letters) {
+    for (const stroke of strokes) {
+      path += 'M' + stroke.map(([u, v]) =>
+        `${(x + u * w * height).toFixed(3)} ${(base - thick / 2 - (1 - v) * height).toFixed(3)}`).join('L');
+    }
+    x += w * height + gap;
+  }
+  return `<path d="${path}" fill="none" stroke="${color}" stroke-width="${thick}" stroke-linecap="round" stroke-linejoin="round"/>`;
+}
+
+// A printed pattern that looks like the bridges and wheels of a see-through
+// movement. It is only ink: the dial stays solid so the screen can hide, and
+// there is no metal over the GPS antenna. The screen hides in a dark band at 6
+// with a faint golf-ball dimple texture.
+function bridgesFace(colors) {
+  const accent = colors.accent || colors.print;
+  const plate = mixColor(colors.center, '#ffffff', 0.1);
+  const bridge = ([x1, y1], [x2, y2], width) =>
+    `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#000" stroke-opacity=".55" stroke-width="${width + 0.35}" stroke-linecap="round"/>` +
+    `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${plate}" stroke-width="${width}" stroke-linecap="round"/>` +
+    `<path d="M${x1 - 0.1} ${y1 - 0.12}L${x2 - 0.1} ${y2 - 0.12}" stroke="#fff" stroke-opacity=".08" stroke-width="${width * 0.55}" stroke-linecap="round"/>`;
+  const wheel = (x, y, r) =>
+    `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#000" stroke-opacity=".5" stroke-width=".7"/>` +
+    `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${plate}" stroke-width=".45" stroke-dasharray=".22 .2"/>` +
+    `<circle cx="${x}" cy="${y}" r="${r * 0.55}" fill="none" stroke="${plate}" stroke-width=".18" opacity=".7"/>`;
+  const jewel = (x, y) =>
+    `<circle cx="${x}" cy="${y}" r=".55" fill="${STEEL(70)}"/><circle cx="${x}" cy="${y}" r=".36" fill="${accent}"/>` +
+    `<circle cx="${x - 0.11}" cy="${y - 0.12}" r=".11" fill="#fff" opacity=".6"/>`;
+  let out = `<circle r="${WATCH.dialRadius}" fill="#000" opacity=".25"/>`;
+  out += wheel(-7.2, -1.2, 3.4) + wheel(7.8, -7.4, 2.4) + wheel(6.4, 2.6, 1.8);
+  // Kept clear of the name under 12
+  out += bridge([-14.2, -3.2], [-5.6, -10.6], 2.4) + bridge([-12.5, 4], [12.8, -2.2], 2.9) + bridge([6, -10.4], [11.2, 2.6], 1.8);
+  out += jewel(-7.2, -1.2) + jewel(7.8, -7.4) + jewel(6.4, 2.6) + jewel(-11.6, 3.4);
+  // The dark band at 6, with dimples and a thin accent line along its top
+  const top = WATCH.windowTop - 0.9;
+  out += `<rect x="-17" y="${top}" width="34" height="12" fill="${mixColor(colors.edge, '#000000', 0.5)}"/>`;
+  for (let row = 0, y = top + 0.6; y < 16; row++, y += 0.78) {
+    for (let x = -16 + (row % 2) * 0.45; x < 16; x += 0.9) {
+      out += `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r=".26" fill="#fff" opacity=".045"/>`;
+    }
+  }
+  return out + `<path d="M-17 ${top}H17" stroke="${accent}" stroke-width=".16"/>`;
+}
+
+// Chronograph sub-dials at 3 and 9, with their small hands resting at 12 as a
+// real chronograph's do when stopped. Printed only: the Miyota 2035 can't drive
+// them (a real chronograph movement is thicker).
+function chronoSubDials(look) {
+  if (look.style !== 'chrono') return '';
+  const colors = DIALS[look.dial];
+  const dark = look.subdial === 'dark';
+  const fill = dark ? (colors.light ? colors.print : colors.edge) : mixColor(colors.center, colors.edge, 0.45);
+  const ink = dark && colors.light ? '#c9cdd1' : colors.print;
+  let out = '';
+  for (const x of [-8, 8]) {
+    const r = 4.1;
+    out += `<circle cx="${x}" cy=".12" r="${r + 0.2}" fill="#000" opacity=".25"/><circle cx="${x}" r="${r}" fill="${fill}"/>`;
+    for (let rr = 0.5; rr < r; rr += 0.3) {
+      out += `<circle cx="${x}" r="${rr.toFixed(2)}" fill="none" stroke="#fff" stroke-width=".05" opacity=".07"/>`;
+    }
+    for (let i = 0; i < 12; i++) {
+      const [ax, ay] = polar(i * 30, r - 0.25), [bx, by] = polar(i * 30, r - (i % 3 ? 0.75 : 1.1));
+      out += `<path d="M${(x + ax).toFixed(2)} ${ay.toFixed(2)}L${(x + bx).toFixed(2)} ${by.toFixed(2)}" stroke="${ink}" stroke-width="${i % 3 ? 0.09 : 0.17}"/>`;
+    }
+    out += `<circle cx="${x}" r="${r - 0.1}" fill="none" stroke="${ink}" stroke-width=".1" opacity=".6"/>`;
+    out += `<path d="M${x} .6V${-r + 0.7}" stroke="${STEEL(85)}" stroke-width=".22" stroke-linecap="round"/><circle cx="${x}" r=".34" fill="${STEEL(80)}"/>`;
+  }
+  return out;
+}
+
+// The dial's surface alone: its color and pattern, without the printing.
+function dialFaceSvg(look) {
+  const colors = DIALS[look.dial];
+  const r = WATCH.dialRadius;
+  let out = `<circle r="${r}" fill="url(#dialFill)"/><g clip-path="url(#dialClip)">`;
+  if (look.style === 'roman') {
+    // Fine engraved rays from the center
+    for (let a = 0; a < 360; a += 3) {
+      out += `<path d="M${xy(polar(a, 1))}L${xy(polar(a, 10.2))}" stroke="${a % 2 ? '#fff' : '#000'}" stroke-width=".09" opacity=".17"/>`;
+    }
+    out += `<circle r="10.2" fill="none" stroke="${colors.print}" stroke-width=".07" opacity=".5"/>`;
+  } else if (look.style === 'bridges') {
+    out += bridgesFace(colors);
+  } else {
+    // Alternating bands, like a mown fairway seen from far away
+    const band = 1.3;
+    for (let i = -13; i <= 13; i++) {
+      out += `<rect x="${i * band - band / 2}" y="${-r}" width="${band}" height="${2 * r}" fill="${i % 2 ? '#fff' : '#000'}" opacity="${colors.stripe * (i % 2 ? 1 : 0.6)}"/>`;
+      out += `<path d="M${i * band - band / 2} ${-r}v${2 * r}" stroke="#000" stroke-width=".06" opacity=".28"/>`;
+    }
+  }
+  return out + `<circle r="${r}" fill="url(#sheen)"/></g>`;
+}
+
+function dialSvg(look) {
+  const colors = DIALS[look.dial];
+  const r = WATCH.dialRadius;
+  let out = dialFaceSvg(look);
+  out += `<circle r="${r}" fill="none" stroke="#000" stroke-width=".5" opacity=".35"/>`;
+  for (let m = 0; m < 60; m++) {
+    const five = m % 5 === 0;
+    if (five && look.style === 'roman') continue; // a dot goes here
+    out += `<path d="M${xy(polar(m * 6, 15.2))}L${xy(polar(m * 6, five ? 14.45 : 14.75))}" stroke="${colors.print}" stroke-width="${five ? 0.18 : 0.09}" opacity=".9"/>`;
+  }
+  if (WATCH.name) out += nameSvg(look, colors.print);
+  return out + chronoSubDials(look) + markers(look, false) + subDialSvg(look);
+}
+
+// A steel frame with four beveled sides, like the one around a date window
+function windowFrameSvg() {
+  const w = WATCH.windowWidth / 2, top = WATCH.windowTop, bottom = top + WATCH.windowHeight;
+  const b = 0.2;
+  const o = [[-w - b, top - b], [w + b, top - b], [w + b, bottom + b], [-w - b, bottom + b]];
+  const i = [[-w, top], [w, top], [w, bottom], [-w, bottom]];
+  return `<rect x="${-w - b + 0.1}" y="${top - b + 0.15}" width="${2 * (w + b)}" height="${bottom - top + 2 * b}" opacity=".4"/>` +
+    [80, 52, 46, 74].map((shade, n) =>
+      polygon([o[n], o[(n + 1) % 4], i[(n + 1) % 4], i[n]], STEEL(shade))).join('');
+}
+
+// The hidden window. The dial is printed on thin see-through plastic with a
+// backing behind it everywhere, so with the screen off that spot looks like the
+// rest of the dial. coverLight is how see-through the print is over the screen:
+// higher reads more easily, but lets a faint outline of the screen show at rest.
+// Dark dials: a white OLED behind black backing, so the text glows light.
+// Light dials (light: true): a reflective screen behind white backing, so the text is black.
+let coverLight = 0.65;
+function setCoverLight(value) { coverLight = value; }
+const ghostOpacity = () => Math.max(0, coverLight - 0.35) * 0.28;
+
+function mixColor(a, b, t) {
+  const parts = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const [pa, pb] = [parts(a), parts(b)];
+  return '#' + pa.map((v, i) => Math.round(v + (pb[i] - v) * t).toString(16).padStart(2, '0')).join('');
+}
+
+// The dial's color down at 6, where the screen sits (its shading darkens toward the edge).
+const dialColorAtSix = (colors) => mixColor(colors.center, colors.edge, 0.6);
+
+// The screen's lit pixels, seen through the dial. Off pixels are clear, so the
+// dial shows through untouched.
+const windowImage = (id) =>
+  `<image id="${id}" x="${-WATCH.windowWidth / 2}" y="${WATCH.windowTop}" width="${WATCH.windowWidth}" height="${WATCH.windowHeight}" preserveAspectRatio="none" opacity="${coverLight}"/>`;
+
+// The screen's edge, faintly visible through the print even when it is off.
+const windowGhost = () => {
+  const w = WATCH.windowWidth + 1.2, h = WATCH.windowHeight + 1.2;
+  return `<rect x="${-w / 2}" y="${WATCH.windowTop - 0.6}" width="${w}" height="${h}" rx=".3" fill="#000" opacity="${ghostOpacity().toFixed(3)}"/>`;
+};
+
+function handSvg(id, type, length, width) {
+  const w = width / 2;
+  const { half, lume } = HANDS[type];
+  const sides = (fill) => [['left', -1], ['right', 1]].map(([name, s]) =>
+    polygon(half(s, length, w), fill, `class="${name}"`)).join('');
+  const glow = lume(length, w);
+  return {
+    shadow: `<g transform="translate(.22 .38)" opacity=".38"><g class="${id}">${sides('#000')}</g></g>`,
+    hand: `<g class="${id} hand">${sides('#888')}${glow ? polygon(glow, LUME) : ''}</g>`,
+    lume: glow ? polygon(glow, GLOW, `class="${id}"`) : '',
+  };
+}
+
+// --------------------------------------------------------------- the watch
+
+// look = { shape, style, hands, dial, case, strap }, with keys from the tables above.
+function buildWatch(svg, look) {
+  const colors = DIALS[look.dial];
+  const material = CASES[look.case];
+  const { tone } = material;
+  const shape = SHAPES[look.shape];
+  const slim = look.style === 'roman' ? 0.8 : 1;
+  const hour = handSvg('hourHand', look.hands, WATCH.hourHand, 1.7 * slim);
+  const minute = handSvg('minuteHand', look.hands, WATCH.minuteHand, 1.25 * slim);
+  const corners = shape.bezel(WATCH.bezelFlat).map(xy).join(' ');
+  const stops = (list) => list.map(([at, color, opacity = 1]) =>
+    `<stop offset="${at}" stop-color="${color}" stop-opacity="${opacity}"/>`).join('');
+  const shades = (paint, list) => stops(list.map(([at, light]) => [at, paint(light)]));
+  let flutes = '';
+  for (let y = -2.3; y <= 2.31; y += 0.46) flutes += `<path d="M20.5 ${y.toFixed(2)}h2.3" stroke="#3f454b" stroke-width=".16"/>`;
+
+  svg.look = look;
+  svg.setAttribute('viewBox',
+    `${-WATCH.viewWidth / 2} ${-WATCH.viewHeight / 2} ${WATCH.viewWidth} ${WATCH.viewHeight}`);
+  svg.innerHTML = `
+    <defs>
+      <linearGradient id="caseTop" x1="0" y1="0" x2="1" y2="1">${shades(tone, [[0, 88], [0.35, 72], [0.6, 80], [1, 55]])}</linearGradient>
+      <linearGradient id="caseEdge" x1="0" y1="0" x2="1" y2="1">${shades(tone, [[0, 98], [0.45, 62], [0.6, 94], [1, 31]])}</linearGradient>
+      <linearGradient id="link" x1="0" x2="1">${shades(tone, [[0, 46], [0.12, 77], [0.4, 86], [0.75, 70], [1, 41]])}</linearGradient>
+      <linearGradient id="smallLink" x1="0" y1="0" x2="0" y2="1">${shades(tone, [[0, 38], [0.4, 98], [0.6, 66], [1, 33]])}</linearGradient>
+      <linearGradient id="polish" x1="0" y1="0" x2="0" y2="1">${shades(STEEL, [[0, 38], [0.4, 98], [0.6, 66], [1, 33]])}</linearGradient>
+      <linearGradient id="innerRing" x1="0" y1="0" x2="1" y2="1">${shades(tone, [[0, 32], [0.5, 80], [1, 98]])}</linearGradient>
+      <linearGradient id="strapShade" x1="0" x2="1">${stops([[0, '#000', 0.55], [0.1, '#fff', 0.1], [0.3, '#000', 0.02], [0.8, '#000', 0.1], [1, '#000', 0.6]])}</linearGradient>
+      <radialGradient id="dialFill" cx=".42" cy=".36" r=".72">${stops([[0, colors.center], [1, colors.edge]])}</radialGradient>
+      <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1">${stops([[0.1, '#fff', 0], [0.36, '#fff', 0.13], [0.5, '#fff', 0.02], [0.72, '#fff', 0.07], [0.9, '#fff', 0]])}</linearGradient>
+      <radialGradient id="cap" cx=".35" cy=".3">${stops([[0, '#fff'], [1, '#7c8288']])}</radialGradient>
+      <filter id="soft"><feGaussianBlur stdDeviation=".6"/></filter>
+      <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation=".35" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <clipPath id="dialClip"><circle r="${WATCH.dialRadius}"/></clipPath>      <clipPath id="bezelClip"><polygon points="${corners}"/></clipPath>
+      <clipPath id="caseClip"><path d="${shape.path}"/></clipPath>
+      <clipPath id="strapClip"><path d="${strapPath(shape.strap)}"/></clipPath>
+    </defs>
+    ${strapSvg(look)}
+    <g id="crown" class="control"><title>Crown: press to show yards, hold for next hole</title>
+      <rect x="19" y="-4" width="6" height="8" fill="transparent"/>
+      <rect x="19.3" y="-1.5" width="1.6" height="3" fill="#6c7278"/>
+      <rect x="20.4" y="-2.6" width="2.5" height="5.2" rx=".6" fill="url(#polish)"/>${flutes}
+    </g>
+    ${look.style === 'chrono' ? `<g transform="rotate(31)"><title>Second pusher: for looks, like a chronograph's</title>
+      <rect x="${shape.pusher}" y="-1.9" width="2.7" height="3.8" rx=".5" fill="url(#polish)"/></g>` : ''}
+    <g id="pusher" class="control" transform="rotate(-31)"><title>Pusher: mark your shot</title>
+      <rect x="${shape.pusher - 1}" y="-3.4" width="5" height="6.8" fill="transparent"/>
+      <rect x="${shape.pusher}" y="-1.9" width="2.7" height="3.8" rx=".5" fill="url(#polish)"/>
+    </g>
+    ${shape.lugs ? lugsSvg() : ''}
+    <path d="${shape.path}" fill="url(#caseTop)"/>
+    ${material.brushed ? `<g clip-path="url(#caseClip)">${brushing(-20, 20, -22, 22)}</g>` : ''}
+    <path d="${shape.path}" fill="none" stroke="url(#caseEdge)" stroke-width=".55"/>
+    ${shape.step ? caseStepSvg(shape, tone) : ''}
+    ${bezelSvg(shape, material)}
+    ${shape.inserts ? bezelInsertsSvg(colors) : ''}
+    ${dialSvg(look)}
+    ${windowGhost()}${windowImage('windowDay')}
+    ${hour.shadow}${hour.hand}${minute.shadow}${minute.hand}
+    <circle r="1.05" fill="url(#cap)" stroke="#666c72" stroke-width=".08"/>
+    <ellipse cx="-5" cy="-8" rx="9" ry="4" transform="rotate(-38 -5 -8)" fill="#fff" opacity=".045"/>
+    <g id="night">
+      <rect x="-60" y="-60" width="120" height="120" fill="#04070b" opacity=".88"/>
+      <g filter="url(#glow)">${markers(look, true)}${hour.lume}${minute.lume}</g>
+      ${windowImage('windowNight')}
+    </g>`;
+}
+
+// Turn a hand, shading its two halves for the light at that angle. On light dials,
+// the dressier combinations get blued steel hands.
+function turnHand(svg, id, angle) {
+  for (const el of svg.querySelectorAll('.' + id)) {
+    el.setAttribute('transform', `rotate(${angle.toFixed(2)})`);
+  }
+  const { style, hands, dial } = svg.look;
+  const dressy = style === 'roman' || hands === 'leaf' || hands === 'breguet';
+  const tone = dressy && (dial === 'silver' || dial === 'cream') ? BLUED : STEEL;
+  const hand = svg.querySelector(`.${id}.hand`);
+  hand.querySelector('.left').setAttribute('fill', tone(68 + 29 * facing(angle - 90)));
+  hand.querySelector('.right').setAttribute('fill', tone(68 + 29 * facing(angle + 90)));
+}

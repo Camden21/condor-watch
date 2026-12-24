@@ -1,0 +1,165 @@
+# Watch simulator
+
+A 40 mm steel sports watch that is quietly a golf range finder. It has two real
+hands, run by a Miyota 2035 quartz movement, and a small OLED window at 6 o'clock
+hidden under the dial print until you ask it for yards. Double-click `index.html` to open it. Nothing to install, and no internet
+needed.
+
+The earlier Casio-style version is in `old-digital-design/`.
+
+## Using the watch
+
+| Control | Key | Action |
+|---|---|---|
+| Crown, press | M | Show yards to the center of the green. Press again for the next page |
+| Crown, hold 1 second | hold M | Go to the next hole |
+| Pusher at 2 o'clock | K | Mark where you are hitting from |
+
+You can also click the crown and pusher on the drawing. The pages are CENTER,
+BACK and FRONT, LAST SHOT, HOLE and PAR, SUNSET, sun times, and GPS. The screen
+turns off after 8 seconds and disappears into the dial. The dial is printed on
+clear plastic with black behind it (a "dead front"), so there is no cut-out;
+`COVER_LIGHT` in `dial.js` sets how much of the screen's light gets through. With no course loaded it starts with
+SUNSET, for hiking.
+
+The quartz movement turns the hands by itself, so now and then they pass over the
+window.
+
+The hole also advances by itself within 30 yards of the next tee, but only after
+you have been within 40 yards of the current green. The last mark is kept.
+
+## Changing the design
+
+**The window** is in `screens.js`. It is 64 pixels wide and 36 tall, and `(0, 0)`
+is the top-left corner. Each page is one function:
+
+```js
+function drawShot(d, data) {
+  bigYards(d, 'LAST SHOT', data.lastShotYards);
+}
+```
+
+- `label` prints a small centered line, `row` a label and number side by side,
+  and `numberCenter` a number in any of the `NUM_` styles near the top.
+- To add a page, write a function and add it to `GOLF_PAGES`.
+- To show a new value, add it to `buildData()` in `app.js`.
+
+The numbers match the dial: serif (`SERIF_NUMERALS`) on Roman dials, round-ended
+(`NUMERALS`) on baton dials. The name on the dial follows the same rule. The small
+labels are too short for serifs, so they stay plain.
+
+**The watch itself** is in `dial.js`, in millimeters from the center of the dial.
+`WATCH` holds the main sizes and an optional name for the dial.
+
+The gallery comes from the `DESIGNS` list. To add a design, copy a line and change
+its parts, using the keys from these tables:
+
+| Part | Table | Keys |
+|---|---|---|
+| `shape` | `SHAPES` | `cushion`, `round`, `square`, `tonneau` |
+| `style` | `DIAL_STYLES` | `baton`, `roman` |
+| `hands` | `HANDS` | `baton`, `dauphine`, `leaf`, `breguet` (no glow at night) |
+| `dial` | `DIALS` | `blue`, `green`, `black`, `silver`, `cream` |
+| `case` | `CASES` | `steel`, `blackResin`, `sandResin` |
+| `strap` | `STRAPS` | `bracelet` (matches the case), `rubber`, `rubberDial`, `leather`, `leatherBlack` |
+
+A new dial color or case material only needs a new line in its table. The browser
+remembers the last look you chose.
+
+## Parts and prices
+
+`parts.js` holds two builds, switched at the top of the parts section:
+
+- **Desk build** (`deskParts`): the breadboard version, with a drawing from above.
+- **Watch build** (`watchParts`): the finished watch, just under 10 mm thick. The opened-up
+  drawing, the ring board from above (`BOARD`) and the side view (`watchStack`) all
+  come from these numbers. The board wraps around the movement, so only a 2 mm
+  battery sits underneath.
+
+Prices don't update by themselves: edit `price` and `PRICES_CHECKED` there.
+The menus above the price list group it by shop or by how you get each part (set in
+`HOW_BY_ID`), sort it, and list both builds together.
+`est: true` marks an estimate. Open `index.html#desk` to start on the desk build.
+
+## 3D-printed parts
+
+`3d-models/` has a folder for each case shape: `tonneau`, `cushion` (Clubhouse),
+`round` and `square`. Upload the STL to a print service, or open the STEP in a CAD
+program to edit it. Units are millimeters, and the closed case is 9.85 mm thick.
+
+| File | What it is |
+|---|---|
+| `case-body`, `case-back` | The case. Four screws hold the back on |
+| `crown` | Screws onto the movement's stem |
+| `pusher` | Print two |
+| `movement-holder` | Holds the movement, and the dial against its lip |
+| `battery-spacer` | Holds up the ring board, around the battery |
+| `dial` | A blank for checking the fit. The real dial is printed clear plastic |
+
+These have only been checked on a computer, so print a cheap resin set first. Before
+paying for metal, measure these on the real parts and correct them at the top of
+`make_models.py`:
+
+- `STEM_BELOW_DIAL`, the height of the movement's stem. It is an estimate, and it
+  sets where the crown hole goes.
+- `HANDS_ROOM`, the space the hands need under the crystal.
+- The screen has to sit 0.5 mm lower than the drawing shows, to clear the movement.
+
+You also need a 32.0 x 1.0 mm crystal (glued in), four M1.6 x 5 mm countersunk screws,
+an M1.6 tap, an o-ring 0.7 mm thick and about 33.7 mm inside, two size 1.2 E-clips for
+the pushers, and thin foam tape under the movement. The printed crown needs a 0.9 mm
+thread cut with a tap; a ready-made Miyota crown is sturdier. The strap is 22 mm, or
+20 mm on the tonneau and round cases. There are no holes for the charging pins yet,
+and it is not waterproof.
+## Golf courses
+
+Download a course with Python 3 (no packages needed, but this step does need
+internet):
+
+```
+python get_course.py "Rancho Park Golf Course"
+python get_course.py 34.0447,-118.4130
+python get_course.py --id way/123456
+```
+
+Check the coordinates it prints, since different courses can share a name. If
+several match, it lists them with `--id` values to choose from. It also prints a
+coverage report. Compare the yardages with a scorecard, since the map is drawn by
+volunteers.
+
+Refresh the simulator and choose the course in the side panel. Choosing a course
+or hole there moves you to its tee. Holding the crown does not, as on a real
+watch. **Walk** moves you along the hole.
+
+The picker lists what is in `courses/courses.js`, which the script rebuilds from
+every `.json` file in `courses/` on each run.
+
+### Course file format
+
+Points are `[latitude, longitude]`. Missing values are `null`.
+
+| Key | Meaning |
+|---|---|
+| `n`, `par` | Hole number and par |
+| `tee` | Start of the hole line |
+| `line` | Line of play from tee to green |
+| `green` | `c` center, `f` front, `b` back, `p` outline |
+| `pin` | Pin, if mapped. Real pins move daily, so the watch uses the center |
+| `haz` | Hazards near the line: `t` type (`b` bunker, `w` water), `f` yards from the tee to its front, `c` yards to carry it, `p` outline |
+
+Course data is © OpenStreetMap contributors, available under the Open Database
+License: https://www.openstreetmap.org/copyright. Keep this credit with the data.
+
+## Before buying hardware
+
+This is a design study, not a proven build. Open questions:
+
+- **Hidden window:** can the 0.42 inch OLED be read through the dial print in
+  sunlight, and does it vanish when off? Test it with printed transparency film.
+- **GPS:** the watch's tiny antenna hears less than a desk board's, and metal blocks
+  signal. Test it inside the case, and before committing to steel.
+- **Battery:** measure on the desk build whether about 80 mAh lasts a round.
+- **Ring board:** it is only a layout so far. It still has to be drawn in KiCad.
+Porting: `screens.js` uses Adafruit GFX call names, plus its own stroke-drawn
+numerals. `geo.js` has the distance and sunset math. Use `double` for latitude and
+longitude, not `float`.

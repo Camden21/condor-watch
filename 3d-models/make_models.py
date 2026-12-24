@@ -1,0 +1,323 @@
+"""Makes the 3D-printed watch parts as STL and STEP files, one folder per case shape.
+
+    pip install cadquery
+    python make_models.py
+
+Everything is in millimeters. x points to 3 o'clock, y to 12 o'clock, z up
+through the crystal, with z = 0 on the wrist side. The outlines match dial.js.
+"""
+import math
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+import cadquery as cq
+
+# The stack, from the wrist up. It must stay at 10 mm or less in all.
+BACK = 1.0              # case back
+BATTERY = 2.0
+FOAM = 0.3              # thin foam tape that presses the movement up against the dial
+MOVEMENT = 3.15         # Miyota 2035
+DIAL = 0.4              # printed clear plastic
+HANDS_ROOM = 1.7        # between dial and crystal; measure your hands once fitted
+CRYSTAL = 1.0
+CRYSTAL_EDGE = 0.3      # the bezel stands this far above the crystal, to protect it
+BEZEL = 1.2             # height of the bezel above the case
+LIMIT = 10.0
+
+BOARD = 0.6             # the ring board
+BOARD_R = 15.4
+BOARD_BELOW_DIAL = 2.55 # dial down to the top of the board
+STEM_BELOW_DIAL = 1.6   # ESTIMATE: measure from the dial side of a real 2035 to its stem
+
+CAVITY_R = 16.5
+DIAL_R = 15.9
+DIAL_SEAT_R = 16.05
+DIAL_HOLE_R = 1.0
+OPENING_R = 15.5        # the lip the dial rests against
+CRYSTAL_SEAT_R = 16.1   # for a 32.0 mm crystal, glued in
+SCREW = 1.6             # M1.6 countersunk screws, 5 mm long
+STEM_R = 1.0
+STEM_HOLE_R = 1.15
+PRESS = 0.5             # how far the pushers move
+
+Z_FOAM = BACK + BATTERY
+Z_MOVEMENT = Z_FOAM + FOAM
+Z_CAVITY = Z_MOVEMENT + MOVEMENT   # the underside of the dial
+Z_DIAL = Z_CAVITY + DIAL
+Z_SEAT = Z_DIAL + HANDS_ROOM
+Z_TOP = Z_SEAT + CRYSTAL + CRYSTAL_EDGE
+Z_CASE = Z_TOP - BEZEL
+Z_BOARD = Z_CAVITY - BOARD_BELOW_DIAL   # top of the board
+Z_STEM = Z_CAVITY - STEM_BELOW_DIAL
+# lug: inner x, outer x, start y, end y, spring bar y
+SHAPES = {
+    'tonneau': dict(bezel=(18.9, 18.1), lug=None, screw=(10.5, 18.5), bar=22.9),
+    'cushion': dict(bezel=(18.9, 18.1), lug=(11.2, 13.0, 19.0, 26.4, 24.7), screw=(14.2, 15.2)),
+    'round': dict(bezel=(18.9, 18.1), lug=None, screw=(12.5, 16.5), bar=22.9),
+    'square': dict(bezel=(19.3, 18.5), lug=(11.2, 13.0, 18.0, 25.4, 23.7), screw=(14.2, 15.2)),
+}
+
+
+def plane(z):
+    return cq.Workplane('XY', origin=(0, 0, z))
+
+
+def outline(shape, z):
+    w = plane(z)
+    if shape == 'round':
+        return w.circle(20)
+    if shape == 'cushion':
+        return (w.moveTo(-13, 22).lineTo(13, 22)
+                .bezier([(13, 22), (17.5, 20.5), (20, 12), (20, 0)])
+                .bezier([(20, 0), (20, -12), (17.5, -20.5), (13, -22)])
+                .lineTo(-13, -22)
+                .bezier([(-13, -22), (-17.5, -20.5), (-20, -12), (-20, 0)])
+                .bezier([(-20, 0), (-20, 12), (-17.5, 20.5), (-13, 22)]).close())
+    if shape == 'tonneau':
+        side = 14.1 + 46 - math.sqrt(46 ** 2 - 22.4 ** 2)   # widest, at 3 and 9
+        return (w.moveTo(-11.4, 24.1)
+                .bezier([(-11.4, 24.1), (0, 25), (11.4, 24.1)]).bezier([(11.4, 24.1), (13.4, 23.9), (14.1, 22.4)])
+                .threePointArc((side, 0), (14.1, -22.4))
+                .bezier([(14.1, -22.4), (13.4, -23.9), (11.4, -24.1)]).bezier([(11.4, -24.1), (0, -25), (-11.4, -24.1)])
+                .bezier([(-11.4, -24.1), (-13.4, -23.9), (-14.1, -22.4)])
+                .threePointArc((-side, 0), (-14.1, 22.4))
+                .bezier([(-14.1, 22.4), (-13.4, 23.9), (-11.4, 24.1)]).close())
+    return (w.moveTo(-12.5, 21).lineTo(12.5, 21)
+            .bezier([(12.5, 21), (17.5, 21), (19.5, 19), (19.5, 14)]).lineTo(19.5, -14)
+            .bezier([(19.5, -14), (19.5, -19), (17.5, -21), (12.5, -21)]).lineTo(-12.5, -21)
+            .bezier([(-12.5, -21), (-17.5, -21), (-19.5, -19), (-19.5, -14)]).lineTo(-19.5, 14)
+            .bezier([(-19.5, 14), (-19.5, 19), (-17.5, 21), (-12.5, 21)]).close())
+
+
+def bezel(shape):
+    outer, flat = SHAPES[shape]['bezel']
+    if shape == 'round':
+        return plane(Z_CASE).circle(outer).workplane(offset=BEZEL).circle(flat).loft(ruled=True)
+
+    def points(r):
+        if shape == 'cushion':
+            return [(r * math.sin(math.radians(i * 30)), r * math.cos(math.radians(i * 30))) for i in range(12)]
+        result = []
+        if shape == 'tonneau':   # barrel() in dial.js
+            for i in range(96):
+                s, c = math.sin(i * math.pi / 48), math.cos(i * math.pi / 48)
+                k = (abs(s) ** 2.7 + abs(c) ** 2.7) ** (-1 / 2.7)
+                result.append((s * k * r * (1 - 0.2 * (c * k) ** 2), c * k * r * 1.16))
+            return result
+        for i in range(72):
+            x, y = math.sin(math.radians(i * 5)), math.cos(math.radians(i * 5))
+            k = 0.947 * r / (x ** 4 + y ** 4) ** 0.25
+            result.append((x * k, y * k))
+        return result
+    return (plane(Z_CASE).polyline(points(outer)).close()
+            .workplane(offset=BEZEL).polyline(points(flat)).close().loft(ruled=True))
+
+
+def four(x, y):
+    return [(sx * x, sy * y) for sx in (-1, 1) for sy in (-1, 1)]
+
+
+def cylinder(r, z0, z1):
+    return plane(z0).circle(r).extrude(z1 - z0)
+
+
+def along_x(r, x0, x1, angle=0):
+    """A round bar pointing out from the middle of the case at stem height."""
+    bar = cq.Workplane('YZ', origin=(x0, 0, Z_STEM)).circle(r).extrude(x1 - x0)
+    return bar.rotate((0, 0, 0), (0, 0, 1), angle)
+
+
+def strap_notches():
+    """The barrel case hides its spring bars: a 20 mm strap tucks in under each end."""
+    return (plane(-1).pushPoints([(0, 26), (0, -26)]).rect(20.4, 10.2).extrude(BACK + 5.4))
+
+
+def make_body(shape):
+    s = SHAPES[shape]
+    body = outline(shape, BACK).extrude(Z_CASE - BACK).faces('>Z').edges().chamfer(0.4)
+    if s['lug']:
+        x0, x1, y0, y1, bar = s['lug']
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                lug = (plane(BACK).center(sx * (x0 + x1) / 2, sy * (y0 + y1) / 2)
+                       .rect(x1 - x0, y1 - y0).extrude(5.4).edges('|X').fillet(1.2))
+                body = body.union(lug)
+    elif shape == 'round':
+        bar = s['bar']
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                p = lambda x, y: (sx * x, sy * y)
+                lug = (plane(BACK).moveTo(*p(10.1, 12)).lineTo(*p(10.1, 24.6)).lineTo(*p(12.2, 24.6))
+                       .lineTo(*p(13.2, 21.4)).lineTo(*p(17.6, 9.5)).close().extrude(6.5))
+                body = body.union(lug)
+    else:
+        bar = s['bar']
+        body = body.cut(strap_notches())
+    body = body.union(bezel(shape))
+    if shape == 'tonneau':
+        for y in (18.5, -18.5):   # shallow seats for a 1.8 mm red bead at 12 and 6
+            body = body.cut(cylinder(0.95, Z_TOP - 0.6, Z_TOP + 1).translate((0, y, 0)))
+    solid = body
+
+    body = body.cut(cylinder(CAVITY_R, BACK - 1, Z_CAVITY))
+    body = body.cut(cylinder(DIAL_SEAT_R, Z_CAVITY - 0.01, Z_DIAL))
+    body = body.cut(cylinder(OPENING_R, Z_DIAL - 0.01, Z_TOP + 1))
+    body = body.cut(cylinder(CRYSTAL_SEAT_R, Z_SEAT, Z_TOP + 1))
+    # Pilot holes: cut the M1.6 thread with a tap after printing
+    body = body.cut(plane(BACK).pushPoints(four(*s['screw'])).circle(0.65).extrude(4.2))
+    for sy in (-1, 1):  # blind holes for the spring bars, from inside each lug
+        hole = cq.Workplane('YZ', origin=(-12.2, sy * bar, BACK + 2.4)).circle(0.5).extrude(24.4)
+        body = body.cut(hole)
+    for angle in (0, 31, -31):   # the crown, and a pusher on each side of it
+        body = body.cut(along_x(STEM_HOLE_R, 14, 30, angle))
+    return body, solid
+
+
+def make_back(shape):
+    s = SHAPES[shape]
+    if shape == 'round':
+        back = cylinder(20, 0, BACK)
+        for x, y in four(*s['screw']):
+            back = back.union(plane(0).center(x, y).circle(2.1).extrude(BACK))
+    else:
+        back = outline(shape, 0).extrude(BACK).faces('<Z').edges().chamfer(0.4)
+    if shape == 'tonneau':
+        back = back.cut(strap_notches())
+    # Groove for a 0.7 mm thick o-ring, about 33.7 mm inside
+    back = back.cut(plane(BACK - 0.45).circle(17.75).circle(16.85).extrude(1))
+    holes = plane(-0.01).pushPoints(four(*s['screw']))
+    back = back.cut(holes.circle(0.95).extrude(BACK + 1))
+    for x, y in four(*s['screw']):
+        sink = plane(-0.01).center(x, y).circle(1.65).workplane(offset=0.8).circle(0.9).loft()
+        back = back.cut(sink)
+    return back
+
+
+def make_dial():
+    """A blank for checking the fit. The real dial is printed clear plastic, this size."""
+    return cylinder(DIAL_R, Z_CAVITY, Z_DIAL).cut(cylinder(DIAL_HOLE_R, Z_CAVITY - 1, Z_DIAL + 1))
+
+
+def block(x0, x1, y0, y1, z0, z1):
+    return plane(z0).center((x0 + x1) / 2, (y0 + y1) / 2).rect(x1 - x0, y1 - y0).extrude(z1 - z0)
+
+
+def make_holder():
+    """Sits on the board: holds the movement left to right and the dial against its lip."""
+    z0, z1 = Z_BOARD, Z_CAVITY
+    ring = cylinder(16.3, z0, z1).cut(cylinder(15.0, z0 - 1, z1 + 1))
+    # Arms reach in between the chips to the movement's two short sides.
+    arms = (block(-15.5, -9.35, -1.8, 1.2, z0, z1).union(block(-10.25, -9.35, -1.8, 1.2, z0, z1))
+            .union(block(9.35, 15.5, -3, 3, z0, z1)))
+    holder = ring.union(arms)
+    holder = holder.cut(block(9, 17, -0.8, 0.8, z0 - 1, Z_STEM + 0.8))      # the movement's stem
+    holder = holder.cut(block(15.2, 17, -1.3, 1.3, z0 - 1, Z_STEM + 1.3))   # the end of the crown
+    for angle in (31, -31):   # switches, pusher ends and their clips
+        gap = block(11, 17, -2.2, 2.2, z0 - 1, Z_STEM + 1.75).rotate((0, 0, 0), (0, 0, 1), angle)
+        holder = holder.cut(gap)
+    holder = holder.cut(cylinder(2.6, z0 - 1, z1 + 1).translate((8.6, -9.7, 0)))   # the buzzer
+    # A thin plate over the chips ties it together. Notched where the pushers' clips are.
+    plate = cylinder(16.3, Z_STEM + 1.1, z1).cut(cylinder(13, z0, z1 + 1))
+    for angle in (31, -31):
+        plate = plate.cut(block(15.6, 17, -2, 2, z0, z1 + 1).rotate((0, 0, 0), (0, 0, 1), angle))
+    holder = holder.union(plate)
+    return holder.cut(block(-6.3, 6.3, -17, -7, z0 - 1, z1 + 1))           # the screen
+
+
+def make_spacer():
+    """Sits on the case back: holds the board up and the battery in place."""
+    ring = cylinder(16.3, BACK, Z_BOARD - BOARD).cut(cylinder(14.2, 0, Z_CAVITY))
+    return ring.cut(block(-12.2, 12.2, -9.2, 9.2, 0, Z_CAVITY))
+
+
+def inside_parts():
+    """Rough copies of the bought parts, only used to check that everything fits."""
+    movement = block(-9.25, 9.25, -7.65, 7.65, Z_MOVEMENT, Z_CAVITY).edges('|Z').fillet(3)
+    stem = along_x(0.45, 9.25, 16.6)
+    hole = block(-9.25, 9.25, -7.65, 7.65, 0, 20).edges('|Z').fillet(3)
+    chip = lambda x, y, w, h, tall: block(x - w / 2, x + w / 2, y - h / 2, y + h / 2, Z_BOARD, Z_BOARD + tall)
+    parts = {
+        'movement': movement, 'stem': stem,
+        'board': cylinder(BOARD_R, Z_BOARD - BOARD, Z_BOARD).cut(hole),
+        'battery': block(-12, 12, -9, 9, BACK, Z_FOAM),
+        'crystal': cylinder(16.0, Z_SEAT, Z_SEAT + CRYSTAL),
+        # half a millimeter lower than drawn in parts.js, to clear the movement
+        'screen': block(-6, 6, -14.6, -7.8, Z_CAVITY - 1.2, Z_CAVITY),
+        'antenna': chip(0, 14, 3.2, 1.6, 0.9), 'gps': chip(-5.3, 10.4, 4.5, 4.5, 1.2),
+        'main chip': chip(5, 10.3, 3.6, 3.6, 0.9), 'motion sensor': chip(-12, 3, 2.5, 3, 0.9),
+        'charger chip': chip(-12, -3.5, 2.9, 2.8, 1.0),
+        'buzzer': cylinder(2.5, Z_BOARD, Z_BOARD + 2).translate((8.6, -9.7, 0)),
+    }
+    for angle in (31, -31):
+        parts[f'switch {angle}'] = chip(13.6, 0, 3.4, 2.4, 1.5).rotate((0, 0, 0), (0, 0, 1), angle)
+    return parts
+
+def reach(solid, half_width, half_height, angle):
+    """How far out the case goes where a button sits."""
+    probe = cq.Workplane('XY').box(40, 2 * half_width, 2 * half_height).translate((20, 0, Z_STEM))
+    cut = solid.rotate((0, 0, 0), (0, 0, 1), -angle).intersect(probe)
+    return cut.val().BoundingBox().xmax
+
+
+def make_stem(cap_x, angle=0):
+    stem = along_x(STEM_R, 15.4, cap_x + 0.5)
+    ring = along_x(STEM_R + 1, 15.8, 16.2).cut(along_x(0.6, 15, 17))  # groove for a size 1.2 E-clip
+    return stem.cut(ring)
+
+
+def make_crown(solid):
+    """Screws onto the movement's own stem, which holds it in. Pull it out to set the time."""
+    x = reach(solid, 2.6, 2.6, 0) + 0.2
+    cap = along_x(2.6, x, x + 2.5).edges().chamfer(0.3)
+    for i in range(20):
+        a = math.radians(i * 18)
+        cut = (cq.Workplane('YZ', origin=(x - 1, 2.65 * math.cos(a), Z_STEM + 2.65 * math.sin(a)))
+               .circle(0.22).extrude(5))
+        cap = cap.cut(cut)
+    crown = cap.union(along_x(STEM_R, CAVITY_R, x + 0.5))
+    # Bore for the stem, narrower at the end: cut the stem's 0.9 mm thread there with a tap
+    return crown.cut(along_x(0.55, CAVITY_R - 1, x - 0.6)).cut(along_x(0.35, CAVITY_R - 1, x + 1.6))
+
+
+def make_pusher(solid):
+    x = reach(solid, 1.9, 1.6, 31) + PRESS
+    cap = (cq.Workplane('XY').box(2.2, 3.8, 3.2).edges('|X').fillet(0.8).faces('>X').edges().chamfer(0.3)
+           .translate((x + 1.1, 0, Z_STEM)))
+    return cap.union(make_stem(x)).rotate((0, 0, 0), (0, 0, 1), 31)
+
+
+def make_all(shape):
+    body, solid = make_body(shape)
+    parts = {'case-body': body, 'case-back': make_back(shape), 'dial': make_dial(),
+             'crown': make_crown(solid), 'pusher': make_pusher(solid),
+             'movement-holder': make_holder(), 'battery-spacer': make_spacer()}
+    folder = Path(__file__).parent / shape
+    folder.mkdir(exist_ok=True)
+    report = []
+    for name, part in parts.items():
+        solids = part.solids().vals()
+        assert len(solids) == 1 and part.val().isValid(), f'{shape} {name} is not one valid solid'
+        cq.exporters.export(part, str(folder / f'{name}.stl'), tolerance=0.02, angularTolerance=0.15)
+        cq.exporters.export(part, str(folder / f'{name}.step'))
+        b = part.val().BoundingBox()
+        report.append(f'{shape:8}{name:16}{b.xlen:6.1f} x{b.ylen:5.1f} x{b.zlen:5.1f} mm{part.val().Volume() / 1000:6.2f} cm3')
+    parts['second pusher'] = parts['pusher'].mirror('XZ')
+    parts.update(inside_parts())
+    names, problems = list(parts), []
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            overlap = parts[a].intersect(parts[b])
+            volume = sum(v.Volume() for v in overlap.solids().vals())
+            if volume > 1e-3:
+                problems.append(f'{shape}: {a} and {b} overlap by {volume:.3f} mm3')
+    assert not problems, '\n'.join(problems)
+    return '\n'.join(report)
+
+
+if __name__ == '__main__':
+    assert Z_TOP <= LIMIT, f'{Z_TOP:.2f} mm is over the {LIMIT} mm limit'
+    print(f'Case thickness {Z_TOP:.2f} mm')
+    with ProcessPoolExecutor(4) as pool:
+        for text in pool.map(make_all, SHAPES):
+            print(text)
+    print('Every part is one solid, and none overlap each other or the parts inside.')

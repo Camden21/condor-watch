@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Watch LCD simulator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <div id="watch">
+      <div class="strap strap-top"></div>
+      <div class="case">
+        <i class="nub nub-l1"></i><i class="nub nub-l2"></i><i class="nub nub-r1"></i>
+        <div class="bezel">
+          <div class="bezel-text">TRAIL + GOLF</div>
+          <canvas id="lcd"></canvas>
+          <div class="bezel-text">GPS</div>
+        </div>
+      </div>
+      <div class="strap strap-bottom"></div>
+    </div>
+
+    <div class="buttons">
+      <button id="btnMode">MODE <kbd>M</kbd></button>
+      <button id="btnMark">MARK <kbd>K</kbd></button>
+      <button id="btnLight">LIGHT <kbd>L</kbd></button>
+    </div>
+    <p class="note">Screen: <b id="screenName"></b>. On GOLF, MARK saves the shot start and holding MODE goes to the next hole.</p>
+
+    <div id="calibration" hidden>
+      <label>Match this box to a real credit card
+        <input id="ppi" type="range" min="60" max="240" step="0.5" value="96">
+      </label>
+      <div id="card">Hold a credit card here</div>
+    </div>
+  </main>
+
+  <aside>
+    <fieldset>
+      <legend>View</legend>
+      <label>Zoom <output id="zoomValue"></output>
+        <input id="zoom" type="range" min="2" max="6" step="1" value="3">
+      </label>
+      <label class="check"><input id="grid" type="checkbox"> Pixel grid</label>
+      <label class="check"><input id="realSize" type="checkbox"> Real size (1.3 inch)</label>
+      <button id="export">Export PNG</button>
+    </fieldset>
+
+    <fieldset>
+      <legend>My position</legend>
+      <label>Latitude <input id="lat" type="number" min="-90" max="90" step="any" required></label>
+      <label>Longitude <input id="lon" type="number" min="-180" max="180" step="any" required></label>
+      <button id="walk">Walk</button>
+      <button id="goTee">Go to tee</button>
+      <button id="goNextTee">Go to next tee</button>
+      <p class="note" id="pinDistance"></p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Golf</legend>
+      <label>Course <select id="course"></select></label>
+      <label>Load a course file <input id="courseFile" type="file" accept=".json"></label>
+      <label>Hole <select id="hole"></select></label>
+      <canvas id="map" width="520" height="620"></canvas>
+      <p class="note" id="hazards"></p>
+      <p class="note">Map data © OpenStreetMap contributors</p>
+      <label>Pin latitude <input id="pinLat" type="number" min="-90" max="90" step="any" required></label>
+      <label>Pin longitude <input id="pinLon" type="number" min="-180" max="180" step="any" required></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>GPS signal</legend>
+      <label>Status
+        <select id="fix">
+          <option value="fix">3D fix</option>
+          <option value="search">Searching</option>
+          <option value="none">No fix</option>
+        </select>
+      </label>
+      <label>Satellites <input id="sats" type="number" min="0" max="40" value="9"></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Time</legend>
+      <label>Override <input id="timeInput" type="datetime-local"></label>
+      <button id="setTime">Set time</button>
+      <button id="clearTime">Use computer time</button>
+      <p class="note" id="clockStatus"></p>
+      <label class="check"><input id="use24h" type="checkbox"> 24-hour clock</label>
+      <label class="check"><input id="tzAuto" type="checkbox" checked> Use computer time zone</label>
+      <label>UTC offset (hours) <input id="tzOffset" type="number" min="-12" max="14" step="0.25"></label>
+    </fieldset>
+  </aside>
+
+  <script src="gfx.js"></script>
+  <script src="geo.js"></script>
+  <script src="screens.js"></script>
+  <script src="map.js"></script>
+  <!-- Made by get_course.py. Missing until a course is downloaded, which is fine. -->
+  <script src="../courses/courses.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

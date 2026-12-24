@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Watch simulator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <div id="gallery" role="group" aria-label="Designs"></div>
+    <svg id="watch" role="img" aria-label="Steel sports watch with a small window at 6 o'clock"></svg>
+
+    <div class="buttons">
+      <button id="btnCrown">Crown <kbd>M</kbd></button>
+      <button id="btnMark">Mark shot <kbd>K</kbd></button>
+    </div>
+    <p class="note">Press the crown for yards, and again for more. Hold it 1 second for the next hole.
+      The screen turns off again after 8 seconds.</p>
+
+    <div id="beforeAfter">
+      <figure>
+        <img id="windowOff" alt="Close-up of the dial at 6 o'clock: plain dial, no window to be seen">
+        <figcaption><b>At rest.</b> The screen is off. There's no cut-out: the dial is printed on thin see-through
+          plastic, so that spot matches the rest, apart from a faint outline in bright light.</figcaption>
+      </figure>
+      <figure>
+        <img id="windowOn" alt="The same close-up with the screen on: CENTER 152 glows through the dial">
+        <figcaption><b>Pressed.</b> The numbers show through the dial print: glowing light text on dark dials,
+          black text on light dials.</figcaption>
+      </figure>
+    </div>
+
+    <div id="calibration" hidden>
+      <label>Match this box to a real credit card
+        <input id="ppi" type="range" min="60" max="240" step="0.5" value="96">
+      </label>
+      <div id="card">Hold a credit card here</div>
+    </div>
+
+    <p class="cost">Desk build <b id="deskTotal"></b> · Watch build <b id="watchTotal"></b>
+      <a href="#parts">See the parts and prices</a></p>
+
+    <section id="parts">
+      <header>
+        <h2>Inside the watch</h2>
+        <div class="buildPicker" role="group" aria-label="Which build">
+          <button data-build="desk">Desk build</button>
+          <button data-build="watch">Watch build</button>
+        </div>
+      </header>
+      <p class="intro" id="buildIntro"></p>
+
+      <div id="opened">
+        <header>
+          <h2>Opened up</h2>
+          <button id="openCase">Close the case</button>
+        </header>
+        <p class="note">Each layer is drawn to scale, from the crystal on top down to the case back. Point at a part to
+          find it in the price list.</p>
+        <div id="caseDrawing"></div>
+      </div>
+
+      <h2 id="topTitle"></h2>
+      <div id="topDrawing" class="drawing"></div>
+      <p class="note" id="topNote"></p>
+
+      <h2>From the side</h2>
+      <p id="sideNote"></p>
+      <div id="sideView" class="drawing"></div>
+      <p class="note">Cut through from 12 to 6. Heights are drawn twice as tall as widths, so the thin parts show.
+        Sizes are from the makers' listings. Anything marked "about" is my estimate.</p>
+
+      <h2>How shots would get marked (the plan, not in the simulator yet)</h2>
+      <ol class="steps">
+        <li><b>You swing.</b> The motion sensor on the main board feels the hit. The watch saves where you're standing.</li>
+        <li><b>Practice swings don't count.</b> A spot is kept only once you walk more than 10 yards away from it.
+          If you take three swings, the last one counts.</li>
+        <li><b>Buzz.</b> A short buzz on your wrist says the shot was saved.</li>
+        <li><b>Your next swing</b> measures the last shot: LAST SHOT shows how far it went.</li>
+      </ol>
+      <p class="note">The pusher still marks a shot by hand, and holding it deletes the last one, for the swings the
+        sensor misses or mistakes. Putts are too soft to feel, so they aren't marked.</p>
+      <h2>Parts and prices</h2>
+      <div class="listOptions">
+        <label>Group by
+          <select id="groupBy">
+            <option value="section">Part of the build</option>
+            <option value="shop">Shop (one cart each)</option>
+            <option value="how">How you get it (3D print, custom, buy)</option>
+            <option value="none">No groups</option>
+          </select>
+        </label>
+        <label>Sort by
+          <select id="sortBy">
+            <option value="listed">Listed order</option>
+            <option value="high">Price, highest first</option>
+            <option value="low">Price, lowest first</option>
+            <option value="name">Name</option>
+          </select>
+        </label>
+        <label class="check"><input id="listBoth" type="checkbox"> List both builds together</label>
+      </div>
+      <div id="priceList"></div>
+    </section>
+  </main>
+
+  <aside>
+    <fieldset>
+      <legend>Watch</legend>
+      <label>Case shape <select id="caseShape"></select></label>
+      <label>Case material <select id="caseMaterial"></select></label>
+      <label>Dial style <select id="dialStyle"></select></label>
+      <label>Dial color <select id="dialColor"></select></label>
+      <label>Sub-dial <select id="subDial"></select></label>
+      <label>Dial see-through over the screen: <b id="coverLightValue"></b>
+        <input id="coverLight" type="range" min="0.35" max="0.9" step="0.05" value="0.65"></label>
+      <p class="note">Higher is easier to read. It also lets a faint outline of the screen show when it's off.</p>
+      <label>Hands <select id="handType"></select></label>
+      <label>Strap <select id="strapType"></select></label>
+      <label>Zoom <input id="zoom" type="range" min="6" max="20" step="0.5" value="9"></label>
+      <label class="check"><input id="realSize" type="checkbox"> Real size (40 mm)</label>
+      <label class="check"><input id="nightMode" type="checkbox"> Night</label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Window close-up</legend>
+      <canvas id="closeup" width="640" height="360"></canvas>
+      <p class="note">Showing: <b id="pageName"></b></p>
+      <button id="export">Export PNG</button>
+    </fieldset>
+
+    <fieldset>
+      <legend>Golf</legend>
+      <label>Course <select id="course"></select></label>
+      <label>Hole <select id="hole"></select></label>
+      <button id="walk">Walk 20 yards to green</button>
+      <button id="goTee">Go to tee</button>
+      <button id="goNextTee">Go to next tee</button>
+      <p class="note" id="greenDistance"></p>
+      <canvas id="map" width="520" height="620"></canvas>
+      <p class="note" id="hazards"></p>
+      <p class="note">Map data © OpenStreetMap contributors</p>
+      <label>Load a course file <input id="courseFile" type="file" accept=".json"></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Fake GPS</legend>
+      <label>Latitude <input id="lat" type="number" min="-90" max="90" step="any" required></label>
+      <label>Longitude <input id="lon" type="number" min="-180" max="180" step="any" required></label>
+      <label>Status
+        <select id="fix">
+          <option value="fix">3D fix</option>
+          <option value="search">Searching</option>
+          <option value="none">No fix</option>
+        </select>
+      </label>
+      <label>Satellites <input id="sats" type="number" min="0" max="40" value="9"></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Time</legend>
+      <label>Override <input id="timeInput" type="datetime-local"></label>
+      <button id="setTime">Set time</button>
+      <button id="clearTime">Use computer time</button>
+      <p class="note" id="clockStatus"></p>
+      <label class="check"><input id="tzAuto" type="checkbox" checked> Use computer time zone</label>
+      <label>UTC offset (hours) <input id="tzOffset" type="number" min="-12" max="14" step="0.25"></label>
+    </fieldset>
+  </aside>
+
+  <script src="gfx.js"></script>
+  <script src="geo.js"></script>
+  <script src="screens.js"></script>
+  <script src="dial.js"></script>
+  <script src="map.js"></script>
+  <!-- Made by get_course.py. Missing until a course is downloaded, which is fine. -->
+  <script src="courses/courses.js"></script>
+  <script src="parts.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
