@@ -227,3 +227,10 @@ body[data-show=photos] #photos, body[data-show=steps] #steps, body[data-show=les
 #lesson .joints { display: flex; flex-wrap: wrap; gap: 14px; margin: 12px 0; }
 #lesson .joints figure { width: 190px; margin: 0; font-size: 14px; }
 #lesson .joints svg { display: block; width: 100%; border-radius: 5px; background: #eef1f3; }
+#lesson .pics { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; margin: 12px 0; }
+#lesson .pics.parts { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+#lesson .pics figure { margin: 0; padding: 10px; border: 1px solid #e2dfd9; border-radius: 6px; background: #fff; font-size: 14px; }
+#lesson .pics svg { display: block; width: 100%; max-width: 330px; margin: 0 auto 6px; }
+#lesson .pics canvas { display: block; width: 100%; margin-bottom: 6px; border-radius: 5px; image-rendering: pixelated; }
+#lesson .terminal { margin: 10px 0; padding: 12px 14px; overflow-x: auto; border-radius: 6px; background: #14191d; color: #d7dde1; font: 13.5px/1.5 Consolas, monospace; }
+#lesson .terminal b { color: #7bd88f; }

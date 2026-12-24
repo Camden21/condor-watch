@@ -79,12 +79,12 @@ its parts, using the keys from these tables:
 
 | Part | Table | Keys |
 |---|---|---|
-| `shape` | `SHAPES` | `cushion`, `round`, `square`, `tonneau` |
-| `style` | `DIAL_STYLES` | `baton`, `roman` |
+| `shape` | `SHAPES` | `cushion`, `cushionRound` (no 3D bezel yet), `round`, `square`, `tonneau` |
+| `style` | `DIAL_STYLES` | `baton`, `fairway`, `roman`, `bridges`, `chrono` |
 | `hands` | `HANDS` | `baton`, `dauphine`, `leaf`, `breguet` (no glow at night) |
 | `dial` | `DIALS` | `blue`, `green`, `black`, `silver`, `cream` |
 | `case` | `CASES` | `steel`, `blackResin`, `sandResin` |
-| `strap` | `STRAPS` | `bracelet` (matches the case), `rubber`, `rubberDial`, `leather`, `leatherBlack` |
+| `strap` | `STRAPS` | `bracelet` (matches the case), `rubber`, `rubberDial`, `rubberSand`, `rubberRed`, `leather`, `leatherBlack` |
 
 A new dial color or case material only needs a new line in its table. The browser
 remembers the last look you chose.

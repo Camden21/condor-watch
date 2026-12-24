@@ -49,8 +49,11 @@ function strapPart(look) {
   if (look.strap === 'leather') return barton('Brown leather strap', 37.99, 'espresso-brown-leather-quick-release-watch-band-strap');
   if (look.strap === 'leatherBlack') return namoki('Black leather strap', 25, 'pebbled-leather-strap-black');
   if (look.strap === 'rubber') return black();
+  if (look.strap === 'rubberSand' && look.shape !== 'tonneau') {
+    return { name: `Sand rubber strap, ${mm} mm`, price: 21, est: true, shop: 'Any watch strap shop', url: SEARCH + 'sand+rubber+watch+strap+' + mm + 'mm' };
+  }
   if (look.shape === 'tonneau') {
-    return { name: `Molded ${look.strap === 'rubberRed' ? 'red' : ''} rubber strap that meets the barrel case`, price: 40, est: true,
+    return { name: `Molded ${{ rubberRed: 'red', rubberSand: 'sand' }[look.strap] || ''} rubber strap that meets the barrel case`, price: 40, est: true,
       shop: 'Custom (or cut a 24 mm strap to fit)', url: SEARCH + 'custom+molded+rubber+watch+strap',
       note: 'A strap with no gap at the case has to be shaped to the case. For now the 3D case takes any 20 mm strap, or a 24 mm one notched to 20 mm at the ends.' };
   }
@@ -145,8 +148,8 @@ function deskParts() {
 }
 
 // Links to the files to upload to a 3D-printing shop.
-const modelLinks = (shape) => 'Files: ' + ['case-body', 'case-back', 'pusher']
-  .map((name) => `<a href="3d-models/${shape}/${name}.stl" download>${name}</a>`).join(', ') + ' (print two pushers).';
+const modelLinks = (shape) => (shape === 'cushionRound' ? '<b>These files still have the 12-sided bezel.</b> The round one isn\'t drawn in 3D yet. ' : '') + 'Files: ' + ['case-body', 'case-back', 'pusher']
+  .map((name) => `<a href="3d-models/${shape === 'cushionRound' ? 'cushion' : shape}/${name}.stl" download>${name}</a>`).join(', ') + ' (print two pushers).';
 
 function watchParts(look) {
   const steel = look.case === 'steel';

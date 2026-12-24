@@ -18,8 +18,8 @@ const WIRES = [
   ['screen', 'screen.SCL', 'a6', 'yellow', 'Screen clock to D5 (yellow Grove wire)'],
   ['gps', 'gps.3V3', '+', 'red', 'GPS power'],
   ['gps', 'gps.GND', '-', 'black', 'GPS ground'],
-  ['gps', 'gps.D7', 'j7', 'green', 'What the GPS says, to D7'],
-  ['gps', 'gps.D6', 'a7', 'blue', 'What the XIAO says to the GPS, from D6'],
+  ['gps', 'gps.TX', 'j7', 'green', 'What the GPS says, to D7'],
+  ['gps', 'gps.RX', 'a7', 'blue', 'What the XIAO says to the GPS, from D6'],
   ['buttons', 'a20', 'a2', 'orange', 'Crown button to D1'],
   ['buttons', 'j22', '-', 'black', 'Crown button to ground'],
   ['buttons', 'a28', 'a3', 'purple', 'Pusher button to D2'],
@@ -40,16 +40,20 @@ const PARTS_ON_BOARD = [
   ['buzzer', 'Buzzer', ['c47', 'c52'], 'Blue wire in c47, red wire in c52.'],
 ];
 
-function wiringDrawing() {
+// With no group: everything. With one: that step in full color, earlier ones faded, later ones left out.
+const STEP_ORDER = ['power', 'screen', 'gps', 'buttons', 'buzzer'];
+const STEP_ROWS = { power: [1, 19], screen: [1, 19], gps: [1, 23], buttons: [1, 33], buzzer: [1, 55] };
+function wiringDrawing(group) {
+  const layers = { base: '', ...Object.fromEntries(STEP_ORDER.map((g) => [g, ''])) };
+  let layer = 'base';
   const G = 13, X0 = 40, Y0 = 34, ROWS = 55;
   const columns = { a: 0, b: 1, c: 2, d: 3, e: 4, f: 7, g: 8, h: 9, i: 10, j: 11, '+': 14, '-': 15 };
   const at = (hole) => [X0 + columns[hole[0]] * G, Y0 + (Number(hole.slice(1)) - 1) * G];
   const beside = { // parts that lie next to the board
-    gps: { x: 330, y: 215, w: 112, h: 118, title: 'GPS board', pins: { '3V3': [330, 243], GND: [330, 262], D7: [330, 281], D6: [330, 300] } },
+    gps: { x: 330, y: 215, w: 112, h: 118, title: 'GPS board', pins: { '3V3': [330, 243], GND: [330, 262], TX: [330, 281], RX: [330, 300] } },
     screen: { x: 330, y: 60, w: 112, h: 100, title: 'Screen', pins: { VCC: [330, 82], GND: [330, 101], SDA: [330, 120], SCL: [330, 139] } },
   };
-  const out = [];
-  const add = (s) => out.push(s);
+  const add = (s) => { layers[layer] += s; };
   add(`<rect x="14" y="12" width="${X0 + 15 * G}" height="${Y0 + ROWS * G - 12}" rx="6" fill="#fbfaf6" stroke="#c9c4b8"/>`);
   add(`<rect x="${X0 + 5 * G}" y="14" width="${G}" height="${Y0 + ROWS * G - 18}" fill="#ece8dd"/>`);
   for (const [c, x] of Object.entries(columns)) {
@@ -58,14 +62,17 @@ function wiringDrawing() {
   }
   for (let r = 1; r <= ROWS; r++) if (r === 1 || r % 5 === 0) add(`<text x="${X0 + 5.5 * G}" y="${Y0 + (r - 1) * G + 3}" text-anchor="middle" font-size="8.5" fill="#7c7a72">${r}</text>`);
 
+  layer = 'power';
   const [xl, yt] = at('d1'), [xr, yb] = at('h7');
   add(`<rect x="${xl - 8}" y="${yt - 10}" width="${xr - xl + 16}" height="${yb - yt + 20}" rx="4" fill="#26343d"/><rect x="${(xl + xr) / 2 - 14}" y="${yt - 20}" width="28" height="16" rx="3" fill="#b7bfc4"/>
     <text x="${(xl + xr) / 2}" y="${(yt + yb) / 2}" text-anchor="middle" font-size="9" fill="#fff">XIAO</text>`);
+  layer = 'buttons';
   for (const [name, top] of [['Crown', 'd20'], ['Pusher', 'd28']]) {
     const [x, y] = at(top);
     add(`<rect x="${x - 4}" y="${y - 12}" width="${5 * G + 8}" height="${2 * G + 24}" rx="4" fill="#4a5157"/><circle cx="${x + 2.5 * G}" cy="${y + G}" r="13" fill="#7f878d"/>
       <text x="${x + 2.5 * G}" y="${y + G + 3}" text-anchor="middle" font-size="8.5" fill="#fff">${name}</text>`);
   }
+  layer = 'buzzer';
   const stick = (from, to, color, stripe) => {
     const [x1, y1] = at(from), [x2, y2] = at(to), m = (y1 + y2) / 2;
     add(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#8c9196" stroke-width="2"/><rect x="${x1 - 4}" y="${m - 13}" width="8" height="26" rx="3" fill="${color}" stroke="#6b6253" stroke-width=".7"/>`);
@@ -80,12 +87,14 @@ function wiringDrawing() {
   add(`<circle cx="${bx + 10}" cy="${by}" r="14" fill="#cfd4d7" stroke="#8c9196"/><text x="${bx + 10}" y="${by + 3}" text-anchor="middle" font-size="8">Buzzer</text>
     <path d="M${bx - 3} ${by - 4}Q${bx - 40} ${by - 25} ${at('c47').join(' ')}" fill="none" stroke="${WIRE_COLORS.blue}" stroke-width="2"/>
     <path d="M${bx - 3} ${by + 4}Q${bx - 40} ${by + 30} ${at('c52').join(' ')}" fill="none" stroke="${WIRE_COLORS.red}" stroke-width="2"/>`);
-  for (const p of Object.values(beside)) {
+  for (const [id, p] of Object.entries(beside)) {
+    layer = id;
     add(`<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="5" fill="#26343d"/><text x="${p.x + p.w / 2 + 14}" y="${p.y + p.h / 2 + 3}" text-anchor="middle" font-size="11" fill="#fff">${p.title}</text>`);
     for (const [name, [x, y]] of Object.entries(p.pins)) add(`<circle cx="${x + 6}" cy="${y}" r="3" fill="#e3c565"/><text x="${x + 13}" y="${y + 3}" font-size="8.5" fill="#fff">${name}</text>`);
   }
   // Wires last. Rail wires go straight across to the nearest rail hole.
-  WIRES.forEach(([, from, to, color], i) => {
+  WIRES.forEach(([wireGroup, from, to, color], i) => {
+    layer = wireGroup;
     const part = from.includes('.') && from.split('.');
     const [x1, y1] = part ? beside[part[0]].pins[part[1]] : at(from);
     const rail = to === '+' || to === '-';
@@ -95,11 +104,14 @@ function wiringDrawing() {
     add(`<path d="${d}" fill="none" stroke="#fff" stroke-width="4.5" opacity=".7"/><path d="${d}" fill="none" stroke="${WIRE_COLORS[color]}" stroke-width="2.4"/><circle cx="${x2}" cy="${y2}" r="3" fill="${WIRE_COLORS[color]}"/>${part ? '' : `<circle cx="${x1}" cy="${y1}" r="3" fill="${WIRE_COLORS[color]}"/>`}`);
   });
   // Pin names go on top of the wires, so they can always be read.
-  for (const [name, hole] of Object.entries(XIAO_PINS)) {
+  const pinNames = Object.entries(XIAO_PINS).map(([name, hole]) => {
     const [x, y] = at(hole), left = hole[0] === 'd';
-    add(`<rect x="${left ? x + 4 : x - 22}" y="${y - 4.5}" width="18" height="9" rx="2" fill="#26343d"/><circle cx="${x}" cy="${y}" r="2.6" fill="#e3c565"/><text x="${x + (left ? 5 : -5)}" y="${y + 2.8}" text-anchor="${left ? 'start' : 'end'}" font-size="7.5" fill="#fff">${name}</text>`);
-  }
-  return `<svg viewBox="0 0 455 ${Y0 + ROWS * G + 8}" role="img" aria-label="Wiring drawing of the desk build. The tables below list every wire.">${out.join('')}</svg>`;
+    return `<rect x="${left ? x + 4 : x - 22}" y="${y - 4.5}" width="18" height="9" rx="2" fill="#26343d"/><circle cx="${x}" cy="${y}" r="2.6" fill="#e3c565"/><text x="${x + (left ? 5 : -5)}" y="${y + 2.8}" text-anchor="${left ? 'start' : 'end'}" font-size="7.5" fill="#fff">${name}</text>`;
+  }).join('');
+  const now = STEP_ORDER.indexOf(group);
+  const shown = STEP_ORDER.map((g, i) => (!group || i <= now ? `<g${group && i < now && g !== 'power' ? ' opacity=".22"' : ''}>${layers[g]}</g>` : '')).join('');
+  const last = group ? STEP_ROWS[group][1] : ROWS;
+  return `<svg viewBox="0 0 455 ${Y0 + last * G + 8}" role="img" aria-label="Wiring drawing. The table beside it lists every wire.">${layers.base}${shown}${pinNames}</svg>`;
 }
 
 const jointDrawing = (title, blob, words) => `<figure><svg viewBox="0 0 120 80" aria-hidden="true"><rect y="50" width="120" height="14" fill="#2f7d4f"/><rect x="36" y="47" width="48" height="4" fill="#d9a441"/>
@@ -109,10 +121,14 @@ const jointDrawing = (title, blob, words) => `<figure><svg viewBox="0 0 120 80" 
   const spot = (name) => (name === '+' ? '<b>+</b> line' : name === '-' ? '<b>&#8722;</b> line' : name.includes('.') ? `${name.split('.')[1]} on the ${name.startsWith('gps') ? 'GPS board' : 'screen'}` : `<b>${name}</b>`);
   const partsOf = (group) => `<ul>${PARTS_ON_BOARD.filter((p) => p[0] === group).map(([, name, , how]) => `<li><b>${name}:</b> ${how}</li>`).join('')}</ul>`;
   const wiresOf = (group) => `<div class="tableWrap"><table><thead><tr><th>Wire from</th><th>To</th><th>What it does</th></tr></thead><tbody>${
-    WIRES.filter((w) => w[0] === group).map(([, from, to, color, what]) => `<tr><td><i class="wire" style="background:${WIRE_COLORS[color]}"></i>${spot(from)}</td><td>${spot(to)}</td><td>${what}</td></tr>`).join('')}</tbody></table></div>`;
+    WIRES.filter((w) => w[0] === group).map(([, from, to, color, what]) => `<tr><td><i class="wire" style="background:${WIRE_COLORS[color]}"></i>${spot(from)}</td><td>${spot(to)}</td><td>${what}</td></tr>`).join('')}</tbody></table></div>
+    <div class="wiring">${wiringDrawing(group)}</div>`;
   document.getElementById('lesson').innerHTML = `<h2>Build lesson: the desk version</h2>
     <p>Work from top to bottom. You add one part at a time and test it before the next, so if something stops working, you know what caused it.</p>
     <p class="warning"><b>This wiring comes from the makers' guides, but nobody has built this exact set yet.</b> If something doesn't match what you see, stop and ask first.</p>
+
+    <h2 id="l-parts">What everything looks like</h2>
+    ${art('parts')}
 
     <h2 id="l-rules">1. Five rules that save your parts</h2>
     <ol class="steps">
@@ -125,6 +141,7 @@ const jointDrawing = (title, blob, words) => `<figure><svg viewBox="0 0 120 80" 
 
     <h2 id="l-alone">2. The day it arrives: test the XIAO by itself</h2>
     <p>Do this before soldering or wiring, so you can still return it.</p>
+    ${art('alone')}
     <ol>
       <li>Put it on something that doesn't conduct, like wood or cardboard. Not foil or metal.</li>
       <li>Plug it into your computer with the USB-C <b>data</b> cable. A small light should come on.</li>
@@ -132,6 +149,8 @@ const jointDrawing = (title, blob, words) => `<figure><svg viewBox="0 0 120 80" 
       <li>The test should say <b>OK</b> for USB, 3.3V power, heat, motion sensor and microphone.</li>
       <li>Leave it on for 10 minutes. Slightly warm is fine. <b>Too hot to keep a finger on is not:</b> unplug it and return it.</li>
     </ol>
+    <p><b>A good result looks something like this:</b></p>
+    ${ART.testAlone()}
     <p><b>If the computer doesn't see it:</b> press its tiny reset button twice, quickly. A drive should appear, like a USB stick. If not, try another cable, because some only charge.</p>
 
     <h2 id="l-solder">3. Learn to solder</h2>
@@ -145,6 +164,8 @@ const jointDrawing = (title, blob, words) => `<figure><svg viewBox="0 0 120 80" 
       <li>Take the solder away, then the iron. Hold still until it sets.</li>
       <li>Wash your hands afterwards, and switch the iron off.</li>
     </ol>
+    ${art('solder')}
+    <p><b>Then compare it with these:</b></p>
     <div class="joints">
       ${jointDrawing('Good.', '<path d="M38 47Q54 42 55 20H65Q66 42 82 47Z" fill="#cfd4d8" stroke="#8c9196"/>', 'A smooth cone that touches the ring and the pin.')}
       ${jointDrawing('Too cold.', '<circle cx="60" cy="30" r="15" fill="#aeb4b8" stroke="#8c9196"/>', 'A ball on the pin that doesn\'t touch the ring. Heat it again.')}
@@ -154,8 +175,9 @@ const jointDrawing = (title, blob, words) => `<figure><svg viewBox="0 0 120 80" 
 
     <h2 id="l-gps">4. Solder the GPS sockets</h2>
     <p>These are the two black strips that came with the GPS board. They let you push wires in.</p>
+    ${art('sockets')}
     <ol>
-      <li>Put both strips through the holes. All the legs should poke out on the same side.</li>
+      <li>Put both strips on the side with the printed labels. The legs poke out on the side with the metal chip, and that is where you solder.</li>
       <li>Solder <b>one</b> leg on each strip. Check that they stand straight. If not, melt that one joint and move the strip.</li>
       <li>Solder the rest.</li>
       <li>Press the antenna's tiny round gold plug straight down until it clicks. It is delicate, so don't twist it or take it off again.</li>
@@ -171,6 +193,8 @@ const jointDrawing = (title, blob, words) => `<figure><svg viewBox="0 0 120 80" 
       <li><b>The long lines at the side are joined all the way down.</b> We use + for 3.3V and &#8722; for ground. On some boards the line is broken halfway: check with the meter's beep.</li>
     </ul>
     <p>Turn the board so row 1 is at the top and column a is on the left. Use the + and &#8722; lines on the <b>right</b>.</p>
+    ${art('breadboard')}
+    <p>This is the finished board. <b>Don't build it all now:</b> each step below has its own picture, with the new wires in full color.</p>
     <div class="wiring">${wiringDrawing()}</div>
     <p class="note">The colors only help you follow the drawing. Any jumper wire works, except the Grove cable, where the color matters. The GPS and screen lie beside the breadboard, not in it.</p>
 
@@ -179,17 +203,20 @@ const jointDrawing = (title, blob, words) => `<figure><svg viewBox="0 0 120 80" 
     <p>Press evenly on both sides until it sits flat. Then add two wires:</p>
     ${wiresOf('power')}
     <p><b>Before you plug in,</b> put the meter on the beep setting and touch the + and &#8722; lines. <b>It should not keep beeping.</b> Then plug in and set the meter to DC volts: it should read about <b>3.3</b>.</p>
+    <div class="pics">${ART.beep()}${ART.volts()}</div>
 
     <h2 id="l-screen">7. Add the screen</h2>
-    <p>Click the Grove cable into the screen. It fits one way.</p>
+    <p>Click the Grove cable into the socket on the back of the screen.</p>
+    <div class="pics">${ART.screenPlug()}${ART.screenLit()}</div>
     ${wiresOf('screen')}
     <p><b>Check the letters beside the screen's socket.</b> If they don't match these colors, trust the letters.</p>
     <p><b>Test:</b> the board test says <b>Screen OK</b> and the whole screen lights up.</p>
 
     <h2 id="l-gpswire">8. Add the GPS</h2>
-    <p>The GPS board has the same pin layout as the XIAO, so each wire joins two pins <b>in the same position</b>. Send me a photo first if its labels aren't clear.</p>
+    <p>Lay the GPS board with its sockets facing up, so you can read the labels. <b>TX means it talks, RX means it listens.</b> TX goes to D7 and RX goes to D6. Leave its other holes empty.</p>
     ${wiresOf('gps')}
     <p><b>Test:</b> the board test says <b>GPS OK</b>. Then take it outside with a laptop, with the antenna's flat face up. The first position can take a few minutes. Its small green light blinks once it knows where it is.</p>
+    ${art('sky')}
 
     <h2 id="l-buttons">9. Add the two buttons</h2>
     ${partsOf('buttons')}
@@ -200,6 +227,7 @@ const jointDrawing = (title, blob, words) => `<figure><svg viewBox="0 0 120 80" 
     <h2 id="l-buzzer">10. Add the buzzer</h2>
     <p>The hardest step. The XIAO can't power the buzzer by itself, so the transistor works as a switch: a small signal from D3 turns on the bigger current.</p>
     <p><b>First,</b> cut one jumper wire in half, strip a little off each cut end, and solder the halves to the buzzer's two thin wires. They break easily, so tape the joints. You have a spare buzzer.</p>
+    <div class="pics">${ART.buzzerWires()}${ART.transistorClose()}${ART.diodeClose()}</div>
     ${partsOf('buzzer')}
     ${wiresOf('buzzer')}
     <p><b>Check two things before you plug in:</b> the transistor's flat side faces column a, and the diode's stripe is at d52. A backwards diode makes a short circuit when the buzzer runs.</p>
@@ -212,9 +240,11 @@ const jointDrawing = (title, blob, words) => `<figure><svg viewBox="0 0 120 80" 
       <li>Stand on a tee of a course in our list. It should name the course and the hole.</li>
       <li>Compare the yards with a range finder.</li>
     </ol>
+    ${art('golf')}
 
     <h2 id="l-battery">12. The battery, last of all</h2>
     <p class="warning"><b>Never cut, bend, squash or puncture this battery, or let its two wires touch.</b> It can catch fire. Don't use one that is puffy, and stay nearby while it charges.</p>
+    ${art('battery')}
     <ol>
       <li><b>Check the wires before soldering.</b> Tape over one bare end of the plug cable so the ends can't touch. Plug in the battery and measure the two ends on DC volts, uncovering one at a time.</li>
       <li>Red probe on the red wire, black on the black. <b>About +3.7 is right.</b> A <b>minus sign</b> means the battery is wired the other way: stop, and we'll fix it.</li>
@@ -229,11 +259,12 @@ const jointDrawing = (title, blob, words) => `<figure><svg viewBox="0 0 120 80" 
       <tr><td>The computer doesn't see the board</td><td>Another USB cable. Another USB socket. Press reset twice, quickly</td></tr>
       <tr><td>It gets hot</td><td>Unplug it. Take out every wire. If it still gets hot alone, return it</td></tr>
       <tr><td>The screen stays dark</td><td>Check the red and black wires. Check that SDA goes to a5 and SCL to a6. Push the plug in fully</td></tr>
-      <tr><td>GPS: nothing heard</td><td>Check its 3V3 and GND wires, then the D7 wire. Look at the solder joints</td></tr>
+      <tr><td>GPS: nothing heard</td><td>Check its 3V3 and GND wires, then the TX wire. Look at the solder joints</td></tr>
       <tr><td>GPS: no position</td><td>Go outside, away from buildings, antenna up. Give it a few minutes. Check that the antenna plug clicked in</td></tr>
-      <tr><td>The GPS light stays on without blinking</td><td>Its D0 and D2 pins may need power: ask me first</td></tr>
+      <tr><td>The GPS light stays on without blinking</td><td>Its WUP and RST pins may need power: ask me first</td></tr>
       <tr><td>A button does nothing</td><td>Press it firmly into the board. Check its ground wire</td></tr>
       <tr><td>No buzz</td><td>Transistor the right way around? Then check the solder on the buzzer's thin wires</td></tr>
     </tbody></table></div>
     <p>Still stuck? Send me a clear photo from straight above, and what the board test says.</p>`;
+  drawGolfScreens();
 })();

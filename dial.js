@@ -48,11 +48,16 @@ const STRAPS = {
   rubberDial:   { label: 'Rubber in dial color' },
   leather:      { label: 'Brown leather', leather: '#6b4128', thread: '#d9c3a0' },
   leatherBlack: { label: 'Black leather', leather: '#27262a', thread: '#77757a' },
+  rubberSand:   { label: 'Sand rubber', rubber: '#a8977a' },
   rubberRed:    { label: 'Red rubber', rubber: '#97272a' },
 };
 
+// The accent color on the Clubhouse Sport's pusher.
+const ACCENT = '#e9b52c';
+
 const DIAL_STYLES = {
   baton:   { label: 'Baton markers' },
+  fairway: { label: 'Fairway stripes, baton markers' },
   roman:   { label: 'Roman numerals' },
   bridges: { label: 'Printed bridges, big 12' },  // looks like a see-through movement; it's only print
   chrono:  { label: 'Chronograph sub-dials' },
@@ -79,6 +84,10 @@ const barrel = (r) => Array.from({ length: 96 }, (_, i) => {
 const SHAPES = {
   cushion: {
     label: 'Cushion, 12-sided bezel', bezel: ring(12), strap: { start: 21, width: 25.4 }, pusher: 20.5,
+    path: 'M-13-21L13-21C17.2-19.5 19.5-11.5 19.5 0C19.5 11.5 17.2 19.5 13 21L-13 21C-17.2 19.5-19.5 11.5-19.5 0C-19.5-11.5-17.2-19.5-13-21Z',
+  },
+  cushionRound: { // the cushion case with a plain round bezel
+    label: 'Cushion, round bezel', accentPusher: true, bezel: ring(120), strap: { start: 21, width: 25.4 }, pusher: 20.5,
     path: 'M-13-21L13-21C17.2-19.5 19.5-11.5 19.5 0C19.5 11.5 17.2 19.5 13 21L-13 21C-17.2 19.5-19.5 11.5-19.5 0C-19.5-11.5-17.2-19.5-13-21Z',
   },
   round: {
@@ -168,6 +177,7 @@ const DESIGNS = [
   { name: 'Panda',       shape: 'round',   style: 'baton', hands: 'dauphine', dial: 'silver', case: 'steel',      strap: 'leatherBlack', subdial: 'dark' },
   { name: 'Roman',       shape: 'cushion', style: 'roman', hands: 'baton',    dial: 'silver', case: 'steel',      strap: 'bracelet' },
   { name: 'Clubhouse',   shape: 'cushion', style: 'roman', hands: 'baton',    dial: 'green',  case: 'steel',      strap: 'rubberDial' },
+  { name: 'Clubhouse Sport', shape: 'cushionRound', style: 'fairway', hands: 'baton', dial: 'green', case: 'steel',  strap: 'rubberDial' },
   { name: 'Fairway',     shape: 'cushion', style: 'baton', hands: 'baton',    dial: 'green',  case: 'steel',      strap: 'rubber' },
   { name: 'Stealth',     shape: 'cushion', style: 'baton', hands: 'baton',    dial: 'black',  case: 'blackResin', strap: 'bracelet' },
   { name: 'Roman resin', shape: 'cushion', style: 'roman', hands: 'baton',    dial: 'cream',  case: 'blackResin', strap: 'rubber' },
@@ -523,6 +533,13 @@ function dialFaceSvg(look) {
     out += `<circle r="10.2" fill="none" stroke="${colors.print}" stroke-width=".07" opacity=".5"/>`;
   } else if (look.style === 'bridges') {
     out += bridgesFace(colors);
+  } else if (look.style === 'fairway') {
+    // Wide mowing stripes on a slant, bold enough to print
+    out += '<g transform="rotate(32)">';
+    for (let i = -7; i <= 7; i++) {
+      out += `<rect x="${i * 2.6 - 1.3}" y="${-r}" width="2.6" height="${2 * r}" fill="${i % 2 ? '#fff' : '#000'}" opacity="${i % 2 ? colors.stripe * 1.7 : colors.stripe * 2.2}"/>`;
+    }
+    out += '</g>';
   } else {
     // Alternating bands, like a mown fairway seen from far away
     const band = 1.3;
@@ -652,6 +669,7 @@ function buildWatch(svg, look) {
     <g id="pusher" class="control" transform="rotate(-31)"><title>Pusher: mark your shot</title>
       <rect x="${shape.pusher - 1}" y="-3.4" width="5" height="6.8" fill="transparent"/>
       <rect x="${shape.pusher}" y="-1.9" width="2.7" height="3.8" rx=".5" fill="url(#polish)"/>
+      ${shape.accentPusher ? `<rect x="${shape.pusher + 1.75}" y="-1.9" width=".95" height="3.8" rx=".4" fill="${ACCENT}"/>` : ''}
     </g>
     ${shape.lugs ? lugsSvg() : ''}
     <path d="${shape.path}" fill="url(#caseTop)"/>
