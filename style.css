@@ -163,7 +163,7 @@ body.night #beforeAfter figcaption { color: #aab0b6; }
 .page { display: none; scroll-margin-top: 90px; max-width: 860px; margin: 0 auto; padding: 18px 22px; border-radius: 8px; background: #fbfaf8; color: #24272a; font-size: 15px; line-height: 1.5; }
 body[data-show] { grid-template-columns: minmax(0, 1fr); }
 body[data-show] aside, body[data-show] main > :not(#tabs):not(.page) { display: none; }
-body[data-show=photos] #photos, body[data-show=steps] #steps, body[data-show=courses] #courses { display: block; }
+body[data-show=photos] #photos, body[data-show=steps] #steps, body[data-show=lesson] #lesson, body[data-show=courses] #courses { display: block; }
 .page h2 { margin: 30px 0 6px; font-size: 20px; }
 .page h2:first-child { margin-top: 0; }
 .page a { color: #2b5f8c; }
@@ -172,7 +172,7 @@ body[data-show=photos] #photos, body[data-show=steps] #steps, body[data-show=cou
 #photos img { display: block; width: 100%; height: auto; border-radius: 6px; }
 #photos figcaption { margin-top: 6px; }
 #photos .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 18px; }
-#photos .warning, #steps .warning { margin: 12px 0; padding: 10px 14px; border-radius: 5px; background: #fdf0d2; }
+#photos .warning, #steps .warning, #lesson .warning { margin: 12px 0; padding: 10px 14px; border-radius: 5px; background: #fdf0d2; }
 #steps .jump { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 8px 0; }
 #steps .step { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; margin: 0; padding: 10px 0; border-bottom: 1px solid #e2dfd9; }
 #steps .step input { width: 18px; height: 18px; margin: 3px 0 0; }
@@ -182,9 +182,9 @@ body[data-show=photos] #photos, body[data-show=steps] #steps, body[data-show=cou
 #steps .step .extra { color: #6c7176; font-size: 13.5px; }
 #steps .step.done > span > b { color: #6c7176; text-decoration: line-through; }
 #steps .needs { display: block; margin-top: 3px; color: #8a4b00; font-size: 13.5px; }
-#steps .tableWrap { overflow-x: auto; }
-#steps table { width: 100%; border-collapse: collapse; }
-#steps th, #steps td { padding: 7px 10px 7px 0; border-bottom: 1px solid #e2dfd9; text-align: left; vertical-align: top; }
+#steps .tableWrap, #lesson .tableWrap { overflow-x: auto; }
+#steps table, #lesson table { width: 100%; border-collapse: collapse; }
+#steps th, #steps td, #lesson th, #lesson td { padding: 7px 10px 7px 0; border-bottom: 1px solid #e2dfd9; text-align: left; vertical-align: top; }
 #steps .lit { display: flex; flex-wrap: wrap; gap: 14px; margin: 10px 0; }
 #steps .lit figure { margin: 0; width: 210px; font-size: 13.5px; }
 #steps .lit svg { display: block; width: 210px; margin-bottom: 4px; border-radius: 5px; }
@@ -217,3 +217,13 @@ body[data-show=photos] #photos, body[data-show=steps] #steps, body[data-show=cou
 #courses table { width: 100%; border-collapse: collapse; font-size: 14px; }
 #courses th, #courses td { padding: 6px 10px 6px 0; border-top: 1px solid #e2dfd9; text-align: left; vertical-align: top; }
 #courses button.link { margin: 0; padding: 0; border: 0; background: none; color: #2b5f8c; font: inherit; text-align: left; text-decoration: underline; cursor: pointer; }
+
+/* The build lesson */
+#lesson li { margin: 5px 0; }
+#lesson .steps li { margin: 0; }
+#lesson .wiring { max-width: 620px; margin: 14px 0; }
+#lesson .wiring svg { display: block; width: 100%; }
+#lesson .wire { display: inline-block; width: 22px; height: 6px; margin-right: 8px; border-radius: 3px; vertical-align: middle; }
+#lesson .joints { display: flex; flex-wrap: wrap; gap: 14px; margin: 12px 0; }
+#lesson .joints figure { width: 190px; margin: 0; font-size: 14px; }
+#lesson .joints svg { display: block; width: 100%; border-radius: 5px; background: #eef1f3; }

@@ -11,9 +11,12 @@ The software for the desk build: a Seeed XIAO nRF52840 Sense, an L76K GPS, a 0.6
 | `condor/screen.cpp` | Draws the pages |
 | `condor/condor.ino` | The board: GPS, screen, buttons, buzzer, step counter, saved rounds |
 | `condor/courses_data.h`, `font_data.h` | Made by `make_data.py` from the simulator |
+| `board-test/` | A separate program that checks a new board, then each part as you wire it up |
 | `test/` | Checks the rules and the screens without a watch |
 
 ## Wiring
+
+The Build lesson tab on the website shows every wire.
 
 | Part | Board pin |
 |---|---|

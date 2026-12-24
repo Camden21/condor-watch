@@ -241,6 +241,7 @@ const STEP_NOTES = `
     ['s-dial', 'Dial files'], ['s-board', 'Ordering the ring board'], ['s-software', 'Loading the software'], ['s-charging', 'Charging'], ['s-courses', 'Golf courses'], ['s-sizes', 'Sizing problems']];
   box.innerHTML = `<h2>Build steps</h2>
     <p>From the first order to a finished Tonneau. Your ticks are saved in this browser only.</p>
+    <p><b>Putting the desk version together?</b> The <a href="#lesson">Build lesson</a> shows every wire.</p>
     <p class="warning"><b>Order the desk parts now, and a resin test case if you like. Hold off on the dial, ring board and final case:</b> the watch's screen has to be chosen first.</p>
     <div class="jump">${jumps.map(([id, name]) => `<a href="#${id}">${name}</a>`).join('')}</div>
     ${PHASES.map(([id, title, intro, steps]) => `<h2 id="p-${id}">${title}</h2>${intro ? `<p>${intro}</p>` : ''}${steps.map(step).join('')}`).join('')}

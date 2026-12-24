@@ -198,6 +198,8 @@ Button crown(CROWN, &Watch::pressCrown, [](uint32_t now) { watch.holdCrown(now);
 Button pusher(PUSHER, &Watch::pressPusher, [](uint32_t now) { return watch.holdPusher(now); });
 
 void setup() {
+  pinMode(VBAT_ENABLE, OUTPUT);
+  digitalWrite(VBAT_ENABLE, LOW);  // Seeed: high can harm the battery pin while charging
   pinMode(BUZZER, OUTPUT);
   digitalWrite(BUZZER, LOW);
   pinMode(CROWN, INPUT_PULLUP);

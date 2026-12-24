@@ -1,9 +1,9 @@
 // tabs.js - the tabs at the top. The address remembers the open one:
-// index.html#steps opens Build steps, #courses opens Courses, and #photos opens Photos.
+// index.html#steps opens Build steps, #lesson opens the Build lesson, #courses opens Courses, and #photos opens Photos.
 
 (function setUpTabs() {
   const tabs = document.querySelectorAll('[data-tab]');
-  const pages = ['photos', 'steps', 'courses'].map((id) => document.getElementById(id));
+  const pages = ['photos', 'steps', 'lesson', 'courses'].map((id) => document.getElementById(id));
   const show = (name) => {
     if (name === 'watch') delete document.body.dataset.show;
     else document.body.dataset.show = name;
