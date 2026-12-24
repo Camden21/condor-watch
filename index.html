@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Watch simulator</title>
-  <link rel="stylesheet" href="style.css">
+  <!-- Change every ?v= number when publishing, so browsers don't mix old and new files. -->
+  <link rel="stylesheet" href="style.css?v=202612231914">
 </head>
 <body>
   <main>
@@ -13,8 +14,8 @@
       <button data-tab="steps">Build steps</button>
       <button data-tab="courses">Courses</button>
     </nav>
-    <section id="steps" class="page"></section>
-    <section id="courses" class="page"></section>
+    <section id="steps" class="page" hidden></section>
+    <section id="courses" class="page" hidden></section>
     <div id="gallery" role="group" aria-label="Designs"></div>
     <svg id="watch" role="img" aria-label="Steel sports watch with a small window at 6 o'clock"></svg>
 
@@ -185,17 +186,17 @@
     </fieldset>
   </aside>
 
-  <script src="gfx.js"></script>
-  <script src="geo.js"></script>
-  <script src="screens.js"></script>
-  <script src="dial.js"></script>
-  <script src="map.js"></script>
+  <script src="gfx.js?v=202612231914"></script>
+  <script src="geo.js?v=202612231914"></script>
+  <script src="screens.js?v=202612231914"></script>
+  <script src="dial.js?v=202612231914"></script>
+  <script src="map.js?v=202612231914"></script>
   <!-- Made by get_course.py. Missing until a course is downloaded, which is fine. -->
-  <script src="courses/courses.js"></script>
-  <script src="parts.js"></script>
-  <script src="steps.js"></script>
-  <script src="holes.js"></script>
-  <script src="app.js"></script>
-  <script src="tabs.js"></script>
+  <script src="courses/courses.js?v=202612231914"></script>
+  <script src="parts.js?v=202612231914"></script>
+  <script src="steps.js?v=202612231914"></script>
+  <script src="holes.js?v=202612231914"></script>
+  <script src="app.js?v=202612231914"></script>
+  <script src="tabs.js?v=202612231914"></script>
 </body>
 </html>

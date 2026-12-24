@@ -7,6 +7,7 @@
   const show = (name) => {
     if (name === 'watch') delete document.body.dataset.show;
     else document.body.dataset.show = name;
+    for (const page of pages) page.hidden = page.id !== name;
     for (const b of tabs) b.setAttribute('aria-pressed', b.dataset.tab === name);
   };
   const follow = () => {
