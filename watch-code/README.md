@@ -12,6 +12,8 @@ The software for the desk build: a Seeed XIAO nRF52840 Sense, an L76K GPS, a 0.6
 | `condor/condor.ino` | The board: GPS, screen, buttons, buzzer, step counter, saved rounds |
 | `condor/courses_data.h`, `font_data.h` | Made by `make_data.py` from the simulator |
 | `board-test/` | A separate program that checks a new board, then each part as you wire it up |
+| `antenna-test/` | Measures how the Miyota affects GPS signal strength, and saves the results |
+| `ASSISTNOW-PLAN.md` | The plan for faster GPS starts on the finished watch |
 | `test/` | Checks the rules and the screens without a watch |
 
 ## Wiring
@@ -34,7 +36,7 @@ Uses [Arduino CLI](https://arduino.github.io/arduino-cli/) with the "Seeed nRF52
     arduino-cli upload -b Seeeduino:nrf52:xiaonRF52840Sense -p COM3 watch-code/condor
 
 Change COM3 to your board's port. In the Serial Monitor (115200), `r` lists the saved rounds
-and `g` shows the raw GPS text. The website's Courses tab can also fetch the rounds: close the Serial Monitor first,
+`g` shows the raw GPS text, and `s` shows how strongly each satellite is heard. The website's Courses tab can also fetch the rounds: close the Serial Monitor first,
 then press "Get rounds from my watch".
 
 After the courses change, run `python watch-code/make_data.py`. That stores the Southern California and Texas
@@ -52,6 +54,7 @@ Any C++ compiler works. With Zig (`pip install ziglang`), from this folder:
 
 ## Not done yet
 
+- AssistNow Predictive Orbits, for faster GPS starts. Planned in `ASSISTNOW-PLAN.md`.
 - Marking a shot by feeling the swing. It needs tuning on a real wrist.
 - Turning the GPS off to save power. The rules already say when it isn't needed, but the desk
   build leaves it on.

@@ -9,7 +9,8 @@
 //   Steps    counted by the motion sensor already on the board
 //
 // In the Serial Monitor (115200): r lists the saved rounds
-// (the website's Round Replay asks for them the same way), g shows the raw GPS text.
+// (the website's Round Replay asks for them the same way), g shows the raw GPS text,
+// s shows how strongly each satellite is heard (antenna-test/ uses it). g and s again to stop.
 #include <Adafruit_LittleFS.h>
 #include <InternalFileSystem.h>
 #include <Wire.h>
@@ -161,7 +162,7 @@ void motionStart() {
 Watch watch(board, COURSES, COURSE_COUNT, COURSE_DATA);
 GpsReader gps;
 Screen screen;
-bool echoGps = false;
+bool echoGps = false, showSignal = false;
 
 struct Button {
   Button(int pin, void (Watch::*press)(uint32_t), bool (*hold)(uint32_t)) : pin(pin), press(press), hold(hold) {}
@@ -226,7 +227,11 @@ void loop() {
   while (Serial1.available()) {
     char c = Serial1.read();
     if (echoGps) Serial.write(c);
-    if (gps.feed(c)) { watch.setFix(gps.fix, now); changed = true; }
+    if (gps.feed(c)) {
+      watch.setFix(gps.fix, now);
+      changed = true;
+      gps.writeSignal([](const char *text) { if (showSignal) Serial.print(text); });
+    }
   }
   changed |= crown.check(now);
   changed |= pusher.check(now);
@@ -242,6 +247,7 @@ void loop() {
     char c = Serial.read();
     if (c == 'r') listRounds();
     if (c == 'g') echoGps = !echoGps;
+    if (c == 's') showSignal = !showSignal;
   }
 
   bool on = watch.screenOn(now);

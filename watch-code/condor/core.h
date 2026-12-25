@@ -53,12 +53,22 @@ struct GpsFix { bool valid; int sats; Point pos; uint32_t utc; bool moving; floa
 
 float moonPhase(uint32_t utc);  // 0 new, 0.5 full, 1 new again
 
+// How strongly one satellite is heard. system is the two letters the GPS chip uses: GP is GPS,
+// GL is GLONASS, BD or GB is BeiDou. strength is C/N0 in dB-Hz, and 0 means not heard.
+struct Satellite { char system[3]; uint8_t id, elevation, strength; };
+const int MAX_SATELLITES = 40;
+
 // Reads the text a GPS chip sends, one character at a time.
 class GpsReader {
  public:
   bool feed(char c);  // true when a new position, or the loss of one, has arrived
   GpsFix fix = {};
+  // One line of signal strengths, about once a second, for antenna-test/antenna_test.py. Call it when feed is true.
+  void writeSignal(void (*write)(const char *text));
  private:
+  Satellite satellites[MAX_SATELLITES];  // heard since the last writeSignal
+  int satelliteCount = 0;
+  void keepSatellite(const char *system, const char *id, const char *elevation, const char *strength);
   char line[100];
   int length = 0;
   bool readLine();

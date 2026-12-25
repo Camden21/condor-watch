@@ -373,6 +373,46 @@ void badGps() {
   ok(true, "");
 }
 
+// The antenna test reads these lines, so their layout must not change by accident.
+char signalText[2000];
+void signalStrength() {
+  GpsReader r;
+  auto feed = [&](const char *body) {
+    uint8_t sum = 0;
+    for (const char *p = body; *p; p++) sum ^= uint8_t(*p);
+    char line[200];
+    sprintf(line, "$%s*%02X\r\n", body, sum);
+    for (char *p = line; *p; p++) r.feed(*p);
+  };
+  auto written = [&]() {
+    signalText[0] = 0;
+    r.writeSignal([](const char *text) { strcat(signalText, text); });
+    return signalText;
+  };
+  feed("GPGSV,2,1,05,05,67,120,41,12,30,045,28,17,08,200,,24,55,310,39");
+  feed("GPGSV,2,2,05,30,12,090,19");
+  feed("BDGSV,1,1,01,05,44,100,33,1");  // newer chips add one number at the end
+  feed("GNGGA,235947.000,,,,,1,07,,,,,,,");
+  feed("GNRMC,160000.000,A,3402.0000,N,11825.0000,W,0.0,,271226,,,A");
+  ok(!strcmp(written(), "SIGNAL,1798387200,1,7,GP05:67:41,GP12:30:28,GP17:8:0,GP24:55:39,GP30:12:19,BD05:44:33\r\n"), "signal line");
+  ok(!strcmp(written(), "SIGNAL,1798387200,1,7\r\n"), "old readings are not sent twice");
+  feed("GPGSV,1,1,01,05,67,120,41");
+  feed("GPGSV,1,1,01,05,67,120,44");
+  ok(strstr(written(), "GP05:67:44") && !strstr(signalText, ":41"), "the newest reading wins");
+  feed("GPGSV,1,1,01,999,200,120,41,-4,1,1,500");
+  ok(!strstr(written(), "GP"), "impossible numbers are left out");
+  srand(6);
+  for (int i = 0; i < 20000; i++) {  // far more satellites than there is room for, and odd lengths
+    char body[90];
+    int length = sprintf(body, "GPGSV,9,9,99");
+    for (int k = rand() % 20; k > 0; k--) length += sprintf(body + length, ",%d", rand() % 256);
+    feed(body);
+  }
+  int found = 0;
+  for (char *p = written(); (p = strstr(p, ",GP")); p++) found++;
+  ok(found > 0 && found <= MAX_SATELLITES, "never more than there is room for", found);
+}
+
 int main(int count, char **args) {
   const char *only = count > 2 ? args[2] : "all";
   auto run = [&](const char *name) { return !strcmp(only, "all") || !strcmp(only, name); };
@@ -381,7 +421,7 @@ int main(int count, char **args) {
   if (run("rounds")) rounds();
   if (run("zones")) zones();
   if (!strcmp(only, "export")) { exportRounds(); return 0; }
-  if (run("buttons")) { golfButtons(); everyday(); badGps(); }
+  if (run("buttons")) { golfButtons(); everyday(); badGps(); signalStrength(); }
   printf("%d passed, %d failed\n", passed, failed);
   return failed > 0;
 }

@@ -226,9 +226,9 @@ bool GpsReader::readLine() {
   if (strtol(star + 1, nullptr, 16) != sum) return false;  // garbled on the way
   *star = 0;
 
-  const char *f[20];
+  const char *f[24];
   int n = 0;
-  for (char *p = line; p && n < 20;) {
+  for (char *p = line; p && n < 24;) {
     f[n++] = p;
     p = strchr(p, ',');
     if (p) *p++ = 0;
@@ -236,6 +236,10 @@ bool GpsReader::readLine() {
   const char *kind = f[0] + 3;  // the two letters before it say which satellites were used
   if (strlen(f[0]) < 6) return false;
   if (!strcmp(kind, "GGA") && n > 7) { fix.sats = atoi(f[7]); return false; }
+  if (!strcmp(kind, "GSV")) {  // up to 4 satellites: number, height in the sky, direction, strength
+    for (int i = 4; i + 3 < n; i += 4) keepSatellite(f[0] + 1, f[i], f[i + 1], f[i + 3]);
+    return false;
+  }
   if (strcmp(kind, "RMC") || n < 10) return false;
 
   fix.valid = *f[2] == 'A' && *f[3] && *f[5];
@@ -248,6 +252,31 @@ bool GpsReader::readLine() {
       + time / 10000 * 3600 + time / 100 % 100 * 60 + time % 100;
   }
   return true;
+}
+
+void GpsReader::keepSatellite(const char *system, const char *id, const char *elevation, const char *strength) {
+  int number = atoi(id), up = atoi(elevation), heard = atoi(strength);
+  if (number < 1 || number > 255 || up < 0 || up > 90 || heard < 0 || heard > 99) return;
+  int i = 0;  // the same one again replaces the old reading
+  while (i < satelliteCount && (satellites[i].id != number || strncmp(satellites[i].system, system, 2))) i++;
+  if (i == MAX_SATELLITES) return;
+  if (i == satelliteCount) satelliteCount++;
+  satellites[i] = {{system[0], system[1], 0}, uint8_t(number), uint8_t(up), uint8_t(heard)};
+}
+
+// SIGNAL,seconds since 1970,1 with a position or 0,satellites used,GP05:67:41,...
+// Each satellite is its number, height in the sky in degrees, and strength in dB-Hz.
+void GpsReader::writeSignal(void (*write)(const char *text)) {
+  char text[48];
+  sprintf(text, "SIGNAL,%lu,%d,%d", (unsigned long)fix.utc, fix.valid, fix.sats);
+  write(text);
+  for (int i = 0; i < satelliteCount; i++) {
+    const Satellite &s = satellites[i];
+    sprintf(text, ",%s%02d:%d:%d", s.system, s.id, s.elevation, s.strength);
+    write(text);
+  }
+  write("\r\n");
+  satelliteCount = 0;
 }
 
 // -------------------------------------------------------------- the rules
