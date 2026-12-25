@@ -1,69 +1,131 @@
-# Condor golf watch: where the project stands
+# Condor golf watch: full project update
 
-Status as of December 24, 2026. Update this file when something here changes. How everything works is in `README.md`,
-`watch-code/README.md` and `ring-board/SPEC.md`.
+Date: December 24, 2026
 
-**Keep explanations simple:** Camden is new to electronics. This repository and the website are public.
+**For Claude:** use this to bring the project up to date. Where it disagrees with older notes, this is newer. I'm new to electronics, so keep explanations simple.
 
-Website: https://camden21.github.io/condor-watch/
+- Website: https://camden21.github.io/condor-watch/
+- Code and files (public): https://github.com/Camden21/condor-watch
+- Work happens in Claude Code, in the folder `Documents\WATCH_LCD`
 
-## Fixed decisions
+## 1. What the watch is
 
-- Real hands on a Miyota 2035 quartz movement. No motors driving the hands.
+An analog golf watch. Real hands show the time. A small screen hidden in the dial at 6 lights up with yards to the green, then disappears.
+
+**Fixed decisions**
+- Hands run by a Miyota 2035 quartz movement. No motors driving the hands.
 - 10 mm thick at most. The 3D design is 9.85 mm.
-- The dial print itself hides the screen. No cut-out, no tinted window.
-- The screen must make clear whether a number is yards to the hole or the last shot.
-- GPS in the watch finds the position, not a phone.
+- The screen is hidden by the dial print itself, with no cut-out and no tinted window.
+- The screen must make clear whether a number is yards to the hole or my last shot.
+- GPS, not a phone, finds the position.
 - Flat sapphire crystal, about 32 x 1.0 mm.
 - No USB port in the finished watch. It charges with a 4-contact magnetic cable.
-- **Tonneau and Clubhouse are the favorites. Leave both designs exactly as they are.**
-- The Tonneau's two red dots are 1.8 mm crystals glued into seats in the 3D file. They don't light up.
-- Photos of the watch are design images, and must stay labelled that way until one is built.
-- Missing holes are marked missing, never guessed. The OpenStreetMap credit stays on the site.
 
-## Status
+## 2. Where things stand
 
-| Part | Status |
+| Part of the project | Status |
 |---|---|
 | Website and simulator | Live |
-| Desk version parts | Ordered, except the battery (waits until it runs by USB) and the film for the screen test |
-| Desk version | Not built. Waiting for parts |
-| Watch software | Tested on a computer. **Never run on a real board** |
-| Golf courses | 1,245 in all 50 states. The desk board carries the 302 California and Texas ones |
-| Ring board | Drafted. Not reviewed, not built. Free PCBSignoff review submitted December 23, report pending. The paid check will probably be skipped |
-| 3D case files | Four shapes, no test print yet. None for the Sandpiper dial or the round bezel (`cushionRound`) |
-| Final screen | **Not chosen:** a 0.32 inch OLED if the desk screen can be read through the film in full sun, otherwise LED digits with lit words |
+| Desk version parts | Ordered, except the battery (waits until the desk version runs by USB) and the clear film for the screen test |
+| Desk version | Not built yet. Waiting for parts |
+| Watch software | Written and tested on a computer. **Never run on a real board** |
+| Golf courses | 1,245 courses in all 50 states |
+| Custom ring board | Drafted. Not checked by an engineer, not built |
+| 3D case files | Made for four shapes. No test print yet |
+| Final screen | **Not chosen.** Depends on a test in full sun |
 
-## Don't order yet
+## 3. Designs
+
+**Favorites: Tonneau and Clubhouse. Leave both exactly as they are.**
+
+- **Tonneau:** black barrel case, 39 x 46 mm, 20 mm strap, printed "see-through movement" dial, red strap. The two red dots on the case are decoration and don't light up. They are 1.8 mm crystals glued into seats already in the 3D file.
+- **Clubhouse:** steel cushion case, 39 x 42 mm (49 mm tip to tip), 22 mm strap, green Roman dial, green strap.
+- **Sandpiper (new):** the Tonneau case with a dial drawn from hole 11 at Sandpiper in Goleta. The long bar is the shot from the high tee to the green. The green and bunkers use their real outlines. The screen hides in the ocean. It has no print files yet.
+- **Clubhouse Sport (new):** round bezel, fairway stripes, yellow pusher. Claude's pick as the best all-rounder for golf, work and weekends. Its round bezel isn't in the 3D files yet.
+- **Also new:** Bunker, Links, Twilight, Nineteenth, Member, Scorecard and Range. They replaced the older designs.
+
+**Photos on the site are design images.** The watch hasn't been built, and they are labelled that way.
+
+## 4. How it works
+
+Two controls: the crown and one pusher. Press the pusher three times quickly to switch modes.
+
+- **Golf mode:** finds the course and hole by itself, shows yards to the front, center and back, marks shots, and saves the round.
+- **Everyday mode:** steps, a timer, a classic moon phase and "find my car".
+- **Battery saving:** GPS stays off in everyday mode unless the car page needs it.
+- **Round Replay:** the watch keeps the last 8 rounds. The website draws them on the hole maps. A new "Get rounds from my watch" button reads them over USB in Chrome or Edge. It has only been tested with a pretend watch.
+- **Not done yet:** marking a shot by feeling the swing. That needs a real wrist to tune.
+
+## 5. Golf courses
+
+- 302 courses around Ventura, Los Angeles, Orange County, Santa Barbara, Austin and Dallas.
+- 943 more across the other 48 states, up to 20 each. Oklahoma and Kentucky have 19, Delaware 17 and Alaska 8.
+- The "top 20" lists are Claude's pick, not an official ranking.
+- Data comes from OpenStreetMap, and its credit must stay on the site. Missing holes are marked missing, never guessed.
+- Local courses the free map doesn't cover well enough: Camarillo Springs, Las Posas and Spanish Hills.
+- The full set doesn't fit on the desk board, so it carries the 302 California and Texas courses. I can pick other states. The 8 MB memory chip planned for the real watch would hold them all.
+
+Tested on a computer from all 21,506 tees: the simulator found the right course every time, and the watch software missed 2, at clubs with two courses side by side.
+
+## 6. Desk version
+
+A breadboard version to prove everything works before paying for custom parts. Parts list total: about $135 before shipping and tax.
+
+Main parts: Seeed XIAO nRF52840 Sense, L76K GPS module with antenna, Grove 0.66 inch OLED, two buttons, vibration motor with a transistor, diode and resistors, breadboard, soldering iron and multimeter. The Miyota 2035 was also ordered.
+
+**What happens when the XIAO arrives**
+1. Plug it in by itself with a USB-C data cable, before soldering anything, while it can still be returned.
+2. Claude Code loads the `board-test` program. The loading tool is already installed on my PC.
+3. Follow the Build lesson on the website. It has pictures and a wiring drawing for each step: https://camden21.github.io/condor-watch/#lesson
+4. Load the real golf software, `condor`, and walk a hole with a range finder.
+5. Buy a 500 mAh battery, and check + and - with the meter before connecting it.
+
+## 7. The finished watch
+
+**Parts total: about $718 for a first Tonneau.** Many prices are estimates, and shipping and tax are extra. It includes one-time costs, like a $249 engineer's check and tools. Later watches should cost less each, but there is no firm cost per watch yet.
+
+**Custom ring board:** a round board, 30.8 mm across, that sits around the movement. It holds the main chip (u-blox ANNA-B402), GPS (u-blox MIA-M10Q), motion sensor, charger and 8 MB of memory.
+- Claude drafted the circuit and layout, and they pass the design program's own checks.
+- JLCPCB quoted $25.20 for 5 bare boards. Five boards with chips on two of them: about $172 to $224, an estimate.
+- JLCPCB's $170 layout service is only a fallback.
+- I'm leaning toward skipping the paid engineer check. A free PCBSignoff review was submitted December 23, and I need to share the report when it arrives.
+- The 8 MB chip was added late, so it needs its own quote.
+
+**Screen choice, still open**
+- A: a 0.32 inch OLED. Shows any words, but may be weak in sun.
+- B: LED digits with lit words, HOLE and SHOT. Better in sun.
+- The test: print the dial film, lay it over the desk screen and look at it in full sun. If it's readable, choose A. If not, B.
+
+**Case material**
+- First test case: resin. Watch to wear: black nylon. GPS passes through both.
+- Steel can weaken GPS. The plan is a plastic body with a separate steel bezel, tested against all-resin. Full steel only if GPS works in a metal test case.
+- Claude offered to make 3D files for a Clubhouse Sport with a separate steel bezel. I haven't answered yet.
+
+## 8. Biggest risks
+
+1. GPS reception: the antenna is tiny and sits next to a metal movement.
+2. Reading the hidden screen in full sun.
+3. The ring board is unreviewed and unbuilt. Its Bluetooth antenna layout is also a compromise.
+4. The 2 mm thin battery (about 2 x 18 x 24 mm) isn't a stock size, and its real battery life is unknown.
+5. Not waterproof until it passes a pressure test.
+6. Cost per watch.
+
+## 9. Don't order these yet
 
 | Part | Wait for |
 |---|---|
-| Watch screen | The film test in full sun |
-| Ring board | The screen choice, a working desk version and a design check. The 8 MB chip also needs a quote |
+| Watch screen | The full-sun film test |
+| Ring board | The screen choice, a working desk version and a design check |
 | Dial | The film test, the screen choice and a test case that fits |
 | Final case | Everything fitted in a resin case, with GPS working inside it |
 
 A resin test case, crystal, crown, screws and strap can be ordered any time.
 
-## Case material
+## 10. My next steps
 
-Resin for the first test case, black nylon for the one to wear. For steel, the plan is a plastic body with a separate
-steel bezel, tested against all-resin. Full steel only if GPS works in a metal test case.
-
-## Next steps
-
-- [ ] Test the XIAO by itself when it arrives, before soldering: load `watch-code/board-test`
-- [ ] Build the desk version with the website's Build lesson, then load `watch-code/condor` and walk a hole with a range finder
+- [ ] Test the XIAO by itself when it arrives
+- [ ] Build the desk version with the lesson
 - [ ] Do the film test in full sun and choose the screen
-- [ ] Camden shares the PCBSignoff report
-- [ ] Camden decides whether to make 3D files for a Clubhouse Sport with a separate steel bezel
+- [ ] Share the PCBSignoff report
+- [ ] Decide on the steel bezel files
 - [ ] Print a resin test case
-
-## Biggest risks
-
-1. GPS reception: a tiny antenna beside a metal movement.
-2. Reading the hidden screen in full sun.
-3. The ring board is unreviewed, and its Bluetooth antenna layout is a compromise.
-4. The 2 mm thin battery isn't a stock size, and its battery life is unknown.
-5. Not waterproof until it passes a pressure test.
-6. Cost per watch. Parts for a first Tonneau come to about $718, including one-time costs.
