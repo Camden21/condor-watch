@@ -210,7 +210,7 @@ function watchParts(look) {
       note: 'For 5 boards, with the chips placed on 2. The chips below are priced for one board, so allow $22 to $48 more for the second. The design is drafted but not yet checked. ' +
         '<a href="https://github.com/Camden21/condor-watch/blob/main/ring-board/SPEC.md" target="_blank" rel="noopener">The design, and what to check</a>.' },
     { id: 'design', group: 'electronics', name: 'Engineer\'s check of the ring board', price: 249, shop: 'PCBSignoff', url: 'https://pcbsignoff.com/',
-      note: 'I drafted the circuit and layout. This checks both before you pay for boards. Ask first whether they check antennas.' },
+      note: 'I drafted the circuit and layout. This checks both before you pay for boards. Optional: a free review was submitted on December 23, so read that report first. Ask first whether they check antennas.' },
     { id: 'mcu', group: 'electronics', title: 'Main module', does: 'The brain, with its crystal and Bluetooth antenna already inside. Bluetooth is for loading courses and updates without a cable.',
       name: 'u-blox ANNA-B402 module', price: 12, est: true, shop: 'DigiKey', url: 'https://www.digikey.ca/en/products/detail/u-blox/ANNA-B402-00B/15929819',
       note: '6.5 x 6.5 x 1.2 mm. Its nRF52833 is the smaller sister of the XIAO\'s chip, so the desk code carries over with small changes. ' +

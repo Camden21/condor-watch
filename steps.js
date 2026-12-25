@@ -31,14 +31,15 @@ function deskOrder() {
   });
 }
 const PHASES = [
-  ['order1', '1. Order the desk parts', `All of this is safe to buy today. <b>About ${dollars(sumCost(deskParts()))} in all</b>, before shipping and tax. "About" marks my estimate.
+  ['order1', '1. Order the desk parts', `<b>Ordered, except two things:</b> the battery, which waits until the desk version runs by USB, and the clear film for the screen test.
+    About ${dollars(sumCost(deskParts()))} in all, before shipping and tax. "About" marks my estimate. Tick each part as it arrives.
     It comes from as few shops as possible. Seeed may add import duty at checkout.`, deskOrder()],
   ['desk', '2. Build it on the desk', 'The <a href="https://github.com/Camden21/condor-watch/tree/main/watch-code" target="_blank">watch software</a> is written and tested on a computer, but not on a real board yet.', [
-    ['d-blink', 'Plug in the XIAO by USB and load a test program', `Uses the free ${link('https://www.arduino.cc/en/software', 'Arduino app')}. This proves the board and cable work.`, 'XIAO'],
+    ['d-blink', 'Test the XIAO by itself, as soon as it arrives', 'Plug it in with a USB-C data cable before soldering anything, while you can still return it. I load the board test for you: the loading tool is already on your PC. See the <a href="#lesson">Build lesson</a>.', 'XIAO'],
     ['d-screen', 'Wire up the screen, then the GPS', 'One at a time, testing after each. Get a GPS fix outdoors.', 'XIAO, screen, GPS board'],
     ['d-golf', 'Load the golf software and a course', 'Walk a hole and compare the yards with a range finder.', 'Screen and GPS working'],
     ['d-buttons', 'Add the buttons, buzzer and motion sensor', 'Tune how hard a swing must be to count as a shot.', 'Golf software'],
-    ['d-battery', 'Run it on the battery', 'Check + and - with the meter before connecting it. Battery life here won\'t match the watch: this GPS uses about 4 times the power.', 'Battery, multimeter'],
+    ['d-battery', 'Run it on the battery', 'Buy the 500 mAh battery once everything runs by USB. Check + and - with the meter before connecting it. Battery life here won\'t match the watch: this GPS uses about 4 times the power.', 'Battery, multimeter'],
     ['d-film', `Print the <a href="${DIAL}film-test.pdf" target="_blank">film test page</a> and lay it over the lit screen`, 'Print at 100%. Try it indoors and in full sun. Write down the darkest band you can still read.', 'Screen, film'],
   ]],
   ['decide', '3. Choose the watch\'s screen', 'The film test in phase 2 decides this. See <a href="#s-screens">Screen choices</a> below.', [
@@ -54,8 +55,8 @@ const PHASES = [
   ]],
   ['custom', '5. Order the custom parts', '', [
     ['b-cable', `Order the ${watch('charging', '4-pin magnetic USB cable')}`, 'Buy it first. The four contacts on the case back are placed to match its pins. The desk build does not need one.'],
-    ['b-circuit', 'Have an engineer check the ring board', `I have drawn the circuit and the layout. Send them the ${link('https://github.com/Camden21/condor-watch/tree/main/ring-board', 'ring board folder')} and its list of things to review. See <a href="#s-board">Ordering the ring board</a>.`, 'Desk build works, screen chosen, test case fits'],
-    ['b-kicad', 'Have me fix what the engineer finds', `If the layout needs a professional redo, ${link('https://design.jlcpcb.com/', 'JLCPCB\'s layout service')} quoted $170.`, 'Engineer\'s notes'],
+    ['b-circuit', 'Get the ring board checked', `I have drawn the circuit and the layout. A free PCBSignoff review was submitted on December 23: share the report with me when it arrives. The $249 engineer's check is optional. An engineer would need the ${link('https://github.com/Camden21/condor-watch/tree/main/ring-board', 'ring board folder')} and its list of things to review. See <a href="#s-board">Ordering the ring board</a>.`, 'Desk build works, screen chosen, test case fits'],
+    ['b-kicad', 'Have me fix what the check finds', `If the layout needs a professional redo, ${link('https://design.jlcpcb.com/', 'JLCPCB\'s layout service')} quoted $170.`, 'Review report'],
     ['b-order', `${watch('ring', 'JLCPCB')}: order 5 ring boards, 2 with the chips placed`, 'Upload the Gerber, parts list and position files. Settings are in <a href="#s-board">Ordering the ring board</a>.', 'Checked and corrected design'],
     ['b-battery', `PowerStream: ask for a ${watch('battery', 'thin battery')}`, 'No bigger than 2 x 18 x 24 mm, with a protection circuit built in. That exact size is not in stock, so ask what is closest. The case may need a small change to fit it.'],
     ['b-probe', `Order the programmer: ${watch('probe', 'Raspberry Pi Debug Probe')}`, `Or a ${link('https://www.segger.com/products/debug-probes/j-link/models/j-link-edu-mini/', 'J-Link EDU Mini')}.`],
@@ -128,7 +129,7 @@ const STEP_NOTES = `
   <h2 id="s-depends">What waits on what</h2>
   ${table(['Don\'t order this', 'Until you have'], [
     ['Watch screen', 'The film test result in full sun'],
-    ['Ring board', 'The screen choice and a working desk build'],
+    ['Ring board', 'The screen choice, a working desk build and a design check'],
     ['Dial', 'The film test (how dark), the screen choice (where the window goes) and a test case that fits'],
     ['Charging holes in the case back', 'The magnetic cable, to measure its pins'],
     ['Final case', 'The real board, battery and movement fitted in a resin case, and GPS working inside it'],
@@ -163,14 +164,15 @@ const STEP_NOTES = `
   <p><b>Yes, you order one custom board with everything built in.</b> The main module, GPS, motion sensor, charger, memory, power regulator, clock crystal, antenna and
     pusher switches arrive already soldered on. You solder on the battery, vibration motor and charging wires, and connect the screen.</p>
   <p><b>Where it stands:</b> I have drawn the circuit and laid out the whole board. Every wire is connected, and it passes the design program's checks.
-    It has not been built, and no engineer has looked at it yet. <b>Have it checked before you pay for boards.</b></p>
+    It has not been built, and no engineer has looked at it yet. <b>Have it checked before you pay for boards.</b>
+    A free PCBSignoff review was submitted on December 23, and its report hasn't come back yet.</p>
   <p><img src="ring-board/condor-ring-board.png" alt="The drafted ring board seen from the dial side, with its chips around the hole for the movement" style="max-width:min(100%,420px);height:auto"></p>
   <p><a href="ring-board/condor-ring-circuit.pdf" target="_blank">Circuit diagram</a> · <a href="ring-board/factory/condor-ring-gerbers-DRAFT.zip" download>Gerber file</a> ·
     <a href="ring-board/factory/condor-ring-parts-DRAFT.csv" download>Parts list (BOM)</a> · <a href="ring-board/factory/condor-ring-positions-DRAFT.csv" download>Part positions (CPL)</a> ·
     ${link(SPEC, 'What was checked, and what to review')}</p>
   ${table(['What is left', 'Who', 'Cost'], [
     ['<b>1. Check the design</b>, above all the two antennas and charging', `${link('https://pcbsignoff.com/', 'PCBSignoff')}, or ${link('https://salitronic.com/services/design-review.html', 'Salitronic')} for a deeper look. Ask first if they check antennas`,
-      '$249 for the full board ($99 for the circuit only), or $800 to $1,500'],
+      'Free review submitted. Paid checks are optional: $249 for the full board ($99 for the circuit only), or $800 to $1,500'],
     ['<b>2. Make 5 boards</b>, 2 of them with the chips on', `${link('https://jlcpcb.com', 'JLCPCB')}`, 'About $172 to $224 with shipping, my estimate. See below'],
     [`<b>Only if the check finds big layout problems:</b> pay for a new layout`, `${link('https://design.jlcpcb.com/', 'JLCPCB\'s layout service')}`, 'Quoted at $170'],
   ])}
@@ -243,7 +245,7 @@ const STEP_NOTES = `
   box.innerHTML = `<h2>Build steps</h2>
     <p>From the first order to a finished Tonneau. Your ticks are saved in this browser only.</p>
     <p><b>Putting the desk version together?</b> The <a href="#lesson">Build lesson</a> shows every wire.</p>
-    <p class="warning"><b>Order the desk parts now, and a resin test case if you like. Hold off on the dial, ring board and final case:</b> the watch's screen has to be chosen first.</p>
+    <p class="warning"><b>The desk parts are ordered. You can order a resin test case any time. Hold off on the watch screen, dial, ring board and final case:</b> the film test in full sun has to choose the screen first.</p>
     <div class="jump">${jumps.map(([id, name]) => `<a href="#${id}">${name}</a>`).join('')}</div>
     ${PHASES.map(([id, title, intro, steps]) => `<h2 id="p-${id}">${title}</h2>${intro ? `<p>${intro}</p>` : ''}${steps.map(step).join('')}`).join('')}
     ${STEP_NOTES}`;

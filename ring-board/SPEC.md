@@ -6,6 +6,8 @@ sensor, charger, memory and screen connection for a golf watch.
 **Status: first draft of the circuit and the layout. It passes KiCad's checks, but nobody has built it
 and no engineer has reviewed it. Please review it before anyone pays for boards.**
 
+A free PCBSignoff review was submitted on 2026-12-23. The report has not arrived yet.
+
 | File | What it is |
 |---|---|
 | `condor-ring.kicad_pro`, `.kicad_sch`, `.kicad_pcb` | The design. Open the first one in KiCad 10 |

@@ -55,5 +55,4 @@ Any C++ compiler works. With Zig (`pip install ziglang`), from this folder:
 - Marking a shot by feeling the swing. It needs tuning on a real wrist.
 - Turning the GPS off to save power. The rules already say when it isn't needed, but the desk
   build leaves it on.
-- Sending saved rounds to the Courses tab.
-- Time zones cover the mainland US only.
+- Fetching saved rounds with the website's "Get rounds from my watch" button is written, but only tested with a pretend watch.
