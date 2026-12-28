@@ -4,3 +4,6 @@ __pycache__/
 *.kicad_prl
 *-backups/
 fp-info-cache
+
+# GPS test results give a rough idea of where they were recorded
+watch-code/antenna-test/results/

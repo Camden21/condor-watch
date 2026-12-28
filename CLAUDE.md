@@ -110,21 +110,38 @@ Main parts: Seeed XIAO nRF52840 Sense, L76K GPS module with antenna, Grove 0.66 
 5. Not waterproof until it passes a pressure test.
 6. Cost per watch.
 
-## 9. Don't order these yet
+## 9. GPS antenna: the open issue (December 28, 2026)
+
+**The issue:** the ring board's GPS antenna (Pulse W3011) sits 4.1 mm from the metal Miyota and 4.3 mm from the battery. Metal that close can weaken or detune it. The Miyota's motor also pulses once a second. That is unlikely to disturb GPS, but the test checks it.
+
+**Layout findings** (details and proposed changes in `ring-board/ANTENNA-REVIEW.md`). **Don't change the board files until I approve.**
+- Good: the clear area under the antenna, the ground around it, and the short antenna wire all match the makers' drawings.
+- Breaks u-blox's "keep 5 mm away" rule: the Miyota, battery, motion sensor (1.4 mm from the antenna wire), regulator (2.0 mm), two USB pads and several wires.
+- The motion sensor only fits 5 mm away if the vibration motor goes. That is my decision to make.
+- Too few ground connections (vias) around the antenna. The GPS chip's backup power isn't connected.
+- Bluetooth must not transmit while GPS is running.
+
+**Test plan** (`watch-code/antenna-test/README.md`): 10 minutes each, same spot, clear sky. A: GPS alone. B: Miyota running, touching. C: Miyota 4 mm away. D: as C, plus the battery. Then A again.
+- Good enough: C and D lose 3 dB or less. Borderline: 3 to 6 dB. Fail: over 6 dB.
+- The desk antenna is a different type, so a pass doesn't prove the watch works. The real W3011 needs its own test before 5 full boards are ordered.
+
+## 10. Don't order these yet
 
 | Part | Wait for |
 |---|---|
 | Watch screen | The full-sun film test |
-| Ring board | The screen choice, a working desk version and a design check |
+| Ring board | The screen choice, a working desk version, a design check and the GPS antenna test |
 | Dial | The film test, the screen choice and a test case that fits |
 | Final case | Everything fitted in a resin case, with GPS working inside it |
 
 A resin test case, crystal, crown, screws and strap can be ordered any time.
 
-## 10. My next steps
+## 11. My next steps
 
 - [ ] Test the XIAO by itself when it arrives
 - [ ] Build the desk version with the lesson
+- [ ] Do the GPS antenna test outside
+- [ ] Approve or change the proposed antenna layout fixes
 - [ ] Do the film test in full sun and choose the screen
 - [ ] Share the PCBSignoff report
 - [ ] Decide on the steel bezel files

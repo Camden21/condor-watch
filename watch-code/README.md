@@ -12,7 +12,7 @@ The software for the desk build: a Seeed XIAO nRF52840 Sense, an L76K GPS, a 0.6
 | `condor/condor.ino` | The board: GPS, screen, buttons, buzzer, step counter, saved rounds |
 | `condor/courses_data.h`, `font_data.h` | Made by `make_data.py` from the simulator |
 | `board-test/` | A separate program that checks a new board, then each part as you wire it up |
-| `antenna-test/` | Measures how the Miyota affects GPS signal strength, and saves the results |
+| `antenna-test/` | The outdoor GPS test: a logger, a chart and the test plan |
 | `ASSISTNOW-PLAN.md` | The plan for faster GPS starts on the finished watch |
 | `test/` | Checks the rules and the screens without a watch |
 

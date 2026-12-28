@@ -63,7 +63,7 @@ class GpsReader {
  public:
   bool feed(char c);  // true when a new position, or the loss of one, has arrived
   GpsFix fix = {};
-  // One line of signal strengths, about once a second, for antenna-test/antenna_test.py. Call it when feed is true.
+  // One line of signal strengths, about once a second, for antenna-test/gps_log.py. Call it when feed is true.
   void writeSignal(void (*write)(const char *text));
  private:
   Satellite satellites[MAX_SATELLITES];  // heard since the last writeSignal

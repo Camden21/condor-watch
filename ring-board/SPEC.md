@@ -29,6 +29,8 @@ A free PCBSignoff review was submitted on 2026-12-23. The report has not arrived
 
 ## Please review these
 
+The GPS antenna was checked against u-blox's and Pulse's own rules on 2026-12-28. See `ANTENNA-REVIEW.md`.
+
 1. **Bluetooth antenna.** u-blox's edge layout needs 8.04 mm of board (6.5 mm module plus 1.54 mm of border).
    The ring is 7.65 mm wide at 9 o'clock, and its edge is curved. So their layout was adapted, not copied, and
    the module's radio approval would not carry over. Is it good enough, or is another module better?
