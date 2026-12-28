@@ -81,7 +81,7 @@ its parts, using the keys from these tables:
 
 | Part | Table | Keys |
 |---|---|---|
-| `shape` | `SHAPES` | `cushion`, `cushionRound` (no 3D bezel yet), `round`, `square`, `tonneau` |
+| `shape` | `SHAPES` | `cushion`, `cushionRound`, `round`, `square`, `tonneau` |
 | `style` | `DIAL_STYLES` | `baton`, `fairway`, `roman`, `bridges`, `chrono`, `sandpiper` (no print files yet), `plain`, `dimples`, `racing`, `classic` |
 | `hands` | `HANDS` | `baton`, `dauphine`, `leaf`, `breguet` (no glow at night) |
 | `dial` | `DIALS` | `blue`, `green`, `black`, `silver`, `cream`, `graphite`, `turquoise`, `creamGold`, `racing` |
@@ -120,12 +120,13 @@ print on transparency film for testing.
 ## 3D-printed parts
 
 `3d-models/` has a folder for each case shape: `tonneau` (39 x 46 mm), `cushion` (Clubhouse, 39 x 42 mm and 49 mm from tip to tip),
-`round` and `square`. Upload the STL to a print service, or open the STEP in a CAD
+`cushion-round` (Clubhouse Sport), `round` and `square`. Upload the STL to a print service, or open the STEP in a CAD
 program to edit it. Units are millimeters, and the closed case is 9.85 mm thick.
 
 | File | What it is |
 |---|---|
 | `case-body`, `case-back` | The case. Four screws hold the back on |
+| `bezel-ring` | Only in `cushion-round`. Print it in resin to test, then have it machined in 316L steel and glued onto a plastic case |
 | `crown` | For looks. Buy a ready-made one: the 0.9 mm thread is too fine to print |
 | `pusher` | Print two |
 | `movement-holder` | Holds the movement, and the dial against its lip |

@@ -1,12 +1,14 @@
 """Makes the 3D-printed watch parts as STL and STEP files, one folder per case shape.
 
     pip install cadquery
-    python make_models.py
+    python make_models.py                  every shape, and the ring board's outline
+    python make_models.py cushion-round    just one shape
 
 Everything is in millimeters. x points to 3 o'clock, y to 12 o'clock, z up
 through the crystal, with z = 0 on the wrist side. The outlines match dial.js.
 """
 import math
+import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -53,10 +55,18 @@ Z_PUSH = Z_BOARD + 0.8    # the pushers, level with the switches on the board
 SCREEN = (9.96, 8.85, 1.2)   # the 0.32 inch OLED's glass (BuyDisplay ER-OLED0.32-1)
 SCREEN_TOP = 9.25         # its edge nearest the center, just clear of the movement
 Z_PLATE = Z_BOARD + 2.05  # underside of the holder's plate, just above the chips
+
+# The steel bezel ring (Clubhouse Sport) has a low ridge underneath that drops into a groove in the plastic case,
+# to center it. The groove is bigger, to leave room for glue and for printing errors.
+RIDGE = (17.05, 18.0, 0.4)       # inner radius, outer radius, height
+GROOVE = (16.9, 18.15, 0.5)
+
+# steel_ring: the bezel is a separate part
 # lug: inner x, outer x, start y, end y, spring bar y
 SHAPES = {
     'tonneau': dict(bezel=(18.9, 18.1), lug=None, screw=(13.5, 14.8), bar=21.5),
     'cushion': dict(bezel=(18.9, 18.1), lug=(11.2, 13.0, 18.0, 24.6, 23.0), screw=(13.5, 14.8)),
+    'cushion-round': dict(bezel=(18.9, 18.1), lug=(11.2, 13.0, 18.0, 24.6, 23.0), screw=(13.5, 14.8), steel_ring=True),
     'round': dict(bezel=(18.9, 18.1), lug=None, screw=(12.5, 16.5), bar=22.9),
     'square': dict(bezel=(19.3, 18.5), lug=(11.2, 13.0, 18.0, 25.4, 23.7), screw=(14.2, 15.2)),
 }
@@ -70,7 +80,7 @@ def outline(shape, z):
     w = plane(z)
     if shape == 'round':
         return w.circle(20)
-    if shape == 'cushion':
+    if shape in ('cushion', 'cushion-round'):
         return (w.moveTo(-13, 21).lineTo(13, 21)
                 .bezier([(13, 21), (17.2, 19.5), (19.5, 11.5), (19.5, 0)])
                 .bezier([(19.5, 0), (19.5, -11.5), (17.2, -19.5), (13, -21)])
@@ -95,7 +105,7 @@ def outline(shape, z):
 
 def bezel(shape):
     outer, flat = SHAPES[shape]['bezel']
-    if shape == 'round':
+    if shape in ('round', 'cushion-round'):
         return plane(Z_CASE).circle(outer).workplane(offset=BEZEL).circle(flat).loft(ruled=True)
 
     def points(r):
@@ -123,6 +133,10 @@ def four(x, y):
 
 def cylinder(r, z0, z1):
     return plane(z0).circle(r).extrude(z1 - z0)
+
+
+def tube(r0, r1, z0, z1):
+    return cylinder(r1, z0, z1).cut(cylinder(r0, z0 - 1, z1 + 1))
 
 
 def along_x(r, x0, x1, angle=0, z=Z_STEM):
@@ -162,6 +176,9 @@ def make_body(shape):
         for y in (18.1, -18.1):   # shallow seats for a 1.8 mm red bead at 12 and 6
             body = body.cut(cylinder(0.95, Z_TOP - 0.6, Z_TOP + 1).translate((0, y, 0)))
     solid = body
+    if s.get('steel_ring'):
+        body = body.cut(plane(Z_CASE).circle(30).extrude(5))
+        body = body.cut(tube(GROOVE[0], GROOVE[1], Z_CASE - GROOVE[2], Z_CASE + 1))
 
     body = body.cut(cylinder(CAVITY_R, BACK - 1, Z_CAVITY))
     if shape != 'round':   # a pocket at 6 for the screen's lower half and its folded ribbon; the round case has no room
@@ -177,6 +194,12 @@ def make_body(shape):
     for angle in (0, 31, -31):   # the crown, and a pusher on each side of it
         body = body.cut(along_x(STEM_HOLE_R, 14, 30, angle, Z_PUSH if angle else Z_STEM))
     return body, solid
+
+
+def make_bezel_ring(shape):
+    """Print it in resin to check the fit, then have it machined in 316L steel. The crystal glues into it."""
+    ring = bezel(shape).union(tube(RIDGE[0], RIDGE[1], Z_CASE - RIDGE[2], Z_CASE + 0.1))
+    return ring.cut(cylinder(CRYSTAL_SEAT_R, 0, Z_TOP + 1))
 
 
 def make_back(shape):
@@ -302,6 +325,8 @@ def make_all(shape):
     parts = {'case-body': body, 'case-back': make_back(shape), 'dial': make_dial(),
              'crown': make_crown(solid), 'pusher': make_pusher(solid),
              'movement-holder': make_holder(), 'battery-spacer': make_spacer()}
+    if SHAPES[shape].get('steel_ring'):
+        parts['bezel-ring'] = make_bezel_ring(shape)
     folder = Path(__file__).parent / shape
     folder.mkdir(exist_ok=True)
     report = []
@@ -311,7 +336,7 @@ def make_all(shape):
         cq.exporters.export(part, str(folder / f'{name}.stl'), tolerance=0.02, angularTolerance=0.15)
         cq.exporters.export(part, str(folder / f'{name}.step'))
         b = part.val().BoundingBox()
-        report.append(f'{shape:8}{name:16}{b.xlen:6.1f} x{b.ylen:5.1f} x{b.zlen:5.1f} mm{part.val().Volume() / 1000:6.2f} cm3')
+        report.append(f'{shape:15}{name:16}{b.xlen:6.1f} x{b.ylen:5.1f} x{b.zlen:5.1f} mm{part.val().Volume() / 1000:6.2f} cm3')
     parts['second pusher'] = parts['pusher'].mirror('XZ')
     parts.update(inside_parts(shape))
     names, problems = list(parts), []
@@ -328,14 +353,14 @@ def make_all(shape):
 if __name__ == '__main__':
     assert Z_TOP <= LIMIT, f'{Z_TOP:.2f} mm is over the {LIMIT} mm limit'
     print(f'Case thickness {Z_TOP:.2f} mm')
-    # The ring board's outline, for whoever designs the circuit
-    hole = block(-7.75, 7.75, -9.2, 9.2, 0, BOARD).intersect(cylinder(9.35, 0, BOARD))
-    board = cylinder(BOARD_R, 0, BOARD).cut(hole)
-    folder = Path(__file__).parent.parent / 'ring-board'
-    folder.mkdir(exist_ok=True)
-    cq.exporters.exportDXF(board.section(BOARD / 2), str(folder / 'outline.dxf'))
-    cq.exporters.export(board, str(folder / 'outline.step'))
+    if not sys.argv[1:]:   # the ring board's outline, for whoever designs the circuit
+        hole = block(-7.75, 7.75, -9.2, 9.2, 0, BOARD).intersect(cylinder(9.35, 0, BOARD))
+        board = cylinder(BOARD_R, 0, BOARD).cut(hole)
+        folder = Path(__file__).parent.parent / 'ring-board'
+        folder.mkdir(exist_ok=True)
+        cq.exporters.exportDXF(board.section(BOARD / 2), str(folder / 'outline.dxf'))
+        cq.exporters.export(board, str(folder / 'outline.step'))
     with ProcessPoolExecutor(4) as pool:
-        for text in pool.map(make_all, SHAPES):
+        for text in pool.map(make_all, sys.argv[1:] or SHAPES):
             print(text)
     print('Every part is one solid, and none overlap each other or the parts inside.')

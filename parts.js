@@ -155,8 +155,10 @@ function deskParts() {
 }
 
 // Links to the files to upload to a 3D-printing shop.
-const modelLinks = (shape) => (shape === 'cushionRound' ? '<b>These files still have the 12-sided bezel.</b> The round one isn\'t drawn in 3D yet. ' : '') + 'Files: ' + ['case-body', 'case-back', 'pusher']
-  .map((name) => `<a href="3d-models/${shape === 'cushionRound' ? 'cushion' : shape}/${name}.stl" download>${name}</a>`).join(', ') + ' (print two pushers).';
+const modelFolder = (shape) => '3d-models/' + (shape === 'cushionRound' ? 'cushion-round' : shape);
+const modelLinks = (shape) => 'Files: ' + ['case-body', 'case-back', 'pusher', ...(shape === 'cushionRound' ? ['bezel-ring'] : [])]
+  .map((name) => `<a href="${modelFolder(shape)}/${name}.stl" download>${name}</a>`).join(', ') + ' (print two pushers).' +
+  (shape === 'cushionRound' ? ' The bezel is a separate ring, so it can be steel on a plastic case. Print it in resin first. Its <a href="3d-models/cushion-round/bezel-ring.step" download>STEP file</a> is for the machine shop.' : '');
 
 function watchParts(look) {
   const steel = look.case === 'steel';
@@ -248,7 +250,7 @@ function watchParts(look) {
       note: 'PowerStream does not stock this exact size: its small ones are $7.50 to $15 each. Ask them for the closest, with a protection circuit, before the final case.' },
     { id: 'holder', group: 'electronics', name: 'Movement holder and battery spacer, 3D-printed', price: 10, est: true, shop: 'JLC3DP', url: 'https://jlc3dp.com/',
       note: 'Hold the movement, board and battery in place, and the dial at the right height. Files: ' +
-        ['movement-holder', 'battery-spacer'].map((name) => `<a href="3d-models/${look.shape}/${name}.stl" download>${name}</a>`).join(', ') + '.' },
+        ['movement-holder', 'battery-spacer'].map((name) => `<a href="${modelFolder(look.shape)}/${name}.stl" download>${name}</a>`).join(', ') + '.' },
     { id: 'charging', group: 'electronics', title: 'Charging pins', does: 'A magnetic USB cable snaps onto four contacts in the case back.',
       name: 'Magnetic USB cable, 4 pins', price: 4.95, shop: 'Adafruit', url: 'https://www.adafruit.com/product/5412',
       note: 'Carries power and data. Sold out when checked, so sign up for the alert or try ' +

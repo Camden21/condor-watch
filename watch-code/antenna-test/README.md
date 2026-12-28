@@ -32,6 +32,7 @@ A good result does **not** prove the watch will work.
 | **B-stopped** (extra) | The same, but pull the crown out so the hands stop. Skip it if the second hand keeps moving | `python gps_log.py COM3 B-stopped` |
 | **C** | Miyota running, with a **4 mm** gap to the antenna, its 12 o'clock side facing it | `python gps_log.py COM3 C` |
 | **D** | As C, but swap the 2 mm of cardboard under the Miyota for the battery or stand-in | `python gps_log.py COM3 D` |
+| **E** (extra, for a steel bezel) | As D, plus a steel ring about 37 mm across, held 4 mm above the antenna with cardboard, so the antenna is just inside the ring's edge | `python gps_log.py COM3 E` |
 | **A-again** | GPS alone again | `python gps_log.py COM3 A-again` |
 
 - The coin cell is inside the Miyota, so B and C already include it. D adds the big battery.
@@ -49,7 +50,7 @@ files: the time and satellites give a rough idea of where you were.
 ## What counts as good enough
 
 Strength is C/N0, in dB-Hz. Losing 3 dB means half the signal is gone. Losing 6 dB leaves a quarter.
-**These limits are my judgement, not an official standard.** They are for C and D, compared with A:
+**These limits are my judgement, not an official standard.** They are for C and D (and E), compared with A:
 
 | Result | Loss | What to do |
 |---|---|---|

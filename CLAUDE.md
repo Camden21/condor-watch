@@ -31,7 +31,7 @@ An analog golf watch. Real hands show the time. A small screen hidden in the dia
 | Watch software | Written and tested on a computer. **Never run on a real board** |
 | Golf courses | 1,245 courses in all 50 states |
 | Custom ring board | Drafted. Not checked by an engineer, not built |
-| 3D case files | Made for four shapes. No test print yet |
+| 3D case files | Made for five shapes. No test print yet |
 | Final screen | **Not chosen.** Depends on a test in full sun |
 
 ## 3. Designs
@@ -41,7 +41,7 @@ An analog golf watch. Real hands show the time. A small screen hidden in the dia
 - **Tonneau:** black barrel case, 39 x 46 mm, 20 mm strap, printed "see-through movement" dial, red strap. The two red dots on the case are decoration and don't light up. They are 1.8 mm crystals glued into seats already in the 3D file.
 - **Clubhouse:** steel cushion case, 39 x 42 mm (49 mm tip to tip), 22 mm strap, green Roman dial, green strap.
 - **Sandpiper (new):** the Tonneau case with a dial drawn from hole 11 at Sandpiper in Goleta. The long bar is the shot from the high tee to the green. The green and bunkers use their real outlines. The screen hides in the ocean. It has no print files yet.
-- **Clubhouse Sport (new):** round bezel, fairway stripes, yellow pusher. Claude's pick as the best all-rounder for golf, work and weekends. Its round bezel isn't in the 3D files yet.
+- **Clubhouse Sport (new):** round bezel, fairway stripes, yellow pusher. Claude's pick as the best all-rounder for golf, work and weekends. Its 3D files are in `3d-models/cushion-round/`, with the bezel as a separate ring.
 - **Also new:** Bunker, Links, Twilight, Nineteenth, Member, Scorecard and Range. They replaced the older designs.
 
 **Photos on the site are design images.** The watch hasn't been built, and they are labelled that way.
@@ -99,7 +99,7 @@ Main parts: Seeed XIAO nRF52840 Sense, L76K GPS module with antenna, Grove 0.66 
 **Case material**
 - First test case: resin. Watch to wear: black nylon. GPS passes through both.
 - Steel can weaken GPS. The plan is a plastic body with a separate steel bezel, tested against all-resin. Full steel only if GPS works in a metal test case.
-- Claude offered to make 3D files for a Clubhouse Sport with a separate steel bezel. I haven't answered yet.
+- The Clubhouse Sport has 3D files for a plastic body and a separate steel bezel ring (about 3 g, glued on). The ring sits 3.9 mm from the GPS antenna, so test it before paying for steel. Print the ring in resin first. Keep it plain trim, not wired to anything.
 
 ## 8. Biggest risks
 
@@ -144,5 +144,4 @@ A resin test case, crystal, crown, screws and strap can be ordered any time.
 - [ ] Approve or change the proposed antenna layout fixes
 - [ ] Do the film test in full sun and choose the screen
 - [ ] Share the PCBSignoff report
-- [ ] Decide on the steel bezel files
-- [ ] Print a resin test case
+- [ ] Print a resin test case (the Clubhouse Sport files are ready too)
