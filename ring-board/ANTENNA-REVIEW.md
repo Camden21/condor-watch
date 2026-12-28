@@ -57,13 +57,14 @@ the time and satellites every time GPS turns off, so each start is slow.
 | 4 | Add one more tuning spot, on the chip side of R11 | One empty spot, no part |
 | 5 | Connect `V_BCKP` to the always-on 3.0 V | One wire. Check the current it draws |
 | 6 | Watch software: never send Bluetooth while GPS is on | No board change |
-| 7 | **Decision needed:** move the motion sensor to about 7:30 | The vibration motor has to go. The screen could flash instead |
+| 7 | **Not doing this:** move the motion sensor to about 7:30 | The vibration motor would have to go, and it stays |
 
 **About 7:** I searched the whole ring. With the motor in place, the motion sensor has nowhere to go that is even 3 mm away. With the motor gone,
 it fits at 7:30, over 5 mm away. The regulator needs the same spot, so only one can move. The sensor should win, because its
 data wires are noisier than this type of regulator. The three capacitors belong beside their chips, so two of them would move with it.
 
-If the motor stays, do 1 to 6 and accept that the sensor breaks the rule.
+**Decided on December 28, 2026: the motor stays.** So the sensor keeps breaking the 5 mm rule. On the first real board, compare the GPS signal
+with the sensor on and off to see if it matters. Changes 1 to 6 still wait for approval.
 
 ## Correction: Bluetooth pin
 

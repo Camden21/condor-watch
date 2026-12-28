@@ -117,7 +117,7 @@ Main parts: Seeed XIAO nRF52840 Sense, L76K GPS module with antenna, Grove 0.66 
 **Layout findings** (details and proposed changes in `ring-board/ANTENNA-REVIEW.md`). **Don't change the board files until I approve.**
 - Good: the clear area under the antenna, the ground around it, and the short antenna wire all match the makers' drawings.
 - Breaks u-blox's "keep 5 mm away" rule: the Miyota, battery, motion sensor (1.4 mm from the antenna wire), regulator (2.0 mm), two USB pads and several wires.
-- The motion sensor only fits 5 mm away if the vibration motor goes. That is my decision to make.
+- The motion sensor only fits 5 mm away if the vibration motor goes. **Decided: keep the motor.** The sensor stays where it is, and we check its effect on GPS on the first real board.
 - Too few ground connections (vias) around the antenna. The GPS chip's backup power isn't connected.
 - Bluetooth must not transmit while GPS is running.
 
