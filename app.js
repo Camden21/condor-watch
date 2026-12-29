@@ -707,7 +707,7 @@ function showSlopeNote(feetUp) {
   const known = Boolean(state.course && state.course.ground);
   $('slope').disabled = !known;
   const feet = Math.round(Math.abs(feetUp));
-  $('slopeNote').textContent = !known ? 'Only Sandpiper has ground heights so far. This is a test.'
+  $('slopeNote').textContent = !state.course ? '' : !known ? 'This course has no ground heights yet.'
     : (feetUp === null ? 'You are too far from the holes to know the slope.'
       : feet ? `The green is ${feet} ${feet === 1 ? 'foot' : 'feet'} ${feetUp > 0 ? 'above' : 'below'} you.` : 'The green is level with you.') +
       ' Golf\'s rules don\'t allow slope in a round unless a local rule does.';

@@ -1,5 +1,5 @@
 // Made by get_course.py. © OpenStreetMap contributors
-window.COURSE_VERSION = '202612291004';
+window.COURSE_VERSION = '202612291008';
 window.COURSE_LIST = [
 {"id":"abenaqui-country-club","name":"Abenaqui Country Club","city":"Rye Beach","area":"New Hampshire","holes":18,"par":72,"yards":6543,"missing":[],"noGreen":[],"box":[42.9706,-70.7804,42.984,-70.7722]},
 {"id":"ackerman-allen-golf-course","name":"Ackerman-Allen Golf Course","city":"West Lafayette","area":"Indiana","holes":18,"par":72,"yards":4996,"missing":[],"noGreen":[],"box":[40.4317,-86.9361,40.4385,-86.9204]},
