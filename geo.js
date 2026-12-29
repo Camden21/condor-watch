@@ -78,6 +78,22 @@ function walkPath(pos, path, yards) {
   return stepToward(pos[0], pos[1], target[0], target[1], yards);
 }
 
+// The ground's height in feet, from the grid that get_heights.py stores with a
+// course. Blends the four nearest. Null off the grid.
+function groundFeet(ground, lat, lon) {
+  if (!ground.heights) ground.heights = Uint8Array.from(atob(ground.feet), (c) => c.charCodeAt(0));
+  const { heights, cols } = ground;
+  const y = (lat - ground.south) / ground.north_step, x = (lon - ground.west) / ground.east_step;
+  const row = Math.floor(y), col = Math.floor(x), u = y - row, v = x - col;
+  if (row < 0 || col < 0 || col + 1 >= cols || (row + 2) * cols > heights.length) return null;
+  const at = (r, c) => heights[r * cols + c];
+  return ground.low + ground.unit * ((at(row, col) * (1 - v) + at(row, col + 1) * v) * (1 - u) +
+    (at(row + 1, col) * (1 - v) + at(row + 1, col + 1) * v) * u);
+}
+
+// The golfer's rule: a yard longer for every 3 feet up, a yard shorter for every 3 feet down.
+const playsLike = (yards, feetUp) => Math.max(0, Math.round(yards + feetUp / 3));
+
 // Compass direction from one point to another: 0 is north, 90 is east.
 function bearing(from, to) {
   const { x, y } = toLocalYards(from, to);

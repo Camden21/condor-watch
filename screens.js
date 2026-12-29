@@ -148,6 +148,11 @@ function drawCenter(d, data) {
   bigYards(d, data.fix === 'fix' ? 'CENTER' : 'NO GPS', data.centerYards);
 }
 
+// Yards to the center with the slope counted in. Never shown as the plain yards.
+function drawPlaysLike(d, data) {
+  bigYards(d, data.fix === 'fix' ? 'PLAYS LIKE' : 'NO GPS', data.playsLikeYards);
+}
+
 function drawFrontBack(d, data) {
   row(d, 'BACK', formatYards(data.backYards), 2);
   row(d, 'FRNT', formatYards(data.frontYards), 20);
@@ -354,6 +359,8 @@ const GOLF_PAGES = [
   { name: 'SUN TIMES', draw: drawSunTimes },
   { name: 'GPS', draw: drawPosition },
 ];
+// With slope switched on. Golf's rules don't allow that in a round unless a local rule does, so it starts off.
+const SLOPE_PAGES = [GOLF_PAGES[0], { name: 'PLAYS LIKE', draw: drawPlaysLike }, ...GOLF_PAGES.slice(1)];
 // Golf mode with no course loaded, for hiking.
 const TRAIL_PAGES = ['SUNSET', 'SUN TIMES', 'LAST SHOT', 'GPS'].map((name) => GOLF_PAGES.find((p) => p.name === name));
 const EVERYDAY_PAGES = [

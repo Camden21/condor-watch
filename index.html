@@ -81,7 +81,7 @@
     <div class="tableWrap"><table id="modes">
       <thead><tr><th></th><th>Golf mode</th><th>Everyday mode</th></tr></thead>
       <tbody>
-        <tr><th>Press the crown</th><td>Center, front and back, next bend, last shot, hole, pace, round, sunset, GPS</td><td>Steps, my car, timer, moon, sunset</td></tr>
+        <tr><th>Press the crown</th><td>Center, plays like (if slope is on), front and back, next bend, last shot, hole, pace, round, sunset, GPS</td><td>Steps, my car, timer, moon, sunset</td></tr>
         <tr><th>Hold the crown</th><td>Next hole</td><td>Same as a press</td></tr>
         <tr><th>Press the pusher</th><td>Marks your shot</td><td>On the timer: start or pause</td></tr>
         <tr><th>Hold the pusher</th><td>Deletes the last mark. On the round page: finishes the round and saves it</td><td>On my car: save this spot. On the timer: set the time, or put a used timer back to the start</td></tr>
@@ -222,9 +222,11 @@
       <button id="walkAway">Walk 100 yards away</button>
       <button id="walkCar">Walk 20 yards to my car</button>
       <p class="note" id="greenDistance"></p>
+      <label class="check"><input id="slope" type="checkbox"> Slope: add a PLAYS LIKE page</label>
+      <p class="note" id="slopeNote"></p>
       <canvas id="map" width="520" height="620"></canvas>
       <p class="note" id="hazards"></p>
-      <p class="note">Map data © OpenStreetMap contributors</p>
+      <p class="note">Map data © OpenStreetMap contributors. Ground heights: U.S. Geological Survey</p>
       <label>Load a course file <input id="courseFile" type="file" accept=".json"></label>
     </fieldset>
 
@@ -257,20 +259,20 @@
   </aside>
 
   <script src="gfx.js?v=202612250100"></script>
-  <script src="geo.js?v=202612250100"></script>
-  <script src="screens.js?v=202612250100"></script>
+  <script src="geo.js?v=202612290100"></script>
+  <script src="screens.js?v=202612290100"></script>
   <script src="dial.js?v=202612250100"></script>
   <script src="round.js?v=202612250100"></script>
   <script src="map.js?v=202612250100"></script>
   <!-- Made by get_course.py: the list of courses. Each one is loaded when it is chosen. -->
-  <script src="courses/courses.js?v=202612250100"></script>
+  <script src="courses/courses.js?v=202612290100"></script>
   <script src="courselist.js?v=202612250100"></script>
   <script src="parts.js?v=202612280100"></script>
   <script src="steps.js?v=202612250100"></script>
   <script src="lesson-art.js?v=202612250100"></script>
   <script src="lesson.js?v=202612250100"></script>
   <script src="holes.js?v=202612250100"></script>
-  <script src="app.js?v=202612250100"></script>
+  <script src="app.js?v=202612290100"></script>
   <script src="builds.js?v=202612250100"></script>
   <script src="tabs.js?v=202612250100"></script>
 </body>

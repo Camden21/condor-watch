@@ -173,6 +173,9 @@ watch. **Walk** moves you along the hole.
 `python get_top.py --saved FOLDER` adds up to 20 well-known courses for every other state, from the names in `top_courses.txt`.
 The names are a personal pick, not an official ranking.
 
+`get_heights.py` adds ground heights from the U.S. Geological Survey to a course, as a grid with a height every 25 yards.
+Only Sandpiper has them so far. The simulator uses them for its PLAYS LIKE page, which is off until you tick Slope.
+
 `python get_area.py` downloads every well-mapped course around Ventura, Los Angeles, Orange County, Santa Barbara,
 Austin and Dallas. It leaves out courses with too few holes on the map. Some pars come from scorecards (`PARS`), used only
 where the order of the hole lengths matches. A hole with no line but a numbered tee and green gets a straight line.

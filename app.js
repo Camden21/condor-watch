@@ -103,6 +103,14 @@ function yardsTo(point) {
   return haversineYards(state.lat, state.lon, point[0], point[1]);
 }
 
+// How far the green is above you, in feet. Below you is negative. Null if not known.
+function greenFeetUp(hole) {
+  const ground = state.course && state.course.ground;
+  const green = ground && hole && ground.greens[hole.n];
+  const here = green === undefined || !ground ? null : groundFeet(ground, state.lat, state.lon);
+  return here === null ? null : green - here;
+}
+
 function setHole(number) {
   state.holeNumber = number;
   state.reachedGreen = false;
@@ -271,6 +279,7 @@ function buildData() {
   const fix = $('fix').value;
   const hole = findHole(state.holeNumber);
   const green = (hole && hole.green) || {};
+  const feetUp = greenFeetUp(hole);
   const yards = (point) => (fix === 'fix' && point ? Math.round(yardsTo(point)) : -1);
   return {
     day: local.getUTCDate(),
@@ -286,6 +295,7 @@ function buildData() {
     frontYards: yards(green.f),
     centerYards: yards(green.c),
     backYards: yards(green.b),
+    playsLikeYards: fix === 'fix' && green.c && feetUp !== null ? playsLike(yardsTo(green.c), feetUp) : -1,
     lastShotYards: yards(state.marks.length && [state.marks.at(-1).lat, state.marks.at(-1).lon]),
     bend: hole && hole.line.length > 2 ? nextBend([state.lat, state.lon], [...hole.line.slice(0, -1), holeEnd(hole)]) : null,
     pace: paceSoFar(now),
@@ -321,7 +331,8 @@ function carFrom(yards) {
 
 // --------------------------------------------------------- crown and pusher
 
-const pages = () => (state.mode === 'everyday' ? EVERYDAY_PAGES : state.course ? GOLF_PAGES : TRAIL_PAGES);
+const slopeOn = () => Boolean($('slope').checked && state.course && state.course.ground);
+const pages = () => (state.mode === 'everyday' ? EVERYDAY_PAGES : !state.course ? TRAIL_PAGES : slopeOn() ? SLOPE_PAGES : GOLF_PAGES);
 const pageIs = (name) => isShowing() && pages()[state.page].name === name;
 const isShowing = () => Date.now() < state.shownUntil;
 
@@ -692,6 +703,23 @@ function drawWindow() {
   big.globalCompositeOperation = 'source-over';
 }
 
+function showSlopeNote(feetUp) {
+  const known = Boolean(state.course && state.course.ground);
+  $('slope').disabled = !known;
+  const feet = Math.round(Math.abs(feetUp));
+  $('slopeNote').textContent = !known ? 'Only Sandpiper has ground heights so far. This is a test.'
+    : (feetUp === null ? 'You are too far from the holes to know the slope.'
+      : feet ? `The green is ${feet} ${feet === 1 ? 'foot' : 'feet'} ${feetUp > 0 ? 'above' : 'below'} you.` : 'The green is level with you.') +
+      ' Golf\'s rules don\'t allow slope in a round unless a local rule does.';
+}
+
+// Slope adds or removes a page, so golf mode goes back to the plain yards.
+$('slope').addEventListener('input', () => {
+  if (state.mode !== 'golf') return;
+  state.page = 0;
+  if (isShowing()) show(0);
+});
+
 function update() {
   checkTimer();
   runCarGps();
@@ -725,6 +753,7 @@ function update() {
   $('goNextTee').disabled = !next || !next.tee;
   $('greenDistance').textContent = hole
     ? Math.round(yardsTo(holeEnd(hole))).toLocaleString() + ' yards to the green center' : '';
+  showSlopeNote(greenFeetUp(hole));
   $('modeName').textContent = state.mode === 'golf' ? 'Golf' : 'Everyday';
   $('gpsUse').textContent = gpsUse();
   $('walkCar').disabled = !state.car;

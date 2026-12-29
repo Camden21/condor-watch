@@ -626,9 +626,9 @@ def save(data):
         if hole["par"] and not 3 <= hole["par"] <= 6:   # a typo on the map, like par 44
             hole["par"] = None
     path = COURSES_DIR / f"{slug_of(data['name'])}.json"
-    if path.exists():  # keep the city and area that get_area.py looked up
+    if path.exists():  # keep the city and area from get_area.py, and the heights from get_heights.py
         old = json.loads(path.read_text(encoding="utf-8"))
-        data = {**{k: old[k] for k in ("city", "area") if k in old}, **data}
+        data = {**{k: old[k] for k in ("city", "area", "ground") if k in old}, **data}
     path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")),
                     encoding="utf-8")
     return path

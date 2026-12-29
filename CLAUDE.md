@@ -54,6 +54,7 @@ Two controls: the crown and one pusher. Press the pusher three times quickly to 
 - **Everyday mode:** steps, a timer, a classic moon phase and "find my car".
 - **Battery saving:** GPS stays off in everyday mode unless the car page needs it.
 - **Round Replay:** the watch keeps the last 8 rounds. The website draws them on the hole maps. A new "Get rounds from my watch" button reads them over USB in Chrome or Edge. It has only been tested with a pretend watch.
+- **Slope test (December 29, 2026):** the simulator can show a PLAYS LIKE page, for Sandpiper only. It adds or takes off 1 yard for every 3 feet up or down. Slope starts off, because golf's rules don't allow it in a round unless a local rule does. It isn't in the watch software yet, and hasn't been checked on the course.
 - **Not done yet:** marking a shot by feeling the swing. That needs a real wrist to tune.
 
 ## 5. Golf courses
