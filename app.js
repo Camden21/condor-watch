@@ -107,7 +107,7 @@ function yardsTo(point) {
 function greenFeetUp(hole) {
   const ground = state.course && state.course.ground;
   const green = ground && hole && ground.greens[hole.n];
-  const here = green === undefined || !ground ? null : groundFeet(ground, state.lat, state.lon);
+  const here = green === undefined || !ground ? null : standingFeet(state.course, state.lat, state.lon);
   return here === null ? null : green - here;
 }
 
@@ -707,9 +707,10 @@ function showSlopeNote(feetUp) {
   const known = Boolean(state.course && state.course.ground);
   $('slope').disabled = !known;
   const feet = Math.round(Math.abs(feetUp));
-  $('slopeNote').textContent = !state.course ? '' : !known ? 'This course has no ground heights yet.'
+  $('slopeNote').textContent = !state.course ? '' : !known ? 'There is no good ground survey of this course yet, so slope is off.'
     : (feetUp === null ? 'You are too far from the holes to know the slope.'
       : feet ? `The green is ${feet} ${feet === 1 ? 'foot' : 'feet'} ${feetUp > 0 ? 'above' : 'below'} you.` : 'The green is level with you.') +
+      ` Ground surveyed in ${state.course.ground.year}.` +
       ' Golf\'s rules don\'t allow slope in a round unless a local rule does.';
 }
 

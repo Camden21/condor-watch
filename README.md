@@ -173,8 +173,9 @@ watch. **Walk** moves you along the hole.
 `python get_top.py --saved FOLDER` adds up to 20 well-known courses for every other state, from the names in `top_courses.txt`.
 The names are a personal pick, not an official ranking.
 
-`get_heights.py` adds ground heights from the U.S. Geological Survey to every course that has none, as a grid with a height
-every 25 yards. Run it after adding courses. The simulator uses them for its PLAYS LIKE page, which is off until you tick Slope.
+`get_heights.py` adds ground heights to the courses: a grid with a height every 25 yards, plus one for each green and tee.
+They come from the newest survey by the U.S. Geological Survey or the state of Texas. Courses newer than their survey
+get none. Run it after adding courses. The simulator uses them for its PLAYS LIKE page, which is off until you tick Slope.
 
 `python get_area.py` downloads every well-mapped course around Ventura, Los Angeles, Orange County, Santa Barbara,
 Austin and Dallas. It leaves out courses with too few holes on the map. Some pars come from scorecards (`PARS`), used only

@@ -91,6 +91,22 @@ function groundFeet(ground, lat, lon) {
     (at(row + 1, col) * (1 - v) + at(row + 1, col + 1) * v) * u);
 }
 
+// Height in feet where the golfer stands. Tee boxes are often small raised platforms that the grid smooths out,
+// so within 10 yards of a tee this is the tee's own height, fading to the grid by 20 yards.
+function standingFeet(course, lat, lon) {
+  const ground = course.ground;
+  const here = groundFeet(ground, lat, lon);
+  if (here === null || !ground.tees) return here;
+  let nearest = 20, tee = null;
+  for (const hole of course.holes) {
+    const away = hole.tee && ground.tees[hole.n] !== undefined ? haversineYards(lat, lon, ...hole.tee) : 20;
+    if (away < nearest) [nearest, tee] = [away, hole];
+  }
+  if (!tee) return here;
+  const share = Math.min(1, (20 - nearest) / 10);
+  return here + share * (ground.tees[tee.n] - groundFeet(ground, ...tee.tee));
+}
+
 // The golfer's rule: a yard longer for every 3 feet up, a yard shorter for every 3 feet down.
 const playsLike = (yards, feetUp) => Math.max(0, Math.round(yards + feetUp / 3));
 
