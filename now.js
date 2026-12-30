@@ -52,7 +52,25 @@ const NOW_STEPS = [
       <li><b>Solder won't stick?</b> The wires are too cold. Hold the iron on them a little longer before you add solder.</li>
       <li><b>Burned yourself?</b> Hold it under cool running water for 20 minutes. Get medical help if it is large, blistered or on your face.</li>
     </ul>
-    ${art('nowSolderEnd')}`],
+    ${art('nowSolderEnd')}
+    <h3>What comes next, in the real build</h3>
+    <p><b>Your practice pair connects to nothing.</b> Send me the photo, then throw it away. What you keep is the skill. Don't do these yet: the <a href="#l-solder">Build lesson</a> says when.</p>
+    ${art('nowSolderNext')}
+    <h3>How many will there be?</h3>
+    <p><b>Desk version: 18 joints, and 2 resistors.</b></p>
+    <ul>
+      <li>14 joints for the GPS sockets</li>
+      <li>2 for the motor's wires</li>
+      <li>2 for the battery cable</li>
+      <li>The 2 resistors push into the breadboard, with no solder</li>
+    </ul>
+    <p><b>Finished watch: about 8 joints on the ring board, and no loose resistors.</b></p>
+    <ul>
+      <li>2 for the battery, 2 for the motor and 4 for the charging wires</li>
+      <li>Maybe 14 more, very small, if we choose the OLED screen</li>
+      <li>The factory puts tiny resistors on the board for you</li>
+    </ul>
+    <p>If your XIAO's pins came loose in a bag, the desk version has 14 more. The watch numbers are a plan and can change.</p>`],
   ['online', 'Check two things online', '5 minutes', art('nowOnline')],
 ];
 
