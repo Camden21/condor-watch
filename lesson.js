@@ -181,7 +181,7 @@ function setUpLesson() {
       <li>Solder <b>one</b> leg on each strip. Check that they stand straight. If not, melt that one joint and move the strip.</li>
       <li>Solder the rest.</li>
       <li>Press the antenna's tiny round gold plug straight down until it clicks. It is delicate, so don't twist it or take it off again.</li>
-      <li>With the meter on the beep setting, touch neighbouring legs. <b>It should not beep.</b> If it does, solder is joining them.</li>
+      <li>With the meter's dial on the yellow <b>&#8226;)))</b>, touch neighbouring legs. <b>It should not beep.</b> If it does, solder is joining them.</li>
     </ol>
     <p class="warning"><b>Don't plug the GPS board straight onto the XIAO.</b> Seeed warns that the wrong way around can burn out both. We use four wires instead.</p>
 
@@ -202,7 +202,7 @@ function setUpLesson() {
     ${partsOf('power')}
     <p>Press evenly on both sides until it sits flat. Then add two wires:</p>
     ${wiresOf('power')}
-    <p><b>Before you plug in,</b> put the meter on the beep setting and touch the + and &#8722; lines. <b>It should not keep beeping.</b> Then plug in and set the meter to DC volts: it should read about <b>3.3</b>.</p>
+    <p><b>Before you plug in,</b> turn the meter's dial to the yellow <b>&#8226;)))</b> and touch the + and &#8722; lines. <b>It should not keep beeping.</b> Then plug in and turn the dial to the white <b>20</b> on the left (DC volts): it should read about <b>3.3</b>.</p>
     <div class="pics">${ART.beep()}${ART.volts()}</div>
 
     <h2 id="l-screen">7. Add the screen</h2>
@@ -246,7 +246,7 @@ function setUpLesson() {
     <p class="warning"><b>Never cut, bend, squash or puncture this battery, or let its two wires touch.</b> It can catch fire. Don't use one that is puffy, and stay nearby while it charges.</p>
     ${art('battery')}
     <ol>
-      <li><b>Check the wires before soldering.</b> Tape over one bare end of the plug cable so the ends can't touch. Plug in the battery and measure the two ends on DC volts, uncovering one at a time.</li>
+      <li><b>Check the wires before soldering.</b> Tape over one bare end of the plug cable so the ends can't touch. Plug in the battery and measure the two ends with the dial on the white <b>20</b>, uncovering one at a time.</li>
       <li>Red probe on the red wire, black on the black. <b>About +3.7 is right.</b> A <b>minus sign</b> means the battery is wired the other way: stop, and we'll fix it.</li>
       <li><b>Unplug the battery</b> and the USB cable.</li>
       <li>Take the XIAO out of the breadboard. Solder red to the pad marked <b>BAT+</b> on its back, and black to <b>BAT&#8722;</b>.</li>

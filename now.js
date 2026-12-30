@@ -13,11 +13,17 @@ const NOW_STEPS = [
     ${art('nowLight')}
     <p><b>No light?</b> Don't send it back yet. Try another charger, then tell me. A light is a good sign, but the full test still needs a computer.</p>`],
   ['meter', 'Learn the multimeter', '15 minutes', `
-    <p>You need the multimeter and any AA or AAA battery. Yours may look different from the drawing.</p>
+    <p>You need the multimeter and any AA or AAA battery. The drawings match your meter, the red <b>AstroAI AM33B</b>. Peel the clear film off its screen first.</p>
     ${art('nowMeter')}
+    <ul>
+      <li><b>Number stuck?</b> You may have pressed HOLD, the left yellow button. Press it again.</li>
+      <li><b>Too dark to read?</b> The right yellow button is the light.</li>
+      <li><b>Screen went blank?</b> It switches itself off to save its battery. Turn the dial to OFF, then back.</li>
+      <li><b>Finished with the meter?</b> Turn the dial to OFF.</li>
+    </ul>
     <p class="warning"><b>Never put the tips in a wall socket.</b> Don't test the 500 mAh battery yet either.</p>`],
   ['button', 'Test a button', '5 minutes', `
-    <p>Keep the meter on beep. Take one button out of its bag.</p>
+    <p>Keep the dial on the yellow <b>&#8226;)))</b> beep setting. Take one button out of its bag.</p>
     ${art('nowButton')}
     <p>If it beeps all the time, you are on two legs that are always joined. Move one tip to the other side.</p>`],
   ['solder', 'Practice soldering', '30 minutes', `

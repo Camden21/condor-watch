@@ -31,11 +31,38 @@ const resistor = (x, y) => `${box(x - 34, y - 1, 68, 2, '#8c9196')}${box(x - 15,
 const diode = (x, y) => `${box(x - 34, y - 1, 68, 2, '#8c9196')}${box(x - 14, y - 5, 28, 10, '#d98b5a', 'rx="3"')}${box(x + 7, y - 5, 4, 10, '#111')}`;
 const transistor = (x, y) => `${[-9, 0, 9].map((d) => box(x + d - 1, y + 14, 2, 30, '#8c9196')).join('')}<path d="M${x - 15} ${y + 15}V${y - 8}Q${x} ${y - 24} ${x + 15} ${y - 8}V${y + 15}Z" fill="${INK}"/>${box(x - 12, y - 6, 24, 18, '#3b4247')}${say(x, y + 6, '2222', 8, '#fff')}`;
 
-const meter = (x, y, reading, setting, tips = '') => `<g transform="translate(${x} ${y})">${box(0, 0, 78, 122, '#e0a51b', 'rx="9"')}${box(8, 8, 62, 28, '#cfdccb', 'rx="3"')}${say(39, 28, reading, 16, INK, 'middle', 'font-family="monospace"')}
-  <circle cx="39" cy="66" r="19" fill="${INK}"/><path d="M39 66V50" stroke="#fff" stroke-width="3"/>${say(39, 45, setting, 9.5, INK, 'middle', 'font-weight="700"')}
-  <circle cx="24" cy="104" r="6" fill="${INK}"/><circle cx="54" cy="104" r="6" fill="${RED}"/>${say(24, 95, 'COM', 7)}${say(54, 95, 'V', 7)}</g>${tips}`;
+// The meter this project uses, an AstroAI AM33B. Its dial has 20 settings, 18 degrees apart,
+// clockwise from OFF. VOLTS and BEEP are the two we use.
+const VOLTS = 17, BEEP = 9;
+const YELLOW = '#f2c230', SHELL = '#d8382c', FACE = '#2b2f33';
+const DIAL = ['OFF', '200', '600', '2000&#181;', '200m', '10', '1.5V', '9V', '12V', '&#8226;)))', '200', '2k', '20k', '200k', '20M', '200m', '2', '20', '200', '600'];
+const around = (n, r) => [Math.sin(n * Math.PI / 10) * r, -Math.cos(n * Math.PI / 10) * r];
+const dialYellow = (n) => n === 0 || (n > 2 && n < 6) || (n > 8 && n < 15);
+const knob = (setting, r) => `<circle r="${r}" fill="#0f1113"/><g transform="rotate(${setting * 18})">${box(-r * 0.24, -r, r * 0.48, r * 2, '#33383c', `rx="${r * 0.12}"`)}<path d="M0 ${-r * 0.92}l${r * 0.17} ${r * 0.34}h${-r * 0.34}z" fill="#fff"/></g>`;
+const ticks = (r1, r2, w) => DIAL.map((_, n) => { const [a, b] = around(n, r1), [c, d] = around(n, r2); return `<path d="M${a.toFixed(1)} ${b.toFixed(1)}L${c.toFixed(1)} ${d.toFixed(1)}" stroke="${dialYellow(n) ? YELLOW : '#e8ebed'}" stroke-width="${w}"/>`; }).join('');
+const dcSign = (x, y, color) => `${say(x, y, 'V', 11, color)}${box(x + 5, y - 7, 10, 1.4, color)}${[0, 4, 8].map((d) => box(x + 5 + d, y - 4, 2.4, 1.4, color)).join('')}`;
+
+// The whole meter, small. Its holes are at x 15, 39 and 63, y 112.
+const meter = (x, y, reading, setting, tips = '') => `<g transform="translate(${x} ${y})">${box(0, 0, 78, 122, SHELL, 'rx="11"')}${box(5, 5, 68, 112, FACE, 'rx="8"')}${box(10, 9, 58, 23, '#a9b8a5', 'rx="2"')}${say(39, 27, reading, 16, INK, 'middle', 'font-family="monospace" font-weight="700"')}
+  ${box(9, 35, 12, 7, YELLOW, 'rx="2.5"')}${box(57, 35, 12, 7, YELLOW, 'rx="2.5"')}<g transform="translate(39 65)">${ticks(20, 23, 1.6)}${knob(setting, 18)}</g>${setting === VOLTS ? say(13, 53, '20', 9, '#fff', 'middle', 'font-weight="700"') : say(59, 93, '&#8226;)))', 9, YELLOW, 'middle', 'font-weight="700"')}
+  ${say(15, 104, '10A', 6, '#fff')}${say(39, 104, 'COM', 6, '#fff')}${say(63, 104, 'V&#937;', 6, '#fff')}<circle cx="15" cy="112" r="4" fill="#0b0c0d" stroke="#6c7176"/><circle cx="39" cy="112" r="4" fill="#0b0c0d" stroke="#6c7176"/><circle cx="63" cy="112" r="4" fill="#0b0c0d" stroke="#6c7176"/></g>${tips}`;
+
+// The dial close up, with every setting named and the one to choose circled.
+const bigDial = (setting) => {
+  const [cx, cy] = around(setting, 88);
+  return `${box(4, 4, 252, 222, FACE, 'rx="12"')}<g transform="translate(130 114)">${ticks(56, 64, 5)}${knob(setting, 51)}${DIAL.map((name, n) => {
+    const [x, y] = around(n, n % 10 ? 88 : 80);
+    return say(x.toFixed(1), (y + 4).toFixed(1), name, 11, n === setting ? '#fff' : dialYellow(n) ? YELLOW : '#e8ebed', 'middle', 'font-weight="700"');
+  }).join('')}<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="14" fill="none" stroke="#3ddc84" stroke-width="3"/>${dcSign(-114, -40, '#e8ebed')}${say(72, -92, 'V~', 11, '#e8ebed')}${say(-90, 88, '&#937;', 13, YELLOW)}${say(112, -46, 'A', 11, YELLOW)}${say(92, 88, 'BATT', 10, '#e8ebed')}</g>`;
+};
+
+// The two leads, from the holes of a meter drawn at mx, my to the probes on its right.
+const leads = (mx, my, blackX, redX, y) => {
+  const [b, r, h] = [mx + 39, mx + 63, my + 112], side = mx + 84;
+  const lead = (from, low, edge, high, x, color) => `${wirePath(`M${from} ${h}V${low - 4}Q${from} ${low} ${from + 4} ${low}H${edge - 4}Q${edge} ${low} ${edge} ${low - 4}V${high + 4}Q${edge} ${high} ${edge + 4} ${high}H${x - 4}Q${x} ${high} ${x} ${high + 4}V${y}`, color, 2.5)}<circle cx="${from}" cy="${h}" r="3.5" fill="${color}" stroke="#fff" stroke-width=".8"/>`;
+  return lead(b, h + 24, side + 6, 24, blackX, INK) + lead(r, h + 18, side, 12, redX, RED);
+};
 const probe = (x, y, color) => `<path d="M${x} ${y}l4-10h-8z" fill="#8c9196"/>${box(x - 5, y - 42, 10, 32, color, 'rx="3"')}`;
-const VOLTS = 'V &#8943;', BEEP = '&#8226;)))';
 
 const boardSide = box(0, 62, 170, 12, '#2f7d4f') + box(65, 59, 40, 4, '#d9a441') + box(81, 24, 8, 62, METAL);
 const iron = (x, y) => `<g transform="translate(${x} ${y}) rotate(-42)">${box(0, -3, 26, 6, '#c9a46a')}${box(26, -8, 60, 16, BLUE, 'rx="5"')}</g>`;
@@ -57,7 +84,7 @@ const ART = {
     pic(130, 130, diode(65, 62), 'Diode', '<b>Has a black stripe</b> at one end.'),
     pic(130, 130, [[RED, 40], [GREEN, 62], ['#e07b1f', 84]].map(([c, y]) => `${wirePath(`M22 ${y}Q65 ${y - 22} 108 ${y}`, c)}${box(14, y - 3, 12, 6, INK)}${box(104, y - 3, 12, 6, INK)}`).join(''), 'Jumper wires', 'They push into the holes.'),
     pic(130, 130, `${box(8, 62, 26, 7, '#c9a46a')}${box(32, 55, 66, 20, BLUE, 'rx="6"')}${wirePath('M98 65Q122 66 118 104', INK)}`, 'Soldering iron', 'Hold it only by the grip.'),
-    pic(130, 130, meter(26, 4, '3.30', VOLTS), 'Multimeter', 'Yours may look different.'),
+    pic(130, 130, meter(26, 4, '0.00', VOLTS), 'Multimeter', 'Your AstroAI AM33B.'),
   ].join(''),
 
   alone: () => pic(220, 170, `${xiaoTop(66, 44, 1.05)}${box(94, 2, 38, 28, '#4a5157', 'rx="5"')}${pointer(40, 34, 84, 50)}${say(36, 31, 'Reset', 11, RED)}${pointer(184, 34, 138, 50)}${say(188, 31, 'Lights', 11, RED)}`,
@@ -89,8 +116,8 @@ const ART = {
     return pic(240, 130, s + say(98, 60, '3', 9), 'Holes on the same color are joined.', 'Orange and blue are not joined to each other, because the gap splits them.');
   },
 
-  beep: () => pic(230, 140, meter(6, 8, '1', BEEP, `${wirePath('M30 112Q40 146 120 100', INK, 2)}${wirePath('M60 112Q100 150 180 100', RED, 2)}${box(100, 100, 120, 14, '#fbfaf6', 'stroke="#c9c4b8"')}<g transform="translate(0 0)">${probe(120, 104, INK)}${probe(180, 104, RED)}</g>${say(160, 40, 'No steady beep', 12, GREEN)}`), 'Beep test, USB unplugged.', 'Dial on the sound-wave symbol. Black lead in COM, red in V. Touch the two lines: it should stay quiet.'),
-  volts: () => pic(230, 140, meter(6, 8, '3.30', VOLTS, `${wirePath('M30 112Q40 146 120 100', INK, 2)}${wirePath('M60 112Q100 150 180 100', RED, 2)}${box(100, 100, 120, 14, '#fbfaf6', 'stroke="#c9c4b8"')}${probe(120, 104, INK)}${probe(180, 104, RED)}${say(120, 128, '&#8722; line', 10)}${say(180, 128, '+ line', 10, RED)}`), 'Volts test, USB plugged in.', 'Dial on V with a straight line and dashes (DC). It should read about 3.3.'),
+  beep: () => pic(230, 150, `${meter(6, 4, 'OL', BEEP)}${box(104, 104, 120, 14, '#fbfaf6', 'stroke="#c9c4b8"')}${leads(6, 4, 126, 190, 66)}${probe(126, 108, INK)}${probe(190, 108, RED)}${say(164, 138, 'No steady beep', 12, GREEN)}`, 'Beep test, USB unplugged.', 'Dial on <b>&#8226;)))</b>. Black lead in COM, red in the right-hand hole. Touch the two lines: it should stay quiet.'),
+  volts: () => pic(230, 150, `${meter(6, 4, '3.30', VOLTS)}${box(104, 104, 120, 14, '#fbfaf6', 'stroke="#c9c4b8"')}${leads(6, 4, 126, 190, 66)}${probe(126, 108, INK)}${probe(190, 108, RED)}${say(126, 134, '&#8722; line', 11)}${say(190, 134, '+ line', 11, RED)}`, 'Volts test, USB plugged in.', 'Dial on the white <b>20</b>, on the left side. It should read about 3.3.'),
 
   screenPlug: () => pic(200, 120, `${box(108, 20, 78, 78, '#1f7fb5', 'rx="5"')}${box(112, 44, 26, 32, '#f4f4f0', 'rx="2" stroke="#999"')}${say(162, 63, 'back', 10, '#fff')}${box(66, 47, 26, 26, '#f4f4f0', 'rx="2" stroke="#999"')}${['#d9a400', '#c9ced1', RED, INK].map((c, i) => wirePath(`M66 ${51 + i * 6}H14`, c)).join('')}<path d="M94 60h12m-5-5l5 5-5 5" stroke="${RED}" stroke-width="2" fill="none"/>`, 'The plug fits one way.', 'Push until it clicks. Don\'t force it.'),
   screenLit: () => pic(130, 120, `${box(20, 14, 90, 88, '#1f7fb5', 'rx="5"')}${box(29, 20, 72, 58, '#14191d', 'rx="2"')}${box(33, 24, 64, 48, '#eef6ff')}`, 'Test passed:', 'every dot is lit.'),
@@ -103,8 +130,8 @@ const ART = {
 
   battery: () => {
     const cell = (tilt) => `${box(8, 14, 52, 38, '#cfd6da', 'rx="4" stroke="#8c9196"')}${say(34, 38, '3.7V', 11)}${wirePath(`M60 26Q90 24 ${tilt ? '118 84' : '118 84'}`, RED, 2.5)}${wirePath('M60 38Q80 44 86 84', INK, 2.5)}`;
-    const test = (reading, color) => `${cell()}${meter(140, 6, reading, VOLTS)}${wirePath('M164 116Q120 140 86 90', INK, 2)}${wirePath('M194 116Q160 146 118 90', RED, 2)}<circle cx="86" cy="88" r="4" fill="${INK}"/><circle cx="118" cy="88" r="4" fill="${RED}"/>${say(60, 122, color === GREEN ? 'Good' : 'STOP', 18, color, 'middle', 'font-weight="700"')}`;
-    return pic(226, 146, test('3.78', GREEN), 'No minus sign: good.', 'Red probe on the red wire, black on the black.')
+    const test = (reading, color) => `${cell()}${meter(140, 4, reading, VOLTS)}${wirePath('M203 116V134Q203 138 199 138H122Q118 138 118 134V90', RED, 2.5)}${wirePath('M179 116V126Q179 130 175 130H90Q86 130 86 126V90', INK, 2.5)}<circle cx="179" cy="116" r="3.5" fill="${INK}" stroke="#fff" stroke-width=".8"/><circle cx="203" cy="116" r="3.5" fill="${RED}" stroke="#fff" stroke-width=".8"/><circle cx="86" cy="88" r="4" fill="${INK}"/><circle cx="118" cy="88" r="4" fill="${RED}"/>${say(50, 122, color === GREEN ? 'Good' : 'STOP', 18, color, 'middle', 'font-weight="700"')}`;
+    return pic(226, 146, test('3.78', GREEN), 'No minus sign: good.', 'Dial on the white 20. Red probe on the red wire, black on the black.')
       + pic(226, 146, test('-3.78', RED), 'A minus sign: stop.', 'The battery is wired the other way around. Don\'t solder it.')
       + pic(226, 146, `${xiaoBack(50, 22, 1.05, `${wirePath('M68 42Q100 40 130 24', INK, 3)}${wirePath('M68 56Q104 58 130 50', RED, 3)}<circle cx="68" cy="42.500" r="3.500" fill="#cfd4d8"/><circle cx="68" cy="55.500" r="3.500" fill="#cfd4d8"/>`)}${say(200, 16, 'black, &#8722;', 11)}${say(200, 88, 'red, +', 11, RED)}`, 'The back of the XIAO.', 'Two small gold pads. The <b>+</b> is printed next to the lower one. Trust the print on your board.');
   },
@@ -150,20 +177,22 @@ const ART = {
 
   nowMeter: () => {
     const cell = (flip) => `<g transform="translate(116 104)${flip ? ' translate(92 0) scale(-1 1)' : ''}">${box(0, 0, 84, 28, INK, 'rx="4"')}${box(58, 0, 26, 28, '#c98a3c', 'rx="4"')}${box(84, 9, 6, 10, METAL)}</g>${say(flip ? 130 : 194, 123, '+', 17, '#fff')}${say(flip ? 194 : 130, 123, '&#8722;', 17, '#fff')}`;
-    const lead = (from, x, y, color) => wirePath(`M${from} 108C${from + 50} ${y - 60} ${x} ${y - 70} ${x} ${y}`, color, 2.5);
-    const probes = (blackX, redX, y) => `<g transform="translate(0 ${y})">${probe(blackX, 0, INK)}${probe(redX, 0, RED)}</g>`;
-    const leads = (blackX, redX, y = 74) => lead(64, blackX, y, INK) + lead(64, redX, y, RED);
+    const probes = (blackX, redX, y) => `${probe(blackX, y, INK)}${probe(redX, y, RED)}`;
+    const hole = (x) => `<circle cx="${x}" cy="62" r="14" fill="#0b0c0d" stroke="#6c7176" stroke-width="3"/>`;
+    const plug = (x, color) => `${box(x - 9, 54, 18, 52, color, 'rx="5"')}${wirePath(`M${x} 104V146`, color, 5)}`;
     return [
-      pic(220, 150, `<g transform="translate(66 6)">${meter(0, 0, '0.00', VOLTS)}</g>${wirePath('M90 110V146', INK, 4)}${wirePath('M120 110V146', RED, 4)}${say(60, 118, 'Black: COM', 10, INK, 'end')}${say(152, 118, 'Red: V', 10, RED, 'start')}`,
-        'A. Plug in the leads.', 'Black goes in COM. Red goes in the hole marked V. <b>Not the one marked 10A.</b>'),
-      pic(220, 150, `${say(110, 72, 'V', 64, INK, 'middle', 'font-weight="700"')}${box(80, 92, 60, 5, INK)}${[80, 104, 128].map((x) => box(x, 104, 12, 5, INK)).join('')}`,
-        'B. Turn the dial to DC volts.', 'Look for a V with a straight line and dashes. If there are numbers, choose 20.'),
-      pic(220, 150, `${leads(114, 208)}${meter(10, 4, '1.5', VOLTS)}${cell(false)}${probes(114, 208, 114)}`,
-        'C. Touch the battery ends.', 'Red on +, black on &#8722;. A fresh one reads about 1.5.'),
-      pic(220, 150, `${leads(114, 208)}${meter(10, 4, '-1.5', VOLTS)}${cell(true)}${probes(114, 208, 114)}`,
+      pic(220, 150, `${box(4, 4, 212, 88, FACE, 'rx="10"')}${say(42, 34, '10A', 13, '#fff')}${say(110, 34, 'COM', 13, '#fff')}${say(178, 24, 'BATT', 10, '#fff')}${say(178, 38, 'V&#937;mA', 12, '#fff')}${hole(42)}${hole(110)}${hole(178)}${plug(110, INK)}${plug(178, RED)}<path d="M28 48l28 28m0-28l-28 28" stroke="#ff5a4a" stroke-width="5" stroke-linecap="round"/>${say(42, 112, 'Not this', 11, RED)}${say(42, 126, 'one', 11, RED)}`,
+        'A. Plug in the leads.', 'Black goes in the <b>middle</b> hole, COM. Red goes in the <b>right</b> hole. Leave the left one, 10A, empty.'),
+      pic(260, 230, bigDial(VOLTS),
+        'B. Turn the dial to the white 20.', 'It is on the left, beside the V with a line and dashes. The screen shows <b>DC</b> and <b>0.00</b>.'),
+      pic(220, 150, `${cell(false)}${meter(10, 4, '1.58', VOLTS)}${leads(10, 4, 122, 206, 72)}${probes(122, 206, 114)}`,
+        'C. Touch the battery ends.', 'Red on +, black on &#8722;. A fresh one reads about 1.50 to 1.65.'),
+      pic(220, 150, `${cell(true)}${meter(10, 4, '-1.58', VOLTS)}${leads(10, 4, 122, 206, 72)}${probes(122, 206, 114)}`,
         'D. Now swap them.', '<b>A minus sign means backwards.</b> We\'ll use this to check the watch battery later.'),
-      pic(220, 150, `${leads(136, 164, 80)}${meter(10, 4, '0.00', BEEP)}<g transform="translate(148 118) rotate(-18)">${probe(0, 0, INK)}</g><g transform="translate(152 118) rotate(18)">${probe(0, 0, RED)}</g>${say(150, 142, 'Beep!', 17, GREEN, 'middle', 'font-weight="700"')}`,
-        'E. Try the beep setting.', 'Turn the dial to the sound wave symbol and touch the tips together.'),
+      pic(260, 230, bigDial(BEEP),
+        'E. Turn the dial to the beep setting.', 'It is the yellow <b>&#8226;)))</b> near the bottom, with a small arrow under it. The screen should show <b>OL</b> or <b>1</b>: the tips aren\'t touching.'),
+      pic(220, 150, `${meter(10, 4, '0', BEEP)}${leads(10, 4, 142, 176, 76)}<g transform="translate(159 122) rotate(-18)">${probe(0, 0, INK)}</g><g transform="translate(159 122) rotate(18)">${probe(0, 0, RED)}</g>${say(159, 144, 'Beep!', 17, GREEN, 'middle', 'font-weight="700"')}`,
+        'F. Touch the tips together.', 'It beeps, and the number drops close to 0.'),
     ].join('');
   },
 

@@ -154,7 +154,7 @@ function deskParts() {
       note: 'Skip it if you own thin solder made for electronics.' },
     { id: 'meter', group: 'tools', does: 'Checks + and - before you connect a battery, and finds bad joints.',
       name: 'Digital multimeter', price: 20, est: true, shop: 'Local hardware store', url: SEARCH + 'digital+multimeter+near+me',
-      note: 'Skip it if you own one. A basic one is fine.' },
+      note: 'You have the AstroAI AM33B. The lesson\'s drawings match it.' },
     { id: 'movement', group: 'electronics', title: 'Quartz movement', does: 'Turns the watch\'s hands. This one goes in the finished watch.',
       name: 'Miyota 2035', price: 9.29, shop: 'eBay', url: 'https://www.ebay.com/itm/297232789351', note: 'Free US shipping. It can wait until you print the test case.' },
     { id: 'cover', group: 'electronics', title: 'Hidden window test', does: 'Print the dial on this and lay it over the screen, to see if you can read through it in full sun.',
