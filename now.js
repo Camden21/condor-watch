@@ -32,6 +32,7 @@ const NOW_STEPS = [
     </ul>`],
   ['solder', 'Practice soldering', '30 minutes', `
     <p><b>What you're doing:</b> joining two wires with melted metal, called solder. When it cools, the wires are stuck together and electricity can pass between them.</p>
+    <p><b>What is a joint?</b> It isn't a part, and you don't buy it. A joint is one spot where you melted solder to stick two pieces of metal together. One spot is one joint.</p>
     <p><b>Why practice?</b> Later you'll solder the real parts: the GPS board's sockets, the vibration motor's thin wires and the battery's plug cable. A bad joint there can stop the watch working. A spare resistor costs about 3 cents, so it's fine to ruin some.</p>
     <p><b>What are the resistors for?</b> In the desk version, two of them limit the current that switches the motor on. Here they do nothing. They are just handy bits of wire, and the ones you practice on don't go in the watch.</p>
     <p class="warning"><b>The iron's metal end is hot enough to burn you badly.</b> Hold only the grip, keep it away from anything that burns, and never leave it on by itself.</p>
@@ -46,7 +47,7 @@ const NOW_STEPS = [
     ${art('nowSolderJoin')}
     <h3>4. Do more, then finish</h3>
     <ul>
-      <li><b>Do 5 joints.</b> Twist and tape down two new resistors for each one. That uses 10 of your 25, and the desk version needs only 2.</li>
+      <li><b>Do 5 joints (5 soldered spots).</b> Twist and tape down two new resistors for each one. That uses 10 of your 25, and the desk version needs only 2.</li>
       <li><b>Wipe the tip</b> on the damp towel before each joint.</li>
       <li><b>Test them:</b> wait a minute until they are cool, then tug gently. They shouldn't slide or come apart. Send me a photo and I'll check them.</li>
       <li><b>Solder won't stick?</b> The wires are too cold. Hold the iron on them a little longer before you add solder.</li>
@@ -64,14 +65,14 @@ const NOW_STEPS = [
       <li><b>Tools for all three:</b> the iron, its metal stand, solder, tape, safety glasses, and something to cut and strip wire. A wire stripper is easiest and isn't on your parts list. Scissors can work if you nick only the plastic.</li>
     </ul>
     <h3>How many will there be?</h3>
-    <p><b>Desk version: 18 joints, and 2 resistors.</b></p>
+    <p><b>Desk version: 18 spots to solder, and 2 resistors.</b></p>
     <ul>
-      <li>14 joints for the GPS sockets</li>
+      <li>14 spots for the GPS sockets</li>
       <li>2 for the motor's wires</li>
       <li>2 for the battery cable</li>
       <li>The 2 resistors push into the breadboard, with no solder</li>
     </ul>
-    <p><b>Finished watch: about 8 joints on the ring board, and no loose resistors.</b></p>
+    <p><b>Finished watch: about 8 spots to solder on the ring board, and no loose resistors.</b></p>
     <ul>
       <li>2 for the battery, 2 for the motor and 4 for the charging wires</li>
       <li>Maybe 14 more, very small, if we choose the OLED screen</li>
