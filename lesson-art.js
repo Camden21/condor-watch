@@ -268,13 +268,21 @@ const ART = {
   nowSolderHeat: () => solderArt().steps.slice(4, 8).join(''),
   nowSolderJoin: () => solderArt().steps.slice(8, 13).join(''),
   nowSolderNext: () => [
-    pic(280, 160, `${box(6, 34, 48, 54, BOARD, 'rx="5"')}${say(30, 54, 'XIAO', 10, '#fff')}${say(30, 74, 'D3', 13, GOLD, 'middle', 'font-weight="700"')}${resistor(86, 61, 32)}${resistor(150, 61, 32)}<circle cx="118" cy="61" r="4" fill="${GREEN}"/><path d="M182 61H200" stroke="#a9b0b4" stroke-width="1.6"/>${box(196, 42, 30, 36, INK, 'rx="5"')}${wirePath('M226 60H238', RED, 2.5)}<circle cx="256" cy="60" r="17" fill="#cfd4d7" stroke="#8c9196"/>${say(118, 30, 'Two resistors, end to end', 11)}${say(211, 96, 'Transistor', 10.5)}${say(255, 112, 'Motor', 10.5)}${wirePath('M44 128H226m-9-6l9 6-9 6', GREEN, 2.5)}${say(135, 150, 'The "buzz" signal goes this way', 11, GREEN)}`,
-      'The two real resistors: no solder.', 'These are fresh ones, not your practice pair. Their legs push into the breadboard, which joins them for you. One end goes to pin D3 on the XIAO, the other to the transistor that switches the motor on.'),
-    ART.buzzerWires().replaceAll('Solder half a jumper to each thin wire.', 'Motor wires: solder.').replace('Now it can push into the breadboard.', 'This is the joint you just practiced: two wires joined together. The motor\'s wires are too thin for the breadboard, so each gets a piece of thicker jumper wire.'),
+    (() => {
+      const X = (row) => 40 + (row - 36) * 18, Y = (letter) => 52 + 'abcde'.indexOf(letter) * 22;
+      const rows = Array.from({ length: 12 }, (_, n) => 37 + n);
+      const wires = `<path d="M${X(38)} ${Y('a')}V14" stroke="${GREEN}" stroke-width="4" fill="none"/>`;
+      return pic(280, 200, `${box(44, 36, 226, 120, '#fbfaf6', 'rx="4" stroke="#c9c4b8"')}${[38, 42, 46].map((r) => box(X(r) - 8, Y('a') - 9, 16, 106, '#bfe6cd', 'rx="8"')).join('')}${rows.map((r) => [...'abcde'].map((l) => `<circle cx="${X(r)}" cy="${Y(l)}" r="2" fill="#8c9196"/>`).join('')).join('')}${[...'abcde'].map((l) => say(34, Y(l) + 4, l, 10)).join('')}${[38, 42, 46].map((r) => say(X(r), 170, r, 11, INK, 'middle', 'font-weight="700"')).join('')}
+        ${resistor((X(38) + X(42)) / 2, Y('c'), 36)}${resistor((X(42) + X(46)) / 2, Y('b'), 36)}${[[38, 'c'], [42, 'c'], [42, 'b'], [46, 'b'], [38, 'a']].map(([r, l]) => `<circle cx="${X(r)}" cy="${Y(l)}" r="3.500" fill="${INK}"/>`).join('')}${wires}${say(X(38) + 8, 16, 'to D3 on the XIAO', 11, GREEN, 'start')}<path d="M${X(45) - 8} ${Y('e') + 8}V${Y('e') - 2}Q${X(46)} ${Y('e') - 22} ${X(47) + 8} ${Y('e') - 2}V${Y('e') + 8}Z" fill="${INK}"/>${say(X(46), Y('e') + 5, '2222', 8, '#fff')}${say(140, 190, 'Green rows are joined inside the breadboard', 11, GREEN)}`,
+        'Resistors: push in, no solder.', 'Row 42 joins the two resistors, so <b>you don\'t solder them together</b>. The first goes in holes c38 and c42, the second in b42 and b46. The transistor, the black part, sits in e45, e46 and e47.');
+    })(),
+    pic(220, 150, `${box(20, 100, 180, 36, '#fbfaf6', 'stroke="#c9c4b8"')}${wirePath('M66 124V58Q66 50 74 50H146Q154 50 154 58V124', '#a9b0b4', 3)}${resistorBody(110, 50, 1.5)}${wirePath('M66 26H154M66 21V31M154 21V31', RED, 1.5)}${say(110, 18, '0.4 inch', 12, RED)}${wirePath('M178 58V124M173 58H183M173 124H183', RED, 1.5)}${say(202, 74, '3/8', 12, RED)}${say(202, 88, 'inch', 11, RED)}${say(42, 118, 'board', 10)}`,
+      'How long are the resistor legs?', 'Bend both legs down, 4 holes apart. Then snip them to about 3/8 inch (10 mm), so the resistor sits low.'),
+    ART.buzzerWires().replaceAll('Solder half a jumper to each thin wire.', 'Motor wires: solder.').replace('Now it can push into the breadboard.', 'This is the joint you just practiced. Cut one jumper wire in half, so you have two pieces about 3 inches long, each with a pin on one end. Strip 1/4 inch of plastic off each cut end and join one to each motor wire. <b>Don\'t shorten the motor\'s own wires.</b> Tape over each joint so they can\'t touch.'),
     pic(220, 150, `${gpsChips(62, 18, 1.05)}${[0, 1, 2, 3, 4, 5, 6].map((n) => [69.3, 149.2].map((x) => `<circle cx="${x}" cy="${34.8 + n * 13.65}" r="4.500" fill="#dfe4e7" stroke="#8c9196"/>`).join('')).join('')}${pointer(186, 30, 154, 35)}${say(188, 26, 'solder', 11, RED)}`,
-      'GPS sockets: solder.', '14 small joints, each holding a metal leg to a gold ring. Afterward, jumper wires plug in from the XIAO.'),
+      'GPS sockets: solder.', '14 small joints, each holding a metal leg to a gold ring. There is no wire to cut. Afterward, whole jumper wires plug in.'),
     pic(220, 150, `${xiaoBack(28, 24, 1.05, `${wirePath('M68 42Q100 40 150 24', INK, 3)}${wirePath('M68 56Q104 58 150 44', RED, 3)}<circle cx="68" cy="42.500" r="3.500" fill="#cfd4d8"/><circle cx="68" cy="55.500" r="3.500" fill="#cfd4d8"/>`)}${box(180, 42, 24, 34, '#f4f4f0', 'rx="2" stroke="#aaa"')}${say(188, 94, 'Plug', 11)}`,
-      'Battery cable: solder, last of all.', 'Red goes to +, black to &#8722;, on the back of the XIAO. The battery clicks into the plug.'),
+      'Battery cable: solder, last of all.', 'Red goes to +, black to &#8722;, on the back of the XIAO. Leave the cable its full length. You need only 1/8 inch of bare wire at each end.'),
   ].join(''),
   nowSolderEnd: () => solderArt().steps.slice(13).join(''),
 

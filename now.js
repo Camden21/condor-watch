@@ -56,6 +56,13 @@ const NOW_STEPS = [
     <h3>What comes next, in the real build</h3>
     <p><b>Your practice pair connects to nothing.</b> Send me the photo, then throw it away. What you keep is the skill. Don't do these yet: the <a href="#l-solder">Build lesson</a> says when.</p>
     ${art('nowSolderNext')}
+    <h3>What parts does each job need?</h3>
+    <ul>
+      <li><b>Buzz circuit:</b> the XIAO, breadboard, 2 resistors, 1 transistor, 1 diode, 1 motor and 4 jumper wires. Three stay whole and one is cut in half. <b>You have all of these.</b></li>
+      <li><b>GPS:</b> the GPS board, its two black socket strips and its antenna, which come together, plus 4 whole jumper wires. <b>Waiting for Seeed.</b></li>
+      <li><b>Battery:</b> the XIAO, the 500 mAh battery and the plug cable. <b>You have these, but they go on last.</b></li>
+      <li><b>Tools for all three:</b> the iron, its metal stand, solder, tape, safety glasses, and something to cut and strip wire. A wire stripper is easiest and isn't on your parts list. Scissors can work if you nick only the plastic.</li>
+    </ul>
     <h3>How many will there be?</h3>
     <p><b>Desk version: 18 joints, and 2 resistors.</b></p>
     <ul>
