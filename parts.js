@@ -503,6 +503,26 @@ function caseDrawingSvg(layers, parts) {
     ${art}<g class="callouts">${labels}</g></svg>`;
 }
 
+// On a phone the labels beside a drawing would be too small to read. Numbered dots
+// on the parts take their place, with a list under the drawing.
+const PHONE = matchMedia('(max-width: 700px)');
+function dotsForPhone(box, parts, left, width, size, height, top = 0) {
+  const svg = box.querySelector('svg');
+  if (!PHONE.matches || !svg) return;
+  svg.setAttribute('viewBox', `${left} ${top} ${width} ${height || svg.viewBox.baseVal.height}`);
+  const listed = [];
+  for (const label of [...svg.querySelectorAll('.callout')]) {
+    const part = parts.find((p) => p.id === label.dataset.part);
+    const dot = label.querySelector('circle');
+    if (!part) { label.remove(); continue; }
+    const [x, y] = [dot.getAttribute('cx'), dot.getAttribute('cy')];
+    label.innerHTML = `<circle cx="${x}" cy="${y}" r="${size}" class="tagBadge"/><text x="${x}" y="${Number(y) + size * 0.4}" text-anchor="middle" class="tagNumber" style="font-size:${size * 1.15}px">${part.number}</text>`;
+    if (!listed.includes(part)) listed.push(part);
+  }
+  box.insertAdjacentHTML('beforeend', `<ul class="phoneKey">${listed.sort((a, b) => a.number - b.number).map((p) =>
+    `<li data-part="${p.id}"><span class="badge">${p.number}</span> <b>${p.title}</b> ${p.does || ''}</li>`).join('')}</ul>`);
+}
+
 // A label box at the side of a drawing, with a line to the point px, py.
 function calloutSvg(part, side, y, px, py) {
   const isLeft = side === 'left';
@@ -629,7 +649,7 @@ function deskSvg(look, parts) {
     ${wire('#d13b2f', [15, 62, 14, 50, 12, 40, 11, 29.5])}
     ${wire('#222', [18, 62, 18, 50, 16, 40, 13, 29.5])}
     ${r(6, 62, 24, 18, '#c8cdd1', 'rx="5"')}${r(6, 62, 1.6, 18, '#d8a13a')}
-    <text x="${X(18.5)}" y="${Y(72.5)}" text-anchor="middle" class="onPart dark">100 mAh</text>
+    <text x="${X(18.5)}" y="${Y(72.5)}" text-anchor="middle" class="onPart dark">500 mAh</text>
 
     ${r(64, 63, 18.5, 15.3, '#44484c', 'rx="16"')}${c(77, 68, 3, '#d7dade')}
     ${r(82, 70, 5, 0.9, '#bfc4c8')}${r(86.5, 69.2, 2, 2.5, '#9aa0a5', 'rx="3"')}
@@ -692,7 +712,9 @@ function watchStack(look) {
 }
 
 function sideViewSvg(build, look, parts) {
-  const sx = 14, sy = 28, cx = 390, top = 46, labelX = 680;
+  const phone = PHONE.matches; // narrower, with bigger words
+  const [sx, cx, labelX, apart] = phone ? [6, 134, 280, 27] : [14, 390, 680, 21];
+  const sy = 28, top = 46;
   const stack = build === 'desk' ? deskStack(look) : watchStack(look);
   const byId = Object.fromEntries(parts.map((p) => [p.id, p]));
   const X = (mm) => cx + mm * sx;
@@ -702,7 +724,7 @@ function sideViewSvg(build, look, parts) {
   let y = top, art = '', labels = '', lastLabel = -99;
   const marks = {}, named = new Set();
   const label = (atX, atY, words, id) => {
-    const ly = Math.max(atY, lastLabel + 21);
+    const ly = Math.max(atY, lastLabel + apart);
     lastLabel = ly;
     labels += `<g class="callout" ${byId[id] ? `data-part="${id}"` : ''}><path d="M${atX} ${atY}H${atX + 10}L${labelX - 8} ${ly}"/>
       <circle cx="${atX}" cy="${atY}" r="2.5"/><text x="${labelX}" y="${ly + 4.5}">${words}</text></g>`;
@@ -728,7 +750,7 @@ function sideViewSvg(build, look, parts) {
     y += h;
   }
   const bottom = Math.max(y, lastLabel) + 40;
-  const brace = (x, y1, y2, color, line1, line2) => `<path d="M${x + 8} ${y1}H${x}V${y2}H${x + 8}" fill="none" stroke="${color}" stroke-width="2"/>
+  const brace = (x, y1, y2, color, line1, line2) => phone ? '' : `<path d="M${x + 8} ${y1}H${x}V${y2}H${x + 8}" fill="none" stroke="${color}" stroke-width="2"/>
     <text x="${x - 8}" y="${(y1 + y2) / 2 - 3}" text-anchor="end" fill="${color}" font-weight="600">${line1}
       <tspan x="${x - 8}" dy="17" fill="${color}">${line2}</tspan></text>`;
   let extra = '', behind = '';
@@ -750,9 +772,9 @@ function sideViewSvg(build, look, parts) {
       <text x="${X(21)}" y="${target + 18}" text-anchor="end" fill="#2b5f8c" class="small">Your 10 mm limit</text>
       ${brace(X(-20.2), top, caseBottom, '#2f7d4f', 'Whole watch', `about ${total.toFixed(1)} mm`)}`;
   }
-  return `<svg viewBox="0 0 900 ${bottom}" role="img" aria-label="Side view of the ${build} build, about ${total.toFixed(1)} mm in all">
-    <text x="${X(-16.5)}" y="${top - 14}" class="dim">12 o'clock side</text>
-    <text x="${X(16.5)}" y="${top - 14}" class="dim" text-anchor="end">6 o'clock side</text>
+  return `<svg viewBox="0 0 ${phone ? 530 : 900} ${bottom}" role="img" aria-label="Side view of the ${build} build, about ${total.toFixed(1)} mm in all">
+    <text x="${X(-16.5)}" y="${top - 14}" class="dim">12 ${phone ? 'side' : "o'clock side"}</text>
+    <text x="${X(16.5)}" y="${top - 14}" class="dim" text-anchor="end">6 ${phone ? 'side' : "o'clock side"}</text>
     ${behind}${art}${extra}<g class="callouts">${labels}</g></svg>`;
 }
 
@@ -795,8 +817,11 @@ function showParts(look) {
   el('buildIntro').textContent = BUILDS[currentBuild].intro;
   el('opened').hidden = !isWatch;
   el('caseDrawing').innerHTML = isWatch ? caseDrawingSvg(watchLayers(look), parts) : '';
+  dotsForPhone(el('caseDrawing'), parts, 235, 430, 15);
   el('topTitle').textContent = TOP_VIEW[currentBuild].title;
   el('topDrawing').innerHTML = isWatch ? boardSvg(parts) : deskSvg(look, parts);
+  if (isWatch) dotsForPhone(el('topDrawing'), parts, 205, 490, 15, 500);
+  else dotsForPhone(el('topDrawing'), parts, -30, 930, 27, 632, -30);
   el('topNote').textContent = TOP_VIEW[currentBuild].note;
   const total = watchStack(look).reduce((sum, layer) => sum + layer.mm, 0);
   el('sideNote').className = isWatch ? 'good' : 'warning';
@@ -810,6 +835,8 @@ function showPriceList(look) {
   const which = el('listBuild').value;
   el('priceList').innerHTML = priceListHtml(listedParts(look, which), listedSections(which), el('groupBy').value, el('sortBy').value);
 }
+
+PHONE.addEventListener('change', () => { if (shownLook) showParts(shownLook); });
 
 (function setUpParts() {
   const section = document.getElementById('parts');

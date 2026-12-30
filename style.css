@@ -1,4 +1,5 @@
 * { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 [hidden] { display: none !important; }
 
 body {
@@ -49,6 +50,7 @@ button {
   font: inherit;
   cursor: pointer;
 }
+button { touch-action: manipulation; } /* quick presses must not zoom a phone */
 button:hover { background: #eef1f3; }
 button:active { background: #d5dbe0; }
 button:disabled { opacity: 0.5; cursor: default; }
@@ -110,8 +112,8 @@ body.night #parts .note { color: #575c61; }
 .drawing .dim { fill: #6c7176; font-size: 13px; }
 .drawing .small { font-size: 12.5px; }
 .drawing .callout.lit text { font-weight: 700; }
-.drawing .tagBadge { fill: #33506b; stroke: #fff; }
-.drawing .tagNumber { fill: #fff; font-size: 12px; font-weight: 600; }
+.drawing .tagBadge, #caseDrawing .tagBadge { fill: #33506b; stroke: #fff; }
+.drawing .tagNumber, #caseDrawing .tagNumber { fill: #fff; font-size: 12px; font-weight: 600; }
 .drawing .onPart { fill: #e4e7e9; font-size: 13px; font-weight: 600; }
 .drawing .onPart.dark { fill: #4a5056; }
 .drawing .oledText { fill: #f2f6f8; font-size: 26px; font-weight: 700; }
@@ -166,10 +168,6 @@ body.night #beforeAfter figcaption { color: #aab0b6; }
 #tabs button:first-child { border-radius: 5px 0 0 5px; }
 #tabs button:last-child { border-radius: 0 5px 5px 0; border-left: 0; }
 #tabs button[aria-pressed=true] { background: #33506b; border-color: #33506b; color: #fff; }
-@media (max-width: 700px) {
-  #tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-  #tabs button, #tabs button:first-child, #tabs button:last-child { padding: 10px 4px; border: 1px solid #94989c; border-radius: 5px; }
-}
 .page { display: none; scroll-margin-top: 90px; max-width: 860px; margin: 0 auto; padding: 18px 22px; border-radius: 8px; background: #fbfaf8; color: #24272a; font-size: 15px; line-height: 1.5; }
 body[data-show] { grid-template-columns: minmax(0, 1fr); }
 body[data-show] aside, body[data-show] main > :not(#tabs):not(.page) { display: none; }
@@ -257,3 +255,59 @@ body[data-show=now] #now, body[data-show=photos] #photos, body[data-show=steps] 
 #now .pics.nowBag { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
 #now .tick { display: flex; align-items: center; gap: 10px; margin: 14px 0 0; padding: 12px; border-radius: 6px; background: #eef1f3; font-size: 16px; font-weight: 600; cursor: pointer; }
 #now .tick input { width: 22px; height: 22px; margin: 0; }
+
+/* An iPhone zooms in when you tap a box with smaller words than this. */
+@media (pointer: coarse) {
+  input:not([type=checkbox]):not([type=range]), select, #myBuilds input, .listOptions select, #courses .holeControls select { font-size: 16px; }
+}
+
+/* Phones: everything fits the screen by itself. Keep this last. 700px is also in parts.js. */
+.phoneOnly { display: none; }
+@media (max-width: 700px) {
+  body { font-size: 16px; }
+  main { padding: 12px; overflow: visible; }
+  .phoneOnly { display: block; margin: 14px 0; text-align: center; }
+  .phoneOnly a { display: inline-block; padding: 10px 16px; border: 1px solid #94989c; border-radius: 5px; background: #fff; color: #2b5f8c; font-weight: 600; }
+  body[data-show] main > .phoneOnly { display: none; }
+  #tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+  #tabs button, #tabs button:first-child, #tabs button:last-child { min-height: 44px; padding: 8px 4px; border: 1px solid #94989c; border-radius: 5px; font-size: 15px; line-height: 1.2; }
+  #tabs button[aria-pressed=true] { border-color: #33506b; }
+  .page, #parts { padding: 16px 12px; }
+  .page { scroll-margin-top: 130px; font-size: 16px; }
+  .note, #beforeAfter figcaption { font-size: 14px; }
+  .buttons { flex-wrap: wrap; }
+  .buttons button { min-height: 44px; padding: 9px 14px; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  kbd { display: none; }
+  input:not([type=checkbox]):not([type=range]), select { min-height: 44px; }
+  input[type=checkbox] { width: 22px; height: 22px; vertical-align: middle; }
+  aside button { min-height: 44px; }
+
+  /* The designs are one row to swipe */
+  #gallery, #buildRow { flex-wrap: nowrap; justify-content: flex-start; margin: 0 -12px 12px; padding: 2px 12px 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  #gallery > *, #buildRow > * { flex: none; }
+  #buildRow:empty { display: none; }
+
+  /* A table becomes one block for each row */
+  .stack { width: 100%; }
+  .stack thead { display: none; }
+  .stack tr { display: block; padding: 8px 0; border-bottom: 1px solid #cbc9c4; }
+  #modes.stack th, #modes.stack td { display: block; padding: 2px 0; border: 0; }
+  .stack td:empty { display: none !important; }
+  .stack td:nth-child(2)::before { content: "Golf: "; font-weight: 600; }
+  .stack td:nth-child(3)::before { content: "Everyday: "; font-weight: 600; }
+
+  .drawing svg, #caseDrawing svg { min-width: 0; }
+  #caseDrawing { max-height: none; }
+  #parts.closed #caseDrawing { max-height: 130px; }
+  #sideView text, #sideView tspan { font-size: 18px; }
+  .phoneKey { display: grid; gap: 8px; margin: 10px 0; padding: 0; list-style: none; font-size: 15px; line-height: 1.4; }
+  .listOptions label { flex: 1 1 100%; }
+  #priceList td { overflow-wrap: anywhere; }
+  #priceList .price { overflow-wrap: normal; }
+  #lesson .wiring::after { content: "Pinch to zoom in on the drawing."; color: #575c61; font-size: 14px; }
+  #lesson ol:not(.steps), #lesson ul { padding-left: 24px; }
+  #now .task { padding: 14px 10px; }
+  #courses .holeControls { gap: 4px 12px; }
+  #courses .holeControls label { flex: 1 1 130px; min-width: 0; margin: 2px 0; }
+  .hole { padding: 12px; }
+}

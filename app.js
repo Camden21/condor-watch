@@ -731,7 +731,8 @@ function update() {
 
   const real = $('realSize').checked;
   const ppi = Number($('ppi').value);
-  const pxPerMm = real ? ppi / MM_PER_INCH : Number($('zoom').value);
+  const fits = (document.querySelector('main').clientWidth - 24) / WATCH.viewWidth; // so it never runs off a phone's screen
+  const pxPerMm = real ? ppi / MM_PER_INCH : Math.min(Number($('zoom').value), fits);
   svg.style.width = WATCH.viewWidth * pxPerMm + 'px';
   svg.style.height = WATCH.viewHeight * pxPerMm + 'px';
   const night = $('nightMode').checked;

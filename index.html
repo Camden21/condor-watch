@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Watch simulator</title>
   <!-- Change every ?v= number when publishing, so browsers don't mix old and new files. -->
-  <link rel="stylesheet" href="style.css?v=202612300300">
+  <link rel="stylesheet" href="style.css?v=202612300400">
 </head>
 <body>
   <main>
@@ -78,9 +78,10 @@
       <button id="btnMark">Pusher <kbd>K</kbd></button>
       <button id="btnMode">Mode: <b id="modeName">Golf</b></button>
     </div>
+    <p class="phoneOnly"><a href="#controls">Choose a course and change settings</a></p>
     <p class="note">Press the pusher three times quickly to switch between golf and everyday mode.
       <b>GPS: <span id="gpsUse"></span></b></p>
-    <div class="tableWrap"><table id="modes">
+    <div class="tableWrap"><table id="modes" class="stack">
       <thead><tr><th></th><th>Golf mode</th><th>Everyday mode</th></tr></thead>
       <tbody>
         <tr><th>Press the crown</th><td>Center, plays like (if slope is on), front and back, next bend, last shot, hole, pace, round, sunset, GPS</td><td>Steps, my car, timer, moon, sunset</td></tr>
@@ -188,7 +189,8 @@
     </section>
   </main>
 
-  <aside>
+  <aside id="controls">
+    <p class="phoneOnly"><a href="#watch">Back to the watch</a></p>
     <fieldset>
       <legend>Watch</legend>
       <label>Case shape <select id="caseShape"></select></label>
@@ -269,14 +271,14 @@
   <!-- Made by get_course.py: the list of courses. Each one is loaded when it is chosen. -->
   <script src="courses/courses.js?v=202612290300"></script>
   <script src="courselist.js?v=202612250100"></script>
-  <script src="parts.js?v=202612300200"></script>
+  <script src="parts.js?v=202612300400"></script>
   <script src="steps.js?v=202612300200"></script>
-  <script src="lesson-art.js?v=202612300300"></script>
+  <script src="lesson-art.js?v=202612300400"></script>
   <script src="lesson.js?v=202612250100"></script>
-  <script src="now.js?v=202612300300"></script>
+  <script src="now.js?v=202612300400"></script>
   <script src="holes.js?v=202612250100"></script>
-  <script src="app.js?v=202612290300"></script>
+  <script src="app.js?v=202612300400"></script>
   <script src="builds.js?v=202612250100"></script>
-  <script src="tabs.js?v=202612300300"></script>
+  <script src="tabs.js?v=202612300400"></script>
 </body>
 </html>
