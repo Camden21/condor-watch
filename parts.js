@@ -101,9 +101,10 @@ const RECEIVED = {
   ...receivedOn('December 27, 2026', ['board', 'meter', 'battery']),
   ...receivedOn('December 29, 2026', ['buttons', 'buzz', 'switch', 'diode', 'resistor', 'batteryCable', 'breadboard',
     'jumpers', 'wire', 'usb', 'iron', 'solder']),
+  ...receivedOn('December 30, 2026', ['movement']),
 };
 // Desk parts on their way, by id: when they should come.
-const EXPECTED = { movement: 'December 30', gps: 'January 4 to 12', display: 'January 4 to 12' };
+const EXPECTED = { gps: 'January 4 to 12', display: 'January 4 to 12' };
 function deskParts() {
   return [
     { id: 'board', group: 'electronics', title: 'Main board', does: 'The brain. Runs the golf software and feels each swing with its built-in motion sensor.',
