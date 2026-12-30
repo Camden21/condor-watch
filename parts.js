@@ -148,7 +148,7 @@ function deskParts() {
       name: 'USB-C data cable, 3 ft', price: 4.95, shop: 'Adafruit', url: ADAFRUIT + '4474', note: 'The other end is the older, wide USB plug. Skip it if you own one that carries data: some only charge.' },
     { id: 'iron', group: 'tools', does: 'Joins the GPS sockets, battery cable and buzzer. Used again for the watch.',
       name: 'Adjustable 60 W soldering iron', price: 19.95, shop: 'Adafruit', url: ADAFRUIT + '3685',
-      note: 'Plugs into the wall. Skip it if you own one with adjustable heat.' },
+      note: 'Plugs into the wall. It seems to come without a stand, so get a metal one too. Skip it if you own one with adjustable heat.' },
     { id: 'solder', group: 'tools', does: 'The metal that melts to make each joint.',
       name: 'Lead-free solder, 0.5 mm, 50 g', price: 12.50, shop: 'Adafruit', url: ADAFRUIT + '2473',
       note: 'Skip it if you own thin solder made for electronics.' },

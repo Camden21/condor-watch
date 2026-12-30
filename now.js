@@ -31,9 +31,17 @@ const NOW_STEPS = [
       <li><b>Never beeps?</b> Touch the tips together. If that beeps, press the tips firmly on bare metal and try again, or try another button.</li>
     </ul>`],
   ['solder', 'Practice soldering', '30 minutes', `
+    <p>Solder is soft metal that melts and joins wires. You are practicing on two spare resistors, so it doesn't matter if they get ruined.</p>
+    <p class="warning"><b>You need a metal soldering iron stand first.</b> Don't lean the iron on something else.</p>
     <p class="warning"><b>The tip is hot enough to burn you badly.</b> Hold only the grip, keep it away from anything that burns, and never leave it on by itself.</p>
     ${art('nowSolder')}
-    <p>Make 5 to 10 joints. When they are cool, tug each one gently. Then send me a photo and I'll check them.</p>`],
+    <ul>
+      <li><b>Do 5 joints.</b> Each resistor has two legs, so 6 resistors in a chain make 5 joints. You need only 2 of your 25 for the watch.</li>
+      <li><b>Wipe the tip</b> on the damp towel before each joint.</li>
+      <li><b>Test them:</b> wait a minute until they are cool, then tug gently. They shouldn't slide or come apart. Send me a photo and I'll check them.</li>
+      <li><b>Solder won't stick?</b> The wires are too cold. Hold the iron on them a little longer before you add solder.</li>
+      <li><b>Burned yourself?</b> Hold it under cool running water for 20 minutes. Get medical help if it is large, blistered or on your face.</li>
+    </ul>`],
   ['online', 'Check two things online', '5 minutes', art('nowOnline')],
 ];
 
