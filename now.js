@@ -31,17 +31,28 @@ const NOW_STEPS = [
       <li><b>Never beeps?</b> Touch the tips together. If that beeps, press the tips firmly on bare metal and try again, or try another button.</li>
     </ul>`],
   ['solder', 'Practice soldering', '30 minutes', `
-    <p>Solder is soft metal that melts and joins wires. You are practicing on two spare resistors, so it doesn't matter if they get ruined.</p>
-    <p class="warning"><b>You need a metal soldering iron stand first.</b> Don't lean the iron on something else.</p>
-    <p class="warning"><b>The tip is hot enough to burn you badly.</b> Hold only the grip, keep it away from anything that burns, and never leave it on by itself.</p>
-    ${art('nowSolder')}
+    <p><b>What you're doing:</b> joining two wires with melted metal, called solder. When it cools, the wires are stuck together and electricity can pass between them.</p>
+    <p><b>Why practice?</b> Later you'll solder the real parts: the GPS board's sockets, the vibration motor's thin wires and the battery's plug cable. A bad joint there can stop the watch working. A spare resistor costs about 3 cents, so it's fine to ruin some.</p>
+    <p><b>What are the resistors for?</b> In the desk version, two of them limit the current that switches the motor on. Here they do nothing. They are just handy bits of wire, and the ones you practice on don't go in the watch.</p>
+    <p class="warning"><b>The iron's metal end is hot enough to burn you badly.</b> Hold only the grip, keep it away from anything that burns, and never leave it on by itself.</p>
+    <h3>What each thing is for</h3>
+    ${art('nowSolderKit')}
+    <h3>1. Get ready, with the iron unplugged</h3>
+    ${art('nowSolderReady')}
+    <h3>2. Heat the iron</h3>
+    ${art('nowSolderHeat')}
+    <h3>3. Join the wires</h3>
+    <p>The iron heats the <b>wires</b>, and the hot wires melt the solder. That is why you touch the solder to the wires and not to the iron.</p>
+    ${art('nowSolderJoin')}
+    <h3>4. Do more, then finish</h3>
     <ul>
-      <li><b>Do 5 joints.</b> Each resistor has two legs, so 6 resistors in a chain make 5 joints. You need only 2 of your 25 for the watch.</li>
+      <li><b>Do 5 joints.</b> Tape down two new resistors for each one. That uses 10 of your 25, and the desk version needs only 2.</li>
       <li><b>Wipe the tip</b> on the damp towel before each joint.</li>
       <li><b>Test them:</b> wait a minute until they are cool, then tug gently. They shouldn't slide or come apart. Send me a photo and I'll check them.</li>
       <li><b>Solder won't stick?</b> The wires are too cold. Hold the iron on them a little longer before you add solder.</li>
       <li><b>Burned yourself?</b> Hold it under cool running water for 20 minutes. Get medical help if it is large, blistered or on your face.</li>
-    </ul>`],
+    </ul>
+    ${art('nowSolderEnd')}`],
   ['online', 'Check two things online', '5 minutes', art('nowOnline')],
 ];
 

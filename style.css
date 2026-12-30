@@ -252,6 +252,7 @@ body[data-show=now] #now, body[data-show=photos] #photos, body[data-show=steps] 
 #now .task.done .number { background: #2e8b4f; }
 #now small { color: #575c61; font-size: 14px; font-weight: 400; }
 #now .pics figure { background: #fbfaf8; font-size: 15px; }
+#now .pics.nowSolderKit { grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 10px; }
 #now .pics.nowBag { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
 #now .tick { display: flex; align-items: center; gap: 10px; margin: 14px 0 0; padding: 12px; border-radius: 6px; background: #eef1f3; font-size: 16px; font-weight: 600; cursor: pointer; }
 #now .tick input { width: 22px; height: 22px; margin: 0; }

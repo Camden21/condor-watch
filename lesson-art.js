@@ -71,6 +71,45 @@ const cone = '<path d="M67 59Q79 54 80 34H90Q91 54 103 59Z" fill="#cfd4d8" strok
 
 const terminal = (lines) => `<pre class="terminal">${lines.join('\n')}</pre>`;
 
+// The drawings for the soldering practice in the Do now tab.
+const solderArt = () => {
+    const twist = `${wirePath('M20 46H66Q78 46 84 54T100 60T116 54T132 60T150 56', '#8c9196', 3)}${wirePath('M20 80H66Q78 78 84 64T100 54T116 62T132 54T150 62', '#a7adb1', 3)}`;
+    const bodies = [46, 80].map((y) => `${box(18, y - 8, 36, 16, '#d9bd8b', 'rx="7"')}${[['#e3c800', 25], ['#8250b4', 32], ['#7a4a21', 39], ['#c9a43a', 47]].map(([c, x]) => box(x, y - 8, 3, 16, c)).join('')}`).join('');
+    const shiny = `<path d="M80 58Q86 46 100 51T126 50Q142 48 148 59Q140 70 124 66T98 67Q84 70 80 58Z" fill="#dfe4e7" stroke="#8c9196"/>`;
+    const lens = (x) => box(x, 48, 58, 38, '#d5e6f0', 'rx="14" stroke="#33506b" stroke-width="4"');
+    const tape = [46, 80].map((y) => box(28, y - 13, 12, 26, '#efe2a8', 'opacity=".9" stroke="#cbb96a"')).join('');
+    const pair = `${bodies}${twist}${tape}`;
+    const ironAt = (x, y, turn) => `<g transform="translate(${x} ${y}) rotate(${turn})"><path d="M0 0L12-4V4Z" fill="#c9a46a"/>${box(11, -4, 24, 8, '#c9a46a')}${box(35, -9, 66, 18, '#2f7d5a', 'rx="6"')}</g>`;
+    const coil = (x, y) => Array.from({ length: 6 }, (_, n) => `<ellipse cx="${x + n * 9}" cy="${y - n * 5}" rx="5" ry="13" fill="none" stroke="#7d868c" stroke-width="2.5"/>`).join('');
+    const stand = `${box(28, 112, 120, 9, '#5b646b', 'rx="3"')}${box(84, 90, 6, 24, '#5b646b')}`;
+    const inStand = `${stand}${ironAt(54, 100, -29)}${coil(62, 95)}`;
+    const kit = [
+      pic(150, 100, ironAt(24, 48, 0), 'Soldering iron:', 'A hot metal tip on a handle. It heats the wires until solder melts on them.'),
+      pic(150, 100, `<g transform="translate(-14 -28)">${stand}${coil(62, 95)}</g>`, 'Metal stand:', 'Holds the hot iron whenever it isn\'t in your hand. <b>Don\'t start without one.</b> The iron seems to be sold without it.'),
+      pic(150, 100, `<circle cx="75" cy="48" r="32" fill="#b9c0c4"/><circle cx="75" cy="48" r="11" fill="#fff"/>${wirePath('M107 48q14 10 22 32', '#9aa3a9', 3)}`, 'Solder:', 'Soft metal wire. It melts, flows around the wires, then hardens and holds them together.'),
+      pic(150, 100, `${resistor(75, 34)}${resistor(75, 64)}`, 'Two spare resistors:', 'Only something to practice on. Their bare metal legs are what you join.'),
+      pic(150, 100, `${box(14, 34, 122, 34, '#c9a983', 'rx="3"')}${wirePath('M22 46h100M22 56h84', '#b8946a', 1.5)}`, 'Dry wood board or tile:', '<b>This is what you work on.</b> It protects the table from the heat.'),
+      pic(150, 100, `<circle cx="75" cy="48" r="28" fill="#efe2a8" stroke="#cbb96a"/><circle cx="75" cy="48" r="16" fill="#fff" stroke="#cbb96a"/>`, 'Tape:', 'Holds the resistors still, because both your hands are busy.'),
+      pic(150, 100, `<ellipse cx="75" cy="66" rx="58" ry="12" fill="#fff" stroke="#aaa"/>${box(40, 38, 70, 26, '#dce9f2', 'rx="3" stroke="#a9bfce"')}${wirePath('M40 51H110', '#a9bfce', 1)}`, 'Damp paper towel, on a plate:', 'Only for wiping the iron\'s tip clean. <b>Never solder on it.</b> Fold it thick.'),
+      pic(150, 100, `<g transform="translate(-35 -19)">${lens(46)}${lens(116)}${wirePath('M104 62H116', '#33506b', 4)}</g>`, 'Safety glasses:', 'Hot solder can spit.'),
+    ];
+    const steps = [
+      pic(220, 150, `${box(6, 14, 208, 96, '#e4cfae', 'rx="4"')}${pair}${say(110, 130, 'The board, seen from above', 12)}`, 'Tape and twist.', 'With the iron unplugged, tape both resistors <b>onto the board</b>. Take one leg from each, cross them, and twist them together 3 times. Leave the other two legs alone.'),
+      pic(220, 150, `${lens(46)}${lens(116)}${wirePath('M104 62H116', '#33506b', 4)}${wirePath('M46 60L22 52M174 60L198 52', '#33506b', 4)}${say(110, 122, 'Window open', 14)}`, 'Glasses on.', 'Open a window. Tie back long hair, and keep paper, kids and pets away.'),
+      pic(220, 150, `<path d="M4 72H36M184 72H216" stroke="${INK}" stroke-width="6"/><path d="M34 62L52 44H168L186 62V82L168 100H52L34 82Z" fill="#2f7d5a"/>${box(56, 54, 66, 36, '#f1f2ef', 'rx="3"')}${box(122, 54, 42, 36, INK, 'rx="3"')}${[0, 1, 2].map((n) => `<circle cx="${84 + n * 14}" cy="72" r="5" fill="#2f7d5a"/>`).join('')}${[0, 1, 2, 3, 4].map((n) => box(127 + n * 7.5, 62, 3, 9, '#cfd4d8')).join('')}${pointer(143, 26, 143, 60)}${say(143, 20, '5 heat settings', 12, RED)}${say(110, 128, 'Green box on the cord', 13)}`, 'Set the heat on the green box.', 'Yours has 5 settings. Choose the one closest to <b>400&deg;C</b> (750&deg;F). It may let you choose only after it is plugged in.'),
+      pic(220, 150, `${inStand}`, 'Iron in the stand, then plug in.', 'Never plug it in while it lies on the table. Give it about 5 minutes to heat up.'),
+      pic(220, 150, `${ironAt(20, 74, 0).replace('rotate(0)', 'scale(1.7)')}${say(48, 48, 'HOT', 15, RED, 'middle', 'font-weight="700"')}${say(136, 48, 'Hold here', 15, GREEN, 'middle', 'font-weight="700"')}${say(110, 122, 'All the metal burns, not just the tip', 12)}`, 'Hold it like a pencil.', 'Fingers only on the grip. The iron goes in one hand and the solder in the other.'),
+      pic(220, 150, `${ironAt(84, 74, 20)}${wirePath('M20 40L84 73', '#9aa3a9', 4)}<circle cx="87" cy="75" r="6" fill="#eef2f4" stroke="#8c9196"/>${say(24, 30, 'Solder', 11, INK, 'start')}${say(66, 104, 'Shiny', 13, GREEN)}`, 'Is it hot? Touch solder to the tip.', 'It should melt right away and turn the tip shiny. If not, wait another minute. Then wipe the tip once on the damp towel. A hiss is normal.'),
+      pic(220, 150, `${pair}${ironAt(112, 62, 60)}`, 'Heat the twist.', 'Lay the side of the tip against the twisted part, touching <b>both</b> wires. Count to three. Don\'t press hard.'),
+      pic(220, 150, `${pair}${shiny}${ironAt(112, 66, 60)}${wirePath('M116 50Q130 20 176 16', '#9aa3a9', 4)}${say(196, 20, 'Solder', 11)}`, 'Add solder to the wires.', 'Keep the iron there. Touch the solder to the <b>wires</b>, on the other side from the iron. Push in about half an inch as it melts.'),
+      pic(220, 150, `${pair}${shiny}${say(168, 18, '1. Solder away', 11, INK)}${say(168, 36, '2. Iron away', 11, INK)}${say(110, 122, 'Then hands off for 10 seconds', 13)}`, 'Lift off in this order.', 'Solder first, then the iron. Put the iron straight back in its stand. Moving the wires now makes a weak joint.'),
+      pic(220, 150, `${pair}${shiny}${say(180, 68, '&#10003;', 30, GREEN)}${say(110, 122, 'Smooth, and soaked into the twist', 12, GREEN)}`, 'Good joint.', 'You can still see the shape of the wires. Lead-free solder can look a bit dull, and that is fine.'),
+      pic(220, 150, `${pair}<circle cx="114" cy="44" r="15" fill="#aeb4b8" stroke="#8c9196"/>${say(180, 68, '&#10007;', 30, RED)}${say(110, 122, 'A ball sitting on top', 13, RED)}`, 'Bad joint.', 'The wires weren\'t hot enough. Heat the twist again until the ball melts and spreads.'),
+      pic(220, 150, `${box(30, 36, 50, 66, '#fff', 'rx="6" stroke="#8c9196"')}${box(44, 54, 5, 15, INK)}${box(61, 54, 5, 15, INK)}<circle cx="55" cy="83" r="4.5" fill="${INK}"/>${box(118, 60, 34, 24, INK, 'rx="5"')}${box(106, 63, 12, 4, METAL)}${box(106, 77, 12, 4, METAL)}${wirePath('M152 72Q190 72 192 118', INK, 4)}${say(110, 134, 'Unplugged', 14, GREEN)}`, 'Finished? Unplug it.', 'Melt a little solder on the tip first, to protect it. Leave the iron in its stand for 30 minutes to cool. Wash your hands.'),
+    ];
+    return { kit, steps };
+  };
+
 const ART = {
   parts: () => [
     pic(130, 130, xiaoTop(30, 18, 0.85), 'XIAO', 'The brain. Smaller than a stamp.'),
@@ -218,43 +257,11 @@ const ART = {
     ].join('');
   },
 
-  nowSolder: () => {
-    const twist = `${wirePath('M20 46H66Q78 46 84 54T100 60T116 54T132 60T150 56', '#8c9196', 3)}${wirePath('M20 80H66Q78 78 84 64T100 54T116 62T132 54T150 62', '#a7adb1', 3)}`;
-    const bodies = [46, 80].map((y) => `${box(18, y - 8, 36, 16, '#d9bd8b', 'rx="7"')}${[['#e3c800', 25], ['#8250b4', 32], ['#7a4a21', 39], ['#c9a43a', 47]].map(([c, x]) => box(x, y - 8, 3, 16, c)).join('')}`).join('');
-    const shiny = `<path d="M80 58Q86 46 100 51T126 50Q142 48 148 59Q140 70 124 66T98 67Q84 70 80 58Z" fill="#dfe4e7" stroke="#8c9196"/>`;
-    const lens = (x) => box(x, 48, 58, 38, '#d5e6f0', 'rx="14" stroke="#33506b" stroke-width="4"');
-    const tape = [46, 80].map((y) => box(28, y - 13, 12, 26, '#efe2a8', 'opacity=".9" stroke="#cbb96a"')).join('');
-    const pair = `${bodies}${twist}${tape}`;
-    const ironAt = (x, y, turn) => `<g transform="translate(${x} ${y}) rotate(${turn})"><path d="M0 0L12-4V4Z" fill="#c9a46a"/>${box(11, -4, 24, 8, '#c9a46a')}${box(35, -9, 66, 18, '#2f7d5a', 'rx="6"')}</g>`;
-    const coil = (x, y) => Array.from({ length: 6 }, (_, n) => `<ellipse cx="${x + n * 9}" cy="${y - n * 5}" rx="5" ry="13" fill="none" stroke="#7d868c" stroke-width="2.5"/>`).join('');
-    const stand = `${box(28, 112, 120, 9, '#5b646b', 'rx="3"')}${box(84, 90, 6, 24, '#5b646b')}`;
-    const inStand = `${stand}${ironAt(54, 100, -29)}${coil(62, 95)}`;
-    const thing = (x, y, words, art) => `<g transform="translate(${x} ${y})">${art}${say(0, 32, words, 10)}</g>`;
-    return [
-      pic(260, 200, [
-        thing(48, 34, 'Iron', ironAt(-40, 0, 0).replace('rotate(0)', 'scale(.8)')),
-        thing(132, 34, 'Metal stand', `${box(-28, 12, 56, 5, '#5b646b')}${Array.from({ length: 5 }, (_, n) => `<ellipse cx="${-14 + n * 7}" cy="${2 - n * 4}" rx="4" ry="10" fill="none" stroke="#7d868c" stroke-width="2"/>`).join('')}`),
-        thing(214, 34, 'Solder', `<circle r="18" fill="#b9c0c4"/><circle r="6" fill="#fff"/>`),
-        thing(48, 98, '2 resistors', `<g transform="scale(.8)">${resistor(0, -9)}${resistor(0, 9)}</g>`),
-        thing(132, 98, 'Tape', `<circle r="17" fill="#efe2a8" stroke="#cbb96a"/><circle r="9" fill="#fff" stroke="#cbb96a"/>`),
-        thing(214, 98, 'Safety glasses', `<g transform="translate(-37 -22) scale(.34)">${lens(46)}${lens(116)}${wirePath('M104 62H116', '#33506b', 5)}</g>`),
-        thing(82, 160, 'Damp paper towel', `${box(-24, -10, 48, 24, '#dce9f2', 'rx="3" stroke="#a9bfce"')}${wirePath('M-24 2H24', '#a9bfce', 1)}`),
-        thing(180, 160, 'Wood board or tile', box(-34, -4, 68, 16, '#c9a983', 'rx="2"')),
-      ].join(''), 'A. Get these ready.', 'Fold the damp towel on a plate. <b>No metal stand? Stop here.</b> The iron seems to be sold without one, and a hot iron can roll off a table.'),
-      pic(220, 150, `${pair}${say(110, 122, 'Iron still unplugged', 13)}`, 'B. Tape and twist first.', 'Tape two resistors side by side onto the board. Cross a leg from each and twist them together 3 times, so the metal touches.'),
-      pic(220, 150, `${lens(46)}${lens(116)}${wirePath('M104 62H116', '#33506b', 4)}${wirePath('M46 60L22 52M174 60L198 52', '#33506b', 4)}${say(110, 122, 'Window open', 14)}`, 'C. Glasses on.', 'Open a window. Tie back long hair, and keep paper, kids and pets away.'),
-      pic(220, 150, `<path d="M4 72H36M184 72H216" stroke="${INK}" stroke-width="6"/><path d="M34 62L52 44H168L186 62V82L168 100H52L34 82Z" fill="#2f7d5a"/>${box(56, 54, 66, 36, '#f1f2ef', 'rx="3"')}${box(122, 54, 42, 36, INK, 'rx="3"')}${[0, 1, 2].map((n) => `<circle cx="${84 + n * 14}" cy="72" r="5" fill="#2f7d5a"/>`).join('')}${[0, 1, 2, 3, 4].map((n) => box(127 + n * 7.5, 62, 3, 9, '#cfd4d8')).join('')}${pointer(143, 26, 143, 60)}${say(143, 20, '5 heat settings', 12, RED)}${say(110, 128, 'Green box on the cord', 13)}`, 'D. Set the heat on the green box.', 'Yours has 5 settings. Choose the one closest to <b>400&deg;C</b> (750&deg;F). It may let you choose only after it is plugged in.'),
-      pic(220, 150, `${inStand}`, 'E. Iron in the stand, then plug in.', 'Never plug it in while it lies on the table. Give it about 5 minutes to heat up.'),
-      pic(220, 150, `${ironAt(20, 74, 0).replace('rotate(0)', 'scale(1.7)')}${say(48, 48, 'HOT', 15, RED, 'middle', 'font-weight="700"')}${say(136, 48, 'Hold here', 15, GREEN, 'middle', 'font-weight="700"')}${say(110, 122, 'All the metal burns, not just the tip', 12)}`, 'F. Hold it like a pencil.', 'Fingers only on the grip. The iron goes in one hand and the solder in the other.'),
-      pic(220, 150, `${ironAt(84, 74, 20)}${wirePath('M20 40L84 73', '#9aa3a9', 4)}<circle cx="87" cy="75" r="6" fill="#eef2f4" stroke="#8c9196"/>${say(24, 30, 'Solder', 11, INK, 'start')}${say(66, 104, 'Shiny', 13, GREEN)}`, 'G. Is it hot? Touch solder to the tip.', 'It should melt right away and turn the tip shiny. If not, wait another minute. Then wipe the tip once on the damp towel. A hiss is normal.'),
-      pic(220, 150, `${pair}${ironAt(112, 62, 60)}`, 'H. Heat the twist.', 'Lay the side of the tip against the twisted part, touching <b>both</b> wires. Count to three. Don\'t press hard.'),
-      pic(220, 150, `${pair}${shiny}${ironAt(112, 66, 60)}${wirePath('M116 50Q130 20 176 16', '#9aa3a9', 4)}${say(196, 20, 'Solder', 11)}`, 'I. Add solder to the wires.', 'Keep the iron there. Touch the solder to the <b>wires</b>, on the other side from the iron. Push in about half an inch as it melts.'),
-      pic(220, 150, `${pair}${shiny}${say(168, 18, '1. Solder away', 11, INK)}${say(168, 36, '2. Iron away', 11, INK)}${say(110, 122, 'Then hands off for 10 seconds', 13)}`, 'J. Lift off in this order.', 'Solder first, then the iron. Put the iron straight back in its stand. Moving the wires now makes a weak joint.'),
-      pic(220, 150, `${pair}${shiny}${say(180, 68, '&#10003;', 30, GREEN)}${say(110, 122, 'Smooth, and soaked into the twist', 12, GREEN)}`, 'Good joint.', 'You can still see the shape of the wires. Lead-free solder can look a bit dull, and that is fine.'),
-      pic(220, 150, `${pair}<circle cx="114" cy="44" r="15" fill="#aeb4b8" stroke="#8c9196"/>${say(180, 68, '&#10007;', 30, RED)}${say(110, 122, 'A ball sitting on top', 13, RED)}`, 'Bad joint.', 'The wires weren\'t hot enough. Do H again until the ball melts and spreads.'),
-      pic(220, 150, `${box(30, 36, 50, 66, '#fff', 'rx="6" stroke="#8c9196"')}${box(44, 54, 5, 15, INK)}${box(61, 54, 5, 15, INK)}<circle cx="55" cy="83" r="4.5" fill="${INK}"/>${box(118, 60, 34, 24, INK, 'rx="5"')}${box(106, 63, 12, 4, METAL)}${box(106, 77, 12, 4, METAL)}${wirePath('M152 72Q190 72 192 118', INK, 4)}${say(110, 134, 'Unplugged', 14, GREEN)}`, 'K. Finished? Unplug it.', 'Melt a little solder on the tip first, to protect it. Leave the iron in its stand for 30 minutes to cool. Wash your hands.'),
-    ].join('');
-  },
+  nowSolderKit: () => solderArt().kit.join(''),
+  nowSolderReady: () => solderArt().steps.slice(0, 2).join(''),
+  nowSolderHeat: () => solderArt().steps.slice(2, 6).join(''),
+  nowSolderJoin: () => solderArt().steps.slice(6, 11).join(''),
+  nowSolderEnd: () => solderArt().steps.slice(11).join(''),
 
   nowOnline: () => [
     pic(220, 150, `${box(60, 26, 100, 96, '#fff', 'rx="6" stroke="#8c9196"')}${box(60, 26, 100, 24, RED, 'rx="6"')}${say(110, 43, 'Return by', 13, '#fff')}${say(110, 98, '?', 46)}`, 'A. Amazon:', 'open your XIAO order and write down the last day you can return it. Tell me the date.'),
