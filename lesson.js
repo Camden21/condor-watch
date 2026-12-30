@@ -157,7 +157,7 @@ function setUpLesson() {
     <p>Soldering melts a little metal around two parts to join them. Practice on two cut-off resistor legs before you touch the GPS board: you have 23 spare resistors.</p>
     <ol>
       <li>Wear safety glasses, open a window, and put the iron in its metal stand, which you may need to buy separately. Hold it only by the grip.</li>
-      <li>Set it to <b>400&deg;C</b>. That is Adafruit's advice for this iron with lead-free solder.</li>
+      <li>On the green box in its cord, choose the setting closest to <b>400&deg;C</b>. That is Adafruit's advice for this iron with lead-free solder.</li>
       <li>Wipe the tip, then melt a little solder on it until it shines.</li>
       <li>Touch the tip to <b>both</b> the pin and the metal ring around it. Count to two.</li>
       <li>Feed solder into the <b>joint</b>, not onto the iron. Stop when it makes a small cone.</li>
