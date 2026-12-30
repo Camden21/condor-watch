@@ -26,7 +26,7 @@ An analog golf watch. Real hands show the time. A small screen hidden in the dia
 | Part of the project | Status |
 |---|---|
 | Website and simulator | Live |
-| Desk version parts | Ordered, except the battery (waits until the desk version runs by USB) and the clear film for the screen test |
+| Desk version parts | Adafruit order received December 29, 2026: all 12 parts on the invoice. The rest is not marked received yet: the Seeed boards, multimeter and Miyota 2035. Not ordered: the battery (waits until the desk version runs by USB) and the clear film for the screen test |
 | Desk version | Not built yet. Waiting for parts |
 | Watch software | Written and tested on a computer. **Never run on a real board** |
 | Golf courses | 1,245 courses in all 50 states |

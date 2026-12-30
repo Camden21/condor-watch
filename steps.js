@@ -27,12 +27,12 @@ function deskOrder() {
     const list = parts.filter((p) => p.shop === shop);
     return [`${shop}: ${list.some((p) => p.est) ? 'about ' : ''}${dollars(sumCost(list))}`, ...list.map((p) => [`o-part-${p.id}`,
       `${link(p.url, p.name)}${p.qty ? ` x ${p.qty}` : ''} <span class="cost">${p.est ? 'about ' : ''}${dollars(partCost(p))}</span>`,
-      `<b class="for">For:</b> ${p.does}${p.note ? ` <span class="extra">${p.note}</span>` : ''}`])];
+      `${RECEIVED[p.id] ? `<b>Received ${RECEIVED[p.id]}.</b> ` : ''}<b class="for">For:</b> ${p.does}${p.note ? ` <span class="extra">${p.note}</span>` : ''}`])];
   });
 }
 const PHASES = [
   ['order1', '1. Order the desk parts', `<b>Ordered, except two things:</b> the battery, which waits until the desk version runs by USB, and the clear film for the screen test.
-    About ${dollars(sumCost(deskParts()))} in all, before shipping and tax. "About" marks my estimate. Tick each part as it arrives.
+    About ${dollars(sumCost(deskParts()))} in all, before shipping and tax. "About" marks my estimate. Parts that have arrived are already ticked: ${Object.keys(RECEIVED).length} of ${deskParts().length} so far.
     It comes from as few shops as possible. Seeed may add import duty at checkout.`, deskOrder()],
   ['desk', '2. Build it on the desk', 'The <a href="https://github.com/Camden21/condor-watch/tree/main/watch-code" target="_blank">watch software</a> is written and tested on a computer, but not on a real board yet.', [
     ['d-blink', 'Test the XIAO by itself, as soon as it arrives', 'Plug it in with a USB-C data cable before soldering anything, while you can still return it. I load the board test for you: the loading tool is already on your PC. See the <a href="#lesson">Build lesson</a>.', 'XIAO'],
@@ -234,8 +234,8 @@ const STEP_NOTES = `
 
 (function setUpSteps() {
   const box = document.getElementById('steps');
-  let done = {};
-  try { done = JSON.parse(localStorage.getItem('watchSteps')) || {}; } catch (e) { /* nothing saved yet */ }
+  let done = Object.fromEntries(Object.keys(RECEIVED).map((id) => [`o-part-${id}`, true]));
+  try { done = { ...done, ...JSON.parse(localStorage.getItem('watchSteps')) }; } catch (e) { /* nothing saved yet */ }
   const step = (item) => (typeof item === 'string' ? `<h3 class="shop">${item}</h3>` : stepBox(item));
   const stepBox = ([id, title, text, needs]) => `<label class="step${done[id] ? ' done' : ''}">
     <input type="checkbox" data-step="${id}" ${done[id] ? 'checked' : ''}>

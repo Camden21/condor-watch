@@ -95,6 +95,9 @@ const BUILDS = {
 // does: what the part is for. The Build steps checklist shows it, so every desk part needs one.
 // Kept to as few shops as possible, to save on shipping.
 const ADAFRUIT = 'https://www.adafruit.com/product/';
+// Desk parts that have arrived, by id: the day they came. The Build steps checklist ticks these for everyone.
+const RECEIVED = Object.fromEntries(['buttons', 'buzz', 'switch', 'diode', 'resistor', 'batteryCable', 'breadboard',
+  'jumpers', 'wire', 'usb', 'iron', 'solder'].map((id) => [id, 'December 29, 2026']));
 function deskParts() {
   return [
     { id: 'board', group: 'electronics', title: 'Main board', does: 'The brain. Runs the golf software and feels each swing with its built-in motion sensor.',
