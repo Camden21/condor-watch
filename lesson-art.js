@@ -27,7 +27,11 @@ const gpsChips = (x, y, k) => pinBoard(x, y, none, none, `${box(22, 34, 46, 46, 
 
 const button = (x, y) => `${[[0, 8], [0, 34], [48, 8], [48, 34]].map(([a, b]) => box(x + a - 6, y + b - 2, 12, 4, METAL)).join('')}${box(x, y, 48, 42, '#4a5157', 'rx="4"')}<circle cx="${x + 24}" cy="${y + 21}" r="12" fill="#8b9399"/>`;
 const buzzer = (x, y) => `${wirePath(`M${x} ${y}q30 14 26 44`, BLUE, 2)}${wirePath(`M${x + 4} ${y}q38 10 38 44`, RED, 2)}<circle cx="${x}" cy="${y}" r="17" fill="#cfd4d7" stroke="#8c9196"/>`;
-const resistor = (x, y) => `${box(x - 34, y - 1, 68, 2, '#8c9196')}${box(x - 15, y - 6, 30, 12, '#d9bd8b', 'rx="5"')}${[['#e3c800', -9], ['#8250b4', -3], ['#7a4a21', 3], ['#c9a43a', 9]].map(([c, d]) => box(x + d - 1.2, y - 6, 2.6, 12, c)).join('')}`;
+// Slim with a bump at each end, like the real ones. half: how far the legs reach.
+const resistorBody = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})">${box(-9, -3.5, 18, 7, '#d9bd8b')}<ellipse cx="-10" rx="4.500" ry="5" fill="#e3c800"/><ellipse cx="10" rx="4.500" ry="5" fill="#d9bd8b"/>${box(-4.5, -3.5, 2.6, 7, '#6a3fa0')}${box(1, -3.5, 2.6, 7, '#7a4a21')}${box(9, -4.7, 2.4, 9.4, '#b8922c')}</g>`;
+const resistor = (x, y, half = 34) => `${box(x - half, y - 0.8, half * 2, 1.6, '#a9b0b4')}${resistorBody(x, y)}`;
+// As they come: a row held by a paper strip at each end.
+const resistorRow = (x, y, count, gap, half) => `${Array.from({ length: count }, (_, n) => `<g transform="rotate(90 ${x + n * gap} ${y})">${resistor(x + n * gap, y, half)}</g>`).join('')}${[-1, 1].map((d) => box(x - 8, y + d * half - 5, (count - 1) * gap + 16, 10, '#ead9a8', 'stroke="#cdb97f"')).join('')}`;
 const diode = (x, y) => `${box(x - 34, y - 1, 68, 2, '#8c9196')}${box(x - 14, y - 5, 28, 10, '#d98b5a', 'rx="3"')}${box(x + 7, y - 5, 4, 10, '#111')}`;
 const transistor = (x, y) => `${[-9, 0, 9].map((d) => box(x + d - 1, y + 14, 2, 30, '#8c9196')).join('')}<path d="M${x - 15} ${y + 15}V${y - 8}Q${x} ${y - 24} ${x + 15} ${y - 8}V${y + 15}Z" fill="${INK}"/>${box(x - 12, y - 6, 24, 18, '#3b4247')}${say(x, y + 6, '2222', 8, '#fff')}`;
 
@@ -73,8 +77,8 @@ const terminal = (lines) => `<pre class="terminal">${lines.join('\n')}</pre>`;
 
 // The drawings for the soldering practice in the Do now tab.
 const solderArt = () => {
-    const twist = `${wirePath('M20 46H66Q78 46 84 54T100 60T116 54T132 60T150 56', '#8c9196', 3)}${wirePath('M20 80H66Q78 78 84 64T100 54T116 62T132 54T150 62', '#a7adb1', 3)}`;
-    const bodies = [46, 80].map((y) => `${box(18, y - 8, 36, 16, '#d9bd8b', 'rx="7"')}${[['#e3c800', 25], ['#8250b4', 32], ['#7a4a21', 39], ['#c9a43a', 47]].map(([c, x]) => box(x, y - 8, 3, 16, c)).join('')}`).join('');
+    const twist = `${wirePath('M54 46H66Q78 46 84 54T100 60T116 54T132 60T150 56', '#8c9196', 2.5)}${wirePath('M54 80H66Q78 78 84 64T100 54T116 62T132 54T150 62', '#a7adb1', 2.5)}`;
+    const bodies = [46, 80].map((y) => `${wirePath(`M10 ${y}H54`, '#a7adb1', 2.5)}${resistorBody(35, y, 1.25)}`).join('');
     const shiny = `<path d="M80 58Q86 46 100 51T126 50Q142 48 148 59Q140 70 124 66T98 67Q84 70 80 58Z" fill="#dfe4e7" stroke="#8c9196"/>`;
     const lens = (x) => box(x, 48, 58, 38, '#d5e6f0', 'rx="14" stroke="#33506b" stroke-width="4"');
     const tape = box(26, 22, 18, 82, '#7db4dc', 'opacity=".88" stroke="#4f8ab5"');
@@ -87,13 +91,14 @@ const solderArt = () => {
       pic(150, 100, ironAt(24, 48, 0), 'Soldering iron:', 'A hot metal tip on a handle. It heats the wires until solder melts on them.'),
       pic(150, 100, `<g transform="translate(-14 -28)">${stand}${coil(62, 95)}</g>`, 'Metal stand:', 'Holds the hot iron whenever it isn\'t in your hand. <b>Don\'t start without one.</b> The iron seems to be sold without it.'),
       pic(150, 100, `<circle cx="75" cy="48" r="32" fill="#b9c0c4"/><circle cx="75" cy="48" r="11" fill="#fff"/>${wirePath('M107 48q14 10 22 32', '#9aa3a9', 3)}`, 'Solder:', 'Soft metal wire. It melts, flows around the wires, then hardens and holds them together.'),
-      pic(150, 100, `${resistor(75, 34)}${resistor(75, 64)}`, 'Two spare resistors:', 'Only something to practice on. Their bare metal legs are what you join.'),
+      pic(150, 100, `${resistor(75, 34, 58)}${resistor(75, 64, 58)}`, 'Two spare resistors:', 'Only something to practice on. Their bare metal legs are what you join.'),
       pic(150, 100, `${box(14, 34, 122, 34, '#c9a983', 'rx="3"')}${wirePath('M22 46h100M22 56h84', '#b8946a', 1.5)}`, 'Dry wood board or tile:', '<b>This is what you work on.</b> It protects the table from the heat.'),
       pic(150, 100, `<circle cx="75" cy="48" r="28" fill="#7db4dc" stroke="#4f8ab5"/><circle cx="75" cy="48" r="16" fill="#fff" stroke="#4f8ab5"/>`, 'Masking or painter\'s tape:', 'Holds the resistors still while your hands are busy. <b>Not</b> clear or electrical tape: those melt.'),
       pic(150, 100, `<ellipse cx="75" cy="66" rx="58" ry="12" fill="#fff" stroke="#aaa"/>${box(40, 38, 70, 26, '#dce9f2', 'rx="3" stroke="#a9bfce"')}${wirePath('M40 51H110', '#a9bfce', 1)}`, 'Damp paper towel, on a plate:', 'Only for wiping the iron\'s tip clean. <b>Never solder on it.</b> Fold it thick.'),
       pic(150, 100, `<g transform="translate(-35 -19)">${lens(46)}${lens(116)}${wirePath('M104 62H116', '#33506b', 4)}</g>`, 'Safety glasses:', 'Hot solder can spit.'),
     ];
     const steps = [
+      pic(220, 150, `${resistorRow(34, 68, 8, 15, 44)}<g transform="rotate(90 186 68)">${resistor(186, 68, 38)}</g>${wirePath('M150 68h16m-6-5l6 5-6 5', RED, 2.5)}${say(110, 138, 'Take two out of the strips', 12)}`, 'Take out two resistors.', 'They come in a row, with a paper strip holding each end. Snip the legs with scissors right beside the paper, or pull them out gently. Wipe off any sticky bits: solder won\'t stick to glue.'),
       pic(220, 150, `${bodies}${twist}${say(110, 116, 'Twist one leg from each', 12)}`, 'Twist two legs together.', 'Do this in your hands, with the iron unplugged. Hold the resistors side by side, cross one leg from each, and twist the <b>ends</b> together 3 times. Leave the other two legs alone.'),
       pic(220, 150, `${box(6, 6, 208, 112, '#e4cfae', 'rx="4"')}${bodies}${twist}${box(26, 22, 18, 82, '#7db4dc', 'opacity=".88" stroke="#4f8ab5"')}${say(52, 20, 'Tape goes here,', 10.5, INK, 'start')}${say(52, 32, 'over both resistors', 10.5, INK, 'start')}${say(114, 86, 'No tape here', 11, RED)}<path d="M114 76V67" stroke="${RED}" stroke-width="1.6"/>${say(110, 136, 'The board, seen from above', 12)}`, 'Tape them to the board.', 'Lay them on the board. Put <b>one strip of masking or painter\'s tape</b> straight across the two colored bodies, and press both ends onto the wood. Keep the tape off the twisted wires, as far away as you can. Bend them up a little so they don\'t touch the board.'),
       pic(220, 150, `${lens(46)}${lens(116)}${wirePath('M104 62H116', '#33506b', 4)}${wirePath('M46 60L22 52M174 60L198 52', '#33506b', 4)}${say(110, 122, 'Window open', 14)}`, 'Glasses on.', 'Open a window. Tie back long hair, and keep paper, kids and pets away.'),
@@ -183,7 +188,7 @@ const ART = {
     pic(130, 110, buzzer(36, 32) + buzzer(84, 32), '2 vibration motors', 'Thin wires: be gentle.'),
     pic(130, 110, transistor(65, 42), '10 transistors', 'Black, with three legs.'),
     pic(130, 110, diode(65, 55), '10 diodes', 'Orange, with a black stripe.'),
-    pic(130, 110, resistor(65, 55), '25 resistors', 'Yellow, purple, brown, gold.'),
+    pic(130, 110, resistorRow(25, 55, 6, 16, 40), '25 resistors', 'Tiny, in a row between two paper strips. Bands: yellow, purple, brown, gold.'),
     pic(130, 110, [[RED, 35], [GREEN, 57], ['#e07b1f', 79]].map(([c, y]) => `${wirePath(`M22 ${y}Q65 ${y - 22} 108 ${y}`, c)}${box(14, y - 3, 12, 6, INK)}${box(104, y - 3, 12, 6, INK)}`).join(''), 'Jumper wires', '2 packs of 20.'),
     pic(130, 110, [30, 25, 20].map((r) => `<circle cx="65" cy="55" r="${r}" fill="none" stroke="${INK}" stroke-width="3"/>`).join('') + wirePath('M95 55q10 20 22 24', INK), 'Thin black wire', '2 meters.'),
     pic(130, 110, `${box(12, 30, 106, 50, '#fbfaf6', 'rx="4" stroke="#aaa"')}${box(12, 53, 106, 4, '#dcd8cc')}${Array.from({ length: 16 }, (_, i) => [37, 44, 63, 70].map((y) => box(18 + i * 6, y, 2.4, 2.4, '#777')).join('')).join('')}`, 'Breadboard', 'White, full of holes.'),
@@ -259,10 +264,10 @@ const ART = {
   },
 
   nowSolderKit: () => solderArt().kit.join(''),
-  nowSolderReady: () => solderArt().steps.slice(0, 3).join(''),
-  nowSolderHeat: () => solderArt().steps.slice(3, 7).join(''),
-  nowSolderJoin: () => solderArt().steps.slice(7, 12).join(''),
-  nowSolderEnd: () => solderArt().steps.slice(12).join(''),
+  nowSolderReady: () => solderArt().steps.slice(0, 4).join(''),
+  nowSolderHeat: () => solderArt().steps.slice(4, 8).join(''),
+  nowSolderJoin: () => solderArt().steps.slice(8, 13).join(''),
+  nowSolderEnd: () => solderArt().steps.slice(13).join(''),
 
   nowOnline: () => [
     pic(220, 150, `${box(60, 26, 100, 96, '#fff', 'rx="6" stroke="#8c9196"')}${box(60, 26, 100, 24, RED, 'rx="6"')}${say(110, 43, 'Return by', 13, '#fff')}${say(110, 98, '?', 46)}`, 'A. Amazon:', 'open your XIAO order and write down the last day you can return it. Tell me the date.'),
