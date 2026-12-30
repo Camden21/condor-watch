@@ -35,12 +35,9 @@
     row.replaceChildren(...builds.map((build) => {
       const card = document.createElement('div');
       const open = document.createElement('button'), remove = document.createElement('button');
-      const picture = new Image();
-      picture.alt = '';
-      picture.src = watchPicture(build.look, null, '-25 -32 50 64', 300, 384);
       open.type = remove.type = 'button';
       open.className = 'open';
-      open.append(picture, build.name);
+      open.append(smallWatch(build.look), build.name);
       open.addEventListener('click', () => applyLook(build.look));
       remove.className = 'remove';
       remove.textContent = '×';

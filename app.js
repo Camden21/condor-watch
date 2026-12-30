@@ -617,30 +617,50 @@ function watchPicture(look, lit, viewBox, width, height) {
   turnHand(small, 'hourHand', 304.5);
   turnHand(small, 'minuteHand', 54);
   small.querySelector('#night').remove();
-  paintWindow(look);
-  small.querySelector('#windowDay').setAttribute('href', native.toDataURL());
+  lightWindow(small, look);
   small.setAttribute('viewBox', viewBox);
   small.setAttribute('width', width);
   small.setAttribute('height', height);
-  lastImage = ''; // the shared canvas now holds this picture
   return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(small));
+}
+
+// Draws a still picture onto a canvas, one at a time. Kept as live drawings, all
+// the small watches together use so much memory that an iPhone closes the page.
+let stills = Promise.resolve();
+function drawStill(canvas, address) {
+  const turn = canvas.turn = (canvas.turn || 0) + 1;
+  stills = stills.then(() => new Promise((next) => setTimeout(next))).then(async () => {
+    if (canvas.turn !== turn) return; // a newer picture is waiting
+    const picture = new Image();
+    picture.src = address(canvas.width, canvas.height);
+    await picture.decode();
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(picture, 0, 0, canvas.width, canvas.height);
+    picture.src = ''; // let its memory go
+  }).catch(() => {});
+}
+function smallWatch(look) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 180;
+  canvas.height = 231;
+  canvas.setAttribute('aria-hidden', 'true');
+  drawStill(canvas, (w, h) => watchPicture(look, null, '-25 -32 50 64', w, h));
+  return canvas;
 }
 
 // The window close up, with the screen off and then lit.
 function showBeforeAfter(look) {
   const crop = '-9 1.5 18 13';
-  $('windowOff').src = watchPicture(look, null, crop, 360, 260);
-  $('windowOn').src = watchPicture(look, (d) => drawCenter(d, { fix: 'fix', centerYards: 152 }), crop, 360, 260);
+  drawStill($('windowOff'), (w, h) => watchPicture(look, null, crop, w, h));
+  drawStill($('windowOn'), (w, h) => watchPicture(look, (d) => drawCenter(d, { fix: 'fix', centerYards: 152 }), crop, w, h));
 }
 
 // Small pictures of each design, showing 10:09 with the screen off.
 function makeGallery() {
   for (const design of DESIGNS) {
-    const picture = new Image();
-    picture.alt = '';
-    picture.src = watchPicture(design, null, '-25 -32 50 64', 300, 384);
     const button = document.createElement('button');
-    button.append(picture, design.name);
+    button.append(smallWatch(design), design.name);
     button.addEventListener('click', () => applyLook(design));
     $('gallery').append(button);
   }
@@ -667,10 +687,28 @@ function makeWatch() {
 // (a reflective screen).
 const OLED_LIT = '#f7fafc';
 const REFLECTIVE_TEXT = '#0e1012';
+const textColor = (look) => (darkBehindScreen(look) ? OLED_LIT : REFLECTIVE_TEXT);
+
+// The same text on a drawn watch, as one shape: a strip for each run of lit pixels.
+function lightWindow(watch, look) {
+  let strips = '';
+  for (let y = 0; y < LCD_HEIGHT; y++) {
+    for (let x = 0; x < LCD_WIDTH; x++) {
+      const start = x;
+      while (x < LCD_WIDTH && display.buffer[y * LCD_WIDTH + x] === BLACK) x++;
+      if (x > start) strips += `M${start} ${y}h${x - start}v1h${start - x}z`;
+    }
+  }
+  for (const part of watch.querySelectorAll('#windowDay, #windowNight')) {
+    part.setAttribute('d', strips);
+    part.setAttribute('fill', textColor(look));
+  }
+}
+
 function paintWindow(look) {
   const ctx = native.getContext('2d');
   ctx.clearRect(0, 0, LCD_WIDTH, LCD_HEIGHT);
-  ctx.fillStyle = darkBehindScreen(look) ? OLED_LIT : REFLECTIVE_TEXT;
+  ctx.fillStyle = textColor(look);
   display.buffer.forEach((v, i) => {
     if (v === BLACK) ctx.fillRect(i % LCD_WIDTH, Math.floor(i / LCD_WIDTH), 1, 1);
   });
@@ -694,9 +732,7 @@ function drawWindow() {
   big.imageSmoothingEnabled = false;
   big.clearRect(0, 0, closeup.width, closeup.height);
   big.drawImage(native, 0, 0, closeup.width, closeup.height);
-  const url = closeup.toDataURL(); // clear where off, so the dial shows on the watch
-  $('windowDay').setAttribute('href', url);
-  $('windowNight').setAttribute('href', url);
+  lightWindow(svg, look);
   big.globalCompositeOperation = 'destination-over'; // the close-up shows the bare screen
   big.fillStyle = dark ? '#000' : '#c9cdc4'; // a reflective screen is grey, an OLED black
   big.fillRect(0, 0, closeup.width, closeup.height);
@@ -707,11 +743,11 @@ function showSlopeNote(feetUp) {
   const known = Boolean(state.course && state.course.ground);
   $('slope').disabled = !known;
   const feet = Math.round(Math.abs(feetUp));
-  $('slopeNote').textContent = !state.course ? '' : !known ? 'There is no good ground survey of this course yet, so slope is off.'
+  setText('slopeNote', !state.course ? '' : !known ? 'There is no good ground survey of this course yet, so slope is off.'
     : (feetUp === null ? 'You are too far from the holes to know the slope.'
       : feet ? `The green is ${feet} ${feet === 1 ? 'foot' : 'feet'} ${feetUp > 0 ? 'above' : 'below'} you.` : 'The green is level with you.') +
       ` Ground surveyed in ${state.course.ground.year}.` +
-      ' Golf\'s rules don\'t allow slope in a round unless a local rule does.';
+      ' Golf\'s rules don\'t allow slope in a round unless a local rule does.');
 }
 
 // Slope adds or removes a page, so golf mode goes back to the plain yards.
@@ -721,6 +757,17 @@ $('slope').addEventListener('input', () => {
   if (isShowing()) show(0);
 });
 
+// Runs 10 times a second, so it only touches what changed: an iPhone redraws
+// the page for every touch, even with the same words.
+let mapHole, mapShown;
+const setText = (id, words) => { if ($(id).textContent !== words) $(id).textContent = words; };
+const setSize = (el, width, height) => {
+  const size = `${width} ${height}`;
+  if (el.sizeNow === size) return;
+  el.sizeNow = size;
+  el.style.width = width + 'px';
+  el.style.height = height + 'px';
+};
 function update() {
   checkTimer();
   runCarGps();
@@ -733,8 +780,7 @@ function update() {
   const ppi = Number($('ppi').value);
   const fits = (document.querySelector('main').clientWidth - 24) / WATCH.viewWidth; // so it never runs off a phone's screen
   const pxPerMm = real ? ppi / MM_PER_INCH : Math.min(Number($('zoom').value), fits);
-  svg.style.width = WATCH.viewWidth * pxPerMm + 'px';
-  svg.style.height = WATCH.viewHeight * pxPerMm + 'px';
+  if (pxPerMm > 0) setSize(svg, WATCH.viewWidth * pxPerMm, WATCH.viewHeight * pxPerMm);
   const night = $('nightMode').checked;
   document.body.classList.toggle('night', night);
   $('night').style.display = night ? '' : 'none';
@@ -742,28 +788,31 @@ function update() {
 
   $('zoom').disabled = real;
   $('calibration').hidden = !real;
-  $('card').style.width = 3.370 * ppi + 'px';
-  $('card').style.height = 2.125 * ppi + 'px';
+  setSize($('card'), 3.370 * ppi, 2.125 * ppi);
   $('tzOffset').disabled = $('tzAuto').checked;
-  $('clockStatus').textContent = state.clock ? 'Using the override time' : 'Using computer time';
-  $('pageName').textContent = isShowing() ? pages()[state.page].name : 'Screen off, hidden in the dial';
+  setText('clockStatus', state.clock ? 'Using the override time' : 'Using computer time');
+  setText('pageName', isShowing() ? pages()[state.page].name : 'Screen off, hidden in the dial');
 
   const hole = findHole(state.holeNumber);
   const next = findHole(nextHoleNumber());
   $('hole').disabled = $('walk').disabled = !hole;
   $('goTee').disabled = $('arrive').disabled = !hole || !hole.tee;
   $('goNextTee').disabled = !next || !next.tee;
-  $('greenDistance').textContent = hole
-    ? Math.round(yardsTo(holeEnd(hole))).toLocaleString() + ' yards to the green center' : '';
+  setText('greenDistance', hole
+    ? Math.round(yardsTo(holeEnd(hole))).toLocaleString() + ' yards to the green center' : '');
   showSlopeNote(greenFeetUp(hole));
-  $('modeName').textContent = state.mode === 'golf' ? 'Golf' : 'Everyday';
-  $('gpsUse').textContent = gpsUse();
+  setText('modeName', state.mode === 'golf' ? 'Golf' : 'Everyday');
+  setText('gpsUse', gpsUse());
   $('walkCar').disabled = !state.car;
-  $('hazards').textContent = !hole ? '' : hole.haz.length
+  setText('hazards', !hole ? '' : hole.haz.length
     ? 'From the tee, front to carry: ' + hole.haz.map((h) =>
       `${h.t === 'w' ? 'water' : 'bunker'} ${h.f}-${h.c}`).join(', ')
-    : 'No hazards mapped on this hole.';
-  drawHoleMap($('map'), hole, here(), withLengths(state.marks).filter((s) => s.hole === state.holeNumber));
+    : 'No hazards mapped on this hole.');
+  const shots = withLengths(state.marks).filter((s) => s.hole === state.holeNumber);
+  const mapNow = JSON.stringify([here(), shots]);
+  if (hole !== mapHole || mapNow !== mapShown) drawHoleMap($('map'), hole, here(), shots);
+  mapHole = hole;
+  mapShown = mapNow;
 }
 
 // ------------------------------------------------------------------- hands
@@ -772,7 +821,7 @@ function update() {
 // can't move out of the window's way.
 function handTargets() {
   const local = localDate(nowUtc());
-  const minutes = local.getUTCMinutes() + local.getUTCSeconds() / 60;
+  const minutes = local.getUTCMinutes() + Math.floor(local.getUTCSeconds() / 5) / 12; // every 5 seconds: each move redraws the watch
   return { hour: (local.getUTCHours() % 12) * 30 + minutes / 2, minute: minutes * 6 };
 }
 
@@ -799,12 +848,15 @@ function moveHands() {
       moved = true;
     }
     if (moved) applyHands();
+    return moved;
   }
 }
 
+// Smooth while the hands are moving, then it rests.
+let animating = false;
 function animate() {
-  moveHands();
-  requestAnimationFrame(animate);
+  animating = Boolean(moveHands());
+  if (animating) requestAnimationFrame(animate);
 }
 
 // -------------------------------------------------------------- side panel
@@ -924,4 +976,8 @@ if (firstCourse) {
   }).catch(() => {});
 }
 animate();
-setInterval(() => { update(); moveHands(); }, 100); // also moves when frames are scarce
+setInterval(() => {
+  if (document.hidden) return;
+  update();
+  if (!animating) animate();
+}, 100);

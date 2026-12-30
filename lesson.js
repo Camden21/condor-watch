@@ -117,7 +117,7 @@ function wiringDrawing(group) {
 const jointDrawing = (title, blob, words) => `<figure><svg viewBox="0 0 120 80" aria-hidden="true"><rect y="50" width="120" height="14" fill="#2f7d4f"/><rect x="36" y="47" width="48" height="4" fill="#d9a441"/>
   ${blob}<rect x="56" y="10" width="8" height="66" fill="#a9b0b5"/></svg><figcaption><b>${title}</b> ${words}</figcaption></figure>`;
 
-(function setUpLesson() {
+function setUpLesson() {
   const spot = (name) => (name === '+' ? '<b>+</b> line' : name === '-' ? '<b>&#8722;</b> line' : name.includes('.') ? `${name.split('.')[1]} on the ${name.startsWith('gps') ? 'GPS board' : 'screen'}` : `<b>${name}</b>`);
   const partsOf = (group) => `<ul>${PARTS_ON_BOARD.filter((p) => p[0] === group).map(([, name, , how]) => `<li><b>${name}:</b> ${how}</li>`).join('')}</ul>`;
   const wiresOf = (group) => `<div class="tableWrap"><table><thead><tr><th>Wire from</th><th>To</th><th>What it does</th></tr></thead><tbody>${
@@ -267,4 +267,4 @@ const jointDrawing = (title, blob, words) => `<figure><svg viewBox="0 0 120 80" 
     </tbody></table></div>
     <p>Still stuck? Send me a clear photo from straight above, and what the board test says.</p>`;
   drawGolfScreens();
-})();
+}

@@ -232,7 +232,7 @@ const STEP_NOTES = `
     ['The ring board sketch was missing a power regulator, a crystal and the programming pads.', 'Fixed. All three are on the drafted board.'],
   ])}`;
 
-(function setUpSteps() {
+function setUpSteps() {
   const box = document.getElementById('steps');
   let done = Object.fromEntries(Object.keys(RECEIVED).map((id) => [`o-part-${id}`, true]));
   try { done = { ...done, ...JSON.parse(localStorage.getItem('watchSteps')) }; } catch (e) { /* nothing saved yet */ }
@@ -256,4 +256,4 @@ const STEP_NOTES = `
     e.target.closest('.step').classList.toggle('done', e.target.checked);
     try { localStorage.setItem('watchSteps', JSON.stringify(done)); } catch (err) { /* not available */ }
   });
-})();
+}

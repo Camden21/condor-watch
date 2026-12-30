@@ -29,7 +29,7 @@ const DIALS = {
   silver: { label: 'Silver',        center: '#f1f1ec', edge: '#c3c5c3', stripe: 0.07,  print: '#33383d', lit: '#23272b', ground: '#dcddd8', strap: '#a9acab', light: true },
   cream:  { label: 'Cream',         center: '#f6efdd', edge: '#d8ccb0', stripe: 0.06,  print: '#2e2a26', lit: '#2a2622', ground: '#e9e0ca', strap: '#b7a788', light: true },
   // Our own turquoise: a famous jeweler owns a very similar blue as a trademark.
-  turquoise: { label: 'Lagoon turquoise', center: '#7fd0c8', edge: '#4fa8a4', stripe: 0.05, print: '#12363a', lit: '#ffffff', ground: '#5fb5b0', strap: '#1c4a4d' },
+  turquoise: { label: 'Lagoon turquoise', center: '#7fd0c8', edge: '#4fa8a4', stripe: 0.05, print: '#12363a', lit: '#ffffff', ground: '#5fb5b0', strap: '#1c4a4d', light: true },
   creamGold: { label: 'Cream and gold', center: '#f8f1e0', edge: '#dccfb2', stripe: 0.05, print: '#4a3524', lit: '#2a2622', ground: '#e9e0ca', strap: '#5b4230', light: true, gold: true },
   racing: { label: 'Racing charcoal, orange', center: '#33373a', edge: '#0f1112', stripe: 0.04, print: '#f0efe9', lit: '#dde1d8', ground: '#17191b', strap: '#202224', accent: '#f26a1b' },
 };
@@ -749,9 +749,10 @@ function mixColor(a, b, t) {
 const dialColorAtSix = (colors) => mixColor(colors.center, colors.edge, 0.6);
 
 // The screen's lit pixels, seen through the dial. Off pixels are clear, so the
-// dial shows through untouched.
+// dial shows through untouched. A drawn shape, not a picture: Safari on an iPhone
+// showed the picture's light text as black.
 const windowImage = (id) =>
-  `<image id="${id}" x="${-WATCH.windowWidth / 2}" y="${WATCH.windowTop}" width="${WATCH.windowWidth}" height="${WATCH.windowHeight}" preserveAspectRatio="none" opacity="${coverLight}"/>`;
+  `<path id="${id}" transform="translate(${-WATCH.windowWidth / 2} ${WATCH.windowTop}) scale(${WATCH.windowWidth / LCD_WIDTH} ${WATCH.windowHeight / LCD_HEIGHT})" shape-rendering="crispEdges" opacity="${coverLight}"/>`;
 
 // The screen's edge, faintly visible through the print even when it is off.
 const windowGhost = () => {

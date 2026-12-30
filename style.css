@@ -25,11 +25,11 @@ main > .note { text-align: center; }
 #gallery button, #buildRow .open { width: 72px; margin: 0; padding: 5px 2px; border-color: transparent; background: #f1efea; font-size: 12px; }
 #gallery button:hover, #buildRow .open:hover { background: #fff; }
 #gallery button[aria-pressed=true], #buildRow .open[aria-pressed=true] { border-color: #33506b; background: #fff; box-shadow: 0 0 0 1px #33506b; }
-#gallery img, #buildRow img { display: block; width: 60px; height: 77px; margin: 0 auto 3px; }
+#gallery canvas, #buildRow canvas { display: block; width: 60px; height: 77px; margin: 0 auto 3px; }
 
 #watch { display: block; margin: 0 auto; user-select: none; }
 #watch .control { cursor: pointer; touch-action: none; }
-#watch .control:hover { filter: brightness(1.12); }
+@media (hover: hover) { #watch .control:hover { filter: brightness(1.12); } }
 #night { pointer-events: none; }
 
 body.night { background: #0a0d11; }
@@ -120,7 +120,7 @@ body.night #parts .note { color: #575c61; }
 
 #beforeAfter { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; margin: 16px 0 4px; }
 #beforeAfter figure { width: 280px; margin: 0; text-align: center; }
-#beforeAfter img { display: block; width: 100%; height: auto; border-radius: 10px; box-shadow: 0 1px 4px #0003; }
+#beforeAfter canvas { display: block; width: 100%; height: auto; border-radius: 10px; box-shadow: 0 1px 4px #0003; }
 #beforeAfter figcaption { margin-top: 6px; font-size: 13px; }
 body.night #beforeAfter figcaption { color: #aab0b6; }
 .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; padding: 0; list-style: none; counter-reset: step; }

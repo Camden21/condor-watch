@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Watch simulator</title>
   <!-- Change every ?v= number when publishing, so browsers don't mix old and new files. -->
-  <link rel="stylesheet" href="style.css?v=202612300400">
+  <link rel="stylesheet" href="style.css?v=202612300500">
 </head>
 <body>
   <main>
@@ -21,7 +21,7 @@
       <h2>The Tonneau on the course</h2>
       <p class="warning"><b>These are design images.</b> The watch hasn't been built yet. It is a computer picture made from the real case files,
         and on the wrist it was added to a photo.</p>
-      <figure><img src="photos/tonneau-glove.jpg" width="1800" height="1012" alt="Design image: a golfer closing a white glove, wearing the black Tonneau with a red strap">
+      <figure><img src="photos/tonneau-glove.jpg" loading="lazy" width="1800" height="1012" alt="Design image: a golfer closing a white glove, wearing the black Tonneau with a red strap">
         <figcaption><b>Glove on, yards ready.</b> 152 to the middle of the green, one press away.</figcaption></figure>
       <div class="pair">
         <figure><img src="photos/tonneau-cart.jpg" loading="lazy" width="1200" height="1799" alt="Design image: a gloved hand on a golf cart wheel, wearing the Tonneau">
@@ -98,12 +98,12 @@
 
     <div id="beforeAfter">
       <figure>
-        <img id="windowOff" alt="Close-up of the dial at 6 o'clock: plain dial, no window to be seen">
+        <canvas id="windowOff" width="720" height="520" role="img" aria-label="Close-up of the dial at 6 o'clock: plain dial, no window to be seen"></canvas>
         <figcaption><b>At rest.</b> The screen is off. There's no cut-out: the dial is printed on thin see-through
           plastic, so that spot matches the rest, apart from a faint outline in bright light.</figcaption>
       </figure>
       <figure>
-        <img id="windowOn" alt="The same close-up with the screen on: CENTER 152 glows through the dial">
+        <canvas id="windowOn" width="720" height="520" role="img" aria-label="The same close-up with the screen on: CENTER 152 glows through the dial"></canvas>
         <figcaption><b>Pressed.</b> The numbers show through the dial print: glowing light text on dark dials,
           black text on light dials.</figcaption>
       </figure>
@@ -265,20 +265,20 @@
   <script src="gfx.js?v=202612250100"></script>
   <script src="geo.js?v=202612290300"></script>
   <script src="screens.js?v=202612290100"></script>
-  <script src="dial.js?v=202612250100"></script>
+  <script src="dial.js?v=202612300500"></script>
   <script src="round.js?v=202612250100"></script>
   <script src="map.js?v=202612250100"></script>
   <!-- Made by get_course.py: the list of courses. Each one is loaded when it is chosen. -->
   <script src="courses/courses.js?v=202612290300"></script>
   <script src="courselist.js?v=202612250100"></script>
   <script src="parts.js?v=202612300400"></script>
-  <script src="steps.js?v=202612300200"></script>
+  <script src="steps.js?v=202612300500"></script>
   <script src="lesson-art.js?v=202612300400"></script>
-  <script src="lesson.js?v=202612250100"></script>
-  <script src="now.js?v=202612300400"></script>
-  <script src="holes.js?v=202612250100"></script>
-  <script src="app.js?v=202612300400"></script>
-  <script src="builds.js?v=202612250100"></script>
-  <script src="tabs.js?v=202612300400"></script>
+  <script src="lesson.js?v=202612300500"></script>
+  <script src="now.js?v=202612300500"></script>
+  <script src="holes.js?v=202612300500"></script>
+  <script src="app.js?v=202612300500"></script>
+  <script src="builds.js?v=202612300500"></script>
+  <script src="tabs.js?v=202612300500"></script>
 </body>
 </html>

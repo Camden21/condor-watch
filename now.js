@@ -27,7 +27,7 @@ const NOW_STEPS = [
   ['online', 'Check two things online', '5 minutes', art('nowOnline')],
 ];
 
-(function setUpNow() {
+function setUpNow() {
   const box = document.getElementById('now');
   let done = {};
   try { done = JSON.parse(localStorage.getItem('watchNow')) || {}; } catch (e) { /* nothing saved yet */ }
@@ -55,4 +55,4 @@ const NOW_STEPS = [
     try { localStorage.setItem('watchNow', JSON.stringify(done)); } catch (err) { /* not available */ }
     count();
   });
-})();
+}

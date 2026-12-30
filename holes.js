@@ -1,7 +1,7 @@
 // holes.js - the "Courses" tab: every hole of one course, and what the watch
 // would show from any spot between the tee and the green.
 
-(function setUpHoles() {
+function setUpHoles() {
   const box = document.getElementById('courses');
   const screen = new GFX(LCD_WIDTH, LCD_HEIGHT);
   const yardsBetween = (a, b) => haversineYards(a[0], a[1], b[0], b[1]);
@@ -269,4 +269,4 @@
   $in('along').addEventListener('input', showPosition);
   showRounds();
   fillCourses(courseList.some((c) => c.id === FIRST_COURSE) ? FIRST_COURSE : '');
-})();
+}
