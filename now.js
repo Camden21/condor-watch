@@ -23,9 +23,13 @@ const NOW_STEPS = [
     </ul>
     <p class="warning"><b>Never put the tips in a wall socket.</b> Don't test the 500 mAh battery yet either.</p>`],
   ['button', 'Test a button', '5 minutes', `
-    <p>Keep the dial on the yellow <b>&#8226;)))</b> beep setting. Take one button out of its bag.</p>
+    <p>You are checking that a button works. Pressing it should connect its legs, and the meter beeps when they are connected. You need the meter, with its leads still plugged in, and one button.</p>
     ${art('nowButton')}
-    <p>If it beeps all the time, you are on two legs that are always joined. Move one tip to the other side.</p>`],
+    <ul>
+      <li><b>Quiet, then a beep when you push?</b> The button works. Put it back in its bag.</li>
+      <li><b>Beeps all the time?</b> Your two legs are on the same side, and those are always joined. Use opposite corners.</li>
+      <li><b>Never beeps?</b> Touch the tips together. If that beeps, press the tips firmly on bare metal and try again, or try another button.</li>
+    </ul>`],
   ['solder', 'Practice soldering', '30 minutes', `
     <p class="warning"><b>The tip is hot enough to burn you badly.</b> Hold only the grip, keep it away from anything that burns, and never leave it on by itself.</p>
     ${art('nowSolder')}

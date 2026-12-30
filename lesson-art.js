@@ -197,11 +197,24 @@ const ART = {
   },
 
   nowButton: () => {
-    const big = (pressed) => `<g transform="translate(62 44) scale(2)">${button(0, 0)}${pressed ? `<circle cx="24" cy="21" r="12" fill="${GREEN}"/>` : ''}</g>`;
-    const tips = `<circle cx="54" cy="60" r="7" fill="${INK}" stroke="#fff" stroke-width="2"/><circle cx="166" cy="112" r="7" fill="${RED}" stroke="#fff" stroke-width="2"/>${wirePath('M54 60L22 22', INK, 5)}${wirePath('M166 112L200 142', RED, 5)}`;
+    // From the side: the button upside down on the table, its cap underneath.
+    const side = (down) => {
+      const y = 88 + down;
+      const leg = (x) => box(x - 2.5, y - 16, 5, 18, METAL);
+      return `${box(20, 124, 180, 8, '#c9a983')}${box(92, y + 26, 36, 124 - y - 26, '#8b9399')}${box(70, y, 80, 27, '#4a5157', 'rx="3"')}${leg(80)}${leg(140)}${probe(80, y - 14, INK)}${probe(140, y - 14, RED)}`;
+    };
+    const legs = [[78, 42], [142, 42], [78, 106], [142, 106]];
     return [
-      pic(220, 150, `${big(false)}${tips}${say(110, 28, 'Quiet', 17)}`, 'A. Touch opposite corners.', 'One tip on each of the two marked legs. It should stay quiet.'),
-      pic(220, 150, `${big(true)}${tips}${say(110, 28, 'Beep!', 17, GREEN, 'middle', 'font-weight="700"')}${say(110, 90, 'Press', 12, '#fff')}`, 'B. Press the button.', 'It should beep only while you hold it down.'),
+      pic(260, 230, bigDial(BEEP),
+        'A. Set the meter.', 'Turn the dial to the yellow <b>&#8226;)))</b>. Now the meter beeps when electricity can get from one tip to the other. Touch the tips together to check: it should beep.'),
+      pic(220, 150, `<g transform="translate(24 40) scale(1.5)">${button(0, 0)}</g>${say(60, 126, 'Top: round cap', 11)}${box(140, 40, 60, 60, '#4a5157', 'rx="4"')}${[[148, 48], [192, 48], [148, 92], [192, 92]].map(([x, y]) => box(x - 4, y - 4, 8, 8, METAL)).join('')}${say(170, 126, 'Under: 4 metal legs', 11)}`,
+        'B. Find a button.', 'It is in the Adafruit bag of 10: a small black square, about as wide as a fingertip. Take out one.'),
+      pic(220, 150, `${box(66, 30, 88, 88, '#4a5157', 'rx="6"')}${legs.map(([x, y]) => box(x - 6, y - 6, 12, 12, METAL)).join('')}<circle cx="78" cy="42" r="11" fill="none" stroke="#3ddc84" stroke-width="3"/><circle cx="142" cy="106" r="11" fill="none" stroke="#3ddc84" stroke-width="3"/><path d="M88 52L132 96" stroke="#3ddc84" stroke-width="2" stroke-dasharray="4 4"/>${say(58, 46, 'Black', 12, INK, 'end')}${say(162, 110, 'Red', 12, RED, 'start')}`,
+        'C. Lay it upside down.', 'Cap on the table, legs pointing up. Pick two legs in <b>opposite corners</b>, like the green circles.'),
+      pic(220, 150, `${side(0)}${say(110, 28, 'Quiet', 17)}`,
+        'D. Touch the two legs lightly.', 'One tip on each leg. It should stay <b>quiet</b>, because the button isn\'t pressed.'),
+      pic(220, 150, `${side(6)}${say(110, 28, 'Beep!', 17, GREEN, 'middle', 'font-weight="700"')}<path d="M110 44v26m-8-9l8 9 8-9" fill="none" stroke="${GREEN}" stroke-width="4" stroke-linecap="round"/>`,
+        'E. Now push down.', 'Pushing the button into the table presses its cap. You feel a click and hear a <b>beep</b>. Let up, and it goes quiet.'),
     ].join('');
   },
 
