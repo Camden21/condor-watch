@@ -77,7 +77,7 @@ const solderArt = () => {
     const bodies = [46, 80].map((y) => `${box(18, y - 8, 36, 16, '#d9bd8b', 'rx="7"')}${[['#e3c800', 25], ['#8250b4', 32], ['#7a4a21', 39], ['#c9a43a', 47]].map(([c, x]) => box(x, y - 8, 3, 16, c)).join('')}`).join('');
     const shiny = `<path d="M80 58Q86 46 100 51T126 50Q142 48 148 59Q140 70 124 66T98 67Q84 70 80 58Z" fill="#dfe4e7" stroke="#8c9196"/>`;
     const lens = (x) => box(x, 48, 58, 38, '#d5e6f0', 'rx="14" stroke="#33506b" stroke-width="4"');
-    const tape = [46, 80].map((y) => box(28, y - 13, 12, 26, '#efe2a8', 'opacity=".9" stroke="#cbb96a"')).join('');
+    const tape = box(26, 22, 18, 82, '#7db4dc', 'opacity=".88" stroke="#4f8ab5"');
     const pair = `${bodies}${twist}${tape}`;
     const ironAt = (x, y, turn) => `<g transform="translate(${x} ${y}) rotate(${turn})"><path d="M0 0L12-4V4Z" fill="#c9a46a"/>${box(11, -4, 24, 8, '#c9a46a')}${box(35, -9, 66, 18, '#2f7d5a', 'rx="6"')}</g>`;
     const coil = (x, y) => Array.from({ length: 6 }, (_, n) => `<ellipse cx="${x + n * 9}" cy="${y - n * 5}" rx="5" ry="13" fill="none" stroke="#7d868c" stroke-width="2.5"/>`).join('');
@@ -89,12 +89,13 @@ const solderArt = () => {
       pic(150, 100, `<circle cx="75" cy="48" r="32" fill="#b9c0c4"/><circle cx="75" cy="48" r="11" fill="#fff"/>${wirePath('M107 48q14 10 22 32', '#9aa3a9', 3)}`, 'Solder:', 'Soft metal wire. It melts, flows around the wires, then hardens and holds them together.'),
       pic(150, 100, `${resistor(75, 34)}${resistor(75, 64)}`, 'Two spare resistors:', 'Only something to practice on. Their bare metal legs are what you join.'),
       pic(150, 100, `${box(14, 34, 122, 34, '#c9a983', 'rx="3"')}${wirePath('M22 46h100M22 56h84', '#b8946a', 1.5)}`, 'Dry wood board or tile:', '<b>This is what you work on.</b> It protects the table from the heat.'),
-      pic(150, 100, `<circle cx="75" cy="48" r="28" fill="#efe2a8" stroke="#cbb96a"/><circle cx="75" cy="48" r="16" fill="#fff" stroke="#cbb96a"/>`, 'Tape:', 'Holds the resistors still, because both your hands are busy.'),
+      pic(150, 100, `<circle cx="75" cy="48" r="28" fill="#7db4dc" stroke="#4f8ab5"/><circle cx="75" cy="48" r="16" fill="#fff" stroke="#4f8ab5"/>`, 'Masking or painter\'s tape:', 'Holds the resistors still while your hands are busy. <b>Not</b> clear or electrical tape: those melt.'),
       pic(150, 100, `<ellipse cx="75" cy="66" rx="58" ry="12" fill="#fff" stroke="#aaa"/>${box(40, 38, 70, 26, '#dce9f2', 'rx="3" stroke="#a9bfce"')}${wirePath('M40 51H110', '#a9bfce', 1)}`, 'Damp paper towel, on a plate:', 'Only for wiping the iron\'s tip clean. <b>Never solder on it.</b> Fold it thick.'),
       pic(150, 100, `<g transform="translate(-35 -19)">${lens(46)}${lens(116)}${wirePath('M104 62H116', '#33506b', 4)}</g>`, 'Safety glasses:', 'Hot solder can spit.'),
     ];
     const steps = [
-      pic(220, 150, `${box(6, 14, 208, 96, '#e4cfae', 'rx="4"')}${pair}${say(110, 130, 'The board, seen from above', 12)}`, 'Tape and twist.', 'With the iron unplugged, tape both resistors <b>onto the board</b>. Take one leg from each, cross them, and twist them together 3 times. Leave the other two legs alone.'),
+      pic(220, 150, `${bodies}${twist}${say(110, 116, 'Twist one leg from each', 12)}`, 'Twist two legs together.', 'Do this in your hands, with the iron unplugged. Hold the resistors side by side, cross one leg from each, and twist the <b>ends</b> together 3 times. Leave the other two legs alone.'),
+      pic(220, 150, `${box(6, 6, 208, 112, '#e4cfae', 'rx="4"')}${bodies}${twist}${box(26, 22, 18, 82, '#7db4dc', 'opacity=".88" stroke="#4f8ab5"')}${say(52, 20, 'Tape goes here,', 10.5, INK, 'start')}${say(52, 32, 'over both resistors', 10.5, INK, 'start')}${say(114, 86, 'No tape here', 11, RED)}<path d="M114 76V67" stroke="${RED}" stroke-width="1.6"/>${say(110, 136, 'The board, seen from above', 12)}`, 'Tape them to the board.', 'Lay them on the board. Put <b>one strip of masking or painter\'s tape</b> straight across the two colored bodies, and press both ends onto the wood. Keep the tape off the twisted wires, as far away as you can. Bend them up a little so they don\'t touch the board.'),
       pic(220, 150, `${lens(46)}${lens(116)}${wirePath('M104 62H116', '#33506b', 4)}${wirePath('M46 60L22 52M174 60L198 52', '#33506b', 4)}${say(110, 122, 'Window open', 14)}`, 'Glasses on.', 'Open a window. Tie back long hair, and keep paper, kids and pets away.'),
       pic(220, 150, `<path d="M4 72H36M184 72H216" stroke="${INK}" stroke-width="6"/><path d="M34 62L52 44H168L186 62V82L168 100H52L34 82Z" fill="#2f7d5a"/>${box(56, 54, 66, 36, '#f1f2ef', 'rx="3"')}${box(122, 54, 42, 36, INK, 'rx="3"')}${[0, 1, 2].map((n) => `<circle cx="${84 + n * 14}" cy="72" r="5" fill="#2f7d5a"/>`).join('')}${[0, 1, 2, 3, 4].map((n) => box(127 + n * 7.5, 62, 3, 9, '#cfd4d8')).join('')}${pointer(143, 26, 143, 60)}${say(143, 20, '5 heat settings', 12, RED)}${say(110, 128, 'Green box on the cord', 13)}`, 'Set the heat on the green box.', 'Yours has 5 settings. Choose the one closest to <b>400&deg;C</b> (750&deg;F). It may let you choose only after it is plugged in.'),
       pic(220, 150, `${inStand}`, 'Iron in the stand, then plug in.', 'Never plug it in while it lies on the table. Give it about 5 minutes to heat up.'),
@@ -258,10 +259,10 @@ const ART = {
   },
 
   nowSolderKit: () => solderArt().kit.join(''),
-  nowSolderReady: () => solderArt().steps.slice(0, 2).join(''),
-  nowSolderHeat: () => solderArt().steps.slice(2, 6).join(''),
-  nowSolderJoin: () => solderArt().steps.slice(6, 11).join(''),
-  nowSolderEnd: () => solderArt().steps.slice(11).join(''),
+  nowSolderReady: () => solderArt().steps.slice(0, 3).join(''),
+  nowSolderHeat: () => solderArt().steps.slice(3, 7).join(''),
+  nowSolderJoin: () => solderArt().steps.slice(7, 12).join(''),
+  nowSolderEnd: () => solderArt().steps.slice(12).join(''),
 
   nowOnline: () => [
     pic(220, 150, `${box(60, 26, 100, 96, '#fff', 'rx="6" stroke="#8c9196"')}${box(60, 26, 100, 24, RED, 'rx="6"')}${say(110, 43, 'Return by', 13, '#fff')}${say(110, 98, '?', 46)}`, 'A. Amazon:', 'open your XIAO order and write down the last day you can return it. Tell me the date.'),

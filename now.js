@@ -46,7 +46,7 @@ const NOW_STEPS = [
     ${art('nowSolderJoin')}
     <h3>4. Do more, then finish</h3>
     <ul>
-      <li><b>Do 5 joints.</b> Tape down two new resistors for each one. That uses 10 of your 25, and the desk version needs only 2.</li>
+      <li><b>Do 5 joints.</b> Twist and tape down two new resistors for each one. That uses 10 of your 25, and the desk version needs only 2.</li>
       <li><b>Wipe the tip</b> on the damp towel before each joint.</li>
       <li><b>Test them:</b> wait a minute until they are cool, then tug gently. They shouldn't slide or come apart. Send me a photo and I'll check them.</li>
       <li><b>Solder won't stick?</b> The wires are too cold. Hold the iron on them a little longer before you add solder.</li>
