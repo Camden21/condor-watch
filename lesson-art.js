@@ -1,4 +1,4 @@
-// lesson-art.js - the small drawings in the Build lesson. Our own drawings, made
+// lesson-art.js - the small drawings in the Build lesson and the Do now tab. Our own drawings, made
 // to match the makers' photos: where the pins, labels, reset button and pads are.
 // Wrapped in a function, so its short names can't clash with the other files.
 
@@ -107,6 +107,105 @@ const ART = {
     return pic(226, 146, test('3.78', GREEN), 'No minus sign: good.', 'Red probe on the red wire, black on the black.')
       + pic(226, 146, test('-3.78', RED), 'A minus sign: stop.', 'The battery is wired the other way around. Don\'t solder it.')
       + pic(226, 146, `${xiaoBack(50, 22, 1.05, `${wirePath('M68 42Q100 40 130 24', INK, 3)}${wirePath('M68 56Q104 58 130 50', RED, 3)}<circle cx="68" cy="42.500" r="3.500" fill="#cfd4d8"/><circle cx="68" cy="55.500" r="3.500" fill="#cfd4d8"/>`)}${say(200, 16, 'black, &#8722;', 11)}${say(200, 88, 'red, +', 11, RED)}`, 'The back of the XIAO.', 'Two small gold pads. The <b>+</b> is printed next to the lower one. Trust the print on your board.');
+  },
+
+  // ------------------------------------------------ the "Do now" tab (now.js)
+
+  nowBag: () => [
+    pic(130, 110, button(41, 32), '10 buttons'),
+    pic(130, 110, buzzer(36, 32) + buzzer(84, 32), '2 vibration motors', 'Thin wires: be gentle.'),
+    pic(130, 110, transistor(65, 42), '10 transistors', 'Black, with three legs.'),
+    pic(130, 110, diode(65, 55), '10 diodes', 'Orange, with a black stripe.'),
+    pic(130, 110, resistor(65, 55), '25 resistors', 'Yellow, purple, brown, gold.'),
+    pic(130, 110, [[RED, 35], [GREEN, 57], ['#e07b1f', 79]].map(([c, y]) => `${wirePath(`M22 ${y}Q65 ${y - 22} 108 ${y}`, c)}${box(14, y - 3, 12, 6, INK)}${box(104, y - 3, 12, 6, INK)}`).join(''), 'Jumper wires', '2 packs of 20.'),
+    pic(130, 110, [30, 25, 20].map((r) => `<circle cx="65" cy="55" r="${r}" fill="none" stroke="${INK}" stroke-width="3"/>`).join('') + wirePath('M95 55q10 20 22 24', INK), 'Thin black wire', '2 meters.'),
+    pic(130, 110, `${box(12, 30, 106, 50, '#fbfaf6', 'rx="4" stroke="#aaa"')}${box(12, 53, 106, 4, '#dcd8cc')}${Array.from({ length: 16 }, (_, i) => [37, 44, 63, 70].map((y) => box(18 + i * 6, y, 2.4, 2.4, '#777')).join('')).join('')}`, 'Breadboard', 'White, full of holes.'),
+    pic(130, 110, `${box(8, 52, 26, 7, '#c9a46a')}${box(32, 45, 66, 20, BLUE, 'rx="6"')}${wirePath('M98 55Q122 56 118 94', INK)}`, 'Soldering iron'),
+    pic(130, 110, `<circle cx="65" cy="55" r="34" fill="#f4f4f0" stroke="#aaa"/><circle cx="65" cy="55" r="25" fill="#b9c0c4"/><circle cx="65" cy="55" r="18" fill="none" stroke="#98a0a5"/><circle cx="65" cy="55" r="10" fill="#fbfaf8" stroke="#aaa"/>${wirePath('M88 65q20 10 26 28', '#9aa3a9', 2)}`, 'Solder', 'A roll of thin metal wire.'),
+    pic(130, 110, `${wirePath('M34 40C70 10 100 50 66 66S60 96 92 82', INK, 4)}${box(10, 30, 26, 20, METAL, 'rx="2" stroke="#8c9196"')}${box(90, 74, 20, 14, METAL, 'rx="6" stroke="#8c9196"')}`, 'USB cable', 'One wide end, one small end.'),
+    pic(130, 110, `${box(14, 44, 22, 22, '#f4f4f0', 'rx="2" stroke="#aaa"')}${wirePath('M36 51Q80 26 114 44', RED)}${wirePath('M36 59Q80 84 114 66', INK)}`, 'Battery plug cable', 'Red and black. Used last.'),
+  ].join(''),
+
+  nowXiao: () => [
+    pic(220, 150, `${box(35, 30, 150, 88, '#fff', 'rx="6" stroke="#8c9196"')}${say(110, 62, 'XIAO nRF52840', 14)}${box(74, 74, 72, 26, '#fdf0d2', `rx="13" stroke="${RED}" stroke-width="2"`)}${say(110, 93, 'Sense', 17, RED, 'middle', 'font-weight="700"')}`,
+      'A. Find the word Sense.', 'Look on the packaging or the Amazon listing. The plain one has no motion sensor.'),
+    pic(220, 150, `${box(50, 58, 120, 10, BOARD, 'rx="2"')}${box(94, 46, 32, 12, METAL, 'rx="3"')}${Array.from({ length: 7 }, (_, i) => box(58 + i * 17, 68, 4, 34, GOLD)).join('')}${box(54, 68, 114, 8, INK)}${say(110, 130, '&#10003; Pins attached', 14, GREEN)}`,
+      'B. From the side: pins on?', 'Great. It can go in the breadboard later.'),
+    pic(220, 150, `${box(50, 32, 120, 10, BOARD, 'rx="2"')}${box(94, 20, 32, 12, METAL, 'rx="3"')}${[66, 92].map((y) => Array.from({ length: 7 }, (_, i) => box(58 + i * 17, y - 9, 4, 24, GOLD)).join('') + box(54, y, 114, 7, INK)).join('')}${say(110, 132, 'Pins loose in the bag', 14, '#8a4b00')}`,
+      'Or loose?', 'Also fine. Leave them in the bag and tell me.'),
+  ].join(''),
+
+  nowLight: () => {
+    const wood = `${box(0, 118, 220, 32, '#c89f6b')}${wirePath('M10 128H90M60 140H190M130 126H210', '#b08855', 1.5)}`;
+    const board = (light) => `${box(118, 100, 70, 9, BOARD, 'rx="2"')}${box(106, 96, 22, 11, METAL, 'rx="3"')}${box(140, 90, 26, 10, '#d9dee1', 'rx="2"')}${light ? `<circle cx="178" cy="97" r="11" fill="#7bd88f" opacity=".35"/>` : ''}<circle cx="178" cy="97" r="4" fill="${light ? '#2fbf5b' : '#8c9196'}"/>`;
+    return [
+      pic(220, 150, `${wood}${box(118, 109, 70, 9, BOARD, 'rx="2"')}${box(106, 105, 22, 11, METAL, 'rx="3"')}${box(140, 99, 26, 10, '#d9dee1', 'rx="2"')}${say(110, 50, '&#10003; Wood or cardboard', 14, GREEN)}${say(110, 72, '&#10007; Metal or foil', 14, RED)}`,
+        'A. Put it on wood.', 'Nothing else connected to it.'),
+      pic(220, 150, `${wood}<g transform="translate(0 9)">${board(true)}</g>${box(16, 14, 44, 52, '#fff', 'rx="7" stroke="#8c9196"')}${box(28, 60, 20, 12, METAL)}${wirePath('M38 72C38 116 70 108 104 111', INK, 4)}${say(38, 42, 'USB', 11)}${pointer(182, 62, 179, 92)}${say(176, 55, 'Light', 13, RED)}`,
+        'B. Plug it in.', 'Wide end in the charger, small end in the XIAO. A small light should come on.'),
+      pic(220, 150, `${wood}<g transform="translate(-40 9)">${box(118, 100, 70, 9, BOARD, 'rx="2"')}${box(140, 90, 26, 10, '#d9dee1', 'rx="2"')}</g>${[92, 113, 134].map((x) => wirePath(`M${x} 88q-7-9 0-18t0-18`, RED, 3)).join('')}${say(110, 32, 'Too hot to touch? Unplug!', 14, RED)}`,
+        'C. Wait 10 minutes.', 'Stay with it. A little warm is fine.'),
+    ].join('');
+  },
+
+  nowMeter: () => {
+    const cell = (flip) => `<g transform="translate(116 104)${flip ? ' translate(92 0) scale(-1 1)' : ''}">${box(0, 0, 84, 28, INK, 'rx="4"')}${box(58, 0, 26, 28, '#c98a3c', 'rx="4"')}${box(84, 9, 6, 10, METAL)}</g>${say(flip ? 130 : 194, 123, '+', 17, '#fff')}${say(flip ? 194 : 130, 123, '&#8722;', 17, '#fff')}`;
+    const lead = (from, x, y, color) => wirePath(`M${from} 108C${from + 50} ${y - 60} ${x} ${y - 70} ${x} ${y}`, color, 2.5);
+    const probes = (blackX, redX, y) => `<g transform="translate(0 ${y})">${probe(blackX, 0, INK)}${probe(redX, 0, RED)}</g>`;
+    const leads = (blackX, redX, y = 74) => lead(64, blackX, y, INK) + lead(64, redX, y, RED);
+    return [
+      pic(220, 150, `<g transform="translate(66 6)">${meter(0, 0, '0.00', VOLTS)}</g>${wirePath('M90 110V146', INK, 4)}${wirePath('M120 110V146', RED, 4)}${say(60, 118, 'Black: COM', 10, INK, 'end')}${say(152, 118, 'Red: V', 10, RED, 'start')}`,
+        'A. Plug in the leads.', 'Black goes in COM. Red goes in the hole marked V. <b>Not the one marked 10A.</b>'),
+      pic(220, 150, `${say(110, 72, 'V', 64, INK, 'middle', 'font-weight="700"')}${box(80, 92, 60, 5, INK)}${[80, 104, 128].map((x) => box(x, 104, 12, 5, INK)).join('')}`,
+        'B. Turn the dial to DC volts.', 'Look for a V with a straight line and dashes. If there are numbers, choose 20.'),
+      pic(220, 150, `${leads(114, 208)}${meter(10, 4, '1.5', VOLTS)}${cell(false)}${probes(114, 208, 114)}`,
+        'C. Touch the battery ends.', 'Red on +, black on &#8722;. A fresh one reads about 1.5.'),
+      pic(220, 150, `${leads(114, 208)}${meter(10, 4, '-1.5', VOLTS)}${cell(true)}${probes(114, 208, 114)}`,
+        'D. Now swap them.', '<b>A minus sign means backwards.</b> We\'ll use this to check the watch battery later.'),
+      pic(220, 150, `${leads(136, 164, 80)}${meter(10, 4, '0.00', BEEP)}<g transform="translate(148 118) rotate(-18)">${probe(0, 0, INK)}</g><g transform="translate(152 118) rotate(18)">${probe(0, 0, RED)}</g>${say(150, 142, 'Beep!', 17, GREEN, 'middle', 'font-weight="700"')}`,
+        'E. Try the beep setting.', 'Turn the dial to the sound wave symbol and touch the tips together.'),
+    ].join('');
+  },
+
+  nowButton: () => {
+    const big = (pressed) => `<g transform="translate(62 44) scale(2)">${button(0, 0)}${pressed ? `<circle cx="24" cy="21" r="12" fill="${GREEN}"/>` : ''}</g>`;
+    const tips = `<circle cx="54" cy="60" r="7" fill="${INK}" stroke="#fff" stroke-width="2"/><circle cx="166" cy="112" r="7" fill="${RED}" stroke="#fff" stroke-width="2"/>${wirePath('M54 60L22 22', INK, 5)}${wirePath('M166 112L200 142', RED, 5)}`;
+    return [
+      pic(220, 150, `${big(false)}${tips}${say(110, 28, 'Quiet', 17)}`, 'A. Touch opposite corners.', 'One tip on each of the two marked legs. It should stay quiet.'),
+      pic(220, 150, `${big(true)}${tips}${say(110, 28, 'Beep!', 17, GREEN, 'middle', 'font-weight="700"')}${say(110, 90, 'Press', 12, '#fff')}`, 'B. Press the button.', 'It should beep only while you hold it down.'),
+    ].join('');
+  },
+
+  nowSolder: () => {
+    const twist = `${wirePath('M20 46H66Q78 46 84 54T100 60T116 54T132 60T150 56', '#8c9196', 3)}${wirePath('M20 80H66Q78 78 84 64T100 54T116 62T132 54T150 62', '#a7adb1', 3)}`;
+    const bodies = [46, 80].map((y) => `${box(18, y - 8, 36, 16, '#d9bd8b', 'rx="7"')}${[['#e3c800', 25], ['#8250b4', 32], ['#7a4a21', 39], ['#c9a43a', 47]].map(([c, x]) => box(x, y - 8, 3, 16, c)).join('')}`).join('');
+    const hot = `<g transform="translate(112 66) rotate(60)">${box(0, -4, 30, 8, '#c9a46a')}${box(30, -9, 70, 18, BLUE, 'rx="6"')}</g>`;
+    const shiny = `<path d="M80 58Q86 46 100 51T126 50Q142 48 148 59Q140 70 124 66T98 67Q84 70 80 58Z" fill="#dfe4e7" stroke="#8c9196"/>`;
+    const lens = (x) => box(x, 48, 58, 38, '#d5e6f0', 'rx="14" stroke="#33506b" stroke-width="4"');
+    return [
+      pic(220, 150, `${lens(46)}${lens(116)}${wirePath('M104 62H116', '#33506b', 4)}${wirePath('M46 60L22 52M174 60L198 52', '#33506b', 4)}${say(110, 122, 'Open a window too', 14)}`, 'A. Glasses on.', 'Work on wood or a tile, not on paper or cloth.'),
+      pic(220, 150, `${box(60, 26, 100, 54, INK, 'rx="8"')}${say(110, 63, '400&deg;C', 25, '#ffb35c', 'middle', 'font-weight="700"')}${say(110, 112, 'About 5 minutes to heat', 13)}`, 'B. Set the iron to 400&deg;C.', 'That is 750&deg;F. Rest it in its stand whenever you aren\'t using it.'),
+      pic(220, 150, `${bodies}${twist}${say(110, 122, 'Two spare resistors', 13)}`, 'C. Twist two legs together.', 'Tape the resistors down so they can\'t move.'),
+      pic(220, 150, `${bodies}${twist}${hot}`, 'D. Heat the twist.', 'Hold the iron on the wires. Count to two.'),
+      pic(220, 150, `${bodies}${twist}${shiny}${hot}${wirePath('M116 50Q130 20 176 16', '#9aa3a9', 4)}${say(196, 20, 'Solder', 11)}`, 'E. Touch solder to the wires.', '<b>Not to the iron.</b> It melts and flows into the twist.'),
+      pic(220, 150, `${bodies}${twist}${shiny}${say(176, 68, '&#10003;', 30, GREEN)}${say(110, 122, 'Smooth, wraps both wires', 13, GREEN)}`, 'F. Good joint.', 'Take away the solder, then the iron. Don\'t move it for 5 seconds.'),
+      pic(220, 150, `${bodies}${twist}<circle cx="114" cy="44" r="15" fill="#aeb4b8" stroke="#8c9196"/>${say(176, 68, '&#10007;', 30, RED)}${say(110, 122, 'A ball sitting on top', 13, RED)}`, 'Bad joint.', 'The wires weren\'t hot enough. Heat them and try again.'),
+      pic(220, 150, `${box(30, 36, 50, 66, '#fff', 'rx="6" stroke="#8c9196"')}${box(44, 54, 5, 15, INK)}${box(61, 54, 5, 15, INK)}<circle cx="55" cy="83" r="4.5" fill="${INK}"/>${box(118, 60, 34, 24, INK, 'rx="5"')}${box(106, 63, 12, 4, METAL)}${box(106, 77, 12, 4, METAL)}${wirePath('M152 72Q190 72 192 118', INK, 4)}${say(110, 134, 'Unplugged', 14, GREEN)}`, 'G. Unplug the iron.', 'Let it cool before you put it away. Then wash your hands.'),
+    ].join('');
+  },
+
+  nowOnline: () => [
+    pic(220, 150, `${box(60, 26, 100, 96, '#fff', 'rx="6" stroke="#8c9196"')}${box(60, 26, 100, 24, RED, 'rx="6"')}${say(110, 43, 'Return by', 13, '#fff')}${say(110, 98, '?', 46)}`, 'A. Amazon:', 'open your XIAO order and write down the last day you can return it. Tell me the date.'),
+    pic(220, 150, `${box(30, 56, 26, 36, '#f4f4f0', 'rx="2" stroke="#aaa"')}${[['#d9a400', 61], ['#c9ced1', 69], [RED, 77], [INK, 85]].map(([c, y], i) => `${wirePath(`M56 ${y}Q110 ${y} 140 ${36 + i * 25}`, c)}${box(140, 32 + i * 25, 24, 9, INK)}${box(164, 35 + i * 25, 18, 3, METAL)}`).join('')}`, 'B. Seeed:', 'look for "Grove 4 pin male jumper to Grove 4 pin". The screen needs this cable, and your list didn\'t show it.'),
+  ].join(''),
+
+  nowWait: () => {
+    const cross = wirePath('M172 18L204 50M204 18L172 50', RED, 6);
+    return [
+      pic(220, 150, `${box(40, 54, 90, 56, '#cfd4d7', 'rx="5" stroke="#8c9196"')}${say(85, 80, '500 mAh', 15)}${say(85, 98, '3.7 V', 12)}${wirePath('M130 74H158', RED)}${wirePath('M130 88H158', INK)}${box(158, 68, 18, 26, '#f4f4f0', 'rx="2" stroke="#aaa"')}${cross}`, 'Don\'t use the 500 mAh battery.', 'Don\'t plug it in, cut it or bend it. Keep it somewhere cool and dry.'),
+      pic(220, 150, `${xiaoTop(66, 30, 0.95)}${iron(150, 96)}${cross}`, 'Don\'t solder the XIAO.', 'You might not be able to return it.'),
+      pic(220, 150, `${box(24, 40, 130, 74, '#fbfaf6', 'rx="4" stroke="#aaa"')}${Array.from({ length: 14 }, (_, i) => [50, 60, 70, 86, 96, 104].map((y) => box(32 + i * 8.5, y, 3, 3, '#999')).join('')).join('')}${wirePath('M42 61Q70 22 100 61', RED)}${wirePath('M60 97Q96 58 134 87', GREEN)}${cross}`, 'Don\'t start the wiring.', 'The GPS and screen aren\'t here yet.'),
+    ].join('');
   },
 };
 const art = (name) => `<div class="pics ${name}">${ART[name]()}</div>`;

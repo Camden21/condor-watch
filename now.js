@@ -1,0 +1,58 @@
+// now.js - the "Do now" tab: what can be done today, with a picture for each step.
+// Change it as parts arrive. The browser remembers ticked steps by id, and the
+// drawings are in lesson-art.js.
+
+const NOW_STEPS = [
+  ['bag', 'Check your parts', '10 minutes', `
+    <p>Take everything out of the Adafruit bag and match it to these pictures. <b>Leave the small parts in their labeled bags.</b></p>
+    ${art('nowBag')}
+    <p><b>Now look at the XIAO.</b> Don't solder or push anything into it.</p>
+    ${art('nowXiao')}`],
+  ['light', 'See if the XIAO turns on', '10 minutes', `
+    <p>You need the Adafruit USB cable and a normal USB phone charger.</p>
+    ${art('nowLight')}
+    <p><b>No light?</b> Don't send it back yet. Try another charger, then tell me. A light is a good sign, but the full test still needs a computer.</p>`],
+  ['meter', 'Learn the multimeter', '15 minutes', `
+    <p>You need the multimeter and any AA or AAA battery. Yours may look different from the drawing.</p>
+    ${art('nowMeter')}
+    <p class="warning"><b>Never put the tips in a wall socket.</b> Don't test the 500 mAh battery yet either.</p>`],
+  ['button', 'Test a button', '5 minutes', `
+    <p>Keep the meter on beep. Take one button out of its bag.</p>
+    ${art('nowButton')}
+    <p>If it beeps all the time, you are on two legs that are always joined. Move one tip to the other side.</p>`],
+  ['solder', 'Practice soldering', '30 minutes', `
+    <p class="warning"><b>The tip is hot enough to burn you badly.</b> Hold only the grip, keep it away from anything that burns, and never leave it on by itself.</p>
+    ${art('nowSolder')}
+    <p>Make 5 to 10 joints. When they are cool, tug each one gently. Then send me a photo and I'll check them.</p>`],
+  ['online', 'Check two things online', '5 minutes', art('nowOnline')],
+];
+
+(function setUpNow() {
+  const box = document.getElementById('now');
+  let done = {};
+  try { done = JSON.parse(localStorage.getItem('watchNow')) || {}; } catch (e) { /* nothing saved yet */ }
+  box.innerHTML = `<h2>Do now: no computer needed</h2>
+    <p>Everything you can do with the parts that are here. Work from top to bottom, and tick each step when it's done. Your ticks are saved in this browser only.</p>
+    <p id="nowCount" role="status"></p>
+    ${NOW_STEPS.map(([id, title, time, body], i) => `<section class="task${done[id] ? ' done' : ''}">
+      <h2 id="n-${id}"><span class="number">${i + 1}</span> ${title} <small>${time}</small></h2>
+      ${body}
+      <label class="tick"><input type="checkbox" data-now="${id}" ${done[id] ? 'checked' : ''}> Step ${i + 1} is done</label></section>`).join('')}
+    <h2 id="n-wait">Don't do these yet</h2>
+    ${art('nowWait')}
+    <h2 id="n-next">When you're back at your PC</h2>
+    <p>Do the full XIAO test first, before the Amazon return deadline. It is step 2 of the <a href="#l-alone">Build lesson</a>.</p>`;
+  const count = () => {
+    const n = NOW_STEPS.filter(([id]) => done[id]).length;
+    document.getElementById('nowCount').innerHTML = n === NOW_STEPS.length ? '<b>All done!</b> The rest needs your PC, or parts that are on the way.' : `<b>${n} of ${NOW_STEPS.length} done.</b>`;
+  };
+  count();
+  box.addEventListener('change', (e) => {
+    const id = e.target.dataset.now;
+    if (!id) return;
+    done[id] = e.target.checked;
+    e.target.closest('.task').classList.toggle('done', e.target.checked);
+    try { localStorage.setItem('watchNow', JSON.stringify(done)); } catch (err) { /* not available */ }
+    count();
+  });
+})();

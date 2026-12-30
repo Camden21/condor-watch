@@ -166,10 +166,14 @@ body.night #beforeAfter figcaption { color: #aab0b6; }
 #tabs button:first-child { border-radius: 5px 0 0 5px; }
 #tabs button:last-child { border-radius: 0 5px 5px 0; border-left: 0; }
 #tabs button[aria-pressed=true] { background: #33506b; border-color: #33506b; color: #fff; }
+@media (max-width: 700px) {
+  #tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  #tabs button, #tabs button:first-child, #tabs button:last-child { padding: 10px 4px; border: 1px solid #94989c; border-radius: 5px; }
+}
 .page { display: none; scroll-margin-top: 90px; max-width: 860px; margin: 0 auto; padding: 18px 22px; border-radius: 8px; background: #fbfaf8; color: #24272a; font-size: 15px; line-height: 1.5; }
 body[data-show] { grid-template-columns: minmax(0, 1fr); }
 body[data-show] aside, body[data-show] main > :not(#tabs):not(.page) { display: none; }
-body[data-show=photos] #photos, body[data-show=steps] #steps, body[data-show=lesson] #lesson, body[data-show=courses] #courses { display: block; }
+body[data-show=now] #now, body[data-show=photos] #photos, body[data-show=steps] #steps, body[data-show=lesson] #lesson, body[data-show=courses] #courses { display: block; }
 .page h2 { margin: 30px 0 6px; font-size: 20px; }
 .page h2:first-child { margin-top: 0; }
 .page a { color: #2b5f8c; }
@@ -178,7 +182,7 @@ body[data-show=photos] #photos, body[data-show=steps] #steps, body[data-show=les
 #photos img { display: block; width: 100%; height: auto; border-radius: 6px; }
 #photos figcaption { margin-top: 6px; }
 #photos .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 18px; }
-#photos .warning, #steps .warning, #lesson .warning { margin: 12px 0; padding: 10px 14px; border-radius: 5px; background: #fdf0d2; }
+#photos .warning, #now .warning, #steps .warning, #lesson .warning { margin: 12px 0; padding: 10px 14px; border-radius: 5px; background: #fdf0d2; }
 #steps .jump { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 8px 0; }
 #steps .step { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; margin: 0; padding: 10px 0; border-bottom: 1px solid #e2dfd9; }
 #steps .step input { width: 18px; height: 18px; margin: 3px 0 0; }
@@ -233,10 +237,23 @@ body[data-show=photos] #photos, body[data-show=steps] #steps, body[data-show=les
 #lesson .joints { display: flex; flex-wrap: wrap; gap: 14px; margin: 12px 0; }
 #lesson .joints figure { width: 190px; margin: 0; font-size: 14px; }
 #lesson .joints svg { display: block; width: 100%; border-radius: 5px; background: #eef1f3; }
-#lesson .pics { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; margin: 12px 0; }
+#lesson .pics, #now .pics { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; margin: 12px 0; }
 #lesson .pics.parts { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
-#lesson .pics figure { margin: 0; padding: 10px; border: 1px solid #e2dfd9; border-radius: 6px; background: #fff; font-size: 14px; }
-#lesson .pics svg { display: block; width: 100%; max-width: 330px; margin: 0 auto 6px; }
+#lesson .pics figure, #now .pics figure { margin: 0; padding: 10px; border: 1px solid #e2dfd9; border-radius: 6px; background: #fff; font-size: 14px; }
+#lesson .pics svg, #now .pics svg { display: block; width: 100%; max-width: 330px; margin: 0 auto 6px; }
 #lesson .pics canvas { display: block; width: 100%; margin-bottom: 6px; border-radius: 5px; image-rendering: pixelated; }
 #lesson .terminal { margin: 10px 0; padding: 12px 14px; overflow-x: auto; border-radius: 6px; background: #14191d; color: #d7dde1; font: 13.5px/1.5 Consolas, monospace; }
 #lesson .terminal b { color: #7bd88f; }
+
+/* The Do now tab */
+#now { font-size: 16px; }
+#now .task { margin: 26px 0; padding: 18px; border: 2px solid #33506b; border-radius: 8px; background: #fff; }
+#now .task.done { border-color: #2e8b4f; }
+#now .task h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0 0 8px; }
+#now .number { flex: none; width: 34px; border-radius: 17px; background: #33506b; color: #fff; line-height: 34px; text-align: center; }
+#now .task.done .number { background: #2e8b4f; }
+#now small { color: #575c61; font-size: 14px; font-weight: 400; }
+#now .pics figure { background: #fbfaf8; font-size: 15px; }
+#now .pics.nowBag { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
+#now .tick { display: flex; align-items: center; gap: 10px; margin: 14px 0 0; padding: 12px; border-radius: 6px; background: #eef1f3; font-size: 16px; font-weight: 600; cursor: pointer; }
+#now .tick input { width: 22px; height: 22px; margin: 0; }

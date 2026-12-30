@@ -108,7 +108,7 @@ The menus above the price list show either build or both, group it by shop or by
 
 ## Tabs
 
-`tabs.js` switches between the pages. The Photos tab shows design images. The Courses tab (`holes.js`) shows every hole of each course in
+`tabs.js` switches between the pages. The Do now tab (`now.js`) shows what can be done with the parts that are here. The Photos tab shows design images. The Courses tab (`holes.js`) shows every hole of each course in
 `courses/`, with the yards the watch would show from any spot between tee and green.
 
 ## Build steps and dial artwork
