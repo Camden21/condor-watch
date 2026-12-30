@@ -27,11 +27,11 @@ function deskOrder() {
     const list = parts.filter((p) => p.shop === shop);
     return [`${shop}: ${list.some((p) => p.est) ? 'about ' : ''}${dollars(sumCost(list))}`, ...list.map((p) => [`o-part-${p.id}`,
       `${link(p.url, p.name)}${p.qty ? ` x ${p.qty}` : ''} <span class="cost">${p.est ? 'about ' : ''}${dollars(partCost(p))}</span>`,
-      `${RECEIVED[p.id] ? `<b>Received ${RECEIVED[p.id]}.</b> ` : ''}<b class="for">For:</b> ${p.does}${p.note ? ` <span class="extra">${p.note}</span>` : ''}`])];
+      `${RECEIVED[p.id] ? `<b>Received ${RECEIVED[p.id]}.</b> ` : EXPECTED[p.id] ? `<b>Expected ${EXPECTED[p.id]}.</b> ` : ''}<b class="for">For:</b> ${p.does}${p.note ? ` <span class="extra">${p.note}</span>` : ''}`])];
   });
 }
 const PHASES = [
-  ['order1', '1. Order the desk parts', `<b>Ordered, except two things:</b> the battery, which waits until the desk version runs by USB, and the clear film for the screen test.
+  ['order1', '1. Order the desk parts', `<b>Ordered, except the clear film for the screen test.</b>
     About ${dollars(sumCost(deskParts()))} in all, before shipping and tax. "About" marks my estimate. Parts that have arrived are already ticked: ${Object.keys(RECEIVED).length} of ${deskParts().length} so far.
     It comes from as few shops as possible. Seeed may add import duty at checkout.`, deskOrder()],
   ['desk', '2. Build it on the desk', 'The <a href="https://github.com/Camden21/condor-watch/tree/main/watch-code" target="_blank">watch software</a> is written and tested on a computer, but not on a real board yet.', [
@@ -39,7 +39,7 @@ const PHASES = [
     ['d-screen', 'Wire up the screen, then the GPS', 'One at a time, testing after each. Get a GPS fix outdoors.', 'XIAO, screen, GPS board'],
     ['d-golf', 'Load the golf software and a course', 'Walk a hole and compare the yards with a range finder.', 'Screen and GPS working'],
     ['d-buttons', 'Add the buttons, buzzer and motion sensor', 'Tune how hard a swing must be to count as a shot.', 'Golf software'],
-    ['d-battery', 'Run it on the battery', 'Buy the 500 mAh battery once everything runs by USB. Check + and - with the meter before connecting it. Battery life here won\'t match the watch: this GPS uses about 4 times the power.', 'Battery, multimeter'],
+    ['d-battery', 'Run it on the battery', 'Wait until everything runs by USB. Check + and - with the meter before connecting the battery: some plugs are wired backwards. Battery life here won\'t match the watch: this GPS uses about 4 times the power.', 'Battery, multimeter'],
     ['d-film', `Print the <a href="${DIAL}film-test.pdf" target="_blank">film test page</a> and lay it over the lit screen`, 'Print at 100%. Try it indoors and in full sun. Write down the darkest band you can still read.', 'Screen, film'],
   ]],
   ['decide', '3. Choose the watch\'s screen', 'The film test in phase 2 decides this. See <a href="#s-screens">Screen choices</a> below.', [

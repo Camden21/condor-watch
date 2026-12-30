@@ -96,8 +96,14 @@ const BUILDS = {
 // Kept to as few shops as possible, to save on shipping.
 const ADAFRUIT = 'https://www.adafruit.com/product/';
 // Desk parts that have arrived, by id: the day they came. The Build steps checklist ticks these for everyone.
-const RECEIVED = Object.fromEntries(['buttons', 'buzz', 'switch', 'diode', 'resistor', 'batteryCable', 'breadboard',
-  'jumpers', 'wire', 'usb', 'iron', 'solder'].map((id) => [id, 'December 29, 2026']));
+const receivedOn = (day, ids) => Object.fromEntries(ids.map((id) => [id, day]));
+const RECEIVED = {
+  ...receivedOn('December 27, 2026', ['board', 'meter', 'battery']),
+  ...receivedOn('December 29, 2026', ['buttons', 'buzz', 'switch', 'diode', 'resistor', 'batteryCable', 'breadboard',
+    'jumpers', 'wire', 'usb', 'iron', 'solder']),
+};
+// Desk parts on their way, by id: when they should come.
+const EXPECTED = { movement: 'December 30', gps: 'January 4 to 12', display: 'January 4 to 12' };
 function deskParts() {
   return [
     { id: 'board', group: 'electronics', title: 'Main board', does: 'The brain. Runs the golf software and feels each swing with its built-in motion sensor.',
@@ -129,7 +135,7 @@ function deskParts() {
       note: 'Use two in a row, end to end. That makes 940 ohm, close enough to the 1,000 it needs. The 1,000 ohm pack was out of stock.' },
     { id: 'battery', group: 'electronics', title: 'Battery', does: 'Runs it without a USB cable, so you can walk a hole with it.',
       name: '3.7 V LiPo battery, 500 mAh', price: 7.95, shop: 'Adafruit', url: ADAFRUIT + '1578',
-      note: 'Buy it later, once the desk build runs by USB. In the Adafruit cart it also makes shipping cost more. For the desk only: its GPS uses more power than the watch\'s. The thin watch battery comes later. Check + and - before connecting.' },
+      note: 'Keep it unplugged until the desk build runs by USB. For the desk only: its GPS uses more power than the watch\'s. The thin watch battery comes later. Check + and - with the meter before connecting: plugs from different makers can be wired backwards.' },
     { id: 'batteryCable', group: 'electronics', does: 'Lets the battery plug in and unplug. Solder it to the main board.',
       name: 'Battery plug cable (JST PH)', price: 0.75, shop: 'Adafruit', url: ADAFRUIT + '3814' },
     { id: 'breadboard', group: 'bench', does: 'Holds the parts and connects them without soldering.',

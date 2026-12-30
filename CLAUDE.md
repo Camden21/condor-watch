@@ -26,8 +26,8 @@ An analog golf watch. Real hands show the time. A small screen hidden in the dia
 | Part of the project | Status |
 |---|---|
 | Website and simulator | Live |
-| Desk version parts | Adafruit order received December 29, 2026: all 12 parts on the invoice. The rest is not marked received yet: the Seeed boards, multimeter and Miyota 2035. Not ordered: the battery (waits until the desk version runs by USB) and the clear film for the screen test |
-| Desk version | Not built yet. Waiting for parts |
+| Desk version parts | **Received:** XIAO Sense, multimeter, 500 mAh battery and safety glasses (December 27, 2026), and all 12 Adafruit parts (December 29). A spare starter kit is delivered but not picked up. **On the way:** Miyota 2035 (due December 30), then the GPS, screen and a spare XIAO from Seeed (about January 4 to 12). **Not ordered:** the clear film for the screen test |
+| Desk version | Not built yet. The XIAO can be tested by itself now. The rest waits for the GPS and screen |
 | Watch software | Written and tested on a computer. **Never run on a real board** |
 | Golf courses | 1,245 courses in all 50 states |
 | Custom ring board | Drafted. Not checked by an engineer, not built |
@@ -74,12 +74,12 @@ A breadboard version to prove everything works before paying for custom parts. P
 
 Main parts: Seeed XIAO nRF52840 Sense, L76K GPS module with antenna, Grove 0.66 inch OLED, two buttons, vibration motor with a transistor, diode and resistors, breadboard, soldering iron and multimeter. The Miyota 2035 was also ordered.
 
-**What happens when the XIAO arrives**
+**What happens now the XIAO is here**
 1. Plug it in by itself with a USB-C data cable, before soldering anything, while it can still be returned.
 2. Claude Code loads the `board-test` program. The loading tool is already installed on my PC.
 3. Follow the Build lesson on the website. It has pictures and a wiring drawing for each step: https://camden21.github.io/condor-watch/#lesson
 4. Load the real golf software, `condor`, and walk a hole with a range finder.
-5. Buy a 500 mAh battery, and check + and - with the meter before connecting it.
+5. Keep the 500 mAh battery unplugged until everything runs by USB. Check + and - with the meter before connecting it.
 
 ## 7. The finished watch
 
@@ -139,7 +139,7 @@ A resin test case, crystal, crown, screws and strap can be ordered any time.
 
 ## 11. My next steps
 
-- [ ] Test the XIAO by itself when it arrives
+- [ ] Test the XIAO by itself (it is here)
 - [ ] Build the desk version with the lesson
 - [ ] Do the GPS antenna test outside
 - [ ] Approve or change the proposed antenna layout fixes
