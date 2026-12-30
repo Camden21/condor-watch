@@ -79,6 +79,17 @@ const NOW_STEPS = [
       <li>The factory puts tiny resistors on the board for you</li>
     </ul>
     <p>If your XIAO's pins came loose in a bag, the desk version has 14 more. The watch numbers are a plan and can change.</p>`],
+  ['miyota', 'Look over the Miyota', '10 minutes', `
+    <p><b>What it is:</b> the small motor and gears that turn the watch's hands. It's the one desk part that goes in the finished watch. These are photos of your own.</p>
+    ${art('miyotaSides')}
+    <ul>
+      <li><b>Hold it by the edges,</b> over a box or tray. Work clean, and keep it away from magnets, including the back of your iPhone.</li>
+      <li><b>The thin loose rod is the stem.</b> The crown screws onto it, and it sets the time. Leave it in the bag for now.</li>
+      <li><b>Don't pry out the coin cell,</b> and don't push the stem in yet.</li>
+      <li><b>Can't hear it tick?</b> That doesn't mean it's broken. Ask a watch repair shop to test it before your eBay return date.</li>
+    </ul>
+    <p class="warning"><b>Keep coin cells away from children and pets.</b> If one is swallowed, get emergency help right away.</p>
+    <p><b>What happens to it later:</b> the <a href="#s-miyota">Miyota steps</a> show each part of the build with these photos.</p>`],
   ['online', 'Check two things online', '5 minutes', art('nowOnline')],
 ];
 

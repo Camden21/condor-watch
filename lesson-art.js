@@ -8,6 +8,12 @@ const pic = (w, h, body, title, words = '') => `<figure><svg viewBox="0 0 ${w} $
 const box = (x, y, w, h, fill, more = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" ${more}/>`;
 const say = (x, y, text, size = 10, color = INK, anchor = 'middle', more = '') => `<text x="${x}" y="${y}" font-size="${size}" fill="${color}" text-anchor="${anchor}" ${more}>${text}</text>`;
 const wirePath = (d, color, width = 3) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round"/>`;
+// Numbered circles over a photo. With no radius there is a line to the spot instead of a circle.
+const marks = (list) => list.map(([n, x, y, r, color, bx, by, k = 1]) => `${r ? `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#fff" stroke-width="${16 * k}"/><circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${color}" stroke-width="${9 * k}"/>` : ''}${
+  r && Math.hypot(bx - x, by - y) < r ? '' : (() => { const d = Math.hypot(bx - x, by - y) || 1; return `<path d="M${bx} ${by}L${(x + (bx - x) * r / d).toFixed(1)} ${(y + (by - y) * r / d).toFixed(1)}" stroke="${color}" stroke-width="${8 * k}"/>`; })()
+}<circle cx="${bx}" cy="${by}" r="${38 * k}" fill="${color}" stroke="#fff" stroke-width="${6 * k}"/>${say(bx, by + 17 * k, n, 48 * k, '#fff', 'middle', 'font-weight="700"')}`).join('');
+const PHOTO_SIZE = { back: [1000, 803], front: [800, 800] };
+const photo = (side, view, list, title, words) => `<figure><svg viewBox="${view}" role="img" aria-label="${title}"><image href="photos/parts/miyota-${side}.jpg" width="${PHOTO_SIZE[side][0]}" height="${PHOTO_SIZE[side][1]}"/>${marks(list)}</svg><figcaption><b>${title}</b> ${words}</figcaption></figure>`;
 const pointer = (x1, y1, x2, y2) => `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${RED}" stroke-width="1.6"/><circle cx="${x2}" cy="${y2}" r="2.6" fill="${RED}"/>`;
 
 // A small board with seven pins down each side, seen from above.
@@ -286,6 +292,42 @@ const ART = {
   ].join(''),
   nowSolderEnd: () => solderArt().steps.slice(13).join(''),
 
+  // Photos of the real Miyota, with numbered circles. Marks: [number, x, y, circle radius, color, badge x, badge y].
+  miyotaSides: () => [
+    photo('back', '0 0 1000 803', [[1, 203, 364, 172, GREEN, 60, 170], [2, 530, 136, 0, RED, 760, 60], [3, 428, 371, 58, BLUE, 560, 480], [4, 425, 722, 52, GREEN, 560, 770], [5, 810, 390, 105, INK, 950, 260]],
+      'Back: the battery side.', '<b>1</b> Coin cell, an SR626SW (also sold as 377). <b>2</b> Copper coil: never touch it. <b>3</b> Gold wheel, part of the gears. <b>4</b> The stem should go in here, through the thin edge. <b>5</b> The Miyota name.'),
+    photo('front', '0 0 800 800', [[1, 406, 375, 88, GREEN, 520, 470], [2, 245, 285, 0, RED, 130, 170], [3, 668, 575, 50, GREEN, 750, 690]],
+      'Front: the dial side.', '<b>1</b> Center posts, where the three hands go. <b>2</b> The same copper coil: never touch it. <b>3</b> The stem should go in on this edge, opposite the coil.'),
+  ].join(''),
+  miyotaCheck: () => [
+    photo('back', '0 0 1000 803', [[1, 203, 364, 172, GREEN, 60, 170], [2, 530, 136, 0, RED, 760, 60]],
+      'Ask a watch repair shop to test it.', 'They can check the coin cell <b>(1)</b> and feel for the motor\'s pulse without touching the coil <b>(2)</b>. Bring the stem too.'),
+    photo('front', '216 185 380 380', [[1, 406, 375, 84, GREEN, 520, 470, 0.5]],
+      'Why you can\'t see it move.', 'The post in the middle is smooth and round. Even when it turns, it looks still until a hand is on it.'),
+  ].join(''),
+  miyotaFit: () => [
+    photo('back', '0 0 1000 803', [[1, 965, 420, 0, GREEN, 965, 420], [2, 203, 364, 172, GREEN, 60, 170], [3, 530, 136, 0, RED, 760, 60]],
+      'Set it in the printed holder.', 'Hold it by the edges <b>(1)</b>. The battery side <b>(2)</b> faces the back of the watch, and the hands side faces the crystal. Nothing may press on the coil <b>(3)</b>.'),
+    photo('back', '170 480 520 323', [[1, 425, 722, 50, GREEN, 540, 765, 0.6]],
+      'Slide in the stem.', 'It goes in flat, through the thin edge <b>(1)</b>. The notched end goes in first. <b>Send me a photo of that edge before you push anything in.</b> The hole isn\'t clear in this photo.'),
+    pic(220, 150, `${box(18, 40, 60, 70, '#cfd4d7', 'rx="6" stroke="#8c9196"')}${say(48, 80, 'Miyota', 11)}${box(88, 28, 12, 94, '#3d4348')}${say(94, 20, 'case wall', 10)}<path d="M78 75H176" stroke="#8c9196" stroke-width="3"/>${box(176, 60, 16, 30, '#b7bfc4', 'rx="2" stroke="#8c9196"')}${say(184, 106, 'crown', 10)}${wirePath('M146 62V88', RED, 2)}${say(146, 54, 'trim here', 10, RED)}`,
+      'Trim it, then add the crown.', 'Mark how much sticks out, take the stem out, and cut off <b>a little at a time</b>. The crown screws onto the cut end. You can\'t make a stem longer again.'),
+  ].join(''),
+  miyotaDial: () => [
+    photo('front', '0 0 800 800', [[1, 290, 600, 46, GREEN, 190, 690], [2, 620, 215, 46, GREEN, 740, 200], [3, 406, 375, 88, RED, 520, 480]],
+      'Stick the dial on.', 'Put dial dots on flat metal, such as <b>1</b> and <b>2</b>. Keep them off the center <b>(3)</b> and the coil. The posts come up through the dial\'s hole.'),
+    photo('front', '296 265 220 220', [[1, 406, 372, 32, GREEN, 470, 450, 0.3]],
+      'Find the posts.', 'All three hands go on the dark tube in the middle <b>(1)</b>, not on the gold ring around it.'),
+    pic(220, 150, `${box(20, 122, 180, 14, '#cfd4d7')}${say(48, 133, 'Miyota', 9)}${box(86, 88, 48, 34, '#8f979b')}${box(96, 58, 28, 30, '#aab1b5')}${box(106.500, 28, 7, 30, '#6c757a')}${box(40, 96, 140, 6, GREEN)}${box(30, 66, 160, 5, BLUE)}${box(30, 36, 160, 3, RED)}${say(18, 103, '1', 14, GREEN, 'middle', 'font-weight="700"')}${say(18, 73, '2', 14, BLUE, 'middle', 'font-weight="700"')}${say(18, 42, '3', 14, RED, 'middle', 'font-weight="700"')}`,
+      'Press on the hands, in this order.', 'Seen from the side. <b>1</b> Hour hand, on the wide post (1.20 mm). <b>2</b> Minute hand, on the next one (0.70 mm). <b>3</b> Second hand, on the thin tip (0.17 mm). Point all three at 12 and press straight down, gently.'),
+    pic(220, 150, `<circle cx="110" cy="75" r="62" fill="#26343d"/>${say(110, 28, '12', 12, '#fff')}${wirePath('M106 78V52', '#fff', 5)}${wirePath('M111 78V38', '#cfd4d7', 3)}${wirePath('M115 86V36', RED, 1.5)}<circle cx="110" cy="78" r="5" fill="#fff"/><path d="M150 40A52 52 0 0 1 150 110m-8-4l8 5 3-9" fill="none" stroke="${GOLD}" stroke-width="3"/>`,
+      'Turn the crown through 12 hours.', 'The hands must pass each other without touching. If two rub, stop and send me a photo from the side.'),
+  ].join(''),
+  miyotaBoard: () => [
+    `<figure><svg viewBox="0 0 872 872" role="img" aria-label="Ring board with the Miyota's place circled"><image href="ring-board/condor-ring-board.png" width="872" height="872"/>${marks([[1, 436, 436, 205, GREEN, 436, 436], [2, 436, 66, 72, RED, 560, 40], [3, 436, 735, 0, BLUE, 250, 735], [4, 755, 436, 60, GREEN, 755, 436]])}</svg><figcaption><b>Lower the ring board around it.</b> The Miyota sits in the hole <b>(1)</b>. No wires join them. Don't cover the GPS antenna's place at 12 <b>(2)</b>. The OLED screen's ribbon would go to the gold strips at 6 <b>(3)</b>. The stem passes on the 3 o'clock side <b>(4)</b>. This is a computer picture of the draft.</figcaption></figure>`,
+    photo('back', '0 0 1000 803', [[1, 203, 364, 172, GREEN, 60, 170], [2, 393, 468, 0, RED, 520, 640]],
+      'Later: change the coin cell.', 'Every few years. Lift out the thin watch battery first, because it sits on top. Then take out the cell <b>(1)</b>. Don\'t bend the metal arm beside it <b>(2)</b>. A watch shop can do this for you.'),
+  ].join(''),
   nowOnline: () => [
     pic(220, 150, `${box(60, 26, 100, 96, '#fff', 'rx="6" stroke="#8c9196"')}${box(60, 26, 100, 24, RED, 'rx="6"')}${say(110, 43, 'Return by', 13, '#fff')}${say(110, 98, '?', 46)}`, 'A. Amazon:', 'open your XIAO order and write down the last day you can return it. Tell me the date.'),
     pic(220, 150, `${box(30, 56, 26, 36, '#f4f4f0', 'rx="2" stroke="#aaa"')}${[['#d9a400', 61], ['#c9ced1', 69], [RED, 77], [INK, 85]].map(([c, y], i) => `${wirePath(`M56 ${y}Q110 ${y} 140 ${36 + i * 25}`, c)}${box(140, 32 + i * 25, 24, 9, INK)}${box(164, 35 + i * 25, 18, 3, METAL)}`).join('')}`, 'B. Seeed:', 'look for "Grove 4 pin male jumper to Grove 4 pin". The screen needs this cable, and your list didn\'t show it.'),

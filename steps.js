@@ -51,7 +51,7 @@ const PHASES = [
     ['f-order', `${watch('case', 'JLC3DP')}: upload the 3D files`, 'See <a href="#s-upload">What to upload</a> below. You can order this now: the files fit either screen.'],
     ['f-small', 'Order the small case parts', `${watch('crystal', 'Crystal')}, 32.0 x 1.0 mm, flat. ${watch('crown', 'Crown')}, 0.9 mm thread (tap 10). ${watch('hardware', 'M1.6 x 5 mm countersunk screws')} x 4. ${
       amazon('m1.6+hand+tap', 'M1.6 tap')}. ${amazon('1.2mm+e-clip+assortment', 'Size 1.2 E-clips')} x 2. ${watch('gasket', 'O-ring')}, 0.7 mm thick, about 33.7 mm inside.`],
-    ['f-fit', 'Put the movement, battery, crown and crystal in the test case', 'Measure anything that rubs and tell me. I correct the files, and you print again.', 'Test case, Miyota, thin battery'],
+    ['f-fit', 'Put the movement, battery, crown and crystal in the test case', 'See <a href="#s-miyota">the Miyota, step by step</a>. Measure anything that rubs and tell me. I correct the files, and you print again.', 'Test case, Miyota, thin battery'],
   ]],
   ['custom', '5. Order the custom parts', '', [
     ['b-cable', `Order the ${watch('charging', '4-pin magnetic USB cable')}`, 'Buy it first. The four contacts on the case back are placed to match its pins. The desk build does not need one.'],
@@ -91,6 +91,26 @@ const STEP_NOTES = `
     ['0.66 inch screen', '<b>No.</b> Too tall for the space. The 0.32 inch one is the same kind, so the code is close.'],
     ['XIAO, GPS board, breadboard, buttons', '<b>No.</b> The ring board replaces them. Keep them for testing new software.'],
   ])}
+
+  <h2 id="s-miyota">The Miyota, step by step</h2>
+  <p>Every part of the build that uses the Miyota, in order. The photos are of the real one. <b>Only A and B can be done now.</b></p>
+  <h3>A. Know both sides</h3>
+  ${art('miyotaSides')}
+  <h3>B. Check that it runs</h3>
+  ${art('miyotaCheck')}
+  <h3>C. Test it beside the GPS</h3>
+  <p><b>Wait for:</b> the GPS board from Seeed, and a Miyota that runs. Metal close to the antenna can weaken GPS, so you compare the signal with and without the Miyota beside it.
+    Follow the <a href="https://github.com/Camden21/condor-watch/tree/main/watch-code/antenna-test" target="_blank" rel="noopener">antenna test</a>. Nothing gets glued or soldered to the Miyota.</p>
+  <h3>D. Fit it in the test case</h3>
+  <p><b>Wait for:</b> the resin case, printed holder and crown.</p>
+  ${art('miyotaFit')}
+  <h3>E. Add the dial and hands</h3>
+  <p><b>Wait for:</b> the dial, the hands, dial dots and a watch tool kit. Leave the stem in for this, so you can turn the hands.</p>
+  ${art('miyotaDial')}
+  <p>To put it in the case, take the stem out, lower the Miyota in, then slide the stem back in from the side.</p>
+  <h3>F. Put the ring board around it</h3>
+  <p><b>Wait for:</b> a checked, finished ring board. Solder the battery, motor and charging wires to the board <b>away from the Miyota</b>, because heat can ruin it.</p>
+  ${art('miyotaBoard')}
 
   <h2 id="s-screens">Screen choices</h2>
   <p>The free spot at 6 is only 9.6 x 4.9 mm, between the movement and the dial's edge. I found no ready-made LCD that small.</p>
