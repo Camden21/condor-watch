@@ -269,7 +269,7 @@ async function showCondorTest() {
   try {
     const text = await readBoardTest(navigator.serial, 6000, (sofar) => line.test(sofar), 'h');
     const got = text.match(line);
-    say(got ? `The golf software is running with ${got[4]} courses. Screen: ${got[1]}. Motion sensor: ${got[2]}. GPS: ${got[3] === '0' ? 'not connected yet, as expected' : 'talking'}.`
+    say(got ? `The golf software is running with ${got[4]} courses. Screen: ${got[1]}. Motion sensor: ${got[2]}. GPS: ${got[3] === '0' ? 'nothing heard. That is normal if you haven\'t wired it yet' : 'talking'}.`
       : /Board check|button pressed/.test(text) ? 'The old board test is still on the XIAO. Load the golf software again.' : 'The XIAO connected but didn\'t answer. Unplug it, plug it back in and try again.');
   } catch (e) {
     say(e.name === 'NotFoundError' ? 'Nothing was picked. If the list was empty, the golf software may not have started. Tell me.'
