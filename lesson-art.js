@@ -338,7 +338,7 @@ const ART = {
     return [
       pic(220, 150, `${box(40, 54, 90, 56, '#cfd4d7', 'rx="5" stroke="#8c9196"')}${say(85, 80, '500 mAh', 15)}${say(85, 98, '3.7 V', 12)}${wirePath('M130 74H158', RED)}${wirePath('M130 88H158', INK)}${box(158, 68, 18, 26, '#f4f4f0', 'rx="2" stroke="#aaa"')}${cross}`, 'Don\'t use the 500 mAh battery.', 'Don\'t plug it in, cut it or bend it. Keep it somewhere cool and dry.'),
       pic(220, 150, `${xiaoTop(66, 30, 0.95)}${iron(150, 96)}${cross}`, 'Don\'t solder the XIAO.', 'You might not be able to return it.'),
-      pic(220, 150, `${box(24, 40, 130, 74, '#fbfaf6', 'rx="4" stroke="#aaa"')}${Array.from({ length: 14 }, (_, i) => [50, 60, 70, 86, 96, 104].map((y) => box(32 + i * 8.5, y, 3, 3, '#999')).join('')).join('')}${wirePath('M42 61Q70 22 100 61', RED)}${wirePath('M60 97Q96 58 134 87', GREEN)}${cross}`, 'Don\'t start the wiring.', 'The GPS and screen aren\'t here yet.'),
+      pic(220, 150, `${box(24, 40, 130, 74, '#fbfaf6', 'rx="4" stroke="#aaa"')}${Array.from({ length: 14 }, (_, i) => [50, 60, 70, 86, 96, 104].map((y) => box(32 + i * 8.5, y, 3, 3, '#999')).join('')).join('')}${wirePath('M42 61Q70 22 100 61', RED)}${wirePath('M60 97Q96 58 134 87', GREEN)}${cross}`, 'Don\'t start the wiring.', 'First the XIAO has to pass its test on a computer.'),
     ].join('');
   },
 };
