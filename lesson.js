@@ -46,21 +46,30 @@ const STEP_ROWS = { power: [1, 19], screen: [1, 19], gps: [1, 23], buttons: [1, 
 function wiringDrawing(group) {
   const layers = { base: '', ...Object.fromEntries(STEP_ORDER.map((g) => [g, ''])) };
   let layer = 'base';
-  const G = 13, X0 = 40, Y0 = 34, ROWS = 55;
+  const G = 13, X0 = 72, Y0 = 34, ROWS = 63;
   const columns = { a: 0, b: 1, c: 2, d: 3, e: 4, f: 7, g: 8, h: 9, i: 10, j: 11, '+': 14, '-': 15 };
+  const railHole = (r) => r > 2 && r < 62 && r % 6 !== 2; // the + and - holes come in fives, starting beside row 3
   const at = (hole) => [X0 + columns[hole[0]] * G, Y0 + (Number(hole.slice(1)) - 1) * G];
   const beside = { // parts that lie next to the board
-    gps: { x: 330, y: 215, w: 112, h: 118, title: 'GPS board', pins: { '3V3': [330, 243], GND: [330, 262], TX: [330, 281], RX: [330, 300] } },
-    screen: { x: 330, y: 60, w: 112, h: 100, title: 'Screen', pins: { VCC: [330, 82], GND: [330, 101], SDA: [330, 120], SCL: [330, 139] } },
+    gps: { x: 362, y: 215, w: 112, h: 118, title: 'GPS board', pins: { '3V3': [362, 243], GND: [362, 262], TX: [362, 281], RX: [362, 300] } },
+    screen: { x: 362, y: 60, w: 112, h: 100, title: 'Screen', pins: { VCC: [362, 82], GND: [362, 101], SDA: [362, 120], SCL: [362, 139] } },
   };
   const add = (s) => { layers[layer] += s; };
-  add(`<rect x="14" y="12" width="${X0 + 15 * G}" height="${Y0 + ROWS * G - 12}" rx="6" fill="#fbfaf6" stroke="#c9c4b8"/>`);
+  add(`<rect x="6" y="12" width="${X0 + 15 * G + 8}" height="${Y0 + ROWS * G - 12}" rx="6" fill="#fbfaf6" stroke="#c9c4b8"/>`);
   add(`<rect x="${X0 + 5 * G}" y="14" width="${G}" height="${Y0 + ROWS * G - 18}" fill="#ece8dd"/>`);
   for (const [c, x] of Object.entries(columns)) {
-    add(`<text x="${X0 + x * G}" y="26" text-anchor="middle" font-size="10" fill="${c === '+' ? '#c0392b' : c === '-' ? '#2f5fb0' : '#7c7a72'}">${c === '-' ? '&#8722;' : c}</text>`);
-    for (let r = 1; r <= ROWS; r++) add(`<circle cx="${X0 + x * G}" cy="${Y0 + (r - 1) * G}" r="2" fill="#b9b4a6"/>`);
+    add(`<text x="${X0 + x * G}" y="26" text-anchor="middle" font-size="10" fill="${c === '+' ? '#c0392b' : c === '-' ? '#33373a' : '#7c7a72'}">${c === '-' ? '&#8722;' : c}</text>`);
+    for (let r = 1; r <= ROWS; r++) if (x < 12 || railHole(r)) add(`<circle cx="${X0 + x * G}" cy="${Y0 + (r - 1) * G}" r="2" fill="#b9b4a6"/>`);
   }
-  for (let r = 1; r <= ROWS; r++) if (r === 1 || r % 5 === 0) add(`<text x="${X0 + 5.5 * G}" y="${Y0 + (r - 1) * G + 3}" text-anchor="middle" font-size="8.5" fill="#7c7a72">${r}</text>`);
+  for (const x of [-4, 14]) { // the + and - pair on each side. Only the right one is used
+    const left = X0 + x * G;
+    add(`<path d="M${left - 7} 34V${Y0 + 62 * G}" stroke="#d03a2f" stroke-width="1.4"/><path d="M${left + G + 7} 34V${Y0 + 62 * G}" stroke="#4a4f54" stroke-width="1.4"/>`);
+    if (x < 0) {
+      add(`<text x="${left}" y="26" text-anchor="middle" font-size="10" fill="#c0392b">+</text><text x="${left + G}" y="26" text-anchor="middle" font-size="10" fill="#33373a">&#8722;</text>`);
+      for (let r = 1; r <= ROWS; r++) if (railHole(r)) add(`<circle cx="${left}" cy="${Y0 + (r - 1) * G}" r="2" fill="#b9b4a6"/><circle cx="${left + G}" cy="${Y0 + (r - 1) * G}" r="2" fill="#b9b4a6"/>`);
+    }
+  }
+  for (let r = 1; r <= ROWS; r++) if (r === 1 || r % 5 === 0) for (const x of [-1, 12]) add(`<text x="${X0 + x * G}" y="${Y0 + (r - 1) * G + 3}" text-anchor="middle" font-size="8.5" fill="#7c7a72">${r}</text>`);
 
   layer = 'power';
   const [xl, yt] = at('d1'), [xr, yb] = at('h7');
@@ -92,15 +101,18 @@ function wiringDrawing(group) {
     add(`<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="5" fill="#26343d"/><text x="${p.x + p.w / 2 + 14}" y="${p.y + p.h / 2 + 3}" text-anchor="middle" font-size="11" fill="#fff">${p.title}</text>`);
     for (const [name, [x, y]] of Object.entries(p.pins)) add(`<circle cx="${x + 6}" cy="${y}" r="3" fill="#e3c565"/><text x="${x + 13}" y="${y + 3}" font-size="8.5" fill="#fff">${name}</text>`);
   }
-  // Wires last. Rail wires go straight across to the nearest rail hole.
+  // Wires last. Rail wires go across to the next rail hole.
   WIRES.forEach(([wireGroup, from, to, color], i) => {
     layer = wireGroup;
     const part = from.includes('.') && from.split('.');
     const [x1, y1] = part ? beside[part[0]].pins[part[1]] : at(from);
     const rail = to === '+' || to === '-';
-    const [x2, y2] = rail ? at(to + Math.round((y1 - Y0) / G + 1)) : at(to);
+    let railRow = Math.round((y1 - Y0) / G + 1);
+    while (rail && !railHole(railRow)) railRow++;
+    const [x2, y2] = rail ? at(to + railRow) : at(to);
     const bow = rail || part ? 0 : 12 + i % 4 * 6; // between two holes in column a: swing out to the left
-    const d = bow ? `M${x1} ${y1}C${x1 - bow} ${y1 - 20} ${x2 - bow} ${y2 + 20} ${x2} ${y2}` : `M${x1 + (part ? 6 : 0)} ${y1}C${(x1 + x2) / 2} ${y1} ${(x1 + x2) / 2} ${y2} ${x2} ${y2}`;
+    // A wire that has to drop to the next rail hole drops at the very end, so it stays clear of the wire below.
+    const d = rail && !part && y1 !== y2 ? `M${x1} ${y1}H${x2 - 8}Q${x2} ${y1} ${x2} ${y2}` : bow ? `M${x1} ${y1}C${x1 - bow} ${y1 - 20} ${x2 - bow} ${y2 + 20} ${x2} ${y2}` : `M${x1 + (part ? 6 : 0)} ${y1}C${(x1 + x2) / 2} ${y1} ${(x1 + x2) / 2} ${y2} ${x2} ${y2}`;
     add(`<path d="${d}" fill="none" stroke="#fff" stroke-width="4.5" opacity=".7"/><path d="${d}" fill="none" stroke="${WIRE_COLORS[color]}" stroke-width="2.4"/><circle cx="${x2}" cy="${y2}" r="3" fill="${WIRE_COLORS[color]}"/>${part ? '' : `<circle cx="${x1}" cy="${y1}" r="3" fill="${WIRE_COLORS[color]}"/>`}`);
   });
   // Pin names go on top of the wires, so they can always be read.
@@ -111,7 +123,7 @@ function wiringDrawing(group) {
   const now = STEP_ORDER.indexOf(group);
   const shown = STEP_ORDER.map((g, i) => (!group || i <= now ? `<g${group && i < now && g !== 'power' ? ' opacity=".22"' : ''}>${layers[g]}</g>` : '')).join('');
   const last = group ? STEP_ROWS[group][1] : ROWS;
-  return `<svg viewBox="0 0 455 ${Y0 + last * G + 8}" role="img" aria-label="Wiring drawing. The table beside it lists every wire.">${layers.base}${shown}${pinNames}</svg>`;
+  return `<svg viewBox="0 0 485 ${Y0 + last * G + 8}" role="img" aria-label="Wiring drawing. The table beside it lists every wire.">${layers.base}${shown}${pinNames}</svg>`;
 }
 
 const jointDrawing = (title, blob, words) => `<figure><svg viewBox="0 0 120 80" aria-hidden="true"><rect y="50" width="120" height="14" fill="#2f7d4f"/><rect x="36" y="47" width="48" height="4" fill="#d9a441"/>
@@ -190,7 +202,7 @@ function setUpLesson() {
     <ul>
       <li><b>Each short row of five is joined.</b> Holes a5, b5, c5, d5 and e5 are one connection. So are f5 to j5.</li>
       <li><b>The gap down the middle splits them.</b> e5 and f5 are <b>not</b> joined.</li>
-      <li><b>The long lines at the side are joined all the way down.</b> We use + for 3.3V and &#8722; for ground. On some boards the line is broken halfway: check with the meter's beep.</li>
+      <li><b>The long lines at the side are joined all the way down.</b> We use + for 3.3V and &#8722; for ground. They have no holes beside rows 1 and 2, or every sixth row after that: use the nearest hole. The printed lines on this board run its whole length. Check with the meter's beep, top hole to bottom hole.</li>
     </ul>
     <p>Turn the board so row 1 is at the top and column a is on the left. Use the + and &#8722; lines on the <b>right</b>.</p>
     ${art('breadboard')}

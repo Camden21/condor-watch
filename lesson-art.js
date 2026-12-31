@@ -162,8 +162,8 @@ const ART = {
   breadboard: () => {
     const cols = [...'abcde'].map((c, i) => [c, 24 + i * 14]).concat([...'fghij'].map((c, i) => [c, 116 + i * 14]), [['+', 200], ['&#8722;', 216]]);
     let s = box(8, 4, 224, 122, '#fbfaf6', 'rx="5" stroke="#c9c4b8"') + box(88, 6, 20, 118, '#ece8dd');
-    s += box(17, 50, 70, 12, '#f2b84b', 'rx="6"') + box(109, 50, 70, 12, '#8ec5ea', 'rx="6"') + box(194, 20, 12, 104, '#f3b3ad', 'rx="6"') + box(210, 20, 12, 104, '#b9c9e6', 'rx="6"');
-    for (const [c, x] of cols) { s += say(x, 16, c, 9, '#7c7a72'); for (let r = 0; r < 7; r++) s += `<circle cx="${x}" cy="${28 + r * 14}" r="2.3" fill="#8d897c"/>`; }
+    s += box(17, 50, 70, 12, '#f2b84b', 'rx="6"') + box(109, 50, 70, 12, '#8ec5ea', 'rx="6"') + box(194, 48, 12, 76, '#f3b3ad', 'rx="6"') + box(210, 48, 12, 76, '#c3c8cc', 'rx="6"');
+    for (const [c, x] of cols) { s += say(x, 16, c, 9, '#7c7a72'); for (let r = x > 190 ? 2 : 0; r < 7; r++) s += `<circle cx="${x}" cy="${28 + r * 14}" r="2.3" fill="#8d897c"/>`; }
     return pic(240, 130, s + say(98, 60, '3', 9), 'Holes on the same color are joined.', 'Orange and blue are not joined to each other, because the gap splits them.');
   },
 
@@ -330,32 +330,34 @@ const ART = {
   ].join(''),
   // The top ten rows of the breadboard, close up. One new wire in each picture; the rest are faded.
   nowScreen: () => {
-    const step = 76 / 6, X = (c) => 18 + ('abcdefghij'.indexOf(c) + (c > 'e' ? 2 : 0)) * step, Y = (r) => 32 + r * 13, PLUS = 190, MINUS = 203;
-    const dot = (x, y) => `<circle cx="${x}" cy="${y}" r="2" fill="#a9a08c"/>`;
+    const step = 76 / 6, X = (c) => 60 + ('abcdefghij'.indexOf(c) + (c > 'e' ? 2 : 0)) * step, Y = (r) => 32 + r * 13, PLUS = 228, MINUS = 241;
+    const dot = (x, y) => box(x - 2, y - 2, 4, 4, '#8d8778');
     const rows = Array.from({ length: 10 }, (_, n) => n + 1);
-    const holes = box(4, 1, 212, 172, '#fcfaf5', 'rx="4" stroke="#cfc8b8"') + box(X('e') + 10, 14, X('f') - X('e') - 20, 158, '#ece7da')
-      + [...'abcdefghij'].map((c) => say(X(c), 10, c, 9, '#777') + rows.map((r) => dot(X(c), Y(r))).join('')).join('')
-      + box(PLUS - 6, 16, 1.5, 154, RED) + box(MINUS + 5, 16, 1.5, 154, BLUE) + say(PLUS, 11, '+', 12, RED) + say(MINUS, 11, '&#8722;', 12, BLUE)
-      + rows.map((r) => dot(PLUS, Y(r)) + dot(MINUS, Y(r)) + say(9, Y(r) + 3, r, 7, '#777')).join('');
+    // Like the real board: a + and - pair on each side, with no holes beside rows 1, 2 and 8.
+    const pair = (x) => box(x - 7, 26, 1.6, 146, RED) + box(x + 19, 26, 1.6, 146, '#4a4f54') + say(x, 18, '+', 13, RED, 'middle', 'font-weight="700"') + say(x + 13, 18, '&#8722;', 13, INK, 'middle', 'font-weight="700"')
+      + rows.filter((r) => r > 2 && r !== 8).map((r) => dot(x, Y(r)) + dot(x + 13, Y(r))).join('');
+    const holes = box(4, 1, 262, 172, '#fcfaf5', 'rx="4" stroke="#cfc8b8"') + box(X('e') + 10, 2, X('f') - X('e') - 20, 170, '#ece7da') + box(41, 2, 1, 170, '#ddd6c6') + box(216, 2, 1, 170, '#ddd6c6')
+      + [...'abcdefghij'].map((c) => say(X(c), 11, c, 9, '#555') + rows.map((r) => dot(X(c), Y(r))).join('')).join('')
+      + [1, 5, 10].map((r) => say(49, Y(r) + 3, r, 8, '#555') + say(210, Y(r) + 3, r, 8, '#555')).join('') + pair(20) + pair(PLUS);
     const xiao = xiaoTop(X('d') - 7, Y(1) - 16, 1);
     const end = (x, y, color) => `<circle cx="${x}" cy="${y}" r="3.500" fill="${color}"/>`;
     const ring = (x, y) => `<circle cx="${x}" cy="${y}" r="7" fill="none" stroke="${RED}" stroke-width="2.200"/>`;
     const join = (x1, y1, x2, y2, color) => wirePath(`M${x1} ${y1}Q${(x1 + x2) / 2} ${y1 - 9} ${x2} ${y2}`, color, 3) + end(x1, y1, color) + end(x2, y2, color);
-    const ground = join(X('j'), Y(2), MINUS, Y(2), INK), power = join(X('j'), Y(3), PLUS, Y(3), RED);
-    const plug = box(86, 204, 48, 14, '#f4f4f0', 'rx="2" stroke="#999"') + say(110, 230, 'cable from the screen', 9);
+    const ground = join(X('j'), Y(2), MINUS, Y(3), INK), power = join(X('j'), Y(3), PLUS, Y(3), RED);
+    const plug = box(111, 204, 48, 14, '#f4f4f0', 'rx="2" stroke="#999"') + say(135, 230, 'cable from the screen', 9);
     const cable = {
-      black: wirePath(`M93 204C93 178 ${MINUS + 8} 190 ${MINUS} ${Y(6)}`, INK) + end(MINUS, Y(6), INK),
-      red: wirePath(`M104 204C104 184 ${PLUS - 6} 184 ${PLUS} ${Y(5)}`, RED) + end(PLUS, Y(5), RED),
-      white: wirePath(`M115 204C115 176 10 190 ${X('a')} ${Y(5)}`, '#8c9196', 4.5) + wirePath(`M115 204C115 176 10 190 ${X('a')} ${Y(5)}`, '#fff', 2.5) + end(X('a'), Y(5), '#8c9196'),
-      yellow: wirePath(`M126 204C126 180 34 190 ${X('a')} ${Y(6)}`, '#d9a400') + end(X('a'), Y(6), '#d9a400'),
+      black: wirePath(`M118 204C118 178 ${MINUS + 8} 190 ${MINUS} ${Y(6)}`, INK) + end(MINUS, Y(6), INK),
+      red: wirePath(`M129 204C129 184 ${PLUS - 6} 184 ${PLUS} ${Y(5)}`, RED) + end(PLUS, Y(5), RED),
+      white: wirePath(`M140 204C140 176 50 190 ${X('a')} ${Y(5)}`, '#8c9196', 4.5) + wirePath(`M140 204C140 176 50 190 ${X('a')} ${Y(5)}`, '#fff', 2.5) + end(X('a'), Y(5), '#8c9196'),
+      yellow: wirePath(`M151 204C151 180 72 190 ${X('a')} ${Y(6)}`, '#d9a400') + end(X('a'), Y(6), '#d9a400'),
     };
-    const board = (old, now, title, words, tall) => pic(220, tall ? 236 : 176, `${holes}${xiao}<g opacity=".3">${old}</g>${tall ? plug : ''}${now}`, title, words);
+    const board = (old, now, title, words, tall) => pic(270, tall ? 236 : 176, `${holes}${xiao}<g opacity=".3">${old}</g>${tall ? plug : ''}${now}`, title, words);
     const base = ground + power;
     return [
-      pic(220, 176, holes + ring(X('a'), Y(1)) + box(X('a') + 8, Y(1) - 6, 66, 13, '#fcfaf5') + say(X('a') + 10, Y(1) + 4, 'a1: top left', 10, RED, 'start', 'font-weight="700"'), 'A. Turn the breadboard like this.', 'Row <b>1</b> at the top, column <b>a</b> on the left. The letters and numbers are printed on the board.'),
+      pic(270, 176, holes + box(PLUS - 10, 5, 34, 166, 'none', `rx="6" stroke="${RED}" stroke-width="2"`) + ring(X('a'), Y(1)) + box(X('a') + 8, Y(1) - 6, 66, 13, '#fcfaf5') + say(X('a') + 10, Y(1) + 4, 'a1: top left', 10, RED, 'start', 'font-weight="700"'), 'A. Turn the breadboard like this.', 'Row <b>1</b> at the top, column <b>a</b> on the left. The letters and numbers are printed on the board. You only use the + and &#8722; lines on the <b>right side</b>.'),
       board('', [1, 7].map((r) => ring(X('d'), Y(r)) + ring(X('h'), Y(r))).join(''), 'B. Push in the XIAO.', 'USB socket at the top. The left pins go in <b>d1 to d7</b>, the right pins in <b>h1 to h7</b>. Line up every pin first, then press both sides evenly until it sits flat.'),
-      board('', ground + ring(X('j'), Y(2)) + ring(MINUS, Y(2)), 'C. Black jumper wire: j2 to the &#8722; line.', 'Use the right-hand &#8722; line. Any hole in that line works. This is ground.'),
-      board(ground, power + ring(X('j'), Y(3)) + ring(PLUS, Y(3)), 'D. Red jumper wire: j3 to the + line.', 'This brings 3.3V power from the XIAO. <b>Check it\'s row 3, not row 1.</b> Row 1 is 5V.'),
+      board('', ground + ring(X('j'), Y(2)) + ring(MINUS, Y(3)), 'C. Black jumper wire: j2 to the &#8722; line.', 'Use the &#8722; line on the <b>right side</b>. Its first hole sits beside row 3, so the wire slants down a little. This is ground.'),
+      board(ground, power + ring(X('j'), Y(3)) + ring(PLUS, Y(3)), 'D. Red jumper wire: j3 to the + line.', 'Use the + line on the <b>right side</b>, first hole. This brings 3.3V power from the XIAO. <b>Check it\'s row 3, not row 1.</b> Row 1 is 5V.'),
       ART.beep().replace(/<b>Beep test[^<]*<\/b>/, '<b>E. Beep test, USB still unplugged.</b>'),
       ART.volts().replace(/<b>Volts test[^<]*<\/b>/, '<b>F. Now plug in USB: volts test.</b>').replace('</figcaption>', ' <b>Then unplug USB again.</b></figcaption>'),
       ART.screenPlug().replace(/<b>The plug fits one way\.<\/b>/, '<b>G. Plug the cable into the screen.</b> The white plug fits one way.'),
@@ -363,7 +365,7 @@ const ART = {
       board(base + cable.black, cable.red + ring(PLUS, Y(5)), 'I. Red cable wire: the + line.', 'Same line as your red jumper.', true),
       board(base + cable.black + cable.red, cable.white + ring(X('a'), Y(5)), 'J. White cable wire: a5.', 'Column a, row 5. It carries the picture to the screen.', true),
       board(base + cable.black + cable.red + cable.white, cable.yellow + ring(X('a'), Y(6)), 'K. Yellow cable wire: a6.', 'Just below the white one. It keeps the screen and XIAO in step.', true),
-      pic(220, 236, holes + xiao + plug + base + Object.values(cable).join(''), 'L. Stop and compare.', 'It should look just like this. <b>Send me a photo before you plug in</b> if you\'re not sure.'),
+      pic(270, 236, holes + xiao + plug + base + Object.values(cable).join(''), 'L. Stop and compare.', 'It should look just like this. <b>Send me a photo before you plug in</b> if you\'re not sure.'),
       ART.screenLit().replace(/<b>Test passed:<\/b>/, '<b>M. Plug in USB and wait 10 seconds.</b> The screen should light up:'),
     ].join('');
   },

@@ -36,6 +36,7 @@ const NOW_STEPS = [
       <li>The screen, and <b>one cable from the silver bag</b> (white plug on one end, 4 metal pins on the other)</li>
       <li>The multimeter</li>
     </ul>
+    <p><b>About the back of your breadboard:</b> leave the yellow paper on. Under it is sticky tape. The loose silver plate is an extra base you can stick it to, but you don't need it. Keep the plate away from the XIAO and wires, because it's metal.</p>
     <p class="warning"><b>Keep USB unplugged whenever you add or move a wire.</b> Leave the battery and the GPS out of this.</p>
     <h3>Check the letters first</h3>
     <p>Look for tiny letters beside the socket on the screen. <b>GND</b> should line up with black, <b>VCC</b> with red, <b>SDA</b> with white and <b>SCL</b> with yellow. If they don't, or your cable has other colors, stop and send me a photo.</p>
