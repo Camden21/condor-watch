@@ -3,7 +3,7 @@
 The software for the desk build: a Seeed XIAO nRF52840 Sense, an L76K GPS, a 0.66 inch
 64 x 48 screen, two buttons and a buzzer. It follows the same rules as the simulator.
 
-**It has passed its tests on a computer. The board test, screen and buttons work on a real board. The golf software hasn't been confirmed on one yet.**
+**It has passed its tests on a computer. It runs on a real board with the screen and buttons. It hasn't been tried with a real GPS or on a course yet.**
 
 `downloads/` holds ready-made files: press Reset twice, then drag one onto the XIAO-SENSE drive.
 
