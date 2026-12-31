@@ -25,7 +25,7 @@ function handsPart(look) {
 }
 
 function strapPart(look) {
-  const mm = look.shape === 'round' || look.shape === 'tonneau' ? 20 : 22;
+  const mm = ['round', 'tonneau', 'barrelWindow'].includes(look.shape) ? 20 : 22;
   const small = mm === 20;
   const barton = (name, price, page, soldOut) => ({
     name: `${name}, ${mm} mm`, price, shop: 'Barton', url: BARTON + page,
@@ -46,22 +46,21 @@ function strapPart(look) {
       (small ? '20 mm was out of stock when checked. ' : '') +
       'Closest one sold. The flowing links in the picture would be custom.');
   }
-  if (look.strap === 'links') {
-    return { name: `Steel 3-link bracelet, ${mm} mm`, price: 45, est: true, shop: 'Any watch strap shop', url: SEARCH + '3+link+steel+watch+bracelet+' + mm + 'mm',
-      note: 'The end near 12 is metal close to the GPS antenna, so test it before you buy.' };
-  }
   if (STRAPS[look.strap].leather) {
     const color = look.strap === 'leather' ? 'Brown' : 'Black';
     return { name: `${color} alligator-pattern leather strap, ${mm} mm`, price: 30, est: true, shop: 'Any watch strap shop',
       url: SEARCH + `${color.toLowerCase()}+alligator+embossed+leather+watch+strap+${mm}mm`,
       note: 'Cowhide pressed with an alligator pattern. Real alligator costs far more.' };
   }
+  if (look.strap === 'rubberSage' && look.shape !== 'tonneau') {
+    return { name: `Smooth sage green rubber strap, straight ends, ${mm} mm`, price: 21, est: true, shop: 'Any watch strap shop', url: SEARCH + 'sage+green+smooth+rubber+watch+strap+' + mm + 'mm' };
+  }
   if (look.strap === 'rubber') return black();
   if (look.strap === 'rubberSand' && look.shape !== 'tonneau') {
     return { name: `Sand rubber strap, ${mm} mm`, price: 21, est: true, shop: 'Any watch strap shop', url: SEARCH + 'sand+rubber+watch+strap+' + mm + 'mm' };
   }
   if (look.shape === 'tonneau') {
-    return { name: `Molded ${{ rubberRed: 'red', rubberSand: 'sand' }[look.strap] || ''} rubber strap that meets the barrel case`, price: 40, est: true,
+    return { name: `Molded ${{ rubberRed: 'red', rubberSand: 'sand', rubberSage: 'sage green' }[look.strap] || ''} rubber strap that meets the barrel case`, price: 40, est: true,
       shop: 'Custom (or cut a 24 mm strap to fit)', url: SEARCH + 'custom+molded+rubber+watch+strap',
       note: 'A strap with no gap at the case has to be shaped to the case. For now the 3D case takes any 20 mm strap, or a 24 mm one notched to 20 mm at the ends.' };
   }
@@ -72,7 +71,6 @@ function strapPart(look) {
     black,
     graphite: black,
     slate: black,
-    royal: () => ({ name: `Blue rubber strap, ${mm} mm`, price: 21, est: true, shop: 'Any watch strap shop', url: SEARCH + 'royal+blue+rubber+watch+strap+' + mm + 'mm' }),
     racing: black,
     turquoise: () => ({ name: `Dark teal rubber strap, ${mm} mm`, price: 21, est: true, shop: 'Any watch strap shop', url: SEARCH + 'dark+teal+rubber+watch+strap+' + mm + 'mm' }),
     creamGold: () => ({ name: `Brown rubber strap, ${mm} mm`, price: 21, est: true, shop: 'Any watch strap shop', url: SEARCH + 'brown+rubber+watch+strap+' + mm + 'mm' }),
@@ -173,20 +171,20 @@ function deskParts() {
 // Links to the files to upload to a 3D-printing shop.
 const modelFolder = (shape) => '3d-models/' + (shape === 'cushionRound' ? 'cushion-round' : shape);
 const hasRing = (shape) => shape === 'cushionRound' || shape === 'cushion'; // the bezel is a separate file
-const modelLinks = (shape) => 'Files: ' + ['case-body', 'case-back', 'pusher', ...(hasRing(shape) ? ['bezel-ring'] : [])]
+const modelLinks = (shape) => (SHAPES[shape].barrel ? '<b>This case has no files to print yet.</b>' : 'Files: ' + ['case-body', 'case-back', 'pusher', ...(hasRing(shape) ? ['bezel-ring'] : [])]
   .map((name) => `<a href="${modelFolder(shape)}/${name}.stl" download>${name}</a>`).join(', ') + ' (print two pushers).' +
-  (hasRing(shape) ? ` The bezel is a separate ring, so it can be steel on a plastic case. Print it in resin first. Its <a href="${modelFolder(shape)}/bezel-ring.step" download>STEP file</a> is for the machine shop.` : '');
+  (hasRing(shape) ? ` The bezel is a separate ring, so it can be steel on a plastic case. Print it in resin first. Its <a href="${modelFolder(shape)}/bezel-ring.step" download>STEP file</a> is for the machine shop.` : ''));
 
 function watchParts(look) {
   const steel = look.case === 'steel';
   const ring = BEZELS[look.bezel || 'match'];
   return [
     { id: 'crystal', group: 'look', title: 'Crystal', does: 'Clear sapphire cover. GPS signals pass through it.',
-      name: 'Flat sapphire crystal, about 32 x 1.0 mm', price: 23, est: true, shop: 'Jewelers Supplies',
+      name: SHAPES[look.shape].barrel ? 'Flat sapphire crystal, cut to the barrel shape, about 33 x 33 x 1.0 mm' : 'Flat sapphire crystal, about 32 x 1.0 mm', price: 23, est: true, shop: 'Jewelers Supplies',
       url: 'https://www.jewelerssupplies.com/product10753.html',
-      note: '1.0 mm thick instead of the usual 1.5, to save half a millimeter. Size it to the case.' },
+      note: (SHAPES[look.shape].barrel ? '<b>The price is for a round one.</b> This shape has to be custom cut, and will cost more. ' : '') + '1.0 mm thick instead of the usual 1.5, to save half a millimeter. Size it to the case.' },
     { id: 'case', group: 'look', title: 'Slim case', does: 'Holds everything, 10 mm or less. Includes two pushers.',
-      name: `${SHAPES[look.shape].label} case, ${steel ? (hasRing(look.shape) ? 'plastic with a 316L steel bezel ring' : '316L steel') : ring.ceramic ? 'nylon with a ceramic bezel ring' : ring.tone ? 'nylon with a 316L steel bezel ring' : 'resin or nylon'}, 10 mm`, price: steel ? 60 : 12, est: true,
+      name: `${SHAPES[look.shape].label} case, ${SHAPES[look.shape].barrel && !steel ? 'nylon' : steel ? (hasRing(look.shape) ? 'plastic with a 316L steel bezel ring' : '316L steel') : ring.ceramic ? 'nylon with a ceramic bezel ring' : ring.tone ? 'nylon with a 316L steel bezel ring' : 'resin or nylon'}, 10 mm`, price: steel ? 60 : 12, est: true,
       shop: 'JLC3DP', url: 'https://jlc3dp.com/',
       note: look.shape === 'tonneau'
         ? 'Print it in resin first to check the fit, then black nylon (MJF) to wear. Both let GPS through. It takes a 20 mm strap, which tucks in under each end. ' + modelLinks(look.shape)
@@ -212,11 +210,12 @@ function watchParts(look) {
         bridges: 'printed bridges and big 12',
         field: 'printed 12, 3 and 9',
         sandpiper: 'printed golf hole and big 12',
+        track: 'printed numbers',
         racing: 'printed numbers',
         chrono: 'printed sub-dials at 3 and 9',
       }[look.style] || 'with applied markers'}`,
       price: 60, est: true, shop: 'LCSC front panels', url: 'https://www.lcsc.com/front-panel/custom-quote',
-      note: (look.style === 'sandpiper' ? '<b>This dial is an idea:</b> it has no print files yet. ' : '') + (look.style === 'bridges' ? 'Files: <a href="dial-artwork/tonneau-dial-1-artwork.svg" download>artwork</a>, <a href="dial-artwork/tonneau-dial-2-backing.svg" download>backing</a>, <a href="dial-artwork/ORDER-NOTES.txt" download>notes for the printer</a>. Wait for the film test before ordering. ' : '') +
+      note: (look.style === 'sandpiper' || look.style === 'track' ? '<b>This dial is an idea:</b> it has no print files yet. ' : '') + (look.style === 'bridges' ? 'Files: <a href="dial-artwork/tonneau-dial-1-artwork.svg" download>artwork</a>, <a href="dial-artwork/tonneau-dial-2-backing.svg" download>backing</a>, <a href="dial-artwork/ORDER-NOTES.txt" download>notes for the printer</a>. Wait for the film test before ordering. ' : '') +
         'Choose "Graphic Overlay": 0.4 mm clear glossy PET, printed on the back, no adhesive, cut to the dial\'s outline. ' +
         'Ask frontpanel@lcsc.com first about the minimum order, the tiny center hole, and a "dead front" (black you can\'t see ' +
         'through until the screen lights up). They cut to about 0.3 mm, and lines must be thicker than 0.25 mm. ' +
@@ -276,8 +275,8 @@ function watchParts(look) {
       name: 'Ultra-thin LiPo, 1.8 x 18 x 24 mm at most', price: 12, est: true, shop: 'PowerStream', url: 'https://www.powerstream.com/thin-lithium-ion.htm',
       note: 'PowerStream does not stock this exact size: its small ones are $7.50 to $15 each. Ask them for the closest, with a protection circuit, before the final case. It is thinner than the 2.0 mm I first planned, because these batteries can swell with age and there was no room for that.' },
     { id: 'holder', group: 'electronics', name: 'Movement holder and battery spacer, 3D-printed', price: 10, est: true, shop: 'JLC3DP', url: 'https://jlc3dp.com/',
-      note: 'Hold the movement, board and battery in place, and the dial at the right height. Files: ' +
-        ['movement-holder', 'battery-spacer'].map((name) => `<a href="${modelFolder(look.shape)}/${name}.stl" download>${name}</a>`).join(', ') + '.' },
+      note: 'Hold the movement, board and battery in place, and the dial at the right height. ' + (SHAPES[look.shape].barrel ? 'No files for this case yet.' : 'Files: ' +
+        ['movement-holder', 'battery-spacer'].map((name) => `<a href="${modelFolder(look.shape)}/${name}.stl" download>${name}</a>`).join(', ') + '.') },
     { id: 'charging', group: 'electronics', title: 'Charging contacts', does: 'Four small metal dots on the back of the watch. A magnetic USB cable snaps onto them.',
       name: 'Magnetic USB cable, 4 pins', price: 4.95, shop: 'Adafruit', url: 'https://www.adafruit.com/product/5412',
       note: 'Carries power and data. Sold out when checked, so sign up for the alert or try ' +
@@ -469,7 +468,7 @@ function watchLayers(look) {
     { left: ['case', -18.5, 0],
       art: solid((f) => box(21.5, 0, 3.4, 4)(f) +
         [-31, 31].map((a) => `<g transform="rotate(${a})">${box(shape.pusher + 1, 0, 3, 3.4)(f)}</g>`).join(''), 2.4, tone(40), tone(75)) +
-        solid(hollow, 4.4, tone(42), 'url(#caseTop)', bezelSvg(shape, bezelMaterial(look))) },
+        solid(hollow, 4.4, tone(42), 'url(#caseTop)', shape.barrel ? barrelWindowSvg(shape.barrel, CASES[look.case]) : bezelSvg(shape, bezelMaterial(look))) },
     { left: ['hands', -6, -4],
       art: flat(hand(WATCH.hourHand, 1.7, 304.5), 5) + flat(hand(WATCH.minuteHand, 1.25, 54) + disc(0, 0, 1.1)('#c9ced2')) },
     // No cut-out: the screen glows through the dial print. The dashed line only

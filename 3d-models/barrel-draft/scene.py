@@ -27,16 +27,17 @@ DS={
  'A':dict(case='74726e',pol='8b8984',strap='69724f',dial='efe8d6',ink='17191c',hand='14171c',font='/usr/share/fonts/truetype/crosextra/Caladea-Regular.ttf',ring='a19f9a'),
  'B':dict(case='1d4fa8',pol='2a62c4',strap='1b4796',dial='143a86',ink='f3f1ea',hand='f0efe9',font='/usr/share/fonts/opentype/inter/InterDisplay-ExtraBold.otf',ring='2a62c4',layers=('1c4ea4','2757ad')),
  'C':dict(case='4f5053',pol='6e6f73',strap='1a1b1d',dial='0c0d0f',ink='f2f0ea',hand='eceae4',font='/usr/share/fonts/opentype/inter/InterDisplay-Medium.otf',ring='8a8b8f'),
-}[D]
+}.get(D) or dict(case='959088',pol='959088',strap='6d7050',dial='f0ead9',ink='17191c',hand='14171c',font='/usr/share/fonts/truetype/crosextra/Caladea-Regular.ttf',ring='85817a')
+J=D=='J'
 satin=mat('satin',DS['case'],.46,ior=1.8,bump=((9,1.2,9),.12,.03),layers=DS.get('layers'))
 if D=='B': satin.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value=.3
 polish=mat('polish',DS['pol'],.24,ior=2.15)
 ringm=mat('ringm',DS['ring'],.07,ior=2.15,metal=0 if D=='B' else .55)
 steel=mat('steel','c4c5c7',.18,metal=1)
 rubber=mat('rubber',DS['strap'],.62,ior=1.45,bump=((14,14,14),.10,.02),sheen=.15)
-dialm=mat('dial',DS['dial'],.32 if D=='A' else .22,coat=.5 if D=='A' else .8,coatr=.06)
+dialm=mat('dial',DS['dial'],.32 if D in 'AJ' else .22,coat=.5 if D in 'AJ' else .8,coatr=.06)
 ink=mat('ink',DS['ink'],.45); 
-handm=mat('hand',DS['hand'],.16,metal=0 if D=='A' else 1,ior=1.6) if D!='B' else mat('hand','d9dcdf',.15,metal=1)
+handm=mat('hand',DS['hand'],.16,metal=0 if D in 'AJ' else 1,ior=1.6) if D!='B' else mat('hand','d9dcdf',.15,metal=1)
 rim=mat('rim','d9dbde',.14,metal=1); lume=mat('lume','eef0e4',.55)
 glass=bpy.data.materials.new('glass'); glass.use_nodes=True; nt=glass.node_tree; nt.nodes.clear() # clear sapphire with an anti-glare coat
 o=nt.nodes.new('ShaderNodeOutputMaterial'); mx=nt.nodes.new('ShaderNodeMixShader'); tr=nt.nodes.new('ShaderNodeBsdfTransparent'); gl=nt.nodes.new('ShaderNodeBsdfGlossy'); fr=nt.nodes.new('ShaderNodeFresnel'); mu=nt.nodes.new('ShaderNodeMath'); mu.operation='MULTIPLY'; mu.inputs[1].default_value=.42
@@ -50,8 +51,13 @@ def add(ob,m=None):
     return ob
 def stl(n,m,smooth=35):
     bpy.ops.wm.stl_import(filepath=f'{HERE}/{n}.stl'); ob=bpy.context.object; ob.data.materials.clear(); ob.data.materials.append(m); ob.parent=watch
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.mesh.normals_make_consistent(inside=False); bpy.ops.object.mode_set(mode='OBJECT')
     bpy.ops.object.shade_smooth_by_angle(angle=math.radians(smooth)); return ob
-stl('case_satin',satin); stl('case_polish',polish,60); stl('ring',ringm); stl('crystal',glass); stl('crown',steel); stl('push',steel); stl('straps',rubber,50)
+if J:
+    nylon=mat('nylon',DS['case'],.56,ior=1.53,bump=((55,55,55),.16,.012)); panel=mat('panel','a09a8f',.42,ior=1.53,bump=((40,40,40),.08,.01)); lower=mat('lower','817c75',.6,ior=1.53,bump=((55,55,55),.16,.012))
+    stl('j_plate',nylon); stl('j_band',lower); stl('j_panels',panel); stl('j_screws',steel); stl('j_tiny',steel); stl('j_crystal',glass); stl('j_crown',steel); stl('j_push',steel); so=stl('j_straps',rubber,50); bv=so.modifiers.new('b','BEVEL'); bv.width=.5; bv.segments=4; bv.limit_method='ANGLE'; bv.angle_limit=math.radians(60); so.modifiers.move(len(so.modifiers)-1,0)
+else:
+  stl('case_satin',satin); stl('case_polish',polish,60); stl('ring',ringm); stl('crystal',glass); stl('crown',steel); stl('push',steel); stl('straps',rubber,50)
 def poly(name,pts,z,h,m,bev=0):
     cu=bpy.data.curves.new(name,'CURVE'); cu.dimensions='2D'; cu.fill_mode='BOTH'; cu.extrude=h/2; cu.bevel_depth=bev; cu.bevel_resolution=2
     for p in (pts if isinstance(pts[0][0],(list,tuple)) else [pts]):
@@ -81,7 +87,14 @@ def hand(L,w,a,z,tail,m,style):
     if style=='baton': # glowing strip on top
         q=poly('lume',[(-w*.36,L*.32),(-w*.32,L-1.3),(w*.32,L-1.3),(w*.36,L*.32)],z+.2,.09,lume); q.rotation_euler.z=-math.radians(a)
 name='/usr/share/fonts/opentype/inter/InterDisplay-Medium.otf'
-if D=='A':
+if J:
+    for m in range(60): tick(m*6,12.85,13.5,.075 if m%5 else .24)
+    ringline(12.85,.045); ringline(13.5,.045); ringline(7.6,.045)
+    for h in range(1,13):
+        if h==6: continue
+        low=h in(5,7); x,y=pol(h*30,10.35 if not low else 11.35); text(str(h),x,y,3.7 if not low else 2.9,DS['font'],spacing=.93)
+    text('CONDOR',0,5.35,1.05,DS['font'],spacing=1.35)
+elif D=='A':
     for m in range(60): tick(m*6,14.0,14.75 if m%5 else 14.95,.09 if m%5 else .26)
     ringline(14.0,.05); ringline(14.75,.05); ringline(8.3,.05)
     for h in range(1,13):
@@ -105,11 +118,11 @@ else:
             poly('w',[(p[0]-dx,p[1]-dy),(q[0]-ex,q[1]-ey),(q[0]+ex,q[1]+ey),(p[0]+dx,p[1]+dy)],z,ht,m,0)
     text('12',0,11.3,5.4,DS['font'],rim,h=.24,bev=.03,offset=.12,sx=.82,spacing=.9); text('12',0,11.3,5.4,DS['font'],lume,z=Z+.28,h=.06,offset=-.04,sx=.82,spacing=.9)
     text('CONDOR',0,6.4,1.0,name,spacing=1.4)
-st='lance' if D=='A' else 'baton'
-hand(8.9,.62 if D=='A' else .78,304.5,7.35,2.2,handm,st); hand(13.3,.5 if D=='A' else .6,54,7.8,2.6,handm,st)
-bpy.ops.mesh.primitive_cylinder_add(radius=.85,depth=.95,location=(0,0,7.95),vertices=64); c=bpy.context.object; c.data.materials.append(handm if D=='A' else rim); c.parent=watch; bpy.ops.object.shade_smooth_by_angle(angle=.6)
+st='lance' if D in 'AJ' else 'baton'
+hand(7.9 if J else 8.9,.62 if D in 'AJ' else .78,304.5,7.35,2.2,handm,st); hand(12.3 if J else 13.3,.5 if D in 'AJ' else .6,54,7.8,2.6,handm,st)
+bpy.ops.mesh.primitive_cylinder_add(radius=.85,depth=.95,location=(0,0,7.95),vertices=64); c=bpy.context.object; c.data.materials.append(handm if D in 'AJ' else rim); c.parent=watch; bpy.ops.object.shade_smooth_by_angle(angle=.6)
 # ---- set
-gm=mat('ground',{'A':'a89f90','B':'a9b2bb','C':'77767a'}[D],.75)
+gm=mat('ground',{'J':'a39a8c','A':'a89f90','B':'a9b2bb','C':'77767a'}[D],.75)
 bpy.ops.mesh.primitive_plane_add(size=1200,location=(0,0,-34)); bpy.context.object.data.materials.append(gm)
 def area(loc,size,power,tgt=(0,0,5),color=(1,1,1),sy=None):
     l=bpy.data.lights.new('a','AREA'); l.energy=power; l.size=size; l.color=color
@@ -118,10 +131,10 @@ def area(loc,size,power,tgt=(0,0,5),color=(1,1,1),sy=None):
 area((-150,-25,105),90,2.9e5,sy=60,color=(1,.97,.93)); area((110,20,70),24,8e4,sy=130,color=(.93,.97,1)); area((0,-120,40),120,1.5e4,sy=20); area((-20,130,50),140,5e4,sy=25)
 w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=(.55,.57,.6,1); w.node_tree.nodes['Background'].inputs[1].default_value=.16
 cd=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',cd); sc.collection.objects.link(co); sc.camera=co
-loc,tgt,lens={'front':((0,-22,300),(1.2,-.5,5),142),'angle':((95,-120,185),(1.5,-1.5,2),124),'close':((70,-95,110),(3,-1,6),120)}[CAM]
+loc,tgt,lens={'front':((1.2,-22,300),(1.2,-.5,5),136),'angle':((95,-120,185),(1.5,-1.5,2),124),'close':((70,-95,110),(3,-1,6),120)}[CAM]
 co.location=loc; co.rotation_euler=(Vector(tgt)-Vector(loc)).to_track_quat('-Z','Y').to_euler(); cd.lens=lens; cd.clip_end=3000
 cd.dof.use_dof=CAM!='front'; cd.dof.focus_distance=(Vector(loc)-Vector((0,-3,8))).length; cd.dof.aperture_fstop=.16
 sc.render.engine='CYCLES'; c=sc.cycles; c.device='CPU'; c.samples=SPP; c.use_denoising=True; c.denoiser='OPENIMAGEDENOISE'; c.max_bounces=8; c.adaptive_threshold=.02
 sc.render.resolution_x=RES; sc.render.resolution_y=int(RES*1.2); sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - High Contrast'
-sc.view_settings.exposure=float(os.environ.get('EXP',{'A':'.3','B':'.45','C':'.45'}[D]))
+sc.view_settings.exposure=float(os.environ.get('EXP',{'J':'.35','A':'.3','B':'.45','C':'.45'}[D]))
 sc.render.filepath=OUT; bpy.ops.render.render(write_still=True)
