@@ -894,7 +894,7 @@ function showCosts(look) {
   el('buildTotal').textContent = 'about ' + wholeDollars(total);
   el('buildLines').innerHTML = line('Your choices', 'From the left', sumCost(choices)) + rest.map(([name, list]) => line(name, '', sumCost(list))).join('');
   el('steelWarning').hidden = look.case !== 'steel';
-  el('menuCost').innerHTML = `Your choices: <b>${wholeDollars(sumCost(choices))}</b>. One watch: <b>${wholeDollars(total)}</b>`;
+  el('menuCost').innerHTML = `<span>Your choices</span><b>${wholeDollars(sumCost(choices))}</b><span>Total to build one</span><b>${wholeDollars(total)}</b>`;
 
   const desk = sumCost(deskParts()) - movement;
   const row = (name, note, price) => `<tr><td>${name}<small>${note}</small></td><td class="price">${dollars(price)}</td></tr>`;

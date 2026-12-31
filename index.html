@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Watch simulator</title>
   <!-- Change every ?v= number when publishing, so browsers don't mix old and new files. -->
-  <link rel="stylesheet" href="style.css?v=202701010300">
+  <link rel="stylesheet" href="style.css?v=202701010400">
 </head>
 <body>
   <main>
@@ -124,7 +124,7 @@
       <button id="btnMode">Mode: <b id="modeName">Golf</b></button>
     </div>
     <div class="buttons phoneOnly"><button id="wristSize">See it at real size</button></div>
-    <p class="phoneOnly"><a href="#controls">Choose a course and change settings</a></p>
+    <p class="phoneOnly"><a href="#controls">Change the design or the course</a></p>
     <p class="note">Press the top pusher three times quickly to switch between golf and everyday mode. The crown between them only sets the time: pull it out and turn it.
       <b>GPS: <span id="gpsUse"></span></b></p>
     <section id="upfrontCosts"></section>
@@ -238,10 +238,12 @@
   </main>
 
   <aside id="controls">
-    <p class="phoneOnly"><a href="#watch">Back to the watch</a></p>
-    <fieldset>
-      <legend>Watch</legend>
-      <p class="note" id="menuCost" role="status"></p>
+    <div id="sideTop">
+      <button type="button" id="sideShow" aria-label="Go to the big watch"><canvas id="sideWatch" width="180" height="231" aria-hidden="true"></canvas></button>
+      <p id="menuCost" role="status"></p>
+    </div>
+    <details class="section" open>
+      <summary>Watch design</summary>
       <label>Case shape <select id="caseShape"></select></label>
       <label>Case material <select id="caseMaterial"></select></label>
       <label>Bezel <select id="bezelType"></select></label>
@@ -256,17 +258,17 @@
       <label>Zoom <input id="zoom" type="range" min="6" max="20" step="0.5" value="9"></label>
       <label class="check"><input id="realSize" type="checkbox"> Real size</label>
       <label class="check"><input id="nightMode" type="checkbox"> Night</label>
-    </fieldset>
+    </details>
 
-    <fieldset>
-      <legend>Window close-up</legend>
+    <details class="section">
+      <summary>Window close-up</summary>
       <canvas id="closeup" width="640" height="360"></canvas>
       <p class="note">Showing: <b id="pageName"></b></p>
       <button id="export">Export PNG</button>
-    </fieldset>
+    </details>
 
-    <fieldset>
-      <legend>Golf</legend>
+    <details class="section">
+      <summary>Golf</summary>
       <label>Course <select id="course"></select></label>
       <label>Hole <select id="hole"></select></label>
       <button id="arrive">Arrive here, let the watch find it</button>
@@ -282,11 +284,10 @@
       <p class="note" id="hazards"></p>
       <p class="note">Map data © OpenStreetMap contributors. Ground heights: U.S. Geological Survey and Texas Geographic Information Office</p>
       <label>Load a course file <input id="courseFile" type="file" accept=".json"></label>
-    </fieldset>
+    </details>
 
-    <fieldset>
-      <details>
-        <summary>Simulated position (for testing)</summary>
+    <details class="section">
+      <summary>Simulated position (for testing)</summary>
         <p class="note">Stands in for the watch's GPS chip. Choosing a hole or walking fills it in.</p>
       <label>Latitude <input id="lat" type="number" min="-90" max="90" step="any" required></label>
       <label>Longitude <input id="lon" type="number" min="-180" max="180" step="any" required></label>
@@ -298,24 +299,23 @@
         </select>
       </label>
       <label>Satellites <input id="sats" type="number" min="0" max="40" value="9"></label>
-      </details>
-    </fieldset>
+    </details>
 
-    <fieldset>
-      <legend>Battery</legend>
+    <details class="section">
+      <summary>Battery</summary>
       <label>Battery % <input id="battery" type="range" min="0" max="100" value="80"></label>
       <label class="check"><input id="onUsb" type="checkbox"> On the charger</label>
-    </fieldset>
+    </details>
 
-    <fieldset>
-      <legend>Time</legend>
+    <details class="section">
+      <summary>Time</summary>
       <label>Override <input id="timeInput" type="datetime-local"></label>
       <button id="setTime">Set time</button>
       <button id="clearTime">Use computer time</button>
       <p class="note" id="clockStatus"></p>
       <label class="check"><input id="tzAuto" type="checkbox" checked> Use computer time zone</label>
       <label>UTC offset (hours) <input id="tzOffset" type="number" min="-12" max="14" step="0.25"></label>
-    </fieldset>
+    </details>
   </aside>
 
   <script src="gfx.js?v=202612250100"></script>
@@ -327,7 +327,7 @@
   <!-- Made by get_course.py: the list of courses. Each one is loaded when it is chosen. -->
   <script src="courses/courses.js?v=202612290300"></script>
   <script src="courselist.js?v=202612250100"></script>
-  <script src="parts.js?v=202701010130"></script>
+  <script src="parts.js?v=202701010400"></script>
   <script src="lesson-art.js?v=202612312000"></script>
   <script src="steps.js?v=202701010130"></script>
   <script src="lesson.js?v=202612311400"></script>
@@ -335,6 +335,7 @@
   <script src="now.js?v=202612312000"></script>
   <script src="holes.js?v=202612311400"></script>
   <script src="app.js?v=202612312359"></script>
+  <script src="sidebar.js?v=202701010400"></script>
   <script src="realsize.js?v=202612312359"></script>
   <script src="builds.js?v=202701010300"></script>
   <script src="tabs.js?v=202612300500"></script>
