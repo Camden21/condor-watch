@@ -23,7 +23,7 @@
 using namespace Adafruit_LittleFS_Namespace;
 
 const int CROWN = D1, PUSHER = D2, BUZZER = D3;
-const uint32_t HOLD_MS = 1000, DEBOUNCE_MS = 25;
+const uint32_t HOLD_MS = 1000, DEBOUNCE_MS = 25, KEEP_AFTER_MS = 2000;
 const int SAVED_ROUNDS = 8;
 const char *NOW_FILE = "/now", *CAR_FILE = "/car";
 
@@ -94,8 +94,15 @@ bool readRound(const char *name, Round *r) {
 class DeskBoard : public Board {
  public:
   void buzz(int ms) override { digitalWrite(BUZZER, HIGH); buzzUntil = millis() + ms; }
-  void keepRound(const Round &r) override { writeRound(NOW_FILE, r); }
+  // Saving stops the chip for a moment, and a quick press would be missed. So it waits for quiet.
+  void keepRound(const Round &r) override { waiting = r; mustKeep = true; keepAt = millis() + KEEP_AFTER_MS; }
+  void keepWhenQuiet(uint32_t now) {
+    if (!mustKeep || int32_t(now - keepAt) < 0) return;
+    mustKeep = false;
+    writeRound(NOW_FILE, waiting);
+  }
   void finishRound(const Round &r) override {  // newest is r0, and the oldest drops off
+    mustKeep = false;
     char from[8], to[8];
     roundName(SAVED_ROUNDS - 1, to);
     InternalFS.remove(to);
@@ -114,6 +121,11 @@ class DeskBoard : public Board {
     f.write(reinterpret_cast<const uint8_t *>(&car), sizeof car);
     f.close();
   }
+
+ private:
+  Round waiting;
+  bool mustKeep = false;
+  uint32_t keepAt = 0;
 } board;
 
 // The website reads this, so keep the last line: it means nothing was cut off.
@@ -260,6 +272,7 @@ void loop() {
   }
   changed |= crown.check(now);
   changed |= pusher.check(now);
+  if (!crown.down && !pusher.down) board.keepWhenQuiet(now);
   int steps = stepsCounted;
   if (steps >= 0) { stepsCounted = -1; watch.setSteps(steps, now); }
   watch.tick(now);

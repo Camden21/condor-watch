@@ -73,11 +73,11 @@ const NOW_STEPS = [
     </ul>`],
   ['condor', 'Load the golf software', '15 minutes', `
     <p>Do this after both buttons work. It replaces the test on the XIAO with <b>the real watch software</b>. You can always load the test again.</p>
-    <p><a class="download" href="watch-code/downloads/xiao-condor-golf.uf2" download>Download the golf software</a></p>
+    <p><a class="download" href="watch-code/downloads/xiao-condor-golf-2.uf2" download>Download the golf software</a></p>
     <ol>
       <li>Keep all your wires in. Plug in USB.</li>
       <li>Press the XIAO's <b>Reset</b> button twice, quickly. The <b>XIAO-SENSE</b> drive appears.</li>
-      <li>Drag <b>xiao-condor-golf</b> onto it. It is bigger than the test, so give it up to a minute.</li>
+      <li>Drag <b>xiao-condor-golf-2</b> onto it. It is bigger than the test, so give it up to a minute.</li>
       <li>If Windows shows an error at the end, press Cancel. That's normal.</li>
     </ol>
     <h3>What you should see</h3>
