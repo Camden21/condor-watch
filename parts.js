@@ -880,6 +880,18 @@ function showParts(look) {
 }
 
 const wholeDollars = (n) => '$' + Math.round(n).toLocaleString('en-US');
+// Only the prices beside the menus. Also used while pointing at an option.
+function showCostNumbers(look) {
+  const el = (id) => document.getElementById(id);
+  const { choices, total } = watchCost(look);
+  el('phoneTotal').textContent = 'about ' + wholeDollars(total);
+  for (const tag of document.querySelectorAll('[data-cost]')) {
+    const part = choices.find((p) => p.id === tag.dataset.cost);
+    tag.textContent = part ? (part.id === 'crystal' ? 'crystal ' : '') + wholeDollars(partCost(part)) : 'included';
+  }
+  el('menuCost').innerHTML = `<span>Your choices</span><b>${wholeDollars(sumCost(choices))}</b><span>Total to build one</span><b>${wholeDollars(total)}</b>`;
+}
+
 function showCosts(look) {
   const el = (id) => document.getElementById(id);
   const { choices, rest, upfront, movement, total } = watchCost(look);
@@ -894,12 +906,7 @@ function showCosts(look) {
   el('buildTotal').textContent = 'about ' + wholeDollars(total);
   el('buildLines').innerHTML = line('Your choices', 'From the left', sumCost(choices)) + rest.map(([name, list]) => line(name, '', sumCost(list))).join('');
   el('steelWarning').hidden = look.case !== 'steel';
-  el('phoneTotal').textContent = 'about ' + wholeDollars(total);
-  for (const tag of document.querySelectorAll('[data-cost]')) {
-    const part = choices.find((p) => p.id === tag.dataset.cost);
-    tag.textContent = part ? (part.id === 'crystal' ? 'crystal ' : '') + wholeDollars(partCost(part)) : 'included';
-  }
-  el('menuCost').innerHTML = `<span>Your choices</span><b>${wholeDollars(sumCost(choices))}</b><span>Total to build one</span><b>${wholeDollars(total)}</b>`;
+  showCostNumbers(look);
 
   const desk = sumCost(deskParts()) - movement;
   const row = (name, note, price) => `<tr><td>${name}<small>${note}</small></td><td class="price">${dollars(price)}</td></tr>`;

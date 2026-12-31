@@ -99,6 +99,7 @@ function codeToBuilds(code) {
         note.textContent = `${missing.length} ${missing.length === 1 ? 'part' : 'parts'} changed`;
         open.append(note);
       }
+      open.look = look; // for previews, in sidebar.js
       open.addEventListener('click', () => {
         applyLook(look);
         say(missing.length ? `"${build.name}" used options that are no longer on the site: ${missing.map((m) =>

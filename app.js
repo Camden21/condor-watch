@@ -611,7 +611,17 @@ function applyLook(look) {
   lookChanged();
 }
 
+// Shows another look on the watch without choosing it, or null to go back. For pointing at an option.
+let trying = null;
+function tryLook(look) {
+  trying = look;
+  makeWatch();
+  showCostNumbers(look || currentLook());
+  update();
+}
+
 function lookChanged() {
+  trying = null;
   makeWatch();
   const look = currentLook();
   DESIGNS.forEach((design, i) =>
@@ -683,6 +693,7 @@ function makeGallery() {
   for (const design of DESIGNS) {
     const button = document.createElement('button');
     button.append(smallWatch(design), design.name);
+    button.look = fullLook(design); // for previews, in sidebar.js
     button.addEventListener('click', () => applyLook(design));
     $('gallery').append(button);
   }
@@ -697,7 +708,7 @@ function savedLook() {
 }
 
 function makeWatch() {
-  buildWatch(svg, currentLook());
+  buildWatch(svg, trying || currentLook());
   bottomPusher.bind($('bottomPusher'));
   topPusher.bind($('topPusher'));
   lastImage = '';
@@ -744,7 +755,7 @@ function drawWindow() {
   // At rest the screen is off, so that spot looks like the rest of the dial.
   if (isShowing()) (notice ? state.notice.draw : state.finding && !state.finding.quiet && state.mode === 'golf' ? drawFinding : state.carGps?.job === 'save' && pageIs('MY CAR') ? drawSavingCar : pages()[state.page].draw)(display, data);
 
-  const look = currentLook();
+  const look = trying || currentLook();
   const dark = darkBehindScreen(look);
   const key = dark + display.buffer.join('');
   if (key === lastImage) return;

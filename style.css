@@ -68,6 +68,21 @@ aside { position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: 
 #sideTop a { color: #2b5f8c; font-size: 13px; }
 #menuCost { display: grid; grid-auto-flow: column; grid-template-rows: auto auto; column-gap: 14px; margin: 0; }
 .partCost { float: right; color: #575c61; font-size: 13px; }
+/* A design menu: its name and choice, and under it a list that stays open */
+.pick { margin: 0 0 6px; border: 1px solid #cbc9c4; border-radius: 5px; background: #fff; scroll-margin: 150px 0 10px; }
+.pickHead { display: block; width: 100%; margin: 0; padding: 6px 10px; border: 0; text-align: left; }
+.pickHead span { display: block; color: #575c61; font-size: 13px; }
+.pickHead b { display: block; font-weight: 500; }
+.pickHead[aria-expanded=true] { border-bottom: 1px solid #cbc9c4; border-radius: 5px 5px 0 0; background: #eef1f3; }
+.pickList { position: relative; max-height: 300px; overflow-y: auto; }
+.pickList button { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 34px; margin: 0; padding: 5px 10px; border: 0; border-radius: 0; text-align: left; }
+.pickList button:hover, .pickList button:focus-visible { background: #dfe8f0; }
+.pickList button[aria-pressed=true] { background: #33506b; color: #fff; }
+.pickList span { flex: 1; }
+.pickList small { color: #575c61; font-variant-numeric: tabular-nums; }
+.pickList [aria-pressed=true] small { color: #fff; }
+.pickList i { flex: none; width: 16px; height: 16px; border: 1px solid #94989c; border-radius: 50%; }
+.pickList i.none { border-style: dashed; }
 #closeMenus, #phoneBar { display: none; }
 @media (min-width: 761px) { .bigSeen #sideShow { display: none; } }
 #menuCost span { display: block; color: #575c61; font-size: 13px; }
