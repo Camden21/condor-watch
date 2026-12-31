@@ -31,6 +31,26 @@ const GPS_LEFT = ['WUP', 'D1', 'RST', 'D3', 'D4', 'D5', 'RX'], GPS_RIGHT = ['5V'
 const gpsLabels = (x, y, k) => pinBoard(x, y, GPS_LEFT, GPS_RIGHT, `${box(33, 30, 24, 24, '#eee', 'rx="3"')}<path d="M80 3l5 7h-10z" fill="#fff"/>`, k);
 const gpsChips = (x, y, k) => pinBoard(x, y, none, none, `${box(22, 34, 46, 46, METAL, 'rx="2"')}${say(45, 60, 'L76K', 9)}<circle cx="34" cy="12" r="6" fill="${GOLD}"/><circle cx="34" cy="12" r="2" fill="#8a6d1e"/>${say(62, 15, 'ANT', 7, '#fff')}`, k);
 
+// Step 4 pieces. In this code, legs are numbered from the chip side with ANT at the top: 1 to 7 down the left, 8 to 14 down the right.
+const sevens = [0, 1, 2, 3, 4, 5, 6];
+const ALL_LEGS = Array.from({ length: 14 }, (_, i) => i + 1);
+const GPS_ORDER = [1, 14, 7, 8, 4, 11, 2, 13, 6, 9, 3, 12, 5, 10];
+const legAt = (leg) => [leg < 8 ? 7 : 83, 16 + ((leg - 1) % 7) * 13];
+const gpsFront = (x, y, k = 1, { legs = false, done = [], circle = [] } = {}) => `<g transform="translate(${x} ${y}) scale(${k})">${box(0, 0, 90, 110, INK, 'rx="6"')}${box(22, 38, 46, 48, '#c9b588', 'rx="2" stroke="#8c7a4c"')}${say(45, 65, 'metal chip', 7.5)}${sevens.map((i) => box(24 + i * 6, 34, 3.5, 5, '#e8ebed') + box(24 + i * 6, 85, 3.5, 5, '#e8ebed')).join('')}${box(25, 6, 17, 15, '#d8d2bd', 'rx="2"')}<circle cx="33.5" cy="13.500" r="5" fill="${GOLD}" stroke="#8a6d1e"/><circle cx="33.500" cy="13.500" r="1.500" fill="#8a6d1e"/>${say(53, 16, 'ANT', 7.5, '#fff')}${ALL_LEGS.map((leg) => {
+  const [a, b] = legAt(leg);
+  return done.includes(leg) ? `<circle cx="${a}" cy="${b}" r="5" fill="#dfe4e7" stroke="#8c9196"/>${box(a - 1.5, b - 1.5, 3, 3, GOLD)}` : `<circle cx="${a}" cy="${b}" r="5" fill="${GOLD}"/>${legs ? box(a - 2, b - 2, 4, 4, '#fff6cf', 'stroke="#8a6d1e" stroke-width=".8"') : `<circle cx="${a}" cy="${b}" r="2.2" fill="#222"/>`}`;
+}).join('')}${circle.map((leg) => { const [a, b] = legAt(leg); return `<circle cx="${a}" cy="${b}" r="9" fill="none" stroke="${RED}" stroke-width="2.500"/>`; }).join('')}</g>`;
+const stripSide = (x, y) => `${sevens.map((i) => box(x + 8 + i * 17, y, 4, 26, GOLD)).join('')}${box(x, y + 24, 124, 32, INK, 'rx="2"')}`;
+const antenna = (x, y) => `${box(x, y, 62, 62, '#e6e08f', 'rx="7" stroke="#b9b35f"')}${box(x + 9, y + 9, 44, 44, '#f1f2ef', 'rx="3" stroke="#c9ced1"')}<circle cx="${x + 31}" cy="${y + 31}" r="5" fill="#b7bfc4"/>`;
+const tape = (x, y, w, h) => box(x, y, w, h, '#7db4dc', 'opacity=".9" stroke="#4f8ab5"');
+const arrow = (x1, y1, x2, y2) => { const t = Math.atan2(y2 - y1, x2 - x1), p = (d) => `${(x2 - 8 * Math.cos(t + d)).toFixed(1)} ${(y2 - 8 * Math.sin(t + d)).toFixed(1)}`; return `<path d="M${x1} ${y1}L${x2} ${y2}M${p(0.6)}L${x2} ${y2}L${p(-0.6)}" fill="none" stroke="${RED}" stroke-width="2.500"/>`; };
+// The board seen from its short end, chip on top. wrong: strips pushed in from the chip side. lean: degrees for the right strip.
+const endView = (dy, strips, wrong = false, lean = 0) => `<g transform="translate(0 ${dy})">${[80, 160].slice(0, strips).map((x, i) => `<g transform="rotate(${i ? lean : 0} ${x} 71)${wrong ? ` translate(0 142) scale(1 -1)` : ''}">${box(x - 2, 44, 4, 40, GOLD)}${box(x - 8, 76, 16, 34, INK, 'rx="1"')}</g>`).join('')}${box(66, 66, 108, 10, '#3b4b55')}${box(98, 55, 44, 11, '#c9b588', 'stroke="#8c7a4c"')}${strips < 2 ? box(156, 65, 8, 12, '#fff', `stroke="${GOLD}" stroke-width="2"`) : ''}</g>`;
+const ironTip = (x, y, turn) => `<g transform="translate(${x} ${y}) rotate(${turn})"><path d="M0 0L14-6H34V6H14Z" fill="#c08a4a"/>${box(34, -10, 70, 20, '#2f7d5a', 'rx="6"')}</g>`;
+// One leg, big: the ring, the leg, and where the iron and solder go.
+const closeUp = (stage) => `${box(10, 104, 220, 18, '#3b4b55')}${box(94, 99, 52, 6, GOLD)}${stage === 'heat' ? '' : `<path d="M${stage === 'feed' ? '100 100Q110 92 113 70' : '94 100Q110 92 113 52'}H127Q${stage === 'feed' ? '130 92 140 100' : '130 92 146 100'}Z" fill="#cfd4d8" stroke="#8c9196"/>`}${box(115, 36, 10, 88, GOLD, 'stroke="#8a6d1e"')}${box(98, 122, 44, 30, INK)}${stage === 'lift' ? `${ironTip(152, 58, -40)}${say(52, 30, '1. Solder', 12)}${say(52, 45, 'away', 12)}${say(52, 72, '2. Iron', 12)}${say(52, 87, 'up', 12)}` : ironTip(127, 97, -40)}${stage === 'feed' ? `${wirePath('M108 90Q70 74 30 70', '#9aa3a9', 5)}${say(44, 58, 'Solder', 12)}` : ''}${stage === 'heat' ? `${say(50, 30, 'Leg', 12, RED)}${pointer(64, 28, 114, 46)}${say(44, 78, 'Gold ring', 12, RED)}${pointer(58, 84, 98, 101)}` : ''}`;
+const longSide = (joints, words, color) => `${box(20, 92, 200, 14, '#3b4b55')}${sevens.map((i) => { const x = 36 + i * 28; return `${box(x - 9, 89, 18, 4, GOLD)}${box(x - 2.5, 56, 5, 40, GOLD, 'stroke="#8a6d1e" stroke-width=".6"')}${joints[i] === 'ok' ? `<path d="M${x - 9} 90Q${x - 3} 84 ${x - 2.5} 68H${x + 2.5}Q${x + 3} 84 ${x + 9} 90Z" fill="#dfe4e7" stroke="#8c9196"/>` : joints[i] === 'little' ? `<ellipse cx="${x + 4}" cy="87" rx="4" ry="3" fill="#dfe4e7" stroke="#8c9196"/>` : joints[i] === 'join' ? `<path d="M${x - 9} 90Q${x - 7} 66 ${x + 4} 68Q${x + 14} 76 ${x + 24} 68Q${x + 35} 66 ${x + 37} 90Z" fill="#dfe4e7" stroke="${RED}" stroke-width="2"/>` : ''}`; }).join('')}${box(24, 106, 192, 30, INK, 'rx="2"')}${say(120, 156, words, 12.500, color)}`;
+
 const button = (x, y) => `${[[0, 8], [0, 34], [48, 8], [48, 34]].map(([a, b]) => box(x + a - 6, y + b - 2, 12, 4, METAL)).join('')}${box(x, y, 48, 42, '#4a5157', 'rx="4"')}<circle cx="${x + 24}" cy="${y + 21}" r="12" fill="#8b9399"/>`;
 const buzzer = (x, y) => `${wirePath(`M${x} ${y}q30 14 26 44`, BLUE, 2)}${wirePath(`M${x + 4} ${y}q38 10 38 44`, RED, 2)}<circle cx="${x}" cy="${y}" r="17" fill="#cfd4d7" stroke="#8c9196"/>`;
 // Slim with a bump at each end, like the real ones. half: how far the legs reach.
@@ -149,15 +169,45 @@ const ART = {
     pic(170, 100, `${boardSide}${cone}${box(81, 24, 8, 62, METAL)}${say(130, 40, '&#10003;', 30, GREEN)}`, '4. Done', 'Hold still until it sets. It should look like a small cone.'),
   ].join(''),
 
-  sockets: () => {
-    const strip = (x) => box(x, 62, 16, 34, INK, 'rx="1"') + box(x + 6, 22, 4, 40, METAL);
-    return [
-      pic(170, 130, `${box(10, 50, 150, 11, BOARD)}${box(60, 40, 50, 10, METAL)}${strip(18)}${strip(136)}${say(85, 34, 'metal chip on top', 9)}${say(85, 88, 'black sockets below', 9)}`, '1. Sockets go under.', 'Black strips on the side with the printed labels. The legs poke out on the side with the metal chip.'),
-      pic(170, 130, `${gpsChips(48, 10, 0.95)}${[[54.6, 25], [54.6, 99], [127, 25], [127, 99]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="6" fill="none" stroke="${RED}" stroke-width="2"/>${say(x + (i < 2 ? -16 : 17), y + 4, i % 2 ? '2' : '1', 11, RED)}`).join('')}`, '2. Solder one leg on each strip', 'first (1). If both strips stand straight, do the far ends (2), then the rest.'),
-      pic(170, 130, `${gpsChips(20, 20, 0.9)}${wirePath('M51 31Q70-6 104 32', INK)}<circle cx="51" cy="31" r="7" fill="${GOLD}" stroke="#8a6d1e"/>${box(104, 30, 58, 58, '#efe2a8', 'rx="6" stroke="#cbb96a"')}${box(113, 39, 40, 40, '#e9ebec', 'rx="3"')}`, '3. Clip on the antenna.', 'Press the round gold plug straight down on the gold ring marked ANT.'),
-      pic(170, 130, `${gpsLabels(40, 10, 1)}`, '4. Turn it over to use it.', 'Now the sockets face up, and you can read the labels: TX, RX, 3V3 and GND.'),
-    ].join('');
-  },
+  // Step 4. The GPS board from the chip side, with the ANT socket at the top, as in a photo of the real one.
+  gpsKit: () => [
+    pic(240, 170, `${gpsFront(75, 28)}${pointer(52, 34, 100, 38)}${say(48, 37, 'ANT', 12, RED, 'end')}${pointer(190, 92, 158, 83)}${say(194, 96, 'Gold', 12, RED, 'start')}${say(194, 109, 'rings', 12, RED, 'start')}${pointer(52, 96, 98, 100)}${say(48, 94, 'Metal', 12, RED, 'end')}${say(48, 107, 'chip', 12, RED, 'end')}`, 'GPS board, chip side.', 'Black, a little bigger than a stamp. It has a shiny metal square, a tiny round socket marked <b>ANT</b>, and 7 gold rings down each side.'),
+    pic(240, 170, gpsLabels(75, 28, 1), 'The same board, label side.', 'The other face. It has tiny white words by the rings, like <b>TX</b>, <b>RX</b>, <b>3V3</b> and <b>GND</b>.'),
+    pic(240, 170, `${stripSide(58, 34)}${say(120, 22, '7 gold legs', 12)}${box(58, 116, 124, 20, INK, 'rx="2"')}${sevens.map((i) => box(63 + i * 17, 121, 10, 10, '#0b0c0d', 'stroke="#7b858c"')).join('')}${say(120, 156, 'Turned over: 7 square holes', 12)}`, 'Two black socket strips.', 'They are in the small clear bag. Each has legs on one side and holes on the other. The two are the same.'),
+    pic(240, 170, `${antenna(130, 48)}${wirePath('M130 76Q60 20 52 120', INK, 3)}<circle cx="52" cy="124" r="6" fill="${GOLD}" stroke="#8a6d1e"/>${say(120, 156, 'Leave this off for now', 13, RED)}`, 'The antenna.', 'A square on a black wire. <b>Set it aside.</b> It goes on at the very end.'),
+  ].join(''),
+
+  gpsFit: () => [
+    pic(240, 170, `${gpsLabels(75, 32, 1)}<g opacity=".95">${box(16, 38, 13, 96, INK, 'rx="2"')}${sevens.map((i) => box(29, 46.500 + i * 13, 14, 3, GOLD)).join('')}</g>${arrow(46, 88, 72, 88)}${say(120, 18, 'You can read the words', 12, GREEN)}`, 'A. Labels facing you.', 'Hold the board so you can read the white words. Pick up one black strip. Its <b>legs</b> go toward the board.'),
+    pic(240, 170, `${endView(0, 1)}${arrow(80, 142, 80, 116)}${say(120, 26, 'Chip side', 11)}${say(168, 104, 'Label side', 11)}`, 'B. Push in the first strip.', 'The 7 legs go through the 7 gold rings on one long side, <b>from the label side</b>. Push until the black plastic sits flat on the board.'),
+    pic(240, 170, `${endView(0, 2)}${say(120, 22, 'Chip and legs on the same side', 11.5, GREEN)}${say(120, 150, 'Black plastic on the label side', 11.500, GREEN)}`, 'C. Push in the second strip.', 'Same thing on the other long side. This is the board seen from its short end.'),
+    pic(240, 170, `${endView(0, 2, true)}${say(120, 150, '&#10007;', 30, RED)}${say(120, 22, 'Plastic beside the chip', 12, RED)}`, 'Wrong way.', 'If the black plastic is on the same side as the metal chip, pull both strips out and start again at A. Nothing is soldered yet, so it is easy to fix.'),
+    pic(240, 170, `${box(20, 118, 200, 12, '#c4c8ca')}${endView(8, 2)}${say(120, 150, 'Your metal base', 12)}${say(120, 22, 'Legs point up', 12, GREEN)}`, 'D. Stand it on the base.', 'The black plastic is the feet. The metal chip and all 14 legs point <b>up at you</b>.'),
+    pic(240, 170, `${box(20, 10, 200, 150, '#c4c8ca', 'rx="3"')}${gpsFront(75, 28, 1, { legs: true })}${tape(40, 128, 160, 18)}${tape(136, 20, 54, 20)}${say(120, 141, 'tape', 11)}${say(170, 34, 'tape', 11)}`, 'E. Tape the two short ends.', 'Use <b>masking or painter\'s tape</b>. One piece goes over the bottom edge and onto the base. A small piece goes over the top right corner. Keep tape off the legs and off the ANT socket.'),
+  ].join(''),
+
+  gpsFirst: () => [
+    pic(240, 170, `${gpsFront(75, 28, 1, { legs: true, circle: [1] })}${say(56, 48, '1', 20, RED, 'middle', 'font-weight="700"')}`, 'F. Find leg 1.', 'Turn the base so the <b>ANT</b> socket is at the top. Leg 1 is the <b>top left</b> one. The ANT socket is right beside it, so keep the iron on the outside edge.'),
+    pic(240, 170, closeUp('heat'), 'G. Heat for 2 seconds.', 'Lay the tip so it touches the <b>leg and the gold ring at the same time</b>. Count "one thousand one, one thousand two".'),
+    pic(240, 170, closeUp('feed'), 'H. Add a tiny bit of solder.', 'Keep the iron there. Touch the solder to the <b>other side of the leg</b>. Feed in about 1/8 inch, the thickness of two quarters.'),
+    pic(240, 170, closeUp('lift'), 'I. Solder away, then iron away.', 'Lift the iron straight up along the leg. The whole joint takes 3 to 4 seconds. Wait 5 seconds before you touch anything.'),
+    pic(240, 170, `${gpsFront(75, 28, 1, { legs: true, done: [1], circle: [14] })}${say(56, 48, '1', 16, GREEN, 'middle', 'font-weight="700"')}${say(184, 128, '2', 20, RED, 'middle', 'font-weight="700"')}`, 'J. Do leg 2 the same way.', 'It is the <b>bottom right</b> one, on the other strip. Now each strip is held by one joint. <b>Stop here.</b>'),
+    pic(240, 170, `<g transform="translate(-52 18) scale(.92)">${endView(0, 2)}</g><g transform="translate(66 18) scale(.92)">${endView(0, 2, false, 12)}</g>${say(58, 148, '&#10003; Straight', 13, GREEN)}${say(178, 148, '&#10007; Leaning', 13, RED)}`, 'K. Look from the short end.', 'Both strips should stand straight and touch the board. Leaning? Press the board down gently with the end of a pencil, melt that <b>one</b> joint again for 2 seconds, let it settle, then lift the iron.'),
+  ].join(''),
+
+  gpsRest: () => [
+    pic(240, 170, `${gpsFront(75, 28, 1, { legs: true, done: [1, 14] })}${GPS_ORDER.map((leg, i) => { const [x, y] = legAt(leg); return say(75 + x + (leg < 8 ? -20 : 20), 28 + y + 4, i + 1, 12, i < 2 ? GREEN : RED, 'middle', 'font-weight="700"'); }).join('')}`, 'L. Solder the other 12 in this order.', 'Follow the numbers. They jump around on purpose, so no spot gets too hot. Legs 1 and 2, in green, are already done.'),
+    pic(240, 170, longSide(['no', 'little', 'little', 'no', 'no', 'no', 'no'], 'Gold ring still showing', '#b06a00'), 'Too little.', 'You can see a gap or a bare ring. Heat it for 2 seconds and add a touch more.'),
+    pic(240, 170, longSide(['ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'ok'], '&#10003; 7 small cones, all apart', GREEN), 'Just right.', 'Each leg has its own smooth little cone. You can see clean board between them.'),
+    pic(240, 170, longSide(['ok', 'ok', 'join', 'no', 'ok', 'ok', 'ok'], '&#10007; Two legs joined', RED), 'Too much.', 'Solder reaches from one leg to the next. This has to be fixed, or the GPS can be damaged when it gets power.'),
+    pic(240, 170, `${longSide(['ok', 'ok', 'join', 'no', 'ok', 'ok', 'ok'], 'Wipe, touch, pull toward you', INK)}${ironTip(111, 74, -55)}`, 'How to split two joined legs.', 'Wipe the tip clean on the damp towel. Touch it to the solder <b>between</b> the two legs for 2 seconds, then draw it toward you. The extra comes off on the tip. Wipe, and repeat if needed.'),
+  ].join(''),
+
+  gpsCheck: () => [
+    pic(250, 170, `${meter(8, 14, '1', BEEP)}${gpsFront(142, 30, 1, { legs: true, done: ALL_LEGS })}${wirePath('M47 126V148Q47 154 53 154H116Q122 154 122 148V60Q122 46 134 46H146', INK, 2.5)}${wirePath('M71 126V136Q71 142 77 142H106Q112 142 112 136V72Q112 59 126 59H146', RED, 2.5)}${say(196, 158, 'Silent = good', 12, GREEN)}`, 'M. Touch two neighboring legs.', 'USB and everything else stays unplugged. Turn the dial to the yellow <b>&#8226;)))</b>. Black probe on the top left leg, red on the leg right below it. <b>It should stay silent.</b> Move both down one leg and test again, to the bottom. Then do the other side.'),
+    pic(240, 170, `${gpsFront(26, 28, 1, { legs: true, done: ALL_LEGS })}${wirePath('M64 38Q100-14 150 60', INK, 3)}<circle cx="60" cy="42" r="8" fill="${GOLD}" stroke="#8a6d1e"/>${antenna(150, 52)}<path d="M60 8V27m-6-7l6 7 6-7" fill="none" stroke="${RED}" stroke-width="2.500"/>`, 'N. Clip on the antenna.', 'Set the antenna\'s round gold plug exactly over the ANT socket. Press <b>straight down</b> with a fingertip until it clicks. Don\'t slide or twist it, and don\'t take it off again.'),
+    pic(240, 170, `${gpsLabels(75, 28, 1)}${box(75, 36, 13, 94, INK, 'rx="2"')}${box(152, 36, 13, 94, INK, 'rx="2"')}${sevens.map((i) => box(78, 40.500 + i * 13, 7, 7, '#000', 'stroke="#7b858c"') + box(155, 40.500 + i * 13, 7, 7, '#000', 'stroke="#7b858c"')).join('')}${say(120, 158, 'Holes up, ready for wires', 12, GREEN)}`, 'O. Turn it over.', 'The square holes face up now, with the white words next to them. The 4 jumper wires push into these holes in step 8. <b>No more soldering for the GPS.</b>'),
+  ].join(''),
 
   breadboard: () => {
     const cols = [...'abcde'].map((c, i) => [c, 24 + i * 14]).concat([...'fghij'].map((c, i) => [c, 116 + i * 14]), [['+', 200], ['&#8722;', 216]]);

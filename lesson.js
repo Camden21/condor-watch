@@ -186,15 +186,24 @@ function setUpLesson() {
     <p><b>If solder joins two pins:</b> drag the clean, hot tip between them, or soak it up with solder wick.</p>
 
     <h2 id="l-gps">4. Solder the GPS sockets</h2>
-    <p>These are the two black strips that came with the GPS board. They let you push wires in.</p>
-    ${art('sockets')}
-    <ol>
-      <li>Put both strips on the side with the printed labels. The legs poke out on the side with the metal chip, and that is where you solder.</li>
-      <li>Solder <b>one</b> leg on each strip. Check that they stand straight. If not, melt that one joint and move the strip.</li>
-      <li>Solder the rest.</li>
-      <li>Press the antenna's tiny round gold plug straight down until it clicks. It is delicate, so don't twist it or take it off again.</li>
-      <li>With the meter's dial on the yellow <b>&#8226;)))</b>, touch neighbouring legs. <b>It should not beep.</b> If it does, solder is joining them.</li>
-    </ol>
+    <p><b>What you're doing:</b> joining two black socket strips to the GPS board, so wires can plug into it later. There are 14 tiny joints. There is <b>no wire to twist</b> in this step. Allow about 45 minutes.</p>
+    <p class="warning"><b>Work indoors, with the hot iron in a metal stand.</b> Open a window, wear your safety glasses, and keep the breadboard and XIAO in another spot.</p>
+    <h3>The parts</h3>
+    ${art('gpsKit')}
+    <p><b>Also have ready:</b> iron and metal stand, solder, masking or painter's tape, a damp paper towel, your metal base with something under it to protect the table, safety glasses, a bright light and your meter.</p>
+    <h3>1. Put it together, with the iron unplugged</h3>
+    ${art('gpsFit')}
+    <p class="warning"><b>Stop and check.</b> Can you see the metal chip and 14 legs, with all the black plastic hidden underneath? If you aren't sure, send me a photo before you heat the iron. Once it is soldered, this is very hard to undo.</p>
+    <h3>2. Solder the first two legs</h3>
+    <p>Put the iron in its stand, plug it in and wait about 5 minutes. Wipe the tip on the damp towel, then melt a little solder on it so it shines.</p>
+    ${art('gpsFirst')}
+    <h3>3. Solder the other 12</h3>
+    <p>For each leg: 2 seconds of heat, 1/8 inch of solder, solder away, iron away. Wipe the tip after every 2 or 3 legs. Not melting after 4 seconds? Lift off, let it cool, wipe the tip and try again.</p>
+    ${art('gpsRest')}
+    <p><b>Unplug the iron</b> and leave it in its stand. Let the board cool for 5 minutes, then send me a close photo of all 14 joints.</p>
+    <h3>4. Check it, then add the antenna</h3>
+    ${art('gpsCheck')}
+    <p><b>Did the meter beep?</b> Two legs are joined there. Look for the solder between them, split it, and test that pair again. If it still beeps, send me a photo and tell me which two.</p>
     <p class="warning"><b>Don't plug the GPS board straight onto the XIAO.</b> Seeed warns that the wrong way around can burn out both. We use four wires instead.</p>
 
     <h2 id="l-bread">5. How the breadboard works</h2>
