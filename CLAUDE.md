@@ -88,7 +88,7 @@ Main parts: Seeed XIAO nRF52840 Sense, L76K GPS module with antenna, Grove 0.66 
 
 ## 7. The finished watch
 
-**Parts total: about $745 for a first Tonneau.** Many prices are estimates, and shipping and tax are extra. It includes one-time costs, like a $249 engineer's check and tools. Later watches should cost less each, but there is no firm cost per watch yet.
+**Cost (December 31, 2026): about $420 to build one Tonneau, plus about $200 upfront.** Clubhouse in all steel is about $450, Barrel Dark about $500. Upfront is the desk version (mostly bought) and tools. The $249 engineer's check is optional and extra. Most prices are estimates, and shipping and tax are extra. The top of the Watch tab shows the cost for any design and changes with the menus. The least certain prices are a ceramic bezel ($200), a barrel-shaped sapphire ($60) and the dial ($60 to $75).
 
 **Custom ring board:** a round board, 30.8 mm across, that sits around the movement. It holds the main chip (u-blox ANNA-B402), GPS (u-blox MIA-M10Q), motion sensor, charger and 8 MB of memory.
 - Claude drafted the circuit and layout, and they pass the design program's own checks.

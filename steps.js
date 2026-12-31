@@ -188,7 +188,7 @@ const STEP_NOTES = `
     It is also very hard to scratch.</p>
   <ul>
     <li><b>It can crack</b> if you drop it or hit it. Steel only dents.</li>
-    <li><b>It costs more to make.</b> It is baked, shrinks, and then needs diamond tools. I have no price yet.</li>
+    <li><b>It costs more to make.</b> It is baked, shrinks, and then needs diamond tools. I found no shop price for one ring. The Watch tab uses $200, which is my guess.</li>
     <li><b>It won't look like steel.</b> It is usually black, white or gray.</li>
     <li><b>It still needs the GPS test.</b> Ceramic can shift the antenna's tuning a little, even though signals pass through.</li>
     <li><b>The ring file is drawn for steel.</b> The thin ridge underneath may be too thin for ceramic, so ask the maker first.</li>

@@ -5,7 +5,7 @@
 // est: true marks my own estimate. Every other price was read from the shop's
 // page, or from the parts Sheet, on PRICES_CHECKED. To update one, change it here.
 
-const PRICES_CHECKED = 'December 21 to 24, 2026';
+const PRICES_CHECKED = 'December 21 to 31, 2026';
 
 const BARTON = 'https://www.bartonwatchbands.com/products/';
 const NAMOKI = 'https://www.namokimods.com/products/';
@@ -16,11 +16,11 @@ const MIYOTA_URL = 'https://www.ebay.com/p/628822780';
 // The one set found with the Miyota 2035's hole sizes and lengths that suit this dial.
 function handsPart(look) {
   return {
-    name: 'Silver hands for Miyota 2035: 9 / 13 / 13 mm', price: 10, est: true, shop: 'eBay (UK seller)',
+    name: 'Silver hands for Miyota 2035: 9 / 13 / 13 mm', price: look.hands === 'baton' ? 10 : 13, est: true, shop: 'eBay (UK seller)',
     url: 'https://www.ebay.co.uk/itm/275069960854',
     note: 'Holes 1.20, 0.70 and 0.17 mm, which is what the 2035 needs. Listed at 7.50 pounds. Ask the seller about the finish (the listing says ' +
       'both silver and black) and the weight: this small movement needs light hands.' +
-      (look.hands === 'baton' ? '' : ` I found no ${HANDS[look.hands].label.toLowerCase()} hands in this size.`),
+      (look.hands === 'baton' ? '' : ` I found no ${HANDS[look.hands].label.toLowerCase()} hands in this size, so $13 is the price of a black or blue baton set that does fit.`),
   };
 }
 
@@ -54,7 +54,8 @@ function strapPart(look) {
   }
   const { smooth } = STRAPS[look.strap];
   if (smooth && look.shape !== 'tonneau') {
-    return { name: `Smooth ${smooth} rubber strap, straight ends, ${mm} mm`, price: 21, est: true, shop: 'Any watch strap shop', url: SEARCH + `${smooth.replace(' ', '+')}+smooth+rubber+watch+strap+${mm}mm` };
+    return { name: `Smooth ${smooth} rubber strap, straight ends, ${mm} mm`, price: 35, est: true, shop: 'Any watch strap shop', url: SEARCH + `${smooth.replace(' ', '+')}+smooth+fkm+rubber+watch+strap+${mm}mm`,
+      note: 'Priced as FKM rubber, which feels nicer and lasts longer. Plain silicone is about $21. Check that they sell this color.' };
   }
   if (look.strap === 'rubber') return black();
   if (look.strap === 'rubberSand' && look.shape !== 'tonneau') {
@@ -96,7 +97,7 @@ const BUILDS = {
     intro: 'Step 2. The finished watch, just under 10 mm thick. The desk build\'s boards become one thin custom board ' +
       'shaped like a ring, with the movement dropped into its hole.',
     groups: [['look', 'Case and looks (changes with your design)'], ['electronics', 'Electronics: one custom board'],
-      ['service', 'Finishing']],
+      ['service', 'Finishing'], ['upfront', 'One-time costs and tools']],
   },
 };
 
@@ -180,20 +181,25 @@ const modelLinks = (shape) => (SHAPES[shape].barrel ? '<b>This case has no files
   (hasRing(shape) ? ` The bezel is a separate ring, so it can be steel on a plastic case. Print it in resin first. Its <a href="${modelFolder(shape)}/bezel-ring.step" download>STEP file</a> is for the machine shop.` : ''));
 
 function watchParts(look) {
-  const steel = look.case === 'steel';
+  const steel = look.case === 'steel', resin = look.case.endsWith('Resin');
+  const raisedMarkers = !['roman', 'bridges', 'field', 'sandpiper', 'track', 'slimNumbers', 'slimRoman', 'racing', 'chrono'].includes(look.style);
   const ring = BEZELS[look.bezel || 'match'];
   return [
     { id: 'crystal', group: 'look', title: 'Crystal', does: 'Clear sapphire cover. GPS signals pass through it.',
-      name: SHAPES[look.shape].barrel ? 'Flat sapphire crystal, cut to the barrel shape, about 32 x 32 x 1.0 mm' : 'Flat sapphire crystal, about 32 x 1.0 mm', price: 23, est: true, shop: 'Jewelers Supplies',
-      url: 'https://www.jewelerssupplies.com/product10753.html',
-      note: (SHAPES[look.shape].barrel ? '<b>The price is for a round one.</b> This shape has to be custom cut, and will cost more. ' : '') + '1.0 mm thick instead of the usual 1.5, to save half a millimeter. Size it to the case.' },
+      name: SHAPES[look.shape].barrel ? 'Flat sapphire crystal, cut to the barrel shape, about 32 x 32 x 1.0 mm' : 'Flat sapphire crystal, about 32 x 1.0 mm', price: SHAPES[look.shape].barrel ? 60 : 17, est: true, shop: SHAPES[look.shape].barrel ? 'Custom crystal maker' : 'Jewelers Supplies',
+      url: SHAPES[look.shape].barrel ? SEARCH + 'custom+shaped+sapphire+watch+crystal' : 'https://www.jewelerssupplies.com/product10760.html',
+      note: (SHAPES[look.shape].barrel ? '<b>My guess: I found no price for this shape.</b> It has to be custom cut. A round one is about $17. ' : '') + '1.0 mm thick instead of the usual 1.5, to save half a millimeter. Size it to the case.' },
     { id: 'case', group: 'look', title: 'Slim case', does: 'Holds everything, 10 mm or less. Includes two pushers.',
-      name: `${SHAPES[look.shape].label} case, ${SHAPES[look.shape].barrel && !steel ? (SHAPES[look.shape].barrel.plate && ring.tone ? `nylon with a ${ring.ceramic ? 'ceramic' : '316L steel'} bezel plate` : 'nylon') : steel ? (hasRing(look.shape) ? 'plastic with a 316L steel bezel ring' : '316L steel') : ring.ceramic ? 'nylon with a ceramic bezel ring' : ring.tone ? 'nylon with a 316L steel bezel ring' : 'resin or nylon'}, 10 mm`, price: steel ? 60 : 12, est: true,
+      name: `${SHAPES[look.shape].label} case, ${steel ? '316L steel' : resin ? 'resin' : 'nylon'}, 10 mm`, price: steel ? 60 : resin ? 5 : 8, est: true,
       shop: 'JLC3DP', url: 'https://jlc3dp.com/',
-      note: look.shape === 'tonneau'
-        ? 'Print it in resin first to check the fit, then black nylon (MJF) to wear. Both let GPS through. It takes a 20 mm strap, which tucks in under each end. ' + modelLinks(look.shape)
-        : 'Print it in resin first to check the fit. ' + (ring.tone ? `<b>The ${ring.ceramic ? 'ceramic' : 'steel'} ring has no price yet, so it isn't in the total.</b> See <a href="#s-steel">Steel or plastic</a>. ` : '') +
-          (ring.raised ? '<b>The raised hole marks aren\'t in the 3D files yet.</b> The files have a plain ring. ' : '') + (steel ? (hasRing(look.shape) ? '<b>The steel ring still needs a GPS test</b> and its own price quote. See' : '<b>Steel is not tested and may block GPS.</b> See') + ' <a href="#s-steel">Steel or plastic</a>. ' : '') + modelLinks(look.shape) },
+      note: (steel ? '<b>Steel may block GPS, so it is ruled out for the first watch.</b> See <a href="#s-steel">Steel or plastic</a>. Printing about 54 g is roughly $12 to $25, and the rest is my guess for smoothing and brushing. '
+        : resin ? 'Resin is the cheapest, but it can crack. Choose nylon to wear. ' : '') +
+        (look.shape === 'tonneau' ? 'It takes a 20 mm strap, which tucks in under each end. ' : '') + modelLinks(look.shape) },
+    ...(ring.tone ? [{ id: 'bezel', group: 'look', name: ring.ceramic ? `${ring.label} bezel` : 'Separate 316L steel bezel', price: ring.ceramic ? 200 : 30, est: true,
+      shop: ring.ceramic ? 'Ceramic machine shop' : 'JLC3DP', url: ring.ceramic ? SEARCH + 'custom+zirconia+ceramic+machining+quote' : 'https://jlc3dp.com/',
+      note: ring.ceramic
+        ? '<b>The least certain price here.</b> No shop lists one for a single ring. Similar one-off ceramic parts run from about $100 to $500, so get a quote. ' + (ring.raised ? 'Raised hole marks will add to it, and aren\'t in the 3D files yet.' : '')
+        : 'Metal printing starts at $8. The rest is my guess for smoothing and brushing. <b>It must pass the GPS test first.</b>' }] : []),
     ...(look.shape === 'tonneau' ? [{ id: 'dots', group: 'look', title: DIALS[look.dial].accent ? 'Two red dots' : 'Two pale dots', does: 'Decoration at 12 and 6. They don\'t light up.',
       name: `${DIALS[look.dial].accent ? 'Red' : 'Pearl white'} flat-back crystals, size SS5 (about 1.8 mm)`, price: 6, est: true, shop: 'Amazon', url: AMAZON + (DIALS[look.dial].accent ? 'ss5+flatback+crystals+red+siam' : 'ss5+flatback+pearl+white'),
       note: 'The 3D case file already has two round seats for them, 1.9 mm wide and 0.6 mm deep. Glue them in with a tiny drop of clear epoxy. For the first test case, a drop of nail polish in each seat is enough. The silver ring is not in the case file: paint it on, or leave it off.' }] : []),
@@ -202,11 +208,10 @@ function watchParts(look) {
     { id: 'seals', group: 'look', title: 'Pusher seals', does: 'A tiny rubber ring on each pusher keeps water out.',
       name: 'O-rings, 1.6 mm inside x 0.5 mm thick, pack', price: 8, est: true, shop: 'Cousins UK', url: 'https://www.cousinsuk.com/category/micro-ring-rubber-gaskets',
       note: 'You need two, plus spares. I have not confirmed that this shop has this exact size, so check before paying. Add a little silicone grease.' },
-    { id: 'drills', group: 'look', name: 'Drill bits, 2.0 and 2.5 mm, and clear epoxy', price: 12, est: true, shop: 'Amazon', url: AMAZON + 'hss+drill+bit+2.0mm+2.5mm',
+    { id: 'drills', group: 'upfront', name: 'Drill bits, 2.0 and 2.5 mm, and clear epoxy', price: 12, est: true, shop: 'Amazon', url: AMAZON + 'hss+drill+bit+2.0mm+2.5mm',
       note: 'Printed holes come out rough and a little small. Turn the bits by hand: 2.0 for the crown\'s tube, 2.5 for the pushers. The epoxy holds the tube and seals the charging contacts.' },
-    { id: 'hardware', group: 'look', name: 'Four M1.6 x 5 mm countersunk screws, an M1.6 tap and two 1.2 mm E-clips', price: 20, est: true, shop: 'Amazon',
-      url: AMAZON + 'm1.6+x+5mm+countersunk+screws+stainless', note: `The screws hold the back on. Also: <a href="${AMAZON}m1.6+hand+tap" target="_blank" rel="noopener">tap</a>, ` +
-        `<a href="${AMAZON}1.2mm+e-clip+assortment" target="_blank" rel="noopener">E-clips</a> (they keep the pushers in).` },
+    { id: 'hardware', group: 'look', name: 'Four M1.6 x 5 mm countersunk screws and two 1.2 mm E-clips', price: 12, est: true, shop: 'Amazon',
+      url: AMAZON + 'm1.6+x+5mm+countersunk+screws+stainless', note: `The screws hold the back on, and the <a href="${AMAZON}1.2mm+e-clip+assortment" target="_blank" rel="noopener">E-clips</a> keep the pushers in.` },
     { id: 'hands', group: 'look', title: 'Hands', does: 'Show the time. The movement turns them, so now and then they pass over the window.', ...handsPart(look) },
     { id: 'dial', group: 'look', title: 'Dial', does: 'The face, 0.4 mm thick, printed on see-through plastic. No cut-out, and not metal, so GPS gets through.',
       name: `${DIALS[look.dial].label} dial on clear plastic (PET), ${{
@@ -221,8 +226,8 @@ function watchParts(look) {
         racing: 'printed numbers',
         chrono: 'printed sub-dials at 3 and 9',
       }[look.style] || 'with applied markers'}`,
-      price: 60, est: true, shop: 'LCSC front panels', url: 'https://www.lcsc.com/front-panel/custom-quote',
-      note: (look.style === 'sandpiper' || look.style === 'track' || SLIM[look.style] ? '<b>This dial is an idea:</b> it has no print files yet. ' : '') + (look.style === 'bridges' ? 'Files: <a href="dial-artwork/tonneau-dial-1-artwork.svg" download>artwork</a>, <a href="dial-artwork/tonneau-dial-2-backing.svg" download>backing</a>, <a href="dial-artwork/ORDER-NOTES.txt" download>notes for the printer</a>. Wait for the film test before ordering. ' : '') +
+      price: raisedMarkers ? 75 : 60, est: true, shop: 'LCSC front panels', url: 'https://www.lcsc.com/front-panel/custom-quote',
+      note: (raisedMarkers ? '$15 of this is my guess for the thin metal markers, which are glued on. ' : '') + (look.style === 'sandpiper' || look.style === 'track' || SLIM[look.style] ? '<b>This dial is an idea:</b> it has no print files yet. ' : '') + (look.style === 'bridges' ? 'Files: <a href="dial-artwork/tonneau-dial-1-artwork.svg" download>artwork</a>, <a href="dial-artwork/tonneau-dial-2-backing.svg" download>backing</a>, <a href="dial-artwork/ORDER-NOTES.txt" download>notes for the printer</a>. Wait for the film test before ordering. ' : '') +
         'Choose "Graphic Overlay": 0.4 mm clear glossy PET, printed on the back, no adhesive, cut to the dial\'s outline. ' +
         'Ask frontpanel@lcsc.com first about the minimum order, the tiny center hole, and a "dead front" (black you can\'t see ' +
         'through until the screen lights up). They cut to about 0.3 mm, and lines must be thicker than 0.25 mm. ' +
@@ -242,7 +247,7 @@ function watchParts(look) {
       name: 'Custom ring board, made and assembled', price: 100, est: true, shop: 'JLCPCB', url: 'https://jlcpcb.com',
       note: 'For 5 boards, with the chips placed on 2. The chips below are priced for one board, so allow $22 to $48 more for the second. The design is drafted but not yet checked. ' +
         '<a href="https://github.com/Camden21/condor-watch/blob/main/ring-board/SPEC.md" target="_blank" rel="noopener">The design, and what to check</a>.' },
-    { id: 'design', group: 'electronics', name: 'Engineer\'s check of the ring board', price: 249, shop: 'PCBSignoff', url: 'https://pcbsignoff.com/',
+    { id: 'design', group: 'upfront', optional: true, name: 'Engineer\'s check of the ring board', price: 249, shop: 'PCBSignoff', url: 'https://pcbsignoff.com/',
       note: 'I drafted the circuit and layout. This checks both before you pay for boards. Optional: a free review was submitted on December 23, so read that report first. Ask first whether they check antennas.' },
     { id: 'mcu', group: 'electronics', title: 'Main module', does: 'The brain, with its crystal and Bluetooth antenna already inside. Bluetooth is for loading courses and updates without a cable.',
       name: 'u-blox ANNA-B402 module', price: 12, est: true, shop: 'DigiKey', url: 'https://www.digikey.ca/en/products/detail/u-blox/ANNA-B402-00B/15929819',
@@ -263,7 +268,7 @@ function watchParts(look) {
     { id: 'imu', group: 'electronics', title: 'Motion sensor', does: 'Feels each swing, to mark shots by itself.',
       name: 'LSM6DS3TR-C motion sensor', price: 0.79, shop: 'JLCPCB parts', url: 'https://www.lcsc.com/product-detail/C967633.html',
       note: 'The same sensor as the XIAO Sense, so the desk code carries over.' },
-    { id: 'probe', group: 'electronics', name: 'Programmer: Raspberry Pi Debug Probe', price: 12, est: true, shop: 'DigiKey',
+    { id: 'probe', group: 'upfront', name: 'Programmer: Raspberry Pi Debug Probe', price: 12, est: true, shop: 'DigiKey',
       url: 'https://www.raspberrypi.com/products/debug-probe/', note: 'Puts the first software on the finished board, whose main chip arrives blank.' },
     { id: 'chargerChip', group: 'electronics', title: 'Charger chip', does: 'Charges the battery from the contacts on the back.',
       name: 'MCP73832 charger chip', price: 0.4, shop: 'JLCPCB parts', url: 'https://www.lcsc.com/product-detail/C38066.html',
@@ -293,9 +298,11 @@ function watchParts(look) {
     { id: 'watchmaker', group: 'service', name: 'Watchmaker: drill case back + pressure test', price: 60, est: true,
       shop: 'Local watch repair shop', url: 'https://www.google.com/maps/search/watch+repair',
       note: 'Holes for the charging pins, then a check that it seals.' },
-    { id: 'toolkit', group: 'service', name: 'Watch repair tool kit', price: 30, est: true, shop: 'Amazon',
+    { id: 'toolkit', group: 'upfront', name: 'Watch repair tool kit', price: 30, est: true, shop: 'Amazon',
       url: AMAZON + 'watch+repair+tool+kit+hand+presser', note: 'Case back opener, hand presser and lifter, movement holder.' },
-    { id: 'grease', group: 'service', name: 'Silicone gasket grease', price: 8, est: true, shop: 'Amazon', url: AMAZON + 'watch+gasket+silicone+grease' },
+    { id: 'grease', group: 'upfront', name: 'Silicone gasket grease', price: 8, est: true, shop: 'Amazon', url: AMAZON + 'watch+gasket+silicone+grease' },
+    { id: 'tap', group: 'upfront', name: 'M1.6 hand tap', price: 8, est: true, shop: 'Amazon', url: AMAZON + 'm1.6+hand+tap', note: 'Cuts the threads for the four back screws.' },
+    { id: 'testCase', group: 'upfront', name: 'Resin test case', price: 5, est: true, shop: 'JLC3DP', url: 'https://jlc3dp.com/', note: 'Printed first, to check that everything fits before you pay for the final case.' },
   ];
 }
 
@@ -304,6 +311,22 @@ function partsFor(look, build) {
   let number = 0;
   for (const part of parts) if (part.title) part.number = ++number; // numbered in the drawings
   return parts;
+}
+
+// What one watch costs, without tools and one-time costs. The panel at the top of the page shows it.
+// choices: the parts that follow the design menus. rest: everything else in the watch, in groups.
+const CHOICE_PARTS = { case: 'Case', bezel: 'Bezel', crystal: 'Crystal', dial: 'Dial', hands: 'Hands', strap: 'Strap', dots: 'Two dots' };
+const RING_PARTS = ['ring', 'mcu', 'memory', 'regulator', 'gnss', 'antenna', 'imu', 'chargerChip', 'switches'];
+function watchCost(look) {
+  const movement = deskParts().find((p) => p.id === 'movement').price; // bought for the desk build, but it goes in the watch
+  const parts = watchParts(look).map((p) => (p.id === 'movement' ? { ...p, price: movement } : p));
+  const choices = parts.filter((p) => CHOICE_PARTS[p.id]), upfront = parts.filter((p) => p.group === 'upfront');
+  const left = parts.filter((p) => !choices.includes(p) && !upfront.includes(p));
+  const board = left.filter((p) => RING_PARTS.includes(p.id)), service = left.filter((p) => p.group === 'service');
+  const electric = left.filter((p) => p.group === 'electronics' && !board.includes(p));
+  const rest = [['Ring board and its chips', board], ['Movement, screen, battery, buzzer, holder and cable', electric],
+    ['Crown, seals, screws and glow paint', left.filter((p) => p.group === 'look')], ['Watchmaker: drilling and pressure test', service]];
+  return { choices, rest, upfront, movement, total: sumCost(choices) + sumCost(left) };
 }
 
 const partCost = (part) => part.price * (part.qty || 1);
@@ -322,7 +345,7 @@ const HOW = {
   have: 'No extra cost (from the desk build or included)',
 };
 const HOW_BY_ID = {
-  case: 'print', holder: 'print', dial: 'custom', ring: 'custom', design: 'custom', watchmaker: 'service',
+  case: 'print', testCase: 'print', bezel: 'custom', holder: 'print', dial: 'custom', ring: 'custom', design: 'custom', watchmaker: 'service',
   mcu: 'chips', memory: 'chips', regulator: 'chips', gnss: 'chips', antenna: 'chips', imu: 'chips', chargerChip: 'chips', switches: 'chips',
 };
 function howToGet(part) {
@@ -853,6 +876,48 @@ function showParts(look) {
   el('sideNote').innerHTML = SIDE_NOTE[currentBuild](total);
   el('sideView').innerHTML = sideViewSvg(currentBuild, look, parts);
   showPriceList(look);
+  showCosts(look);
+}
+
+const wholeDollars = (n) => '$' + Math.round(n).toLocaleString('en-US');
+function showCosts(look) {
+  const el = (id) => document.getElementById(id);
+  const { choices, rest, upfront, movement, total } = watchCost(look);
+  const line = (name, detail, price) => `<li><span><b>${name}</b><small>${detail}</small></span><span>${wholeDollars(price)}</span></li>`;
+  const chosen = {
+    case: `${SHAPES[look.shape].label}, ${CASES[look.case].label.toLowerCase()}`, bezel: bezelMaterial(look).label, dial: `${DIALS[look.dial].label}, ${DIAL_STYLES[look.style].label.toLowerCase()}`,
+    crystal: SHAPES[look.shape].barrel ? 'Sapphire, custom shape' : 'Sapphire, round', hands: HANDS[look.hands].label, strap: STRAPS[look.strap].label, dots: 'On the case',
+  };
+  el('choicesTotal').textContent = 'about ' + wholeDollars(sumCost(choices));
+  el('choiceLines').innerHTML = choices.map((p) => line(CHOICE_PARTS[p.id], chosen[p.id], partCost(p))).join('') +
+    (look.bezel === 'match' ? line('Bezel', 'Part of the case', 0) : '');
+  el('buildTotal').textContent = 'about ' + wholeDollars(total);
+  el('buildLines').innerHTML = line('Your choices', 'From the left', sumCost(choices)) + rest.map(([name, list]) => line(name, '', sumCost(list))).join('');
+  el('steelWarning').hidden = look.case !== 'steel';
+  el('menuCost').innerHTML = `Your choices: <b>${wholeDollars(sumCost(choices))}</b>. One watch: <b>${wholeDollars(total)}</b>`;
+
+  const desk = sumCost(deskParts()) - movement;
+  const row = (name, note, price) => `<tr><td>${name}<small>${note}</small></td><td class="price">${dollars(price)}</td></tr>`;
+  const optional = upfront.filter((p) => p.optional), needed = upfront.filter((p) => !p.optional);
+  el('upfrontCosts').innerHTML = `<h2>Upfront costs, paid once</h2>
+    <p>These aren't in the total above. You pay them for the first watch, not for each one after.</p>
+    <table><tbody>${row('Desk version and its tools', `Mostly bought already. The movement's ${dollars(movement)} is left out, because it goes in the watch.`, desk)}
+      ${needed.map((p) => row(`<a href="${p.url}" target="_blank" rel="noopener">${p.name}</a>`, p.note || '', partCost(p))).join('')}</tbody>
+      <tfoot><tr><th scope="row">Upfront total</th><td class="price">${dollars(desk + sumCost(needed))}</td></tr>
+      ${optional.map((p) => `<tr class="optional"><td>Optional: <a href="${p.url}" target="_blank" rel="noopener">${p.name}</a><small>${p.note}</small></td><td class="price">+ ${dollars(partCost(p))}</td></tr>`).join('')}</tfoot></table>
+    <p class="note">Most of these are my estimates. Shipping and tax are extra. The ring board's $100 is in the watch total. The smallest order is 5 boards with chips on 2, and the chips are priced for one, so allow $22 to $48 more for the second set. A second watch would then cost less.</p>`;
+  showOptionPrices(look, total);
+}
+
+// Each choice in the menus says what it would add or take off.
+function showOptionPrices(look, total) {
+  for (const [id, [part, table]] of Object.entries(LOOK_MENUS)) {
+    if (part === 'dial' || part === 'subdial') continue; // these change only the print
+    for (const option of document.getElementById(id).options) {
+      const more = Math.round(watchCost({ ...look, [part]: option.value }).total - total);
+      option.textContent = table[option.value].label + (more ? ` (${more > 0 ? '+' : '-'}$${Math.abs(more)})` : '');
+    }
+  }
 }
 
 function showPriceList(look) {

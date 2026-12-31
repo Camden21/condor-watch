@@ -270,11 +270,36 @@ body[data-show=now] #now, body[data-show=photos] #photos, body[data-show=steps] 
   input:not([type=checkbox]):not([type=range]), select, #myBuilds input, .listOptions select, #courses .holeControls select { font-size: 16px; }
 }
 
+/* What it costs, above the watch, and the upfront costs below it */
+#costs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 760px; margin: 0 auto 18px; }
+#costs > div, #upfrontCosts { padding: 14px 18px; border-radius: 8px; background: #fbfaf8; color: #24272a; }
+#costs > p { grid-column: 1 / -1; margin: 0; }
+#costs > .note { text-align: center; }
+#costs > .warning { padding: 10px 14px; border-radius: 5px; background: #fdf0d2; color: #24272a; }
+#costs h2 { margin: 0; font-size: 15px; }
+#costs .big { margin: 2px 0 8px; font-size: 28px; font-weight: 700; line-height: 1.15; }
+#costs ul { margin: 0; padding: 0; list-style: none; }
+#costs li { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-top: 1px solid #e2dfd9; }
+#costs li b { font-weight: 500; }
+#costs li small, #upfrontCosts small { display: block; color: #575c61; font-size: 13px; }
+#costs li > :last-child, #upfrontCosts .price { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#upfrontCosts { max-width: 760px; margin: 18px auto; scroll-margin-top: 20px; }
+#upfrontCosts h2 { margin: 0 0 4px; font-size: 18px; }
+#upfrontCosts table { width: 100%; border-collapse: collapse; }
+#upfrontCosts td, #upfrontCosts th { padding: 7px 0; border-bottom: 1px solid #e2dfd9; text-align: left; vertical-align: top; }
+#upfrontCosts tfoot tr:first-child > * { font-size: 17px; font-weight: 700; }
+#upfrontCosts a { color: #2b5f8c; }
+
 /* Phones: everything fits the screen by itself. Keep this last. 700px is also in parts.js. */
 .phoneOnly { display: none; }
 @media (max-width: 700px) {
   body { font-size: 16px; }
   main { padding: 12px; overflow: visible; }
+  #costs { gap: 8px; }
+  #costs > div { padding: 12px 10px; }
+  #costs .big { font-size: 22px; }
+  #costs li { gap: 6px; font-size: 14px; }
+  #costs li small { display: none; }
   .phoneOnly { display: block; margin: 14px 0; text-align: center; }
   .phoneOnly a { display: inline-block; padding: 10px 16px; border: 1px solid #94989c; border-radius: 5px; background: #fff; color: #2b5f8c; font-weight: 600; }
   body[data-show] main > .phoneOnly { display: none; }

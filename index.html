@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Watch simulator</title>
   <!-- Change every ?v= number when publishing, so browsers don't mix old and new files. -->
-  <link rel="stylesheet" href="style.css?v=202612312359">
+  <link rel="stylesheet" href="style.css?v=202701010130">
 </head>
 <body>
   <main>
@@ -91,6 +91,12 @@
     <section id="now" class="page" hidden></section>
     <section id="lesson" class="page" hidden></section>
     <section id="courses" class="page" hidden></section>
+    <section id="costs" aria-label="What it costs">
+      <div><h2>Your choices</h2><p class="big" id="choicesTotal"></p><ul id="choiceLines"></ul></div>
+      <div><h2>Total to build one</h2><p class="big" id="buildTotal"></p><ul id="buildLines"></ul></div>
+      <p class="warning" id="steelWarning" hidden><b>An all-steel case may block GPS.</b> The plan for the first watch is a nylon case with the steel ring bezel. Pick those in the menus to see that price.</p>
+      <p class="note">Change the case, bezel, dial, hands or strap and these change. Most are estimates until a shop quotes them. Not included: shipping, tax, and the <a href="#upfrontCosts">upfront costs</a>.</p>
+    </section>
     <form id="myBuilds" aria-label="My builds">
       <div id="buildRow" role="group" aria-label="Saved builds" hidden></div>
       <label for="buildName">My builds</label>
@@ -110,6 +116,7 @@
     <p class="phoneOnly"><a href="#controls">Choose a course and change settings</a></p>
     <p class="note">Press the top pusher three times quickly to switch between golf and everyday mode. The crown between them only sets the time: pull it out and turn it.
       <b>GPS: <span id="gpsUse"></span></b></p>
+    <section id="upfrontCosts"></section>
     <div class="tableWrap"><table id="modes" class="stack">
       <thead><tr><th></th><th>Golf mode</th><th>Everyday mode</th></tr></thead>
       <tbody>
@@ -146,7 +153,7 @@
       <div id="card">Hold a credit card here</div>
     </div>
 
-    <p class="cost">Desk build <b id="deskTotal"></b> · Watch build <b id="watchTotal"></b>
+    <p class="cost">Desk build <b id="deskTotal"></b> · Watch build, with its one-time costs <b id="watchTotal"></b>
       <a href="#parts">See the parts and prices</a></p>
 
     <section id="parts">
@@ -223,6 +230,7 @@
     <p class="phoneOnly"><a href="#watch">Back to the watch</a></p>
     <fieldset>
       <legend>Watch</legend>
+      <p class="note" id="menuCost" role="status"></p>
       <label>Case shape <select id="caseShape"></select></label>
       <label>Case material <select id="caseMaterial"></select></label>
       <label>Bezel <select id="bezelType"></select></label>
@@ -308,9 +316,9 @@
   <!-- Made by get_course.py: the list of courses. Each one is loaded when it is chosen. -->
   <script src="courses/courses.js?v=202612290300"></script>
   <script src="courselist.js?v=202612250100"></script>
-  <script src="parts.js?v=202701010030"></script>
+  <script src="parts.js?v=202701010130"></script>
   <script src="lesson-art.js?v=202612312000"></script>
-  <script src="steps.js?v=202612312359"></script>
+  <script src="steps.js?v=202701010130"></script>
   <script src="lesson.js?v=202612311400"></script>
   <script src="steeltest.js?v=202612312000"></script>
   <script src="now.js?v=202612312000"></script>
