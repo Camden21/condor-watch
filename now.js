@@ -15,13 +15,14 @@ const NOW_STEPS = [
   ['laptop', 'Test the XIAO with a laptop', '15 minutes', `
     <p><b>Nothing to install.</b> You need the laptop, the Adafruit USB cable, and the XIAO <b>by itself</b>: not in the breadboard, with no battery and no wires. The cable's other end is the older, wide USB plug. If the laptop has only small USB-C sockets, use a USB-C to USB-C cable that carries data.</p>
     ${art('nowLaptop')}
-    <p><a class="download" href="watch-code/downloads/xiao-board-test.uf2" download>Download the test file</a></p>
+    <p><a class="download" href="watch-code/downloads/xiao-board-test-2.uf2" download>Download the test file</a></p>
     <h3>See the full results</h3>
-    <p>Open this page on the laptop in <b>Chrome or Edge</b>, with the XIAO still plugged in. Press the button, pick <b>XIAO nRF52840 Sense</b> in the list, then press Connect.</p>
+    <p>Open this page on the laptop in <b>Chrome or Edge</b>, with the XIAO still plugged in. Press the button, wait 10 seconds, pick <b>XIAO nRF52840 Sense</b> in the list, then press Connect.</p>
     <p><button type="button" id="readTest">Read the test results</button></p>
     <p id="testSays" role="status"></p>
     <pre id="testText" hidden></pre>
     <ul>
+      <li><b>Windows shows an error while copying?</b> "The wrong diskette is in the drive" and "A device which does not exist" are both harmless. The XIAO restarts before Windows expects it. Press Cancel and look at the light.</li>
       <li><b>No drive?</b> Press Reset twice again, a little faster. Still nothing? Try another cable, because some only charge.</li>
       <li><b>Leave it on for 10 minutes.</b> Slightly warm is fine. If it's too hot to keep a finger on, unplug it and tell me.</li>
       <li><b>Finished?</b> Just unplug it. The test stays on the XIAO.</li>
@@ -113,7 +114,8 @@ function boardResults(text) {
   const report = text.split('Board check,').slice(1).filter((r) => r.includes('Parts you wire up')).pop();
   if (!report) return null;
   const good = BOARD_PARTS.filter((p) => new RegExp(`^\\s*${p.replace('.', '\\.')}\\s+OK\\b`, 'm').test(report));
-  return { good, bad: BOARD_PARTS.filter((p) => !good.includes(p)), report: `Board check,${report}`.split('Parts you wire up')[0].trim() };
+  const stuck = (report.match(/STUCK while trying: (.+)/) || [])[1];
+  return { good, stuck: stuck && stuck.trim(), bad: BOARD_PARTS.filter((p) => !good.includes(p)), report: `Board check,${report}`.split('Parts you wire up')[0].trim() };
 }
 // Listens to the board test over USB for a few reports. The first can come too soon for the microphone.
 async function readBoardTest(serial = navigator.serial, patience = 11000) {
@@ -150,7 +152,7 @@ async function showBoardTest() {
     const results = boardResults(await readBoardTest());
     if (!results) say('The XIAO connected but sent no results. Is its light going red, green, blue? If not, do steps B to D again.');
     else {
-      say(results.bad.length ? `Problem with: ${results.bad.join(', ')}. Send me a photo of this.` : 'All 5 checks passed. This XIAO works.');
+      say(results.bad.length || results.stuck ? `${results.bad.length ? `Problem with: ${results.bad.join(', ')}. ` : ''}${results.stuck ? `Got stuck on: ${results.stuck}. ` : ''}Send me a photo of this.` : 'All 5 checks passed. This XIAO works.');
       box.textContent = results.report;
       box.hidden = false;
     }

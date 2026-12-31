@@ -1,6 +1,8 @@
 // board-test.ino - checks a new XIAO nRF52840 Sense, then each part as you wire it up.
 // Open the Serial Monitor at 115200. It reports every 3 seconds. Type b to test the buzzer.
 // The wiring is the same as in condor.ino.
+// The lights start first. The sensors are tried in a second task, because the first real board stayed dark:
+// if a sensor gets stuck, the lights and the report keep going and say which one it was.
 #include <Adafruit_TinyUSB.h>
 #include <PDM.h>
 #include <Wire.h>
@@ -11,10 +13,16 @@ const uint8_t MOTION = 0x6A, SCREEN = 0x3C;
 
 volatile int loudest = 0;
 volatile uint32_t samples = 0;
-bool micStarted = false, screenOn = false;
+volatile bool micStarted = false, screenOn = false;
 uint32_t gpsLetters = 0, gpsLines = 0;
 int gpsSatellites = 0;
 bool gpsFix = false;
+
+const char *volatile trying = nullptr;  // the part being talked to right now, and since when
+volatile uint32_t tryingSince = 0;
+volatile bool motionTried = false, motionAnswers = false;
+volatile int motionPull = 0;  // hundredths of a g
+const char *volatile motionNote = "no answer";
 
 void onSound() {
   static int16_t sound[256];
@@ -32,6 +40,11 @@ bool motionRead(uint8_t where, uint8_t *out, int count) {
   for (int i = 0; i < count; i++) out[i] = Wire1.read();
   return true;
 }
+
+// Both wires of a sensor bus must rest high. If one is held low, the Wire library waits forever.
+bool busFree(int sda, int scl) { return digitalRead(sda) == HIGH && digitalRead(scl) == HIGH; }
+
+void start(const char *what) { tryingSince = millis(); trying = what; }
 
 void screenCommand(const uint8_t *bytes, int count) {
   Wire.beginTransmission(SCREEN);
@@ -65,6 +78,64 @@ void readGps() {
   }
 }
 
+void sensorTask(void *) {
+  delay(3000);
+  start("Motion sensor");
+  pinMode(PIN_LSM6DS3TR_C_POWER, OUTPUT_H0H1);  // strong drive: this pin powers the sensor
+  digitalWrite(PIN_LSM6DS3TR_C_POWER, HIGH);
+  delay(100);
+  pinMode(PIN_WIRE1_SDA, INPUT_PULLUP);
+  pinMode(PIN_WIRE1_SCL, INPUT_PULLUP);
+  delay(5);
+  bool motionBus = busFree(PIN_WIRE1_SDA, PIN_WIRE1_SCL);
+  if (motionBus) {
+    Wire1.begin();
+    Wire1.beginTransmission(MOTION);
+    Wire1.write(uint8_t(0x10));
+    Wire1.write(uint8_t(0x40));  // 104 readings a second
+    Wire1.endTransmission();
+  } else motionNote = "its wires are held low";
+  trying = nullptr;
+  delay(1500);
+
+  start("Microphone");
+  PDM.onReceive(onSound);
+  micStarted = PDM.begin(1, 16000);
+  trying = nullptr;
+
+  start("Screen");
+  Wire.begin();
+  start("GPS");
+  Serial1.begin(9600);
+  pinMode(PIN_SERIAL1_RX, INPUT_PULLUP);  // quiet until a GPS is wired up
+  trying = nullptr;
+  for (;;) {
+    if (motionBus) {
+      start("Motion sensor");
+      uint8_t id = 0, raw[6];
+      bool answers = motionRead(0x0F, &id, 1) && id == 0x6A && motionRead(0x28, raw, 6);
+      float pull = 0;
+      if (answers) for (int i = 0; i < 3; i++) { float g = int16_t(raw[i * 2] | raw[i * 2 + 1] << 8) * 0.000061f; pull += g * g; }
+      motionPull = int(sqrtf(pull) * 100);
+      motionAnswers = answers;
+    }
+    motionTried = true;
+    start("Screen");
+    bool found = false;
+    if (busFree(SDA, SCL)) {
+      Wire.beginTransmission(SCREEN);
+      found = Wire.endTransmission() == 0;
+      if (found && !screenOn) {  // light every dot
+        const uint8_t on[] = {0xAE, 0xA8, 47, 0x8D, 0x14, 0xDA, 0x12, 0xA5, 0xAF};
+        screenCommand(on, sizeof on);
+      }
+    }
+    screenOn = found;
+    trying = nullptr;
+    delay(500);
+  }
+}
+
 void setup() {
   pinMode(VBAT_ENABLE, OUTPUT);
   digitalWrite(VBAT_ENABLE, LOW);  // Seeed: high can harm the battery pin while charging
@@ -73,19 +144,9 @@ void setup() {
   pinMode(PUSHER, INPUT_PULLUP);
   pinMode(BUZZER, OUTPUT);
   digitalWrite(BUZZER, LOW);
-  pinMode(PIN_LSM6DS3TR_C_POWER, OUTPUT);
-  digitalWrite(PIN_LSM6DS3TR_C_POWER, HIGH);  // the motion sensor is off until this
   Serial.begin(115200);
-  Serial1.begin(9600);
-  Wire.begin();
-  Wire1.begin();
-  delay(50);
-  Wire1.beginTransmission(MOTION);
-  Wire1.write(uint8_t(0x10));
-  Wire1.write(uint8_t(0x40));  // 104 readings a second
-  Wire1.endTransmission();
-  PDM.onReceive(onSound);
-  micStarted = PDM.begin(1, 16000);
+  vTaskPrioritySet(NULL, TASK_PRIO_NORMAL);  // above the sensor task, so a stuck sensor can't stop the lights
+  xTaskCreate(sensorTask, "sensors", 1024, NULL, TASK_PRIO_LOW, NULL);
 }
 
 void loop() {
@@ -122,28 +183,22 @@ void loop() {
   sprintf(more, "%d C (%d F) inside the chip", heat, heat * 9 / 5 + 32);
   result("Heat", heat < 60, more);
 
-  uint8_t id = 0, raw[6];
-  bool answers = motionRead(0x0F, &id, 1) && id == 0x6A && motionRead(0x28, raw, 6);
-  float pull = 0;
-  if (answers) for (int i = 0; i < 3; i++) { float g = int16_t(raw[i * 2] | raw[i * 2 + 1] << 8) * 0.000061f; pull += g * g; }
-  int hundredths = int(sqrtf(pull) * 100);
-  sprintf(more, answers ? "feels %d.%02d g, should be near 1 when still" : "no answer", hundredths / 100, hundredths % 100);
-  result("Motion sensor", answers && hundredths > 80 && hundredths < 120, more);
+  const char *stuck = trying;
+  if (stuck && now - tryingSince < 2000) stuck = nullptr;
+  int hundredths = motionPull;
+  if (motionAnswers) sprintf(more, "feels %d.%02d g, should be near 1 when still", hundredths / 100, hundredths % 100);
+  else sprintf(more, "%s", motionTried ? motionNote : stuck ? "not reached" : "still starting");
+  result("Motion sensor", motionAnswers && hundredths > 80 && hundredths < 120 && !(stuck && !strcmp(stuck, "Motion sensor")), more);
 
   sprintf(more, "loudest %d. Clap, and it should jump", loudest);
   result("Microphone", micStarted && samples > 1000 && loudest > 0, more);
   loudest = 0;
   samples = 0;
 
+  if (stuck) Serial.printf("  STUCK while trying: %s\n", stuck);
+
   Serial.println(" Parts you wire up (a PROBLEM is normal until then):");
-  Wire.beginTransmission(SCREEN);
-  bool found = Wire.endTransmission() == 0;
-  if (found && !screenOn) {  // light every dot
-    const uint8_t start[] = {0xAE, 0xA8, 47, 0x8D, 0x14, 0xDA, 0x12, 0xA5, 0xAF};
-    screenCommand(start, sizeof start);
-  }
-  screenOn = found;
-  result("Screen", found, found ? "it should be fully lit" : "not found: check SDA, SCL, red and black");
+  result("Screen", screenOn, screenOn ? "it should be fully lit" : "not found: check SDA, SCL, red and black");
 
   sprintf(more, gpsLines ? "%d satellites, %s" : gpsLetters ? "sends garbled text" : "nothing heard: check the D7 wire and power",
     gpsSatellites, gpsFix ? "position found" : "no position yet (try outdoors)");
