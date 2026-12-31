@@ -88,7 +88,7 @@ its parts, using the keys from these tables:
 | `dial` | `DIALS` | `blue`, `green`, `black`, `silver`, `cream`, `graphite`, `turquoise`, `creamGold`, `racing`, `slate`, `charcoal`, `warmWhite`, `softSilver` |
 | `case` | `CASES` | `steel`, `blackResin`, `warmNylon`, `slateNylon`, `grayNylon`, `sandResin` |
 | `bezel` | `BEZELS` | `match` (same as the case, and what you get if you leave it out), `steelRing`, `blackCeramic`, `greenCeramic`, `grayCeramic`, `whiteCeramic`, `holes` and `holesBlack` (matte, with raised marks for the 18 holes) |
-| `strap` | `STRAPS` | `bracelet` (matches the case), `rubber`, `rubberDial`, `rubberSand`, `rubberSage` (smooth), `rubberRed`, `leather`, `leatherBlack` |
+| `strap` | `STRAPS` | `bracelet` (matches the case), `rubber`, `rubberDial`, `rubberSand`, `rubberSage` and the other `smooth...` colors (no ribs), `rubberRed`, `leather`, `leatherBlack` |
 
 A new dial color or case material only needs a new line in its table. The browser
 remembers the last look you chose.

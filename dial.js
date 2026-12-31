@@ -75,7 +75,18 @@ const STRAPS = {
   rubberDial:   { label: 'Rubber in dial color' },
   leather:      { label: 'Brown alligator leather', leather: '#6b4128', thread: '#d9c3a0' },
   leatherBlack: { label: 'Black alligator leather', leather: '#27262a', thread: '#77757a' },
-  rubberSage:   { label: 'Sage green rubber, smooth', rubber: '#6d7050', smooth: true },
+  // Smooth, with no ribs. smooth: the color as a shop would search for it
+  rubberSage:   { label: 'Smooth rubber, sage green', rubber: '#6d7050', smooth: 'sage green' },
+  smoothBlack:  { label: 'Smooth rubber, black', rubber: '#242527', smooth: 'black' },
+  smoothGray:   { label: 'Smooth rubber, gray', rubber: '#7d7f80', smooth: 'gray' },
+  smoothWhite:  { label: 'Smooth rubber, white', rubber: '#efeeea', smooth: 'white' },
+  smoothRed:    { label: 'Smooth rubber, red', rubber: '#b3262b', smooth: 'red' },
+  smoothOrange: { label: 'Smooth rubber, orange', rubber: '#e2691f', smooth: 'orange' },
+  smoothYellow: { label: 'Smooth rubber, yellow', rubber: '#e3b62b', smooth: 'yellow' },
+  smoothBlue:   { label: 'Smooth rubber, blue', rubber: '#1f5bb5', smooth: 'blue' },
+  smoothNavy:   { label: 'Smooth rubber, navy', rubber: '#1f2d4a', smooth: 'navy blue' },
+  smoothForest: { label: 'Smooth rubber, dark green', rubber: '#1f4a38', smooth: 'dark green' },
+  smoothSand:   { label: 'Smooth rubber, sand', rubber: '#b9a78a', smooth: 'sand' },
   rubberSand:   { label: 'Sand rubber', rubber: '#a8977a' },
   rubberRed:    { label: 'Red rubber', rubber: '#97272a' },
 };
@@ -1127,7 +1138,8 @@ function buildWatch(svg, look) {
       <linearGradient id="smallLink" x1="0" y1="0" x2="0" y2="1">${shades(tone, [[0, 38], [0.4, 98], [0.6, 66], [1, 33]])}</linearGradient>
       <linearGradient id="polish" x1="0" y1="0" x2="0" y2="1">${shades(STEEL, [[0, 38], [0.4, 98], [0.6, 66], [1, 33]])}</linearGradient>
       <linearGradient id="innerRing" x1="0" y1="0" x2="1" y2="1">${shades(bezelMaterial(look).tone, [[0, 32], [0.5, 80], [1, 98]])}</linearGradient>
-      <linearGradient id="strapShade" x1="0" x2="1">${stops([[0, '#000', 0.55], [0.1, '#fff', 0.1], [0.3, '#000', 0.02], [0.8, '#000', 0.1], [1, '#000', 0.6]])}</linearGradient>
+      <linearGradient id="strapShade" x1="0" x2="1">${stops((STRAPS[look.strap].smooth === 'white' ? [[0, '#000', 0.26], [0.1, '#fff', 0.1], [0.3, '#000', 0], [0.8, '#000', 0.05], [1, '#000', 0.3]] :
+        [[0, '#000', 0.55], [0.1, '#fff', 0.1], [0.3, '#000', 0.02], [0.8, '#000', 0.1], [1, '#000', 0.6]]))}</linearGradient>
       <radialGradient id="dialFill" cx=".42" cy=".36" r=".72">${stops([[0, colors.center], [1, colors.edge]])}</radialGradient>
       <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1">${stops([[0.1, '#fff', 0], [0.36, '#fff', 0.13], [0.5, '#fff', 0.02], [0.72, '#fff', 0.07], [0.9, '#fff', 0]])}</linearGradient>
       <radialGradient id="cap" cx=".35" cy=".3">${stops([[0, '#fff'], [1, '#7c8288']])}</radialGradient>

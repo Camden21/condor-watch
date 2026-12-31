@@ -52,15 +52,16 @@ function strapPart(look) {
       url: SEARCH + `${color.toLowerCase()}+alligator+embossed+leather+watch+strap+${mm}mm`,
       note: 'Cowhide pressed with an alligator pattern. Real alligator costs far more.' };
   }
-  if (look.strap === 'rubberSage' && look.shape !== 'tonneau') {
-    return { name: `Smooth sage green rubber strap, straight ends, ${mm} mm`, price: 21, est: true, shop: 'Any watch strap shop', url: SEARCH + 'sage+green+smooth+rubber+watch+strap+' + mm + 'mm' };
+  const { smooth } = STRAPS[look.strap];
+  if (smooth && look.shape !== 'tonneau') {
+    return { name: `Smooth ${smooth} rubber strap, straight ends, ${mm} mm`, price: 21, est: true, shop: 'Any watch strap shop', url: SEARCH + `${smooth.replace(' ', '+')}+smooth+rubber+watch+strap+${mm}mm` };
   }
   if (look.strap === 'rubber') return black();
   if (look.strap === 'rubberSand' && look.shape !== 'tonneau') {
     return { name: `Sand rubber strap, ${mm} mm`, price: 21, est: true, shop: 'Any watch strap shop', url: SEARCH + 'sand+rubber+watch+strap+' + mm + 'mm' };
   }
   if (look.shape === 'tonneau') {
-    return { name: `Molded ${{ rubberRed: 'red', rubberSand: 'sand', rubberSage: 'sage green' }[look.strap] || ''} rubber strap that meets the barrel case`, price: 40, est: true,
+    return { name: `Molded ${{ rubberRed: 'red', rubberSand: 'sand' }[look.strap] || (smooth ? 'smooth ' + smooth : '')} rubber strap that meets the barrel case`, price: 40, est: true,
       shop: 'Custom (or cut a 24 mm strap to fit)', url: SEARCH + 'custom+molded+rubber+watch+strap',
       note: 'A strap with no gap at the case has to be shaped to the case. For now the 3D case takes any 20 mm strap, or a 24 mm one notched to 20 mm at the ends.' };
   }
