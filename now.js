@@ -71,6 +71,27 @@ const NOW_STEPS = [
       <li><b>One isn't seen?</b> Unplug USB. For the crown, check a20, a2 and j22. For the pusher, check a28, a3 and j30.</li>
       <li><b>The wrong one is named?</b> The wires in a2 and a3 are swapped.</li>
     </ul>`],
+  ['condor', 'Load the golf software', '15 minutes', `
+    <p>Do this after both buttons work. It replaces the test on the XIAO with <b>the real watch software</b>. You can always load the test again.</p>
+    <p><a class="download" href="watch-code/downloads/xiao-condor-golf.uf2" download>Download the golf software</a></p>
+    <ol>
+      <li>Keep all your wires in. Plug in USB.</li>
+      <li>Press the XIAO's <b>Reset</b> button twice, quickly. The <b>XIAO-SENSE</b> drive appears.</li>
+      <li>Drag <b>xiao-condor-golf</b> onto it. It is bigger than the test, so give it up to a minute.</li>
+      <li>If Windows shows an error at the end, press Cancel. That's normal.</li>
+    </ol>
+    <h3>What you should see</h3>
+    ${art('nowCondor')}
+    <p>The XIAO's own light stays off now. That's normal: the golf software doesn't use it.</p>
+    <h3>Check the parts</h3>
+    <p>Press this in <b>Chrome or Edge</b>, pick the XIAO and press Connect.</p>
+    <p><button type="button" id="readCondor">Check the watch</button></p>
+    <p id="condorSays" role="status"></p>
+    <ul>
+      <li><b>Every dot is still lit?</b> The old test is still on it. Do steps 2 and 3 again.</li>
+      <li><b>Screen is dark?</b> Press the crown. It turns itself off to save power.</li>
+      <li><b>Still dark?</b> Use the button above, then tell me what it says.</li>
+    </ul>`],
   ['meter', 'Learn the multimeter', '15 minutes', `
     <p>You need the multimeter and any AA or AAA battery. The drawings match your meter, the red <b>AstroAI AM33B</b>. Peel the clear film off its screen first.</p>
     ${art('nowMeter')}
@@ -162,12 +183,17 @@ function boardResults(text) {
   return { good, stuck: stuck && stuck.trim(), bad: BOARD_PARTS.filter((p) => !good.includes(p)), screen: /^\s*Screen\s+OK\b/m.test(report), report: `Board check,${report}`.split('Parts you wire up')[0].trim() };
 }
 // Listens to the board test over USB for a few reports. The first can come too soon for the microphone.
-async function readBoardTest(serial = navigator.serial, patience = 11000, heard = () => {}) {
+async function readBoardTest(serial = navigator.serial, patience = 11000, heard = () => {}, ask = '') {
   const port = await serial.requestPort();
   await port.open({ baudRate: 115200 });
   let text = '';
   try {
     await port.setSignals({ dataTerminalReady: true }); // the board stays quiet without this
+    if (ask) {
+      const writer = port.writable.getWriter();
+      await writer.write(new TextEncoder().encode(ask));
+      writer.releaseLock();
+    }
     const reader = port.readable.getReader(), decoder = new TextDecoder();
     const timer = setTimeout(() => reader.cancel().catch(() => {}), patience);
     try {
@@ -232,6 +258,26 @@ async function showButtonTest() {
   button.disabled = false;
 }
 
+// The golf software answers h with one line: CONDOR screen OK, motion OK, GPS letters 0, courses 302
+async function showCondorTest() {
+  const button = document.getElementById('readCondor');
+  const say = (words) => { document.getElementById('condorSays').textContent = words; };
+  if (!navigator.serial) { say('This browser can\'t talk to a USB device. Open this page in Chrome or Edge on the laptop.'); return; }
+  button.disabled = true;
+  say('Pick XIAO nRF52840 Sense in the list, then press Connect.');
+  const line = /CONDOR screen (\w+), motion (\w+), GPS letters (\d+), courses (\d+)\r?\n/;
+  try {
+    const text = await readBoardTest(navigator.serial, 6000, (sofar) => line.test(sofar), 'h');
+    const got = text.match(line);
+    say(got ? `The golf software is running with ${got[4]} courses. Screen: ${got[1]}. Motion sensor: ${got[2]}. GPS: ${got[3] === '0' ? 'not connected yet, as expected' : 'talking'}.`
+      : /Board check|button pressed/.test(text) ? 'The old board test is still on the XIAO. Load the golf software again.' : 'The XIAO connected but didn\'t answer. Unplug it, plug it back in and try again.');
+  } catch (e) {
+    say(e.name === 'NotFoundError' ? 'Nothing was picked. If the list was empty, the golf software may not have started. Tell me.'
+      : 'Could not connect. Unplug the XIAO, plug it back in and try again.');
+  }
+  button.disabled = false;
+}
+
 async function showScreenTest() {
   const button = document.getElementById('readScreen');
   const say = (words) => { document.getElementById('screenSays').textContent = words; };
@@ -263,8 +309,8 @@ function setUpNow() {
       <label class="tick"><input type="checkbox" data-now="${id}" ${done[id] ? 'checked' : ''}> Step ${i + 1} is done</label></section>`).join('')}
     <h2 id="n-wait">Don't do these yet</h2>
     ${art('nowWait')}
-    <h2 id="n-next">After the buttons work</h2>
-    <p>Follow the <a href="#lesson">Build lesson</a> from step 8, the GPS. That one needs soldering first. The golf software comes at the end.</p>`;
+    <h2 id="n-next">After the golf software runs</h2>
+    <p>Follow the <a href="#lesson">Build lesson</a> from step 8, the GPS. That one needs soldering first. Load the golf software again whenever you change it for the test.</p>`;
   const count = () => {
     const n = NOW_STEPS.filter(([id]) => done[id]).length;
     document.getElementById('nowCount').innerHTML = n === NOW_STEPS.length ? '<b>All done!</b> Next is the Build lesson.' : `<b>${n} of ${NOW_STEPS.length} done.</b>`;
@@ -273,6 +319,7 @@ function setUpNow() {
   document.getElementById('readTest').addEventListener('click', showBoardTest);
   document.getElementById('readScreen').addEventListener('click', showScreenTest);
   document.getElementById('readButtons').addEventListener('click', showButtonTest);
+  document.getElementById('readCondor').addEventListener('click', showCondorTest);
   box.addEventListener('change', (e) => {
     const id = e.target.dataset.now;
     if (!id) return;

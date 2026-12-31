@@ -249,7 +249,7 @@ function setUpLesson() {
 
     <h2 id="l-golf">11. Load the golf software</h2>
     <ol>
-      <li>Load <a href="https://github.com/Camden21/condor-watch/tree/main/watch-code" target="_blank" rel="noopener">watch-code/condor</a>. The screen lights up and stays blank until the GPS finds you.</li>
+      <li>Load <a href="https://github.com/Camden21/condor-watch/tree/main/watch-code" target="_blank" rel="noopener">watch-code/condor</a>. <a href="#n-condor">Load the golf software</a> has the file and pictures. It says NO GPS until the GPS finds you.</li>
       <li>Press the crown to go through the pages, and the pusher to mark a shot.</li>
       <li>Stand on a tee of a course in our list. It should name the course and the hole.</li>
       <li>Compare the yards with a range finder.</li>

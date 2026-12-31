@@ -3,7 +3,9 @@
 The software for the desk build: a Seeed XIAO nRF52840 Sense, an L76K GPS, a 0.66 inch
 64 x 48 screen, two buttons and a buzzer. It follows the same rules as the simulator.
 
-**It has passed its tests on a computer. It has not run on a real board yet.**
+**It has passed its tests on a computer. The board test, screen and buttons work on a real board. The golf software hasn't been confirmed on one yet.**
+
+`downloads/` holds ready-made files: press Reset twice, then drag one onto the XIAO-SENSE drive.
 
 | File | What it does |
 |---|---|
@@ -36,7 +38,7 @@ Uses [Arduino CLI](https://arduino.github.io/arduino-cli/) with the "Seeed nRF52
     arduino-cli upload -b Seeeduino:nrf52:xiaonRF52840Sense -p COM3 watch-code/condor
 
 Change COM3 to your board's port. In the Serial Monitor (115200), `r` lists the saved rounds
-`g` shows the raw GPS text, and `s` shows how strongly each satellite is heard. The website's Courses tab can also fetch the rounds: close the Serial Monitor first,
+`g` shows the raw GPS text, `h` tells which parts answer, and `s` shows how strongly each satellite is heard. The website's Courses tab can also fetch the rounds: close the Serial Monitor first,
 then press "Get rounds from my watch".
 
 After the courses change, run `python watch-code/make_data.py`. That stores the Southern California and Texas

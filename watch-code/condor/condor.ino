@@ -10,7 +10,8 @@
 //
 // In the Serial Monitor (115200): r lists the saved rounds
 // (the website's Round Replay asks for them the same way), g shows the raw GPS text,
-// s shows how strongly each satellite is heard (antenna-test/ uses it). g and s again to stop.
+// s shows how strongly each satellite is heard (antenna-test/ uses it), g and s again to stop,
+// h tells which parts answer.
 #include <Adafruit_LittleFS.h>
 #include <InternalFileSystem.h>
 #include <Wire.h>
@@ -31,7 +32,11 @@ const char *NOW_FILE = "/now", *CAR_FILE = "/car";
 const uint8_t OLED = 0x3C;
 bool lit = false;
 
+// Both wires of a bus must rest high. If one is held low, the Wire library waits forever.
+bool busFree(int sda, int scl) { return digitalRead(sda) == HIGH && digitalRead(scl) == HIGH; }
+
 void oledCommand(std::initializer_list<uint8_t> bytes) {
+  if (!busFree(SDA, SCL)) return;
   Wire.beginTransmission(OLED);
   Wire.write(uint8_t(0));
   for (uint8_t b : bytes) Wire.write(b);
@@ -45,6 +50,7 @@ void oledStart() {
 
 // The picture is 36 rows tall and the glass has 48, so it sits 6 rows down.
 void oledShow(const Screen &screen) {
+  if (!busFree(SDA, SCL)) return;
   oledCommand({0x21, 32, 95, 0x22, 0, 5});  // this glass starts at column 32
   for (int part = 0; part < 6 * SCREEN_W; part += 16) {
     Wire.beginTransmission(OLED);
@@ -128,7 +134,8 @@ void listRounds() {
 // ------------------------------------------------ the built-in step counter
 
 const uint8_t MOTION = 0x6A;  // LSM6DS3TR-C
-bool motionWorks = false;
+volatile bool motionWorks = false;
+volatile int stepsCounted = -1;  // -1: nothing new
 
 void motionWrite(uint8_t where, uint8_t value) {
   Wire1.beginTransmission(MOTION);
@@ -145,16 +152,30 @@ bool motionRead(uint8_t where, uint8_t *out, int count) {
   return true;
 }
 
-void motionStart() {
-  pinMode(PIN_LSM6DS3TR_C_POWER, OUTPUT);
+// Runs beside the main loop, at a lower priority. The first real board stopped while its sensors
+// started, so a sensor that gets stuck here can't stop the screen and buttons.
+void sensorTask(void *) {
+  delay(500);
+  pinMode(PIN_LSM6DS3TR_C_POWER, OUTPUT_H0H1);  // strong drive: this pin powers the sensor
   digitalWrite(PIN_LSM6DS3TR_C_POWER, HIGH);
-  delay(30);
-  Wire1.begin();
-  uint8_t id = 0;
-  motionWorks = motionRead(0x0F, &id, 1) && id == 0x6A;
-  if (!motionWorks) { Serial.println("The motion sensor did not answer"); return; }
-  motionWrite(0x10, 0x20);  // 26 readings a second, the slowest that counts steps
-  motionWrite(0x19, 0x14);  // turn on its step counter
+  delay(100);
+  pinMode(PIN_WIRE1_SDA, INPUT_PULLUP);
+  pinMode(PIN_WIRE1_SCL, INPUT_PULLUP);
+  delay(5);
+  if (busFree(PIN_WIRE1_SDA, PIN_WIRE1_SCL)) {
+    Wire1.begin();
+    uint8_t id = 0;
+    if (motionRead(0x0F, &id, 1) && id == 0x6A) {
+      motionWrite(0x10, 0x20);  // 26 readings a second, the slowest that counts steps
+      motionWrite(0x19, 0x14);  // turn on its step counter
+      motionWorks = true;
+    }
+  }
+  for (;;) {
+    uint8_t steps[2];
+    if (motionWorks && motionRead(0x4B, steps, 2)) stepsCounted = steps[0] | steps[1] << 8;
+    delay(1000);
+  }
 }
 
 // --------------------------------------------------------------- the rest
@@ -163,6 +184,7 @@ Watch watch(board, COURSES, COURSE_COUNT, COURSE_DATA);
 GpsReader gps;
 Screen screen;
 bool echoGps = false, showSignal = false;
+uint32_t gpsLetters = 0;
 
 struct Button {
   Button(int pin, void (Watch::*press)(uint32_t), bool (*hold)(uint32_t)) : pin(pin), press(press), hold(hold) {}
@@ -204,6 +226,7 @@ void setup() {
   pinMode(PUSHER, INPUT_PULLUP);
   Serial.begin(115200);
   Serial1.begin(9600);
+  pinMode(PIN_SERIAL1_RX, INPUT_PULLUP);  // quiet until a GPS is wired up
   Wire.begin();
   Wire.setClock(400000);
   oledStart();
@@ -216,8 +239,9 @@ void setup() {
     if (f.read(reinterpret_cast<uint8_t *>(&car), sizeof car) == int(sizeof car)) watch.setCar(car);
     f.close();
   }
-  motionStart();
   watch.pressCrown(millis());
+  vTaskPrioritySet(NULL, TASK_PRIO_NORMAL);  // above the sensor task
+  xTaskCreate(sensorTask, "sensors", 512, NULL, TASK_PRIO_LOW, NULL);
 }
 
 void loop() {
@@ -226,6 +250,7 @@ void loop() {
   bool changed = false;
   while (Serial1.available()) {
     char c = Serial1.read();
+    gpsLetters++;
     if (echoGps) Serial.write(c);
     if (gps.feed(c)) {
       watch.setFix(gps.fix, now);
@@ -235,18 +260,20 @@ void loop() {
   }
   changed |= crown.check(now);
   changed |= pusher.check(now);
-  static uint32_t steppedAt = 0;
-  uint8_t steps[2];
-  if (motionWorks && now - steppedAt >= 1000) {
-    steppedAt = now;
-    if (motionRead(0x4B, steps, 2)) watch.setSteps(steps[0] | steps[1] << 8, now);
-  }
+  int steps = stepsCounted;
+  if (steps >= 0) { stepsCounted = -1; watch.setSteps(steps, now); }
   watch.tick(now);
   if (buzzUntil && int32_t(now - buzzUntil) >= 0) { digitalWrite(BUZZER, LOW); buzzUntil = 0; }
   if (Serial.available()) {
     char c = Serial.read();
     if (c == 'r') listRounds();
     if (c == 'g') echoGps = !echoGps;
+    if (c == 'h') {
+      Wire.beginTransmission(OLED);
+      bool screenWorks = busFree(SDA, SCL) && Wire.endTransmission() == 0;
+      Serial.printf("CONDOR screen %s, motion %s, GPS letters %lu, courses %d\n", screenWorks ? "OK" : "missing",
+        motionWorks ? "OK" : "missing", (unsigned long)gpsLetters, COURSE_COUNT);
+    }
     if (c == 's') showSignal = !showSignal;
   }
 
