@@ -195,10 +195,10 @@ const STEP_NOTES = `
   </ul>
   <p><b>Steel for the Clubhouse look, ceramic if steel fails the GPS test.</b> An all-ceramic case would let GPS through too, but it costs the most and can break.</p>
 
-  <p><b>See it:</b> <a href="?design=Clubhouse+Ceramic#watch">Clubhouse Ceramic</a>, <a href="?design=Ridgeline+Ceramic#watch">Ridgeline Ceramic</a> and <a href="?design=Eighteen#watch">Eighteen</a>. The Bezel menu beside the watch has every color. These are drawings, not quotes: ask the maker which colors they offer.</p>
+  <p><b>See it:</b> <a href="?design=Slate#watch">Slate</a> and <a href="?design=Slate+Green#watch">Slate Green</a>. The ring is matte gray, with raised, polished marks for the 18 holes. It is 37.8 mm across, the same as the ring in the 3D files, but the marks and the grip around the edge aren't in the files yet. Raised marks also cost more to make than a plain ring. The Bezel menu beside the watch has more colors. These are drawings, not quotes.</p>
 
   <h3>A bezel that turns</h3>
-  <p><b>Eighteen</b> has the holes 1 to 18 on its bezel. You turn it until your hole is at the top. It's only an idea so far.</p>
+  <p>If it turned, you could put the hole you're playing at the top. That's only an idea so far: the ring in the 3D files is glued on.</p>
   ${table(['How it could work', 'Good', 'Hard part'], [
     ['<b>1. It only turns.</b> You track the hole by hand', 'No electronics, so it can\'t drain the battery or let water into the case', 'Needs a click spring and a way to stay on. That takes height, and the watch is 9.85 mm of its 10 mm limit'],
     ['<b>2. Bumps under it press a switch</b>, like a pusher', 'Each click could change the page or hole', 'Needs another hole in the case, another seal, and a change to the ring board'],

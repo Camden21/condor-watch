@@ -83,11 +83,11 @@ its parts, using the keys from these tables:
 | Part | Table | Keys |
 |---|---|---|
 | `shape` | `SHAPES` | `cushion`, `cushionRound`, `round`, `square`, `tonneau` |
-| `style` | `DIAL_STYLES` | `baton`, `fairway`, `roman`, `bridges`, `chrono`, `sandpiper` (no print files yet), `plain`, `dimples`, `racing`, `classic`, `field` |
+| `style` | `DIAL_STYLES` | `baton`, `fairway`, `roman`, `bridges`, `chrono`, `sandpiper` (no print files yet), `plain`, `dimples`, `racing`, `classic`, `field`, `sunray` (no print files yet) |
 | `hands` | `HANDS` | `baton`, `dauphine`, `leaf`, `beacon`, `breguet` (no glow at night) |
-| `dial` | `DIALS` | `blue`, `green`, `black`, `silver`, `cream`, `graphite`, `turquoise`, `creamGold`, `racing` |
-| `case` | `CASES` | `steel`, `blackResin`, `grayNylon`, `sandResin` |
-| `bezel` | `BEZELS` | `match` (same as the case, and what you get if you leave it out), `steelRing`, `blackCeramic`, `greenCeramic`, `grayCeramic`, `whiteCeramic`, `holes` (turns, only an idea) |
+| `dial` | `DIALS` | `blue`, `green`, `black`, `silver`, `cream`, `graphite`, `turquoise`, `creamGold`, `racing`, `slate` |
+| `case` | `CASES` | `steel`, `blackResin`, `slateNylon`, `grayNylon`, `sandResin` |
+| `bezel` | `BEZELS` | `match` (same as the case, and what you get if you leave it out), `steelRing`, `blackCeramic`, `greenCeramic`, `grayCeramic`, `whiteCeramic`, `holes` and `holesBlack` (matte, with raised marks for the 18 holes) |
 | `strap` | `STRAPS` | `bracelet` (matches the case), `rubber`, `rubberDial`, `rubberSand`, `rubberRed`, `leather`, `leatherBlack` |
 
 A new dial color or case material only needs a new line in its table. The browser

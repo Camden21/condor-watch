@@ -24,6 +24,7 @@ WATCH.windowHeight = LCD_HEIGHT * WATCH.pixel;
 const DIALS = {
   blue:   { label: 'Midnight blue', center: '#2c4a66', edge: '#0c1826', stripe: 0.055, print: '#dfe5ea', lit: '#dde1d8', ground: '#122234', strap: '#1d3247' },
   green:  { label: 'Fairway green', center: '#2f5344', edge: '#0c1c16', stripe: 0.055, print: '#e2e8e0', lit: '#dde1d8', ground: '#12271f', strap: '#22402f' },
+  slate:  { label: 'Slate gray',    center: '#747a7f', edge: '#26292c', stripe: 0.045, print: '#eceeed', lit: '#e6e9e4', ground: '#1c1f21', strap: '#2b2e31' },
   black:  { label: 'Black',         center: '#34373a', edge: '#0c0d0e', stripe: 0.045, print: '#e4e4e0', lit: '#dde1d8', ground: '#17191b', strap: '#222426' },
   graphite: { label: 'Graphite, red accents', center: '#3b3e42', edge: '#101113', stripe: 0.04, print: '#e6e6e2', lit: '#dde1d8', ground: '#17191b', strap: '#97272a', accent: '#d8342c' },
   silver: { label: 'Silver',        center: '#f1f1ec', edge: '#c3c5c3', stripe: 0.07,  print: '#33383d', lit: '#23272b', ground: '#dcddd8', strap: '#a9acab', light: true },
@@ -44,6 +45,7 @@ const BLUED = (l) => `hsl(218 58% ${(clampLight(l) * 0.46).toFixed(1)}%)`;
 const CASES = {
   steel:      { label: 'Stainless steel', brushed: 1, tone: STEEL },
   blackResin: { label: 'Black resin', brushed: 0, tone: (l) => `hsl(215 7% ${(6 + clampLight(l) * 0.2).toFixed(1)}%)` },
+  slateNylon: { label: 'Slate nylon', brushed: 0, grain: true, tone: (l) => `hsl(210 5% ${(11 + (clampLight(l) / 100) ** 1.7 * 44).toFixed(1)}%)` },
   grayNylon:  { label: 'Gray nylon', brushed: 0, tone: (l) => `hsl(212 4% ${(16 + clampLight(l) * 0.46).toFixed(1)}%)` },
   sandResin:  { label: 'Sand resin', brushed: 0, tone: (l) => `hsl(38 20% ${(38 + clampLight(l) * 0.4).toFixed(1)}%)` },
 };
@@ -57,7 +59,9 @@ const BEZELS = {
   greenCeramic: { label: 'Green ceramic', ceramic: true, brushed: 0, tone: ceramic(155, 38, 9, 42) },
   grayCeramic:  { label: 'Gray ceramic', ceramic: true, brushed: 0, tone: ceramic(212, 5, 30, 74) },
   whiteCeramic: { label: 'White ceramic', ceramic: true, brushed: 0, tone: ceramic(40, 14, 74, 99) },
-  holes:        { label: 'Black ceramic, turns, holes 1 to 18 (an idea)', ceramic: true, brushed: 0, tone: ceramic(215, 8, 5, 40), holes: true },
+  // Matte, with raised polished marks in the same color: one for each hole, 18 at the top
+  holes:        { label: 'Matte gray ceramic, raised holes 3 to 18', ceramic: true, brushed: 0, raised: ['#5b6065', '#d3d8dc', '#858c92'], tone: ceramic(210, 5, 26, 82) },
+  holesBlack:   { label: 'Matte black ceramic, raised holes 3 to 18', ceramic: true, brushed: 0, raised: ['#1d1f21', '#8d9499', '#3d4246'], tone: ceramic(210, 5, 8, 52) },
 };
 const bezelMaterial = (look) => (BEZELS[look.bezel] && BEZELS[look.bezel].tone ? BEZELS[look.bezel] : CASES[look.case]);
 
@@ -86,6 +90,7 @@ const DIAL_STYLES = {
   racing: { label: 'Racing: big numbers, bold track' },
   classic: { label: 'Classic: slim markers' },
   field: { label: 'Field: big 12, 3 and 9' },
+  sunray: { label: 'Sunray, baton markers' },
 };
 
 // Outlines of the bezel: a list of points at about radius r.
@@ -207,9 +212,8 @@ function subDialSvg(look) {
 const DESIGNS = [
   { name: 'Clubhouse',   shape: 'cushion', style: 'roman', hands: 'baton',    dial: 'green',  case: 'steel',      strap: 'rubberDial' },
   { name: 'Ridgeline',   shape: 'cushionRound', style: 'field', hands: 'beacon', dial: 'green', case: 'steel', strap: 'rubberDial' },
-  { name: 'Clubhouse Ceramic', shape: 'cushion', style: 'roman', hands: 'baton', dial: 'green', case: 'grayNylon', bezel: 'grayCeramic', strap: 'rubberDial' },
-  { name: 'Ridgeline Ceramic', shape: 'cushionRound', style: 'field', hands: 'beacon', dial: 'green', case: 'blackResin', bezel: 'greenCeramic', strap: 'rubberDial' },
-  { name: 'Eighteen', shape: 'cushionRound', style: 'field', hands: 'beacon', dial: 'green', case: 'blackResin', bezel: 'holes', strap: 'rubberDial' },
+  { name: 'Slate', shape: 'cushionRound', style: 'sunray', hands: 'baton', dial: 'slate', case: 'slateNylon', bezel: 'holes', strap: 'rubber' },
+  { name: 'Slate Green', shape: 'cushionRound', style: 'sunray', hands: 'baton', dial: 'green', case: 'slateNylon', bezel: 'holes', strap: 'rubberDial' },
   { name: 'Tonneau',     shape: 'tonneau', style: 'bridges', hands: 'baton',  dial: 'graphite', case: 'blackResin', strap: 'rubberRed' },
   { name: 'Sandpiper',   shape: 'tonneau', style: 'sandpiper', hands: 'baton', dial: 'graphite', case: 'blackResin', strap: 'rubberSand' },
   { name: 'Sandpiper Green', shape: 'tonneau', style: 'sandpiper', hands: 'leaf', dial: 'green', case: 'steel', strap: 'rubber' },
@@ -373,7 +377,55 @@ function lugsSvg() {
   return out;
 }
 
-function bezelSvg(shape, { tone, brushed, holes }) {
+// Tiny specks, so a matte surface doesn't look like flat color. Two paths, to keep the drawing small.
+function specks(count, place, strength = 1) {
+  let light = '', dark = '';
+  for (let i = 0; i < count; i++) {
+    const d = `M${xy(place(noise(i), noise(i + 5000)))}h.01`;
+    if (i % 2) light += d; else dark += d;
+  }
+  return `<path d="${light}" stroke="#fff" stroke-width=".13" stroke-linecap="round" opacity="${0.1 * strength}"/><path d="${dark}" stroke="#000" stroke-width=".13" stroke-linecap="round" opacity="${0.17 * strength}"/>`;
+}
+
+// A wide matte ring with raised, polished marks for the 18 holes, and a fine grip around the outside.
+const WIDE = { outer: 18.9, field: 18.3, inner: 16.45 }; // the outside matches the 3D file
+function raisedBezelSvg({ tone, raised: [matte, bright, deep] }) {
+  const band = (r0, r1, color, extra = '') => `<circle r="${(r0 + r1) / 2}" fill="none" stroke="${color}" stroke-width="${r1 - r0}" ${extra}/>`;
+  let out = `<circle r="${WIDE.outer}" cx=".3" cy=".6" opacity=".45" filter="url(#soft)"/><circle r="${WIDE.outer}" fill="${tone(40)}"/>`;
+  for (let a = 0; a < 360; a += 3) {
+    out += polygon([polar(a, WIDE.outer), polar(a + 1.7, WIDE.outer), polar(a + 1.7, WIDE.field), polar(a, WIDE.field)], tone(56 + 40 * facing(a)));
+  }
+  out += band(WIDE.field - 0.12, WIDE.field + 0.05, '#0c0d0e', 'opacity=".75"') + band(WIDE.inner, WIDE.field - 0.1, matte);
+  for (let a = 0; a < 360; a += 2) { // soft light across the matte part
+    const light = Math.cos(2 * (a - LIGHT_FROM) * Math.PI / 180) * 0.1 + facing(a) * 0.09;
+    out += `<path d="M${xy(polar(a, WIDE.inner))}L${xy(polar(a, WIDE.field - 0.1))}" stroke="${light > 0 ? '#fff' : '#000'}" stroke-width=".68" opacity="${Math.abs(light).toFixed(3)}"/>`;
+  }
+  out += specks(900, (a, b) => polar(a * 360, WIDE.inner + 0.1 + b * (WIDE.field - WIDE.inner - 0.25)));
+  const middle = (WIDE.inner + WIDE.field) / 2;
+  for (let hole = 1; hole <= 18; hole++) {
+    const angle = hole * 20;
+    let d = '';
+    if (hole % 3) d = `M0 ${-middle - 0.52}V${-middle + 0.52}`;
+    else {
+      const h = 1.22, digits = [...String(hole)].map((ch) => NUMERALS[ch]), w = h * 0.68, gap = 0.5;
+      let x = -(digits.reduce((sum, digit) => sum + digit.w * w + gap, -gap)) / 2;
+      for (const digit of digits) {
+        for (const s of digit.strokes) d += 'M' + s.map(([u, v]) => `${(x + u * digit.w * w).toFixed(2)} ${(-middle + (v - 0.5) * h).toFixed(2)}`).join('L');
+        x += digit.w * w + gap;
+      }
+    }
+    // The light always comes from the upper left, whichever way the mark is turned
+    const [lx, ly] = polar(LIGHT_FROM - angle, 0.075);
+    const line = (color, width, k = 0, more = '') => `<path d="${d}" transform="translate(${(lx * k).toFixed(3)} ${(ly * k).toFixed(3)})" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" ${more}/>`;
+    const wide = hole % 3 ? 0.42 : 0.32;
+    out += `<g transform="rotate(${angle})">${line('#000', wide + 0.1, -1.5, 'opacity=".5"')}${line(deep, wide)}${line(bright, wide * 0.62, 0.55)}</g>`;
+  }
+  return out + band(16, WIDE.inner, 'url(#innerRing)') + band(WIDE.inner - 0.03, WIDE.inner + 0.05, '#000', 'opacity=".45"');
+}
+
+function bezelSvg(shape, material) {
+  const { tone, brushed } = material;
+  if (material.raised) return raisedBezelSvg(material);
   const outer = shape.bezel(WATCH.bezelOuter), flat = shape.bezel(WATCH.bezelFlat);
   let out = `<g transform="translate(.25 .5)" opacity=".35" filter="url(#soft)">${polygon(outer, '#000')}</g>`;
   // Edge: facets that each catch the light according to the way they face
@@ -393,11 +445,6 @@ function bezelSvg(shape, { tone, brushed, holes }) {
     out += `<path d="M${xy(polar(a, 15))}L${xy(polar(a, 25))}" stroke="${tone(shine)}" stroke-width=".45"/>`;
   }
   out += '</g><circle r="16.25" fill="none" stroke="url(#innerRing)" stroke-width=".7"/>';
-  // 18 stops, one for each hole. You turn the ring until your hole is at the top.
-  for (let hole = 1; holes && hole <= 18; hole++) {
-    out += `<text transform="rotate(${(hole - 1) * 20}) translate(0 -16.82)" text-anchor="middle" font-size="1.45" font-weight="700" font-family="system-ui, sans-serif" fill="#e9ebe6">${hole}</text>` +
-      `<circle transform="rotate(${(hole - 1) * 20 + 10})" cy="-17.35" r=".16" fill="#e9ebe6"/>`;
-  }
   return out;
 }
 
@@ -717,6 +764,12 @@ function dialFaceSvg(look) {
     out += bridgesFace(colors);
   } else if (look.style === 'sandpiper') {
     out += sandpiperFace(colors);
+  } else if (look.style === 'sunray') {
+    // Fine brushing from the center, which catches the light in two wide beams
+    for (let a = 0; a < 360; a += 1.5) {
+      const beam = Math.cos(2 * (a - LIGHT_FROM - 8) * Math.PI / 180) * 0.085 + (noise(a * 3) - 0.5) * 0.055;
+      out += `<path d="M0 0L${xy(polar(a, r))}" stroke="${beam > 0 ? '#fff' : '#000'}" stroke-width=".42" opacity="${Math.abs(beam).toFixed(3)}"/>`;
+    }
   } else if (look.style === 'plain' || look.style === 'field') {
     // Nothing but the color
   } else if (look.style === 'dimples') {
@@ -877,11 +930,12 @@ function buildWatch(svg, look) {
     <g id="topPusher" class="control" transform="rotate(-31)"><title>Top pusher: mark your shot</title>
       <rect x="${shape.pusher - 1}" y="-3.4" width="5" height="6.8" fill="transparent"/>
       <rect x="${shape.pusher}" y="-1.9" width="2.7" height="3.8" rx=".5" fill="url(#polish)"/>
-      ${!['roman', 'bridges', 'sandpiper', 'field'].includes(look.style) ? `<rect x="${shape.pusher + 1.75}" y="-1.9" width=".95" height="3.8" rx=".4" fill="${colors.gold ? GOLD(85) : colors.accent || ACCENT}"/>` : ''}
+      ${!['roman', 'bridges', 'sandpiper', 'field', 'sunray'].includes(look.style) ? `<rect x="${shape.pusher + 1.75}" y="-1.9" width=".95" height="3.8" rx=".4" fill="${colors.gold ? GOLD(85) : colors.accent || ACCENT}"/>` : ''}
     </g>
     ${shape.lugs ? lugsSvg() : ''}
     <path d="${shape.path}" fill="url(#caseTop)"/>
     ${material.brushed ? `<g clip-path="url(#caseClip)">${brushing(-20, 20, -22, 22)}</g>` : ''}
+    ${material.grain ? `<g clip-path="url(#caseClip)">${specks(2600, (a, b) => [a * 40 - 20, b * 46 - 23], 0.35)}</g>` : ''}
     <path d="${shape.path}" fill="none" stroke="url(#caseEdge)" stroke-width=".55"/>
     ${shape.step ? caseStepSvg(shape, tone) : ''}
     ${bezelSvg(shape, bezelMaterial(look))}
