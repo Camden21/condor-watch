@@ -232,6 +232,7 @@ function setUpLesson() {
     ${art('sky')}
 
     <h2 id="l-buttons">9. Add the two buttons</h2>
+    <p><b>Want one wire at a time?</b> <a href="#n-twobuttons">Connect the crown and pusher</a> has a picture for every wire. It needs no soldering, so you can do it before the GPS.</p>
     ${partsOf('buttons')}
     ${wiresOf('buttons')}
     <p>Each button uses two legs at <b>opposite corners</b>, so it doesn't matter which way around you put it.</p>

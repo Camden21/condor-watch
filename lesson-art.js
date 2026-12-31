@@ -369,6 +369,34 @@ const ART = {
       ART.screenLit().replace(/<b>Test passed:<\/b>/, '<b>M. Plug in USB and wait 10 seconds.</b> The screen should light up:'),
     ].join('');
   },
+  // The breadboard down to row 32, with the two buttons and their wires, one at a time.
+  nowButtons: () => {
+    const step = 76 / 6, X = (c) => 60 + ('abcdefghij'.indexOf(c) + (c > 'e' ? 2 : 0)) * step, Y = (r) => 26 + r * 13, MINUS = 241;
+    const rows = Array.from({ length: 32 }, (_, n) => n + 1);
+    const dot = (x, r) => box(x - 2, Y(r) - 2, 4, 4, '#8d8778');
+    const pair = (x) => box(x - 7, 26, 1.6, 420, RED) + box(x + 19, 26, 1.6, 420, '#4a4f54') + say(x, 18, '+', 13, RED, 'middle', 'font-weight="700"') + say(x + 13, 18, '&#8722;', 13, INK, 'middle', 'font-weight="700"')
+      + rows.filter((r) => r > 2 && r % 6 !== 2).map((r) => dot(x, r) + dot(x + 13, r)).join('');
+    const board = box(4, 1, 262, 448, '#fcfaf5', 'rx="4" stroke="#cfc8b8"') + box(X('e') + 10, 2, X('f') - X('e') - 20, 446, '#ece7da')
+      + [...'abcdefghij'].map((c) => say(X(c), 11, c, 9, '#555') + rows.map((r) => dot(X(c), r)).join('')).join('')
+      + [1, 5, 10, 15, 20, 25, 30].map((r) => say(49, Y(r) + 3, r, 8, '#555') + say(210, Y(r) + 3, r, 8, '#555')).join('') + pair(20) + pair(228) + xiaoTop(X('d') - 7, Y(1) - 16, 1);
+    const ring = (x, r) => `<circle cx="${x}" cy="${Y(r)}" r="8" fill="none" stroke="${RED}" stroke-width="2.4"/>`;
+    const push = (top, name) => box(X('d') - 3, Y(top) - 11, X('g') - X('d') + 6, 48, '#4a5157', 'rx="4"') + `<circle cx="${(X('d') + X('g')) / 2}" cy="${Y(top + 1)}" r="15" fill="#8b9399"/>` + say((X('d') + X('g')) / 2, Y(top + 1) + 3, name, 9, '#fff');
+    const wire = (d, color, ends) => wirePath(d, '#fff', 6) + wirePath(d, color, 3) + ends.map(([x, r]) => `<circle cx="${x}" cy="${Y(r)}" r="4" fill="${color}"/>`).join('');
+    const side = (from, to, color, out) => wire(`M${X('a')} ${Y(from)}C${out} ${Y(from) - 40} ${out} ${Y(to) + 40} ${X('a')} ${Y(to)}`, color, [[X('a'), from], [X('a'), to]]);
+    const ground = (r) => wire(`M${X('j')} ${Y(r)}Q${(X('j') + MINUS) / 2} ${Y(r) - 14} ${MINUS} ${Y(r)}`, INK, [[X('j'), r], [MINUS, r]]);
+    const crown = push(20, 'Crown'), pusher = push(28, 'Pusher'), w1 = side(20, 2, '#e07b1f', 32), w3 = side(28, 3, '#8250b4', 14);
+    const legs = (top) => ['d', 'g'].map((c) => ring(X(c), top) + ring(X(c), top + 2)).join('');
+    const fig = (old, now, title, words) => pic(270, 452, `${board}<g opacity=".35">${old}</g>${now}`, title, words);
+    return [
+      fig('', crown + legs(20), 'A. Crown button.', 'Its four legs go in <b>d20, g20, d22 and g22</b>, across the middle gap. Line them up, then press firmly until it sits flat.'),
+      fig(crown, w1 + ring(X('a'), 20) + ring(X('a'), 2), 'B. Jumper wire: a20 to a2.', 'It tells the XIAO when you press the crown. Row 2 is <b>D1</b> on the XIAO.'),
+      fig(crown + w1, ground(22) + ring(X('j'), 22) + ring(MINUS, 22), 'C. Jumper wire: j22 to the &#8722; line.', 'Use the right-hand &#8722; line, straight across.'),
+      fig(crown + w1 + ground(22), pusher + legs(28), 'D. Pusher button.', 'Its legs go in <b>d28, g28, d30 and g30</b>.'),
+      fig(crown + w1 + ground(22) + pusher, w3 + ring(X('a'), 28) + ring(X('a'), 3), 'E. Jumper wire: a28 to a3.', 'Row 3 is <b>D2</b> on the XIAO.'),
+      fig(crown + w1 + ground(22) + pusher + w3, ground(30) + ring(X('j'), 30) + ring(MINUS, 30), 'F. Jumper wire: j30 to the &#8722; line.', 'Right-hand &#8722; line again.'),
+      pic(270, 452, board + crown + pusher + w1 + w3 + ground(22) + ground(30), 'G. Stop and compare.', 'Your screen and power wires stay in too. They are left out here so you can see the new ones.'),
+    ].join('');
+  },
   nowLaptop: () => {
     const laptop = (inside) => `${box(20, 16, 180, 104, '#3a4046', 'rx="6"')}${box(28, 24, 164, 88, '#fff')}${inside}${box(6, 122, 208, 10, '#8c9196', 'rx="4"')}`;
     const file = (x, y) => `${box(x, y, 26, 32, '#eef4fb', 'rx="2" stroke="#2f6fc0"')}${say(x + 13, y + 20, 'UF2', 9, BLUE)}`;

@@ -57,6 +57,20 @@ const NOW_STEPS = [
       <li><b>Anything hot, or a strange smell?</b> Unplug USB right away and tell me.</li>
       <li><b>It lights up?</b> Leave it all connected. The other parts join it later.</li>
     </ul>`],
+  ['twobuttons', 'Connect the crown and pusher', '15 minutes', `
+    <p><b>No soldering.</b> Do this after the screen lights up. The screen and its wires stay where they are.</p>
+    <p>You need the <b>two push buttons</b> and <b>four jumper wires</b> with a pin on both ends. Any color works.</p>
+    <p class="warning"><b>Unplug USB first.</b> Plug it back in only after picture G.</p>
+    ${art('nowButtons')}
+    <h3>Test them</h3>
+    <p>Plug in USB and wait 10 seconds. The screen should light up again. Then press this in <b>Chrome or Edge</b>, pick the XIAO, press Connect, and <b>press both of your buttons</b>. It listens for 20 seconds.</p>
+    <p><button type="button" id="readButtons">Check the buttons</button></p>
+    <p id="buttonsSay" role="status"></p>
+    <ul>
+      <li><b>Button won't sit flat?</b> Its legs should cross the middle gap, two on each side. If they don't line up, turn it a quarter turn. Straighten any bent leg gently.</li>
+      <li><b>One isn't seen?</b> Unplug USB. For the crown, check a20, a2 and j22. For the pusher, check a28, a3 and j30.</li>
+      <li><b>The wrong one is named?</b> The wires in a2 and a3 are swapped.</li>
+    </ul>`],
   ['meter', 'Learn the multimeter', '15 minutes', `
     <p>You need the multimeter and any AA or AAA battery. The drawings match your meter, the red <b>AstroAI AM33B</b>. Peel the clear film off its screen first.</p>
     ${art('nowMeter')}
@@ -148,7 +162,7 @@ function boardResults(text) {
   return { good, stuck: stuck && stuck.trim(), bad: BOARD_PARTS.filter((p) => !good.includes(p)), screen: /^\s*Screen\s+OK\b/m.test(report), report: `Board check,${report}`.split('Parts you wire up')[0].trim() };
 }
 // Listens to the board test over USB for a few reports. The first can come too soon for the microphone.
-async function readBoardTest(serial = navigator.serial, patience = 11000) {
+async function readBoardTest(serial = navigator.serial, patience = 11000, heard = () => {}) {
   const port = await serial.requestPort();
   await port.open({ baudRate: 115200 });
   let text = '';
@@ -161,6 +175,7 @@ async function readBoardTest(serial = navigator.serial, patience = 11000) {
         const { value, done } = await reader.read();
         if (done) break;
         text += decoder.decode(value, { stream: true });
+        if (heard(text)) break;
       }
     } finally {
       clearTimeout(timer);
@@ -188,6 +203,30 @@ async function showBoardTest() {
     }
   } catch (e) {
     say(e.name === 'NotFoundError' ? 'Nothing was picked. If the list was empty, the XIAO isn\'t running the test yet.'
+      : 'Could not connect. Unplug the XIAO, plug it back in and try again.');
+  }
+  button.disabled = false;
+}
+
+// Listens until both buttons have been pressed, or 20 seconds are up.
+async function showButtonTest() {
+  const button = document.getElementById('readButtons');
+  const say = (words) => { document.getElementById('buttonsSay').textContent = words; };
+  if (!navigator.serial) { say('This browser can\'t talk to a USB device. Open this page in Chrome or Edge on the laptop.'); return; }
+  button.disabled = true;
+  say('Pick XIAO nRF52840 Sense in the list, then press Connect.');
+  const pressed = (text) => ['Crown', 'Pusher'].filter((b) => text.includes(`${b} button pressed`));
+  try {
+    const text = await readBoardTest(navigator.serial, 20000, (sofar) => {
+      const got = pressed(sofar);
+      say(got.length ? `${got.join(' and ')} seen. Now press the other one.` : 'Listening. Press both buttons now.');
+      return got.length === 2;
+    });
+    const got = pressed(text);
+    say(got.length === 2 ? 'Both buttons work.' : got.length ? `Only the ${got[0].toLowerCase()} was seen. Check the other button's wires.`
+      : text ? 'No presses were seen. Check the wires, then try again.' : 'The XIAO connected but sent nothing. Unplug it, plug it back in and try again.');
+  } catch (e) {
+    say(e.name === 'NotFoundError' ? 'Nothing was picked. If the list was empty, check the USB cable and the XIAO\'s light.'
       : 'Could not connect. Unplug the XIAO, plug it back in and try again.');
   }
   button.disabled = false;
@@ -224,7 +263,7 @@ function setUpNow() {
       <label class="tick"><input type="checkbox" data-now="${id}" ${done[id] ? 'checked' : ''}> Step ${i + 1} is done</label></section>`).join('')}
     <h2 id="n-wait">Don't do these yet</h2>
     ${art('nowWait')}
-    <h2 id="n-next">After the screen lights up</h2>
+    <h2 id="n-next">After the buttons work</h2>
     <p>Follow the <a href="#lesson">Build lesson</a> from step 8, the GPS. That one needs soldering first. The golf software comes at the end.</p>`;
   const count = () => {
     const n = NOW_STEPS.filter(([id]) => done[id]).length;
@@ -233,6 +272,7 @@ function setUpNow() {
   count();
   document.getElementById('readTest').addEventListener('click', showBoardTest);
   document.getElementById('readScreen').addEventListener('click', showScreenTest);
+  document.getElementById('readButtons').addEventListener('click', showButtonTest);
   box.addEventListener('change', (e) => {
     const id = e.target.dataset.now;
     if (!id) return;
