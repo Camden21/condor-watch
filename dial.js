@@ -459,7 +459,7 @@ function strapBlocksSvg() {
 }
 
 // The metal plate on top: brushed, with a bright sloped edge and 60 fine lines cut into it.
-function bezelPlateSvg({ outside, opening, screws }, tone) {
+function bezelPlateSvg({ outside, opening, screws, plate }, { tone, brushed, raised }) {
   const scaled = (k, m) => outside.map(([x, y]) => [x * k, y * m]);
   const d = allSides(scaled(0.985, 0.985)) + allSides(opening), top = allSides(scaled(0.94, 0.94)) + allSides(opening);
   const stops = [[0, 82], [0.3, 60], [0.55, 71], [1, 48]].map(([at, l]) => `<stop offset="${at}" stop-color="${tone(l)}"/>`).join('');
@@ -471,19 +471,37 @@ function bezelPlateSvg({ outside, opening, screws }, tone) {
     const line = `M${(noise(i) * 36 - 18).toFixed(2)} ${(noise(i + 900) * 40 - 26).toFixed(2)}v${(3 + noise(i + 400) * 9).toFixed(1)}`;
     if (i % 2) light += line; else dark += line;
   }
-  out += `<g clip-path="url(#plateClip)" stroke-width=".07"><path d="${light}" stroke="#fff" opacity=".2"/><path d="${dark}" stroke="#000" opacity=".13"/></g>`;
+  if (brushed) out += `<g clip-path="url(#plateClip)" stroke-width=".07"><path d="${light}" stroke="#fff" opacity=".2"/><path d="${dark}" stroke="#000" opacity=".13"/></g>`;
+  if (raised) { // one mark for each hole, 18 at the top. Every third is a number
+    for (let hole = 1; hole <= 18; hole++) {
+      const angle = hole * 20, [x, y] = polar(angle, barrelReach(angle, 0, { opening, plate: true }) + 1.5);
+      if (Math.hypot(Math.abs(x) - screws[0], Math.abs(y) - screws[1]) < 1.5) continue;
+      out += `<g transform="translate(${xy([x, y])}) rotate(${angle})">${hole % 3 ? `<rect x="-.2" y="-.55" width=".5" height="1.2" rx=".1" fill="${raised[0]}"/><rect x="-.22" y="-.6" width=".44" height="1.15" rx=".1" fill="${raised[1]}"/>`
+        : `<text y=".62" text-anchor="middle" font-size="1.75" font-weight="600" font-family="system-ui, sans-serif" fill="${raised[1]}" stroke="${raised[0]}" stroke-width=".05">${hole}</text>`}</g>`;
+    }
+    return out;
+  }
+  if (!plate) return out;
+  const scale = scaleColor(tone);
   for (let m = 0; m < 60; m++) {
     const five = m % 5 === 0, r = barrelReach(m * 6, 0, { opening, plate: true }) + 0.6, [x, y] = polar(m * 6, r + 0.4);
     if (Math.hypot(Math.abs(x) - screws[0], Math.abs(y) - screws[1]) < 1.6) continue;
-    out += `<path d="M${xy(polar(m * 6, r))}L${xy(polar(m * 6, r + (five ? 1 : 0.6)))}" stroke="${tone(10)}" stroke-width="${five ? 0.2 : 0.11}"/>`;
+    out += `<path d="M${xy(polar(m * 6, r))}L${xy(polar(m * 6, r + (five ? 1 : 0.6)))}" stroke="${scale}" stroke-width="${five ? 0.2 : 0.11}"/>`;
   }
   return out;
 }
 
+// The engraved scale: light on a dark bezel and dark on a white one, or it couldn't be read.
+function scaleColor(tone) {
+  const lightness = parseFloat(tone(70).split(' ')[2]);
+  return lightness < 45 ? '#c9ced2' : lightness > 80 ? '#55595d' : tone(10);
+}
+
 // The barrel case's window, with the edge's shadow on the dial, and four screws.
-function barrelWindowSvg(window, { tone }) {
+function barrelWindowSvg(window, material, separate) {
+  const { tone } = material;
   const { opening, screws, plate } = window, path = allSides(opening);
-  let out = plate ? bezelPlateSvg(window, tone) : '';
+  let out = plate || separate ? bezelPlateSvg(window, material) : '';
   out += `<clipPath id="barrelOpening"><path d="${path}"/></clipPath><path d="${path}" fill="none" stroke="${tone(30)}" stroke-width=".9"/>` +
     `<path d="${path}" fill="none" stroke="${tone(86)}" stroke-width=".3" transform="translate(.1 .14)"/>` +
     `<g clip-path="url(#barrelOpening)"><path d="${path}" fill="none" stroke="#000" stroke-width="1.5" opacity=".2" transform="translate(.25 .35)"/></g>` +
@@ -1171,7 +1189,7 @@ function buildWatch(svg, look) {
     ${shape.step ? caseStepSvg(shape, tone) : ''}
     ${shape.barrel ? '' : bezelSvg(shape, bezelMaterial(look))}
     ${shape.inserts ? bezelInsertsSvg(colors) : ''}
-    ${shape.barrel ? `<g clip-path="url(#barrelDial)">${barrelDialSvg(look)}</g>${barrelWindowSvg(shape.barrel, shape.barrel.plate ? bezelMaterial(look) : material)}` : dialSvg(look)}
+    ${shape.barrel ? `<g clip-path="url(#barrelDial)">${barrelDialSvg(look)}</g>${barrelWindowSvg(shape.barrel, bezelMaterial(look), !!(BEZELS[look.bezel] || {}).tone)}` : dialSvg(look)}
     ${windowGhost()}${windowImage('windowDay')}
     ${hour.shadow}${hour.hand}${minute.shadow}${minute.hand}
     <circle r="${size === 1 || !SLIM[look.style] ? 1.05 : 0.85}" fill="${SLIM[look.style] && HANDS[look.hands].blue ? '#24458f' : SLIM[look.style] && HANDS[look.hands].black ? '#1c1f23' : 'url(#cap)'}" stroke="#666c72" stroke-width=".08"/>

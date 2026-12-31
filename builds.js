@@ -1,4 +1,4 @@
-// builds.js - "My builds": watches the person has named and saved, above the gallery.
+// builds.js - "My builds": watches the person has named and saved, in the sidebar.
 // Kept in this browser only: localStorage watchBuilds, [{ name, look }], newest first.
 // A website like this has nowhere to keep them for every device, so a link carries them across.
 //
@@ -116,6 +116,7 @@ function codeToBuilds(code) {
       return card;
     }));
     row.hidden = !list.length;
+    $id('buildCount').textContent = list.length ? ` (${list.length})` : '';
     for (const id of ['copyBuilds', 'sendBuilds']) $id(id).disabled = !list.length;
     markOpen();
   }
@@ -185,7 +186,8 @@ function codeToBuilds(code) {
     const address = location.hash;
     history.replaceState(null, '', location.pathname + location.search);
     addFrom(address);
-    setTimeout(() => box.scrollIntoView({ block: 'center' }));
+    box.closest('details').open = true;
+    document.body.classList.add('menusOpen');
   }
 
   document.addEventListener('lookchanged', markOpen);

@@ -894,6 +894,11 @@ function showCosts(look) {
   el('buildTotal').textContent = 'about ' + wholeDollars(total);
   el('buildLines').innerHTML = line('Your choices', 'From the left', sumCost(choices)) + rest.map(([name, list]) => line(name, '', sumCost(list))).join('');
   el('steelWarning').hidden = look.case !== 'steel';
+  el('phoneTotal').textContent = 'about ' + wholeDollars(total);
+  for (const tag of document.querySelectorAll('[data-cost]')) {
+    const part = choices.find((p) => p.id === tag.dataset.cost);
+    tag.textContent = part ? (part.id === 'crystal' ? 'crystal ' : '') + wholeDollars(partCost(part)) : 'included';
+  }
   el('menuCost').innerHTML = `<span>Your choices</span><b>${wholeDollars(sumCost(choices))}</b><span>Total to build one</span><b>${wholeDollars(total)}</b>`;
 
   const desk = sumCost(deskParts()) - movement;

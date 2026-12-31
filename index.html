@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Watch simulator</title>
   <!-- Change every ?v= number when publishing, so browsers don't mix old and new files. -->
-  <link rel="stylesheet" href="style.css?v=202701010400">
+  <link rel="stylesheet" href="style.css?v=202701010500">
 </head>
 <body>
   <main>
@@ -91,31 +91,6 @@
     <section id="now" class="page" hidden></section>
     <section id="lesson" class="page" hidden></section>
     <section id="courses" class="page" hidden></section>
-    <section id="costs" aria-label="What it costs">
-      <div><h2>Your choices</h2><p class="big" id="choicesTotal"></p><ul id="choiceLines"></ul></div>
-      <div><h2>Total to build one</h2><p class="big" id="buildTotal"></p><ul id="buildLines"></ul></div>
-      <p class="warning" id="steelWarning" hidden><b>An all-steel case may block GPS.</b> The plan for the first watch is a nylon case with the steel ring bezel. Pick those in the menus to see that price.</p>
-      <p class="note">Change the case, bezel, dial, hands or strap and these change. Most are estimates until a shop quotes them. Not included: shipping, tax, and the <a href="#upfrontCosts">upfront costs</a>.</p>
-    </section>
-    <form id="myBuilds" aria-label="My builds">
-      <div id="buildRow" role="group" aria-label="Saved builds" hidden></div>
-      <label for="buildName">My builds</label>
-      <input id="buildName" type="text" maxlength="24" placeholder="Name this watch" autocomplete="off">
-      <button>Save this build</button>
-      <span id="buildSays" role="status"></span>
-      <div id="moveBuilds">
-        <button type="button" id="sendBuilds" hidden>Send my builds</button>
-        <button type="button" id="copyBuilds">Copy link to my builds</button>
-        <details>
-          <summary>Back up, or use on another device</summary>
-          <p class="note">Builds are saved in the browser you made them in. A phone and a computer each have their own list, and so do Safari and a page opened inside another app.
-            The link holds all your builds. Open it anywhere and they are added to the ones already there. Do it once each way and both lists match. Keep a copy of the link as your backup.</p>
-          <label for="buildLink">Got a link? Paste it here</label>
-          <input id="buildLink" type="text" autocomplete="off" placeholder="https://..."> <button type="button" id="addBuilds">Add these builds</button>
-        </details>
-      </div>
-    </form>
-    <div id="gallery" role="group" aria-label="Designs"></div>
     <svg id="watch" role="img" aria-label="Steel sports watch with a small window at 6 o'clock"></svg>
 
     <div class="buttons">
@@ -124,9 +99,14 @@
       <button id="btnMode">Mode: <b id="modeName">Golf</b></button>
     </div>
     <div class="buttons phoneOnly"><button id="wristSize">See it at real size</button></div>
-    <p class="phoneOnly"><a href="#controls">Change the design or the course</a></p>
     <p class="note">Press the top pusher three times quickly to switch between golf and everyday mode. The crown between them only sets the time: pull it out and turn it.
       <b>GPS: <span id="gpsUse"></span></b></p>
+    <section id="costs" aria-label="What it costs">
+      <div><h2>Your choices</h2><p class="big" id="choicesTotal"></p><ul id="choiceLines"></ul></div>
+      <div><h2>Total to build one</h2><p class="big" id="buildTotal"></p><ul id="buildLines"></ul></div>
+      <p class="warning" id="steelWarning" hidden><b>An all-steel case may block GPS.</b> The plan for the first watch is a nylon case with the steel ring bezel. Pick those in the menus to see that price.</p>
+      <p class="note">Change the case, bezel, dial, hands or strap and these change. Most are estimates until a shop quotes them. Not included: shipping, tax, and the <a href="#upfrontCosts">upfront costs</a>.</p>
+    </section>
     <section id="upfrontCosts"></section>
     <div class="tableWrap"><table id="modes" class="stack">
       <thead><tr><th></th><th>Golf mode</th><th>Everyday mode</th></tr></thead>
@@ -235,33 +215,60 @@
       </div>
       <div id="priceList"></div>
     </section>
+    <div id="phoneBar"><p><span>Total to build one</span><b id="phoneTotal"></b></p><button type="button" id="openMenus">Design it</button></div>
   </main>
 
   <aside id="controls">
     <div id="sideTop">
       <button type="button" id="sideShow" aria-label="Go to the big watch"><canvas id="sideWatch" width="180" height="231" aria-hidden="true"></canvas></button>
-      <p id="menuCost" role="status"></p>
+      <div><p id="menuCost" role="status"></p><a href="#costs">See what's in it</a></div>
+      <button type="button" id="closeMenus">Done</button>
     </div>
+    <details class="section">
+      <summary>Ready-made designs</summary>
+    <div id="gallery" role="group" aria-label="Designs"></div>
+    </details>
+    <details class="section">
+      <summary>My builds<span id="buildCount"></span></summary>
+    <form id="myBuilds" aria-label="My builds">
+      <div id="buildRow" role="group" aria-label="Saved builds" hidden></div>
+      <label for="buildName">Save the watch you see</label>
+      <input id="buildName" type="text" maxlength="24" placeholder="Name this watch" autocomplete="off">
+      <button>Save</button>
+      <span id="buildSays" role="status"></span>
+      <div id="moveBuilds">
+        <button type="button" id="sendBuilds" hidden>Send my builds</button>
+        <button type="button" id="copyBuilds">Copy link to my builds</button>
+        <details>
+          <summary>Back up, or use on another device</summary>
+          <p class="note">Builds are saved in the browser you made them in. A phone and a computer each have their own list, and so do Safari and a page opened inside another app.
+            The link holds all your builds. Open it anywhere and they are added to the ones already there. Do it once each way and both lists match. Keep a copy of the link as your backup.</p>
+          <label for="buildLink">Got a link? Paste it here</label>
+          <input id="buildLink" type="text" autocomplete="off" placeholder="https://..."> <button type="button" id="addBuilds">Add these builds</button>
+        </details>
+      </div>
+    </form>
+    </details>
     <details class="section" open>
-      <summary>Watch design</summary>
-      <label>Case shape <select id="caseShape"></select></label>
-      <label>Case material <select id="caseMaterial"></select></label>
-      <label>Bezel <select id="bezelType"></select></label>
-      <label>Dial style <select id="dialStyle"></select></label>
+      <summary>Change each part</summary>
+      <label>Case shape <span class="partCost" data-cost="crystal"></span><select id="caseShape"></select></label>
+      <label>Case material <span class="partCost" data-cost="case"></span><select id="caseMaterial"></select></label>
+      <label>Bezel <span class="partCost" data-cost="bezel"></span><select id="bezelType"></select></label>
+      <label>Dial style <span class="partCost" data-cost="dial"></span><select id="dialStyle"></select></label>
       <label>Dial color <select id="dialColor"></select></label>
       <label>Sub-dial <select id="subDial"></select></label>
       <label>Dial see-through over the screen: <b id="coverLightValue"></b>
         <input id="coverLight" type="range" min="0.35" max="0.9" step="0.05" value="0.65"></label>
       <p class="note">Higher is easier to read. It also lets a faint outline of the screen show when it's off.</p>
-      <label>Hands <select id="handType"></select></label>
-      <label>Strap <select id="strapType"></select></label>
-      <label>Zoom <input id="zoom" type="range" min="6" max="20" step="0.5" value="9"></label>
-      <label class="check"><input id="realSize" type="checkbox"> Real size</label>
-      <label class="check"><input id="nightMode" type="checkbox"> Night</label>
+      <label>Hands <span class="partCost" data-cost="hands"></span><select id="handType"></select></label>
+      <label>Strap <span class="partCost" data-cost="strap"></span><select id="strapType"></select></label>
     </details>
 
     <details class="section">
-      <summary>Window close-up</summary>
+      <summary>View and close-up</summary>
+      <label>Zoom <input id="zoom" type="range" min="6" max="20" step="0.5" value="9"></label>
+      <label class="check"><input id="realSize" type="checkbox"> Real size</label>
+      <label class="check"><input id="nightMode" type="checkbox"> Night</label>
       <canvas id="closeup" width="640" height="360"></canvas>
       <p class="note">Showing: <b id="pageName"></b></p>
       <button id="export">Export PNG</button>
@@ -321,23 +328,23 @@
   <script src="gfx.js?v=202612250100"></script>
   <script src="geo.js?v=202612290300"></script>
   <script src="screens.js?v=202612311400"></script>
-  <script src="dial.js?v=202701010030"></script>
+  <script src="dial.js?v=202701010500"></script>
   <script src="round.js?v=202612250100"></script>
   <script src="map.js?v=202612250100"></script>
   <!-- Made by get_course.py: the list of courses. Each one is loaded when it is chosen. -->
   <script src="courses/courses.js?v=202612290300"></script>
   <script src="courselist.js?v=202612250100"></script>
-  <script src="parts.js?v=202701010400"></script>
+  <script src="parts.js?v=202701010500"></script>
   <script src="lesson-art.js?v=202612312000"></script>
   <script src="steps.js?v=202701010130"></script>
   <script src="lesson.js?v=202612311400"></script>
   <script src="steeltest.js?v=202612312000"></script>
   <script src="now.js?v=202612312000"></script>
   <script src="holes.js?v=202612311400"></script>
-  <script src="app.js?v=202612312359"></script>
-  <script src="sidebar.js?v=202701010400"></script>
+  <script src="app.js?v=202701010500"></script>
+  <script src="sidebar.js?v=202701010500"></script>
   <script src="realsize.js?v=202612312359"></script>
-  <script src="builds.js?v=202701010300"></script>
+  <script src="builds.js?v=202701010500"></script>
   <script src="tabs.js?v=202612300500"></script>
 </body>
 </html>

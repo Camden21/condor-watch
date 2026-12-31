@@ -790,6 +790,7 @@ const setSize = (el, width, height) => {
   el.style.width = width + 'px';
   el.style.height = height + 'px';
 };
+let zoomed = false;
 function update() {
   checkTimer();
   runCarGps();
@@ -801,6 +802,9 @@ function update() {
   const real = $('realSize').checked;
   const ppi = Number($('ppi').value);
   const fits = (document.querySelector('main').clientWidth - 24) / WATCH.viewWidth; // so it never runs off a phone's screen
+  if (!zoomed && window.innerWidth > 760) { // until someone moves the zoom, the whole watch fits above the bottom of the window
+    $('zoom').value = Math.max(6, Math.min(12, (window.innerHeight - 180) / WATCH.viewHeight));
+  }
   const pxPerMm = real ? ppi / MM_PER_INCH : Math.min(Number($('zoom').value), fits);
   if (pxPerMm > 0) setSize(svg, WATCH.viewWidth * pxPerMm, WATCH.viewHeight * pxPerMm);
   const night = $('nightMode').checked;
@@ -960,6 +964,8 @@ $('coverLight').addEventListener('input', () => {
 });
 $('coverLightValue').textContent = Math.round(coverLight * 100) + '%';
 
+$('zoom').addEventListener('input', () => { zoomed = true; });
+window.addEventListener('resize', update);
 for (const id of ['fix', 'sats', 'zoom', 'realSize', 'nightMode']) {
   $(id).addEventListener('input', update);
 }

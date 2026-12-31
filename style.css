@@ -6,7 +6,7 @@ body {
   margin: 0;
   min-height: 100vh;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 290px;
+  grid-template-columns: minmax(0, 1fr) 320px;
   background: #e4e2dd;
   color: #24272a;
   font: 14px/1.4 system-ui, sans-serif;
@@ -15,13 +15,12 @@ body {
 main { padding: 20px; overflow: auto; }
 main > .note { text-align: center; }
 
-#gallery, #buildRow { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 14px; }
-#myBuilds { margin-bottom: 14px; text-align: center; }
-#myBuilds label { display: inline; margin-right: 6px; font-weight: 600; }
-#myBuilds input { display: inline-block; width: 190px; margin: 0 4px 0 0; padding: 6px 8px; font: inherit; }
-#buildSays { display: block; max-width: 620px; margin: 6px auto; }
+#gallery, #buildRow { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px; }
+#myBuilds label { font-weight: 600; }
+#myBuilds input { display: inline-block; width: 180px; margin: 0 4px 0 0; padding: 6px 8px; font: inherit; }
+#buildSays { display: block; margin: 6px 0; }
 #buildRow small { display: block; color: #7a4b00; font-size: 11px; }
-#moveBuilds details { max-width: 620px; margin: 4px auto 0; }
+#moveBuilds details { margin: 4px 0 0; }
 #moveBuilds summary { font-weight: 400; color: #2b5f8c; }
 #buildRow div { position: relative; }
 #buildRow .remove { position: absolute; top: 2px; right: 2px; width: 22px; height: 22px; margin: 0; padding: 0; border-color: transparent; background: #ffffffcc; line-height: 1; }
@@ -65,12 +64,18 @@ aside { position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: 
 #sideTop { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 12px; margin: 0 -16px 10px; padding: 8px 16px; background: #f6f5f2; border-bottom: 1px solid #cbc9c4; }
 #sideShow { flex: none; margin: 0; padding: 0; border: 0; background: none; }
 #sideWatch { display: block; width: 94px; height: 120px; }
-#menuCost { margin: 0; }
+#sideTop > div { flex: 1; }
+#sideTop a { color: #2b5f8c; font-size: 13px; }
+#menuCost { display: grid; grid-auto-flow: column; grid-template-rows: auto auto; column-gap: 14px; margin: 0; }
+.partCost { float: right; color: #575c61; font-size: 13px; }
+#closeMenus, #phoneBar { display: none; }
+@media (min-width: 761px) { .bigSeen #sideShow { display: none; } }
 #menuCost span { display: block; color: #575c61; font-size: 13px; }
-#menuCost b { display: block; margin-bottom: 4px; font-size: 18px; line-height: 1.2; }
+#menuCost b { display: block; font-size: 22px; line-height: 1.2; }
 .section { margin: 0 0 8px; padding: 0 12px; border: 1px solid #cbc9c4; border-radius: 5px; background: #fbfaf8; }
 .section > summary { display: flex; justify-content: space-between; align-items: center; min-height: 44px; margin: 0 -12px; padding: 0 12px; list-style: none; scroll-margin: 150px 0 10px; }
 .section > summary::-webkit-details-marker { display: none; }
+.section > summary span { margin: 0 auto 0 5px; }
 .section > summary::after { content: ''; flex: none; width: 8px; height: 8px; margin: -4px 4px 0 10px; border: solid #575c61; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .section[open] > summary::after { margin-top: 4px; transform: rotate(-135deg); }
 .section > :last-child:not(summary) { margin-bottom: 12px; }
@@ -174,7 +179,18 @@ body.night #beforeAfter figcaption { color: #aab0b6; }
 }
 @media (max-width: 760px) {
   body { grid-template-columns: minmax(0, 1fr); }
-  aside { position: static; height: auto; overflow: visible; border-left: 0; border-top: 1px solid #cbc9c4; }
+  main { padding-bottom: 90px; }
+  aside { display: none; border-left: 0; }
+  .menusOpen { overflow: hidden; }
+  .menusOpen aside { display: block; position: fixed; inset: 0; z-index: 20; align-self: stretch; height: 100%; overscroll-behavior: contain; padding-bottom: calc(env(safe-area-inset-bottom) + 24px); }
+  #menuCost { display: block; }
+  #menuCost b { margin-bottom: 4px; font-size: 18px; }
+  #closeMenus { display: block; align-self: flex-start; min-height: 44px; padding: 8px 16px; font-weight: 600; }
+  #phoneBar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; padding: 8px 16px calc(env(safe-area-inset-bottom) + 8px); background: #f6f5f2; border-top: 1px solid #cbc9c4; color: #24272a; }
+  #phoneBar p { margin: 0; }
+  #phoneBar span { display: block; color: #575c61; font-size: 13px; }
+  #phoneBar b { font-size: 20px; line-height: 1.2; }
+  #phoneBar button { min-height: 48px; padding: 8px 26px; border-color: #33506b; background: #33506b; color: #fff; font-size: 17px; font-weight: 600; }
 }
 
 /* The tabs, the build steps and the courses */
@@ -286,7 +302,7 @@ body[data-show=now] #now, body[data-show=photos] #photos, body[data-show=steps] 
 }
 
 /* What it costs, above the watch, and the upfront costs below it */
-#costs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 760px; margin: 0 auto 18px; }
+#costs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 760px; margin: 18px auto; scroll-margin-top: 16px; }
 #costs > div, #upfrontCosts { padding: 14px 18px; border-radius: 8px; background: #fbfaf8; color: #24272a; }
 #costs > p { grid-column: 1 / -1; margin: 0; }
 #costs > .note { text-align: center; }
@@ -330,11 +346,6 @@ body[data-show=now] #now, body[data-show=photos] #photos, body[data-show=steps] 
   input:not([type=checkbox]):not([type=range]), select { min-height: 44px; }
   input[type=checkbox] { width: 22px; height: 22px; vertical-align: middle; }
   aside button { min-height: 44px; }
-
-  /* The designs are one row to swipe */
-  #gallery, #buildRow { flex-wrap: nowrap; justify-content: flex-start; margin: 0 -12px 12px; padding: 2px 12px 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  #gallery > *, #buildRow > * { flex: none; }
-  #buildRow:empty { display: none; }
 
   /* A table becomes one block for each row */
   .stack { width: 100%; }
