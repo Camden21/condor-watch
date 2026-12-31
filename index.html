@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Watch simulator</title>
   <!-- Change every ?v= number when publishing, so browsers don't mix old and new files. -->
-  <link rel="stylesheet" href="style.css?v=202701010130">
+  <link rel="stylesheet" href="style.css?v=202701010300">
 </head>
 <body>
   <main>
@@ -103,6 +103,17 @@
       <input id="buildName" type="text" maxlength="24" placeholder="Name this watch" autocomplete="off">
       <button>Save this build</button>
       <span id="buildSays" role="status"></span>
+      <div id="moveBuilds">
+        <button type="button" id="sendBuilds" hidden>Send my builds</button>
+        <button type="button" id="copyBuilds">Copy link to my builds</button>
+        <details>
+          <summary>Back up, or use on another device</summary>
+          <p class="note">Builds are saved in the browser you made them in. A phone and a computer each have their own list, and so do Safari and a page opened inside another app.
+            The link holds all your builds. Open it anywhere and they are added to the ones already there. Do it once each way and both lists match. Keep a copy of the link as your backup.</p>
+          <label for="buildLink">Got a link? Paste it here</label>
+          <input id="buildLink" type="text" autocomplete="off" placeholder="https://..."> <button type="button" id="addBuilds">Add these builds</button>
+        </details>
+      </div>
     </form>
     <div id="gallery" role="group" aria-label="Designs"></div>
     <svg id="watch" role="img" aria-label="Steel sports watch with a small window at 6 o'clock"></svg>
@@ -325,7 +336,7 @@
   <script src="holes.js?v=202612311400"></script>
   <script src="app.js?v=202612312359"></script>
   <script src="realsize.js?v=202612312359"></script>
-  <script src="builds.js?v=202612300500"></script>
+  <script src="builds.js?v=202701010300"></script>
   <script src="tabs.js?v=202612300500"></script>
 </body>
 </html>
