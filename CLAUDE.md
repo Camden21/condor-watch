@@ -26,8 +26,8 @@ An analog golf watch. Real hands show the time. A small screen hidden in the dia
 | Part of the project | Status |
 |---|---|
 | Website and simulator | Live |
-| Desk version parts | **Received:** XIAO Sense, multimeter, 500 mAh battery and safety glasses (December 27, 2026), all 12 Adafruit parts (December 29), and the Miyota 2035 and GPS kit (December 30). A spare starter kit is delivered but not picked up. **On the way:** the screen and a spare XIAO from Seeed (about January 4 to 12, not confirmed yet). **Not ordered:** the clear film for the screen test |
-| Desk version | Not built yet. The XIAO can be tested by itself now. The rest waits for the GPS and screen |
+| Desk version parts | **Received:** XIAO Sense, multimeter, 500 mAh battery and safety glasses (December 27, 2026), all 12 Adafruit parts (December 29), and the Miyota 2035, GPS kit, screen and screen cable (December 30). A spare starter kit is delivered but not picked up. **On the way:** a spare XIAO from Seeed (not confirmed yet). **Not ordered:** the clear film for the screen test |
+| Desk version | Not built yet. The XIAO can be tested by itself now. The rest needs a computer and a soldering iron stand |
 | Watch software | Written and tested on a computer. **Never run on a real board** |
 | Golf courses | 1,245 courses in all 50 states |
 | Custom ring board | Drafted. Not checked by an engineer, not built |

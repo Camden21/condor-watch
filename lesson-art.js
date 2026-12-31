@@ -329,8 +329,7 @@ const ART = {
       'Later: change the coin cell.', 'Every few years. Lift out the thin watch battery first, because it sits on top. Then take out the cell <b>(1)</b>. Don\'t bend the metal arm beside it <b>(2)</b>. A watch shop can do this for you.'),
   ].join(''),
   nowOnline: () => [
-    pic(220, 150, `${box(60, 26, 100, 96, '#fff', 'rx="6" stroke="#8c9196"')}${box(60, 26, 100, 24, RED, 'rx="6"')}${say(110, 43, 'Return by', 13, '#fff')}${say(110, 98, '?', 46)}`, 'A. Amazon:', 'open your XIAO order and write down the last day you can return it. Tell me the date.'),
-    pic(220, 150, `${box(30, 56, 26, 36, '#f4f4f0', 'rx="2" stroke="#aaa"')}${[['#d9a400', 61], ['#c9ced1', 69], [RED, 77], [INK, 85]].map(([c, y], i) => `${wirePath(`M56 ${y}Q110 ${y} 140 ${36 + i * 25}`, c)}${box(140, 32 + i * 25, 24, 9, INK)}${box(164, 35 + i * 25, 18, 3, METAL)}`).join('')}`, 'B. Seeed:', 'look for "Grove 4 pin male jumper to Grove 4 pin". The screen needs this cable, and your list didn\'t show it.'),
+    pic(220, 150, `${box(60, 26, 100, 96, '#fff', 'rx="6" stroke="#8c9196"')}${box(60, 26, 100, 24, RED, 'rx="6"')}${say(110, 43, 'Return by', 13, '#fff')}${say(110, 98, '?', 46)}`, 'Amazon:', 'open your XIAO order and write down the last day you can return it. Tell me the date.'),
   ].join(''),
 
   nowWait: () => {

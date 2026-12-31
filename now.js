@@ -90,7 +90,7 @@ const NOW_STEPS = [
     </ul>
     <p class="warning"><b>Keep coin cells away from children and pets.</b> If one is swallowed, get emergency help right away.</p>
     <p><b>What happens to it later:</b> the <a href="#s-miyota">Miyota steps</a> show each part of the build with these photos.</p>`],
-  ['online', 'Check two things online', '5 minutes', art('nowOnline')],
+  ['online', 'Check your return date', '5 minutes', art('nowOnline')],
 ];
 
 function setUpNow() {
@@ -110,7 +110,7 @@ function setUpNow() {
     <p>Do the full XIAO test first, before the Amazon return deadline. It is step 2 of the <a href="#l-alone">Build lesson</a>.</p>`;
   const count = () => {
     const n = NOW_STEPS.filter(([id]) => done[id]).length;
-    document.getElementById('nowCount').innerHTML = n === NOW_STEPS.length ? '<b>All done!</b> The rest needs your PC, or parts that are on the way.' : `<b>${n} of ${NOW_STEPS.length} done.</b>`;
+    document.getElementById('nowCount').innerHTML = n === NOW_STEPS.length ? '<b>All done!</b> The rest needs a computer.' : `<b>${n} of ${NOW_STEPS.length} done.</b>`;
   };
   count();
   box.addEventListener('change', (e) => {
