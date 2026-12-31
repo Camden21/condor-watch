@@ -61,6 +61,7 @@ const BEZELS = {
   whiteCeramic: { label: 'White ceramic', ceramic: true, brushed: 0, tone: ceramic(40, 14, 74, 99) },
   // Matte, with raised polished marks in the same color: one for each hole, 18 at the top
   holes:        { label: 'Matte gray ceramic, raised holes 3 to 18', ceramic: true, brushed: 0, raised: ['#5b6065', '#d3d8dc', '#858c92'], tone: ceramic(210, 5, 26, 82) },
+  holesBlue:    { label: 'Matte blue ceramic, raised holes 3 to 18', ceramic: true, brushed: 0, raised: ['#1f3a63', '#c3d0e2', '#5f7ba3'], tone: ceramic(215, 48, 14, 62) },
   holesBlack:   { label: 'Matte black ceramic, raised holes 3 to 18', ceramic: true, brushed: 0, raised: ['#1d1f21', '#8d9499', '#3d4246'], tone: ceramic(210, 5, 8, 52) },
 };
 const bezelMaterial = (look) => (BEZELS[look.bezel] && BEZELS[look.bezel].tone ? BEZELS[look.bezel] : CASES[look.case]);
@@ -223,6 +224,9 @@ const DESIGNS = [
   { name: 'Marshal Slate', shape: 'roundWide', style: 'plain', hands: 'baton', dial: 'slate', case: 'slateNylon', bezel: 'holes', strap: 'rubber' },
   { name: 'Marshal Black', shape: 'roundWide', style: 'plain', hands: 'baton', dial: 'black', case: 'blackResin', bezel: 'holes', strap: 'rubber' },
   { name: 'Marshal Green', shape: 'roundWide', style: 'plain', hands: 'baton', dial: 'green', case: 'blackResin', bezel: 'holes', strap: 'rubber' },
+  { name: 'Marshal Blue', shape: 'roundWide', style: 'plain', hands: 'baton', dial: 'black', case: 'blackResin', bezel: 'holesBlue', strap: 'rubber' },
+  { name: 'Marshal Blue Dial', shape: 'roundWide', style: 'plain', hands: 'baton', dial: 'blue', case: 'blackResin', bezel: 'holesBlue', strap: 'rubber' },
+  { name: 'Marshal Blue Gray', shape: 'roundWide', style: 'plain', hands: 'baton', dial: 'slate', case: 'slateNylon', bezel: 'holesBlue', strap: 'rubber' },
   { name: 'Tonneau',     shape: 'tonneau', style: 'bridges', hands: 'baton',  dial: 'graphite', case: 'blackResin', strap: 'rubberRed' },
   { name: 'Sandpiper',   shape: 'tonneau', style: 'sandpiper', hands: 'baton', dial: 'graphite', case: 'blackResin', strap: 'rubberSand' },
   { name: 'Sandpiper Green', shape: 'tonneau', style: 'sandpiper', hands: 'leaf', dial: 'green', case: 'steel', strap: 'rubber' },
