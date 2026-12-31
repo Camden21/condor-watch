@@ -173,17 +173,19 @@ const modelLinks = (shape) => 'Files: ' + ['case-body', 'case-back', 'pusher', .
 
 function watchParts(look) {
   const steel = look.case === 'steel';
+  const ring = BEZELS[look.bezel || 'match'];
   return [
     { id: 'crystal', group: 'look', title: 'Crystal', does: 'Clear sapphire cover. GPS signals pass through it.',
       name: 'Flat sapphire crystal, about 32 x 1.0 mm', price: 23, est: true, shop: 'Jewelers Supplies',
       url: 'https://www.jewelerssupplies.com/product10753.html',
       note: '1.0 mm thick instead of the usual 1.5, to save half a millimeter. Size it to the case.' },
     { id: 'case', group: 'look', title: 'Slim case', does: 'Holds everything, 10 mm or less. Includes two pushers.',
-      name: `${SHAPES[look.shape].label} case, ${steel ? (hasRing(look.shape) ? 'plastic with a 316L steel bezel ring' : '316L steel') : 'resin or nylon'}, 10 mm`, price: steel ? 60 : 12, est: true,
+      name: `${SHAPES[look.shape].label} case, ${steel ? (hasRing(look.shape) ? 'plastic with a 316L steel bezel ring' : '316L steel') : ring.ceramic ? 'nylon with a ceramic bezel ring' : ring.tone ? 'nylon with a 316L steel bezel ring' : 'resin or nylon'}, 10 mm`, price: steel ? 60 : 12, est: true,
       shop: 'JLC3DP', url: 'https://jlc3dp.com/',
       note: look.shape === 'tonneau'
         ? 'Print it in resin first to check the fit, then black nylon (MJF) to wear. Both let GPS through. It takes a 20 mm strap, which tucks in under each end. ' + modelLinks(look.shape)
-        : 'Print it in resin first to check the fit. ' + (steel ? (hasRing(look.shape) ? '<b>The steel ring still needs a GPS test</b> and its own price quote. See' : '<b>Steel is not tested and may block GPS.</b> See') + ' <a href="#s-steel">Steel or plastic</a>. ' : '') + modelLinks(look.shape) },
+        : 'Print it in resin first to check the fit. ' + (ring.tone ? `<b>The ${ring.ceramic ? 'ceramic' : 'steel'} ring has no price yet, so it isn't in the total.</b> See <a href="#s-steel">Steel or plastic</a>. ` : '') +
+          (ring.holes ? '<b>The turning bezel is only an idea.</b> The files have a ring that is glued on and doesn\'t turn. ' : '') + (steel ? (hasRing(look.shape) ? '<b>The steel ring still needs a GPS test</b> and its own price quote. See' : '<b>Steel is not tested and may block GPS.</b> See') + ' <a href="#s-steel">Steel or plastic</a>. ' : '') + modelLinks(look.shape) },
     ...(look.shape === 'tonneau' ? [{ id: 'dots', group: 'look', title: DIALS[look.dial].accent ? 'Two red dots' : 'Two pale dots', does: 'Decoration at 12 and 6. They don\'t light up.',
       name: `${DIALS[look.dial].accent ? 'Red' : 'Pearl white'} flat-back crystals, size SS5 (about 1.8 mm)`, price: 6, est: true, shop: 'Amazon', url: AMAZON + (DIALS[look.dial].accent ? 'ss5+flatback+crystals+red+siam' : 'ss5+flatback+pearl+white'),
       note: 'The 3D case file already has two round seats for them, 1.9 mm wide and 0.6 mm deep. Glue them in with a tiny drop of clear epoxy. For the first test case, a drop of nail polish in each seat is enough. The silver ring is not in the case file: paint it on, or leave it off.' }] : []),
@@ -461,7 +463,7 @@ function watchLayers(look) {
     { left: ['case', -18.5, 0],
       art: solid((f) => box(21.5, 0, 3.4, 4)(f) +
         [-31, 31].map((a) => `<g transform="rotate(${a})">${box(shape.pusher + 1, 0, 3, 3.4)(f)}</g>`).join(''), 2.4, tone(40), tone(75)) +
-        solid(hollow, 4.4, tone(42), 'url(#caseTop)', bezelSvg(shape, CASES[look.case])) },
+        solid(hollow, 4.4, tone(42), 'url(#caseTop)', bezelSvg(shape, bezelMaterial(look))) },
     { left: ['hands', -6, -4],
       art: flat(hand(WATCH.hourHand, 1.7, 304.5), 5) + flat(hand(WATCH.minuteHand, 1.25, 54) + disc(0, 0, 1.1)('#c9ced2')) },
     // No cut-out: the screen glows through the dial print. The dashed line only

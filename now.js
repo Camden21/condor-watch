@@ -74,11 +74,11 @@ const NOW_STEPS = [
     </ul>`],
   ['condor', 'Load the golf software', '15 minutes', `
     <p>Do this after both buttons work. It replaces the test on the XIAO with <b>the real watch software</b>. You can always load the test again.</p>
-    <p><a class="download" href="watch-code/downloads/xiao-condor-golf-3.uf2" download>Download the golf software</a></p>
+    <p><a class="download" href="watch-code/downloads/xiao-condor-golf-4.uf2" download>Download the golf software</a></p>
     <ol>
       <li>Keep all your wires in. Plug in USB.</li>
       <li>Press the XIAO's <b>Reset</b> button twice, quickly. The <b>XIAO-SENSE</b> drive appears.</li>
-      <li>Drag <b>xiao-condor-golf-3</b> onto it. It is bigger than the test, so give it up to a minute.</li>
+      <li>Drag <b>xiao-condor-golf-4</b> onto it. It is bigger than the test, so give it up to a minute.</li>
       <li>If Windows shows an error at the end, press Cancel. That's normal.</li>
     </ol>
     <h3>What you should see</h3>
@@ -171,6 +171,27 @@ const NOW_STEPS = [
     </ul>
     <p class="warning"><b>Keep coin cells away from children and pets.</b> If one is swallowed, get emergency help right away.</p>
     <p><b>What happens to it later:</b> the <a href="#s-miyota">Miyota steps</a> show each part of the build with these photos.</p>`],
+  ['steel', 'Test steel beside the GPS', '40 minutes, on a dry day', `
+    <p><b>What you're finding out:</b> how much signal steel takes away when it stands very close to a GPS antenna. That helps decide if the watch can ever have a steel case.</p>
+    <p class="warning"><b>Load the golf software again first (<a href="#n-condor">step 6</a>), version 4.</b> The older version stops listening to the GPS after 15 minutes, which would ruin this test.</p>
+    <p><b>You need:</b></p>
+    <ul>
+      <li>The desk version with the GPS working, and the laptop, charged</li>
+      <li>Something flat, straight and <b>steel</b>, about 10 cm (4 inches) long: a steel ruler, or the flat side of a wide kitchen spatula</li>
+      <li>5 US nickels, a piece of cardboard, a small cardboard box and tape</li>
+    </ul>
+    <p class="warning"><b>Keep the steel off the breadboard, the boards and the wires.</b> It can short them out. If rain starts, unplug USB and go in.</p>
+    ${art('nowSteel')}
+    <h3>Record and compare</h3>
+    <p>Open this page on the laptop in <b>Chrome or Edge</b>. Before each recording, set up the picture for it. Each takes 5 minutes, and the page counts down for you. <b>Keep this page open and in front.</b></p>
+    <div id="steelTest"></div>
+    <h3>What the numbers mean</h3>
+    <ul>
+      <li><b>3 dB lost or less:</b> good enough. 3 dB is half the signal.</li>
+      <li><b>3 to 6 dB:</b> borderline.</li>
+      <li><b>More than 6 dB, or 3 satellites lost:</b> fail.</li>
+    </ul>
+    <p>These limits are my judgment, not an official rule. <b>A pass is only a clue:</b> your desk antenna is bigger than the watch's, and one piece of steel isn't a case that goes all the way around. The results stay in this browser, and your position is never saved.</p>`],
   ['online', 'Check your return date', '5 minutes', art('nowOnline')],
 ];
 
@@ -318,6 +339,7 @@ function setUpNow() {
     document.getElementById('nowCount').innerHTML = n === NOW_STEPS.length ? '<b>All done!</b> Next is the Build lesson.' : `<b>${n} of ${NOW_STEPS.length} done.</b>`;
   };
   count();
+  setUpSteelTest();
   document.getElementById('readTest').addEventListener('click', showBoardTest);
   document.getElementById('readScreen').addEventListener('click', showScreenTest);
   document.getElementById('readButtons').addEventListener('click', showButtonTest);

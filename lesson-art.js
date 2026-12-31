@@ -485,6 +485,21 @@ const ART = {
     pic(220, 150, `${box(60, 26, 100, 96, '#fff', 'rx="6" stroke="#8c9196"')}${box(60, 26, 100, 24, RED, 'rx="6"')}${say(110, 43, 'Return by', 13, '#fff')}${say(110, 98, '?', 46)}`, 'Amazon:', 'open your XIAO order and write down the last day you can return it. Tell me the date.'),
   ].join(''),
 
+  // The steel test. Views A to C and F are from above, D and E from the side.
+  nowSteel: () => {
+    const nickel = (x, y) => box(x, y, 6, 34, '#cfd4d7', 'stroke="#7f868b" stroke-width=".8"');
+    const ruler = (x, y, h = 104) => `${box(x, y, 9, h, '#9aa1a8', 'stroke="#5f666c"')}`;
+    const above = (gap, coins) => `${box(0, 0, 240, 170, '#e9dcc3')}${tape(8, 34, 24, 16)}${tape(8, 118, 24, 16)}${box(18, 30, 84, 108, '#d9bd8b')}${antenna(38, 52)}${wirePath('M56 114Q52 150 4 156', INK, 2.5)}${coins}${ruler(100 + gap, 30)}${say(100 + gap + 5, 24, 'steel', 11)}`;
+    const side = (coins, gap) => `${box(0, 134, 240, 36, '#e9dcc3')}${box(20, 122, 74, 12, '#d9bd8b')}${box(30, 104, 62, 18, '#e6e08f', 'stroke="#b9b35f"')}${say(61, 117, 'antenna', 10)}${ruler(92 + gap, 50, 84)}${box(106 + gap, 84, 50, 50, '#c49a6c', 'stroke="#8d6b43"')}${say(131 + gap, 112, 'box', 11)}${coins}`;
+    return [
+      pic(240, 170, `${box(0, 0, 240, 170, '#e9dcc3')}${tape(12, 30, 22, 14)}${tape(82, 30, 22, 14)}${box(20, 38, 78, 78, '#d9bd8b')}${antenna(28, 46)}${wirePath('M60 108Q70 150 130 128', INK, 2.5)}${box(128, 92, 44, 58, '#fbfaf6', 'stroke="#b9b5aa"')}${box(136, 98, 28, 34, BOARD, 'rx="3"')}${wirePath('M172 120H190', INK, 4)}${box(188, 60, 48, 84, '#59636b', 'rx="4"')}${box(193, 66, 38, 40, '#dfe8ee')}${say(59, 24, 'antenna', 11)}${say(150, 86, 'breadboard', 10)}${say(212, 54, 'laptop', 11)}`, 'A. Tape the antenna down.', 'Outside, on a wood or plastic table, with open sky. Put it on cardboard, <b>flat face up</b>. Move the breadboard and laptop as far away as the wires let you. <b>Don\'t move the antenna again.</b>'),
+      pic(240, 170, above(200, ''), 'B. Record with no metal.', 'Keep the steel, your phone and your keys 2 meters (6 feet) away. Press <b>Record: No metal</b> below, and step back for 5 minutes.'),
+      pic(240, 170, `${above(32, [0, 1, 2, 3, 4].map((i) => nickel(100 + i * 6.2, 66)).join(''))}${say(170, 90, '5 nickels', 11, RED, 'start')}${pointer(168, 86, 126, 82)}`, 'C. Measure 10 mm with nickels.', 'One US nickel is about <b>2 mm</b> thick, so 5 stacked are about 10 mm. Stand them on edge against the antenna, then slide the steel up to them.'),
+      pic(240, 170, side('', 32) + arrow(108, 40, 108, 14) + say(100, 30, 'nickels out', 11, RED, 'end'), 'D. Take the nickels out.', 'From the side: the steel stands up on its long edge, taped to a cardboard box. <b>Take the nickels away before you record</b>, because they are metal too.'),
+      pic(240, 170, side('', 7) + say(98, 40, '2 mm gap', 11, RED), 'E. Do it again, closer.', 'Use <b>2 nickels for 4 mm</b>, then <b>1 nickel for 2 mm</b>. Move only the steel. Take the nickels out and record 5 minutes each time.'),
+      pic(240, 170, above(200, ''), 'F. Take the steel away and record again.', 'This last one shows if the sky changed by itself. <b>Don\'t skip it.</b>'),
+    ].join('');
+  },
   nowWait: () => {
     const cross = wirePath('M172 18L204 50M204 18L172 50', RED, 6);
     return [

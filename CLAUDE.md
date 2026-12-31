@@ -43,6 +43,7 @@ An analog golf watch. Real hands show the time. A small screen hidden in the dia
 - **Sandpiper (new):** the Tonneau case with a dial drawn from hole 11 at Sandpiper in Goleta. The long bar is the shot from the high tee to the green. The green and bunkers use their real outlines. The screen hides in the ocean. It has no print files yet.
 - **Clubhouse Sport (new):** round bezel, fairway stripes, yellow pusher. Claude's pick as the best all-rounder for golf, work and weekends. Its 3D files are in `3d-models/cushion-round/`, with the bezel as a separate ring.
 - **Ridgeline (new, December 31, 2026):** the Clubhouse case with a smooth round bezel and a field-watch dial: big 12, 3 and 9, a small triangle above the 12, green dial and strap. The numbers and hands are our own drawing. It uses the `cushion-round` 3D files and has no print files yet.
+- **Ceramic mock-ups (new, December 31, 2026):** Clubhouse Ceramic (gray nylon, gray ceramic bezel), Ridgeline Ceramic (black nylon, green ceramic bezel) and Eighteen (a turning bezel with holes 1 to 18). Eighteen is only an idea: the 3D files have a fixed bezel, and a turning one would need height the watch doesn't have. Claude suggests it for a later version.
 - **Also new:** Bunker, Links, Twilight, Nineteenth, Member, Scorecard and Range. They replaced the older designs.
 
 **Photos on the site are design images.** The watch hasn't been built, and they are labelled that way.
@@ -147,6 +148,7 @@ A resin test case, crystal, crown, screws and strap can be ordered any time.
 
 - [x] Test the XIAO by itself (passed December 30, 2026)
 - [ ] Build the desk version with the lesson
+- [ ] Do the steel test outside, on a dry day (Do now tab on the website, about 40 minutes). Load golf software version 4 first
 - [ ] Do the GPS antenna test outside
 - [ ] Approve or change the proposed antenna layout fixes
 - [ ] Do the film test in full sun and choose the screen

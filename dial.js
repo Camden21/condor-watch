@@ -44,8 +44,22 @@ const BLUED = (l) => `hsl(218 58% ${(clampLight(l) * 0.46).toFixed(1)}%)`;
 const CASES = {
   steel:      { label: 'Stainless steel', brushed: 1, tone: STEEL },
   blackResin: { label: 'Black resin', brushed: 0, tone: (l) => `hsl(215 7% ${(6 + clampLight(l) * 0.2).toFixed(1)}%)` },
+  grayNylon:  { label: 'Gray nylon', brushed: 0, tone: (l) => `hsl(212 4% ${(16 + clampLight(l) * 0.46).toFixed(1)}%)` },
   sandResin:  { label: 'Sand resin', brushed: 0, tone: (l) => `hsl(38 20% ${(38 + clampLight(l) * 0.4).toFixed(1)}%)` },
 };
+
+// The bezel ring, when it isn't the same as the case. Ceramic is glossy, so its light and dark parts are far apart.
+const ceramic = (hue, strength, dark, light) => (l) => `hsl(${hue} ${strength}% ${(dark + ((clampLight(l) - 18) / 80) ** 2 * (light - dark)).toFixed(1)}%)`;
+const BEZELS = {
+  match:        { label: 'Same as the case' },
+  steelRing:    { label: 'Steel ring', brushed: 1, tone: STEEL },
+  blackCeramic: { label: 'Black ceramic', ceramic: true, brushed: 0, tone: ceramic(215, 8, 5, 44) },
+  greenCeramic: { label: 'Green ceramic', ceramic: true, brushed: 0, tone: ceramic(155, 38, 9, 42) },
+  grayCeramic:  { label: 'Gray ceramic', ceramic: true, brushed: 0, tone: ceramic(212, 5, 30, 74) },
+  whiteCeramic: { label: 'White ceramic', ceramic: true, brushed: 0, tone: ceramic(40, 14, 74, 99) },
+  holes:        { label: 'Black ceramic, turns, holes 1 to 18 (an idea)', ceramic: true, brushed: 0, tone: ceramic(215, 8, 5, 40), holes: true },
+};
+const bezelMaterial = (look) => (BEZELS[look.bezel] && BEZELS[look.bezel].tone ? BEZELS[look.bezel] : CASES[look.case]);
 
 const STRAPS = {
   bracelet:     { label: 'Integrated bracelet' },  // same material as the case
@@ -193,6 +207,9 @@ function subDialSvg(look) {
 const DESIGNS = [
   { name: 'Clubhouse',   shape: 'cushion', style: 'roman', hands: 'baton',    dial: 'green',  case: 'steel',      strap: 'rubberDial' },
   { name: 'Ridgeline',   shape: 'cushionRound', style: 'field', hands: 'beacon', dial: 'green', case: 'steel', strap: 'rubberDial' },
+  { name: 'Clubhouse Ceramic', shape: 'cushion', style: 'roman', hands: 'baton', dial: 'green', case: 'grayNylon', bezel: 'grayCeramic', strap: 'rubberDial' },
+  { name: 'Ridgeline Ceramic', shape: 'cushionRound', style: 'field', hands: 'beacon', dial: 'green', case: 'blackResin', bezel: 'greenCeramic', strap: 'rubberDial' },
+  { name: 'Eighteen', shape: 'cushionRound', style: 'field', hands: 'beacon', dial: 'green', case: 'blackResin', bezel: 'holes', strap: 'rubberDial' },
   { name: 'Tonneau',     shape: 'tonneau', style: 'bridges', hands: 'baton',  dial: 'graphite', case: 'blackResin', strap: 'rubberRed' },
   { name: 'Sandpiper',   shape: 'tonneau', style: 'sandpiper', hands: 'baton', dial: 'graphite', case: 'blackResin', strap: 'rubberSand' },
   { name: 'Sandpiper Green', shape: 'tonneau', style: 'sandpiper', hands: 'leaf', dial: 'green', case: 'steel', strap: 'rubber' },
@@ -356,7 +373,7 @@ function lugsSvg() {
   return out;
 }
 
-function bezelSvg(shape, { tone, brushed }) {
+function bezelSvg(shape, { tone, brushed, holes }) {
   const outer = shape.bezel(WATCH.bezelOuter), flat = shape.bezel(WATCH.bezelFlat);
   let out = `<g transform="translate(.25 .5)" opacity=".35" filter="url(#soft)">${polygon(outer, '#000')}</g>`;
   // Edge: facets that each catch the light according to the way they face
@@ -375,7 +392,13 @@ function bezelSvg(shape, { tone, brushed }) {
       5 * brushed * (noise(a) - 0.5);
     out += `<path d="M${xy(polar(a, 15))}L${xy(polar(a, 25))}" stroke="${tone(shine)}" stroke-width=".45"/>`;
   }
-  return out + '</g><circle r="16.25" fill="none" stroke="url(#innerRing)" stroke-width=".7"/>';
+  out += '</g><circle r="16.25" fill="none" stroke="url(#innerRing)" stroke-width=".7"/>';
+  // 18 stops, one for each hole. You turn the ring until your hole is at the top.
+  for (let hole = 1; holes && hole <= 18; hole++) {
+    out += `<text transform="rotate(${(hole - 1) * 20}) translate(0 -16.82)" text-anchor="middle" font-size="1.45" font-weight="700" font-family="system-ui, sans-serif" fill="#e9ebe6">${hole}</text>` +
+      `<circle transform="rotate(${(hole - 1) * 20 + 10})" cy="-17.35" r=".16" fill="#e9ebe6"/>`;
+  }
+  return out;
 }
 
 // A line around the case just inside its edge, so the side reads as two layers.
@@ -831,7 +854,7 @@ function buildWatch(svg, look) {
       <linearGradient id="link" x1="0" x2="1">${shades(tone, [[0, 46], [0.12, 77], [0.4, 86], [0.75, 70], [1, 41]])}</linearGradient>
       <linearGradient id="smallLink" x1="0" y1="0" x2="0" y2="1">${shades(tone, [[0, 38], [0.4, 98], [0.6, 66], [1, 33]])}</linearGradient>
       <linearGradient id="polish" x1="0" y1="0" x2="0" y2="1">${shades(STEEL, [[0, 38], [0.4, 98], [0.6, 66], [1, 33]])}</linearGradient>
-      <linearGradient id="innerRing" x1="0" y1="0" x2="1" y2="1">${shades(tone, [[0, 32], [0.5, 80], [1, 98]])}</linearGradient>
+      <linearGradient id="innerRing" x1="0" y1="0" x2="1" y2="1">${shades(bezelMaterial(look).tone, [[0, 32], [0.5, 80], [1, 98]])}</linearGradient>
       <linearGradient id="strapShade" x1="0" x2="1">${stops([[0, '#000', 0.55], [0.1, '#fff', 0.1], [0.3, '#000', 0.02], [0.8, '#000', 0.1], [1, '#000', 0.6]])}</linearGradient>
       <radialGradient id="dialFill" cx=".42" cy=".36" r=".72">${stops([[0, colors.center], [1, colors.edge]])}</radialGradient>
       <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1">${stops([[0.1, '#fff', 0], [0.36, '#fff', 0.13], [0.5, '#fff', 0.02], [0.72, '#fff', 0.07], [0.9, '#fff', 0]])}</linearGradient>
@@ -861,7 +884,7 @@ function buildWatch(svg, look) {
     ${material.brushed ? `<g clip-path="url(#caseClip)">${brushing(-20, 20, -22, 22)}</g>` : ''}
     <path d="${shape.path}" fill="none" stroke="url(#caseEdge)" stroke-width=".55"/>
     ${shape.step ? caseStepSvg(shape, tone) : ''}
-    ${bezelSvg(shape, material)}
+    ${bezelSvg(shape, bezelMaterial(look))}
     ${shape.inserts ? bezelInsertsSvg(colors) : ''}
     ${dialSvg(look)}
     ${windowGhost()}${windowImage('windowDay')}

@@ -195,6 +195,17 @@ const STEP_NOTES = `
   </ul>
   <p><b>Steel for the Clubhouse look, ceramic if steel fails the GPS test.</b> An all-ceramic case would let GPS through too, but it costs the most and can break.</p>
 
+  <p><b>See it:</b> <a href="?design=Clubhouse+Ceramic#watch">Clubhouse Ceramic</a>, <a href="?design=Ridgeline+Ceramic#watch">Ridgeline Ceramic</a> and <a href="?design=Eighteen#watch">Eighteen</a>. The Bezel menu beside the watch has every color. These are drawings, not quotes: ask the maker which colors they offer.</p>
+
+  <h3>A bezel that turns</h3>
+  <p><b>Eighteen</b> has the holes 1 to 18 on its bezel. You turn it until your hole is at the top. It's only an idea so far.</p>
+  ${table(['How it could work', 'Good', 'Hard part'], [
+    ['<b>1. It only turns.</b> You track the hole by hand', 'No electronics, so it can\'t drain the battery or let water into the case', 'Needs a click spring and a way to stay on. That takes height, and the watch is 9.85 mm of its 10 mm limit'],
+    ['<b>2. Bumps under it press a switch</b>, like a pusher', 'Each click could change the page or hole', 'Needs another hole in the case, another seal, and a change to the ring board'],
+    ['<b>3. Tiny magnets in it, and a sensor inside</b>', 'No extra hole, so it stays sealed', 'Magnets can stop the Miyota. They would have to be very weak and tested. It also needs a new sensor on the ring board'],
+  ])}
+  <p><b>My pick:</b> finish the first watch with a fixed bezel. Then try way 1, and way 3 after that.</p>
+
   <h3>The data: steel and GPS</h3>
   <p><b>A dB says how much signal is lost.</b> 3 dB is half, 6 dB is three quarters. For this watch, a total loss of 3 dB or less is good, 3 to 6 is borderline, and over 6 fails.</p>
   ${table(['What was looked at', 'Result', 'How sure'], [

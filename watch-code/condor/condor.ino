@@ -313,7 +313,7 @@ void loop() {
   uint32_t now = millis();
   static uint32_t drawnAt = 0;
   bool changed = false;
-  listenToGps(watch.wantsGps());
+  listenToGps(watch.wantsGps() || showSignal || echoGps);  // a signal test needs it on the whole time
   while (listening && Serial1.available()) {
     char c = Serial1.read();
     gpsLetters++;

@@ -592,13 +592,14 @@ let lastImage = '';
 const LOOK_MENUS = {
   caseShape: ['shape', SHAPES],
   caseMaterial: ['case', CASES],
+  bezelType: ['bezel', BEZELS],
   dialStyle: ['style', DIAL_STYLES],
   dialColor: ['dial', DIALS],
   handType: ['hands', HANDS],
   strapType: ['strap', STRAPS],
   subDial: ['subdial', SUBDIALS],
 };
-const fullLook = (look) => ({ subdial: 'none', ...look }); // older designs have no sub-dial
+const fullLook = (look) => ({ subdial: 'none', bezel: 'match', ...look }); // older designs don't name these
 const sameLook = (a, b) => Object.values(LOOK_MENUS).every(([part]) => fullLook(a)[part] === fullLook(b)[part]);
 
 function currentLook() {

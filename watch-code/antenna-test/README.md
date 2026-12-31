@@ -7,7 +7,8 @@ A good result does **not** prove the watch will work.
 
 ## You need
 
-- The desk build, working by USB, with `watch-code/condor` loaded, and a laptop
+- The desk build, working by USB, with `watch-code/condor` loaded, and a laptop. Use `xiao-condor-golf-4.uf2` or newer: golf-3 stops
+  listening to the GPS after 15 minutes away from a course
 - The Miyota 2035, running. It needs its 377 coin cell, and some are sold without one
 - **For run D:** the thin watch battery, if you have it. If not, make a stand-in: cardboard cut to 18 x 24 mm, 2 mm thick, wrapped in kitchen foil.
   Don't use foil near a real battery

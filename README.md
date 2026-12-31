@@ -86,7 +86,8 @@ its parts, using the keys from these tables:
 | `style` | `DIAL_STYLES` | `baton`, `fairway`, `roman`, `bridges`, `chrono`, `sandpiper` (no print files yet), `plain`, `dimples`, `racing`, `classic`, `field` |
 | `hands` | `HANDS` | `baton`, `dauphine`, `leaf`, `beacon`, `breguet` (no glow at night) |
 | `dial` | `DIALS` | `blue`, `green`, `black`, `silver`, `cream`, `graphite`, `turquoise`, `creamGold`, `racing` |
-| `case` | `CASES` | `steel`, `blackResin`, `sandResin` |
+| `case` | `CASES` | `steel`, `blackResin`, `grayNylon`, `sandResin` |
+| `bezel` | `BEZELS` | `match` (same as the case, and what you get if you leave it out), `steelRing`, `blackCeramic`, `greenCeramic`, `grayCeramic`, `whiteCeramic`, `holes` (turns, only an idea) |
 | `strap` | `STRAPS` | `bracelet` (matches the case), `rubber`, `rubberDial`, `rubberSand`, `rubberRed`, `leather`, `leatherBlack` |
 
 A new dial color or case material only needs a new line in its table. The browser
