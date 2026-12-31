@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Watch simulator</title>
   <!-- Change every ?v= number when publishing, so browsers don't mix old and new files. -->
-  <link rel="stylesheet" href="style.css?v=202612310300">
+  <link rel="stylesheet" href="style.css?v=202612311400">
 </head>
 <body>
   <main>
@@ -74,25 +74,26 @@
     <svg id="watch" role="img" aria-label="Steel sports watch with a small window at 6 o'clock"></svg>
 
     <div class="buttons">
-      <button id="btnCrown">Crown <kbd>M</kbd></button>
-      <button id="btnMark">Pusher <kbd>K</kbd></button>
+      <button id="btnTop">Top pusher <kbd>K</kbd></button>
+      <button id="btnBottom">Bottom pusher <kbd>M</kbd></button>
       <button id="btnMode">Mode: <b id="modeName">Golf</b></button>
     </div>
     <p class="phoneOnly"><a href="#controls">Choose a course and change settings</a></p>
-    <p class="note">Press the pusher three times quickly to switch between golf and everyday mode.
+    <p class="note">Press the top pusher three times quickly to switch between golf and everyday mode. The crown between them only sets the time: pull it out and turn it.
       <b>GPS: <span id="gpsUse"></span></b></p>
     <div class="tableWrap"><table id="modes" class="stack">
       <thead><tr><th></th><th>Golf mode</th><th>Everyday mode</th></tr></thead>
       <tbody>
-        <tr><th>Press the crown</th><td>Center, plays like (if slope is on), front and back, next bend, last shot, hole, pace, round, sunset, GPS</td><td>Steps, my car, timer, moon, sunset</td></tr>
-        <tr><th>Hold the crown</th><td>Next hole</td><td>Same as a press</td></tr>
-        <tr><th>Press the pusher</th><td>Marks your shot</td><td>On the timer: start or pause</td></tr>
-        <tr><th>Hold the pusher</th><td>Deletes the last mark. On the round page: finishes the round and saves it</td><td>On my car: save this spot. On the timer: set the time, or put a used timer back to the start</td></tr>
-        <tr><th>Which course?</th><td>It finds the course and hole when you stand on a tee. If two courses are side by side, press the crown to switch</td><td></td></tr>
-        <tr><th>Setting the timer</th><td></td><td>Pusher adds 1, or hold it to count fast. Crown goes from minutes to seconds, then finishes. Hold the crown for zero</td></tr>
+        <tr><th>Press the bottom pusher</th><td>Center, plays like (if slope is on), front and back, next bend, last shot, hole, pace, round, sunset, GPS, battery</td><td>Steps, my car, timer, moon, sunset, battery</td></tr>
+        <tr><th>Hold the bottom pusher</th><td>Next hole</td><td>Same as a press</td></tr>
+        <tr><th>Press the top pusher</th><td>Marks your shot</td><td>On the timer: start or pause</td></tr>
+        <tr><th>Hold the top pusher</th><td>Deletes the last mark. On the round page: finishes the round and saves it</td><td>On my car: save this spot. On the timer: set the time, or put a used timer back to the start</td></tr>
+        <tr><th>Which course?</th><td>It finds the course and hole when you stand on a tee. If two courses are side by side, press the bottom pusher to switch</td><td></td></tr>
+        <tr><th>Setting the timer</th><td></td><td>The top pusher adds 1, or hold it to count fast. The bottom one goes from minutes to seconds, then finishes. Hold the bottom one for zero</td></tr>
         <tr><th>Screen stays on</th><td>8 seconds after your last press, then opens on the yards</td><td>15 seconds, or 30 while finding your car. Within 2 minutes, a press reopens the same page</td></tr>
-        <tr><th>GPS</th><td>On</td><td>Off, except while saving or finding your car</td></tr>
-        <tr><th>Pusher three times</th><td>To everyday mode</td><td>To golf mode</td></tr>
+        <tr><th>GPS</th><td>On. Away from a course, it rests 15 minutes after your last press, and any press wakes it</td><td>Off, except while saving or finding your car</td></tr>
+        <tr><th>Battery</th><td colspan="2">Warns you at 20% and again at 10%. Plugging in the charger shows CHARGING, then CHARGED</td></tr>
+        <tr><th>Top pusher three times</th><td>To everyday mode</td><td>To golf mode</td></tr>
       </tbody>
     </table></div>
 
@@ -157,7 +158,7 @@
         <li><b>Buzz.</b> A short buzz on your wrist says the shot was saved.</li>
         <li><b>Your next swing</b> measures the last shot: LAST SHOT shows how far it went.</li>
       </ol>
-      <p class="note">The pusher still marks a shot by hand, and holding it deletes the last one, for the swings the
+      <p class="note">The top pusher still marks a shot by hand, and holding it deletes the last one, for the swings the
         sensor misses or mistakes. Putts are too soft to feel, so they aren't marked.</p>
       <h2>Parts and prices</h2>
       <div class="listOptions">
@@ -252,6 +253,12 @@
     </fieldset>
 
     <fieldset>
+      <legend>Battery</legend>
+      <label>Battery % <input id="battery" type="range" min="0" max="100" value="80"></label>
+      <label class="check"><input id="onUsb" type="checkbox"> On the charger</label>
+    </fieldset>
+
+    <fieldset>
       <legend>Time</legend>
       <label>Override <input id="timeInput" type="datetime-local"></label>
       <button id="setTime">Set time</button>
@@ -264,20 +271,20 @@
 
   <script src="gfx.js?v=202612250100"></script>
   <script src="geo.js?v=202612290300"></script>
-  <script src="screens.js?v=202612290100"></script>
-  <script src="dial.js?v=202612300500"></script>
+  <script src="screens.js?v=202612311400"></script>
+  <script src="dial.js?v=202612311400"></script>
   <script src="round.js?v=202612250100"></script>
   <script src="map.js?v=202612250100"></script>
   <!-- Made by get_course.py: the list of courses. Each one is loaded when it is chosen. -->
   <script src="courses/courses.js?v=202612290300"></script>
   <script src="courselist.js?v=202612250100"></script>
-  <script src="parts.js?v=202612310200"></script>
-  <script src="lesson-art.js?v=202612311200"></script>
-  <script src="steps.js?v=202612310200"></script>
-  <script src="lesson.js?v=202612311000"></script>
-  <script src="now.js?v=202612311200"></script>
-  <script src="holes.js?v=202612300500"></script>
-  <script src="app.js?v=202612311100"></script>
+  <script src="parts.js?v=202612311400"></script>
+  <script src="lesson-art.js?v=202612311400"></script>
+  <script src="steps.js?v=202612311400"></script>
+  <script src="lesson.js?v=202612311400"></script>
+  <script src="now.js?v=202612311400"></script>
+  <script src="holes.js?v=202612311400"></script>
+  <script src="app.js?v=202612311400"></script>
   <script src="builds.js?v=202612300500"></script>
   <script src="tabs.js?v=202612300500"></script>
 </body>

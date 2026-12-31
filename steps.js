@@ -49,7 +49,7 @@ const PHASES = [
   ]],
   ['fit', '4. Print a cheap test case', 'Resin. This checks the size on your wrist and how the parts go together.', [
     ['f-order', `${watch('case', 'JLC3DP')}: upload the 3D files`, 'See <a href="#s-upload">What to upload</a> below. You can order this now: the files fit either screen.'],
-    ['f-small', 'Order the small case parts', `${watch('crystal', 'Crystal')}, 32.0 x 1.0 mm, flat. ${watch('crown', 'Crown')}, 0.9 mm thread (tap 10). ${watch('hardware', 'M1.6 x 5 mm countersunk screws')} x 4. ${
+    ['f-small', 'Order the small case parts', `${watch('crystal', 'Crystal')}, 32.0 x 1.0 mm, flat. ${watch('crown', 'Waterproof crown and tube')}, 0.9 mm thread (tap 10). ${watch('seals', 'Pusher o-rings')} x 2. ${watch('drills', 'Drill bits and epoxy')}. ${watch('hardware', 'M1.6 x 5 mm countersunk screws')} x 4. ${
       amazon('m1.6+hand+tap', 'M1.6 tap')}. ${amazon('1.2mm+e-clip+assortment', 'Size 1.2 E-clips')} x 2. ${watch('gasket', 'O-ring')}, 0.7 mm thick, about 33.7 mm inside.`],
     ['f-fit', 'Put the movement, battery, crown and crystal in the test case', 'See <a href="#s-miyota">the Miyota, step by step</a>. Measure anything that rubs and tell me. I correct the files, and you print again.', 'Test case, Miyota, thin battery'],
   ]],
@@ -58,7 +58,7 @@ const PHASES = [
     ['b-circuit', 'Get the ring board checked', `I have drawn the circuit and the layout. A free PCBSignoff review was submitted on December 23: share the report with me when it arrives. The $249 engineer's check is optional. An engineer would need the ${link('https://github.com/Camden21/condor-watch/tree/main/ring-board', 'ring board folder')} and its list of things to review. See <a href="#s-board">Ordering the ring board</a>.`, 'Desk build works, screen chosen, test case fits'],
     ['b-kicad', 'Have me fix what the check finds', `If the layout needs a professional redo, ${link('https://design.jlcpcb.com/', 'JLCPCB\'s layout service')} quoted $170.`, 'Review report'],
     ['b-order', `${watch('ring', 'JLCPCB')}: order 5 ring boards, 2 with the chips placed`, 'Upload the Gerber, parts list and position files. Settings are in <a href="#s-board">Ordering the ring board</a>.', 'Checked and corrected design'],
-    ['b-battery', `PowerStream: ask for a ${watch('battery', 'thin battery')}`, 'No bigger than 2 x 18 x 24 mm, with a protection circuit built in. That exact size is not in stock, so ask what is closest. The case may need a small change to fit it.'],
+    ['b-battery', `PowerStream: ask for a ${watch('battery', 'thin battery')}`, 'No bigger than 1.8 x 18 x 24 mm, with a protection circuit built in. That exact size is not in stock, so ask what is closest. The case may need a small change to fit it.'],
     ['b-probe', `Order the programmer: ${watch('probe', 'Raspberry Pi Debug Probe')}`, `Or a ${link('https://www.segger.com/products/debug-probes/j-link/models/j-link-edu-mini/', 'J-Link EDU Mini')}.`],
     ['b-dial', `LCSC: send the dial files for a ${watch('dial', 'front panel quote')}`, `Ask the questions in the <a href="${DIAL}ORDER-NOTES.txt" target="_blank">notes</a>. Order a proof before the final one.`, 'Film test, screen chosen, test case fits'],
     ['b-hands', `Buy the ${watch('hands', 'final hands')} and a ${amazon('20mm+red+rubber+watch+strap', '20 mm strap')}`, `Hour 9 mm, minute and second 13 mm. Ask the seller about the finish and weight. If they run out, Esslinger's ${
@@ -85,7 +85,7 @@ const STEP_NOTES = `
   <h2 id="s-reuse">What carries over from the desk to the watch</h2>
   ${table(['Part', 'Goes in the watch?'], [
     ['Miyota 2035', '<b>Yes.</b>'],
-    ['Battery and vibration motor', '<b>No.</b> The desk ones are too thick. The watch needs a 2 mm battery and a 5 mm motor.'],
+    ['Battery and vibration motor', '<b>No.</b> The desk ones are too thick. The watch needs a 1.8 mm battery and a 5 mm motor.'],
     ['Software and golf courses', '<b>Mostly.</b> Same motion sensor, and a smaller version of the same main chip. The pin numbers, GPS set-up and some screen code change.'],
     ['Tools, film, wire', 'Used again for the watch.'],
     ['0.66 inch screen', '<b>No.</b> Too tall for the space. The 0.32 inch one is the same kind, so the code is close.'],
@@ -163,7 +163,7 @@ const STEP_NOTES = `
   ${table(['Tonneau file', 'How many', 'Size it should show'], [
     ['<a href="3d-models/tonneau/case-body.stl" download>case-body.stl</a>', '1', '39.0 x 46.0 x 8.9 mm'],
     ['<a href="3d-models/tonneau/case-back.stl" download>case-back.stl</a>', '1', '39.0 x 45.5 x 1.0 mm'],
-    ['<a href="3d-models/tonneau/pusher.stl" download>pusher.stl</a>', '2', '9.0 x 6.9 x 3.2 mm'],
+    ['<a href="3d-models/tonneau/pusher.stl" download>pusher.stl</a>', '2', '9.1 x 7.1 x 3.2 mm'],
     ['<a href="3d-models/tonneau/movement-holder.stl" download>movement-holder.stl</a>', '1', '32.6 x 31.7 x 2.5 mm'],
     ['<a href="3d-models/tonneau/battery-spacer.stl" download>battery-spacer.stl</a>', '1', '32.6 x 32.6 x 2.1 mm'],
   ])}
@@ -246,6 +246,9 @@ const STEP_NOTES = `
   ${table(['Problem', 'Status'], [
     ['<b>The 0.42 inch screen does not fit.</b> Its glass is 12 x 11 mm, and there is only about 9.6 x 4.9 mm at 6.', 'Solved for the case: it now fits a 0.32 inch screen or LED digits. <b>You still choose which.</b> The simulator shows the old position and size.'],
     ['The movement was drawn turned 90 degrees. It is 18.2 mm from 12 to 6, not 15.3.', 'Fixed. The board sketch, movement holder and drawings are redone.'],
+    ['<b>Nothing could feel a press of the crown.</b> It is joined only to the Miyota.', 'Fixed. The bottom pusher changes the pages, and the crown only sets the time.'],
+    ['<b>Water could get in</b> around the crown and both pushers.', 'Redesigned with a sealed crown and tube, and a rubber ring on each pusher. Untested: it still needs a pressure test.'],
+    ['<b>The battery had no room to swell.</b>', 'The space now takes a 1.8 mm battery with 0.5 mm of soft foam above it.'],
     ['The crown hole was 0.5 mm too low.', 'Fixed, from Miyota\'s drawing.'],
     ['The dial\'s center hole was 2.0 mm. Miyota asks for 1.70 mm.', 'Fixed.'],
     ['The hands in the parts list were for a bigger movement.', 'Fixed. The new set has the right holes and lengths. Its weight is not listed, so ask.'],

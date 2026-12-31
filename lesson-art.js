@@ -434,14 +434,14 @@ const ART = {
     const wire = (d, color, ends) => wirePath(d, '#fff', 6) + wirePath(d, color, 3) + ends.map(([x, r]) => `<circle cx="${x}" cy="${Y(r)}" r="4" fill="${color}"/>`).join('');
     const side = (from, to, color, out) => wire(`M${X('a')} ${Y(from)}C${out} ${Y(from) - 40} ${out} ${Y(to) + 40} ${X('a')} ${Y(to)}`, color, [[X('a'), from], [X('a'), to]]);
     const ground = (r) => wire(`M${X('j')} ${Y(r)}Q${(X('j') + MINUS) / 2} ${Y(r) - 14} ${MINUS} ${Y(r)}`, INK, [[X('j'), r], [MINUS, r]]);
-    const crown = push(20, 'Crown'), pusher = push(28, 'Pusher'), w1 = side(20, 2, '#e07b1f', 32), w3 = side(28, 3, '#8250b4', 14);
+    const crown = push(20, 'Top'), pusher = push(28, 'Bottom'), w1 = side(20, 2, '#e07b1f', 32), w3 = side(28, 3, '#8250b4', 14);
     const legs = (top) => ['d', 'g'].map((c) => ring(X(c), top) + ring(X(c), top + 2)).join('');
     const fig = (old, now, title, words) => pic(270, 452, `${board}<g opacity=".35">${old}</g>${now}`, title, words);
     return [
-      fig('', crown + legs(20), 'A. Crown button.', 'Its four legs go in <b>d20, g20, d22 and g22</b>, across the middle gap. Line them up, then press firmly until it sits flat.'),
-      fig(crown, w1 + ring(X('a'), 20) + ring(X('a'), 2), 'B. Jumper wire: a20 to a2.', 'It tells the XIAO when you press the crown. Row 2 is <b>D1</b> on the XIAO.'),
+      fig('', crown + legs(20), 'A. Top pusher button.', 'Its four legs go in <b>d20, g20, d22 and g22</b>, across the middle gap. Line them up, then press firmly until it sits flat.'),
+      fig(crown, w1 + ring(X('a'), 20) + ring(X('a'), 2), 'B. Jumper wire: a20 to a2.', 'It tells the XIAO when you press the top pusher. Row 2 is <b>D1</b> on the XIAO.'),
       fig(crown + w1, ground(22) + ring(X('j'), 22) + ring(MINUS, 22), 'C. Jumper wire: j22 to the &#8722; line.', 'Use the right-hand &#8722; line, straight across.'),
-      fig(crown + w1 + ground(22), pusher + legs(28), 'D. Pusher button.', 'Its legs go in <b>d28, g28, d30 and g30</b>.'),
+      fig(crown + w1 + ground(22), pusher + legs(28), 'D. Bottom pusher button.', 'Its legs go in <b>d28, g28, d30 and g30</b>.'),
       fig(crown + w1 + ground(22) + pusher, w3 + ring(X('a'), 28) + ring(X('a'), 3), 'E. Jumper wire: a28 to a3.', 'Row 3 is <b>D2</b> on the XIAO.'),
       fig(crown + w1 + ground(22) + pusher + w3, ground(30) + ring(X('j'), 30) + ring(MINUS, 30), 'F. Jumper wire: j30 to the &#8722; line.', 'Right-hand &#8722; line again.'),
       pic(270, 452, board + crown + pusher + w1 + w3 + ground(22) + ground(30), 'G. Stop and compare.', 'Your screen and power wires stay in too. They are left out here so you can see the new ones.'),
@@ -462,11 +462,11 @@ const ART = {
       return pic(80, 60, `${box(0, 0, 80, 60, '#1f7fb5', 'rx="3"')}${box(5, 4, 70, 52, '#0d1013', 'rx="1"')}<g transform="translate(8 6)"><path d="${d}" fill="#eef6ff"/></g>`, title, words);
     };
     return [
-      glass('start', 'A. It starts like this.', 'NO GPS is right for now, because the GPS isn\'t connected. <b>The screen turns off after 7 seconds.</b> Press the crown to wake it.'),
-      glass('hole', 'B. Press the crown a few times.', 'Each press shows the next golf page. They are empty until the GPS finds a course.'),
-      glass('everyday', 'C. Press the pusher 3 times quickly.', 'All three within one second. It changes to everyday mode.'),
-      glass('timer', 'D. Crown to the timer.', 'Press the pusher to start it, and again to pause. <b>Watch your watch count down!</b>'),
-      glass('steps', 'E. Crown to steps.', 'It counts real steps. The USB cable makes that hard to try now, so 0 is fine.'),
+      glass('start', 'A. It starts like this.', 'NO GPS is right for now, because the GPS isn\'t connected. <b>The screen turns off after 7 seconds.</b> Press the <b>bottom pusher</b>, the lower button, to wake it.'),
+      glass('hole', 'B. Press the bottom pusher a few times.', 'Each press shows the next golf page. They are empty until the GPS finds a course.'),
+      glass('everyday', 'C. Press the top pusher 3 times quickly.', 'That\'s the upper button. All three within a second and a half. It changes to everyday mode.'),
+      glass('timer', 'D. Bottom pusher to the timer.', 'Press the top pusher to start it, and again to pause. <b>Watch your watch count down!</b>'),
+      glass('steps', 'E. Bottom pusher to steps.', 'It counts real steps. The USB cable makes that hard to try now, so 0 is fine.'),
     ].join('');
   },
   nowLaptop: () => {

@@ -48,11 +48,12 @@ An analog golf watch. Real hands show the time. A small screen hidden in the dia
 
 ## 4. How it works
 
-Two controls: the crown and one pusher. Press the pusher three times quickly to switch modes.
+**Three controls (decided December 31, 2026).** The **top pusher** marks a shot, and three quick presses switch modes. The **bottom pusher** changes the page, or holds for the next hole. The **crown** only sets the time, because nothing in the watch can feel it being pressed. On the breadboard, the upper button is the top pusher and the lower one is the bottom pusher.
 
 - **Golf mode:** finds the course and hole by itself, shows yards to the front, center and back, marks shots, and saves the round.
 - **Everyday mode:** steps, a timer, a classic moon phase and "find my car".
-- **Battery saving:** GPS stays off in everyday mode unless the car page needs it.
+- **Battery:** a page shows the percent and CHARGING or CHARGED. It warns at 20% and 10%. Not tested on a real battery yet.
+- **Battery saving:** GPS stays off in everyday mode unless the car page needs it. In golf mode away from a course, it rests 15 minutes after the last press, and any press wakes it. The chip sleeps between jobs. The desk GPS (L76K) ignores sleep commands, so only the finished watch can really turn its GPS off.
 - **Round Replay:** the watch keeps the last 8 rounds. The website draws them on the hole maps. A new "Get rounds from my watch" button reads them over USB in Chrome or Edge. It has only been tested with a pretend watch.
 - **Slope test (December 29, 2026):** the simulator can show a PLAYS LIKE page, for 1,233 of the 1,245 courses. The other 12 have no ground survey newer than the course, so slope is off there: Bandon Trails, Old Macdonald, Sheep Ranch, both Fields Ranch courses, Dormie Club, Forest Creek North, Landmand, Ko'olau, Royal Hawaiian, San Clemente and Sandia. It adds or takes off 1 yard for every 3 feet up or down. Slope starts off, because golf's rules don't allow it in a round unless a local rule does. The heights take 4.4 MB, so with the courses (0.8 MB) they fit the real watch's 8 MB chip, but not the desk board. Each mapped tee has its own height. Against detailed surveys of 24 courses, 95% of tees were within 1 yard. The page shows the year the ground was surveyed. It isn't in the watch software yet, and hasn't been checked on a real course.
 - **Not done yet:** marking a shot by feeling the swing. That needs a real wrist to tune.
@@ -83,7 +84,7 @@ Main parts: Seeed XIAO nRF52840 Sense, L76K GPS module with antenna, Grove 0.66 
 
 ## 7. The finished watch
 
-**Parts total: about $718 for a first Tonneau.** Many prices are estimates, and shipping and tax are extra. It includes one-time costs, like a $249 engineer's check and tools. Later watches should cost less each, but there is no firm cost per watch yet.
+**Parts total: about $745 for a first Tonneau.** Many prices are estimates, and shipping and tax are extra. It includes one-time costs, like a $249 engineer's check and tools. Later watches should cost less each, but there is no firm cost per watch yet.
 
 **Custom ring board:** a round board, 30.8 mm across, that sits around the movement. It holds the main chip (u-blox ANNA-B402), GPS (u-blox MIA-M10Q), motion sensor, charger and 8 MB of memory.
 - Claude drafted the circuit and layout, and they pass the design program's own checks.
@@ -107,9 +108,12 @@ Main parts: Seeed XIAO nRF52840 Sense, L76K GPS module with antenna, Grove 0.66 
 1. GPS reception: the antenna is tiny and sits next to a metal movement.
 2. Reading the hidden screen in full sun.
 3. The ring board is unreviewed and unbuilt. Its Bluetooth antenna layout is also a compromise.
-4. The 2 mm thin battery (about 2 x 18 x 24 mm) isn't a stock size, and its real battery life is unknown.
-5. Not waterproof until it passes a pressure test.
-6. Cost per watch.
+4. The thin battery (1.8 x 18 x 24 mm at most, about 70 mAh, with 0.5 mm of soft foam above it for swelling) isn't a stock size, and its real battery life is unknown.
+5. Not waterproof until it passes a pressure test. The case files now have a sealed crown with a 2.0 mm glued tube, and an o-ring (1.6 x 0.5 mm) on each pusher. The o-ring's drag might stop a pusher from springing back, so test that in the resin case.
+6. The charging contacts aren't in the case files yet. Buy the cable and measure it first.
+7. The watch's chip has half the XIAO's storage, so the software must read courses from the 8 MB chip. Not written yet.
+8. The software draws 64 x 36 dots, but the 0.32 inch screen has 60 x 32. If that screen is chosen, every page must be redrawn.
+9. Cost per watch.
 
 ## 9. GPS antenna: the open issue (December 28, 2026)
 

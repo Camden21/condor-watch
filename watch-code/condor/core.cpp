@@ -15,7 +15,7 @@ const uint32_t SHOW_MS = 8000, NOTICE_MS = 1500, FOUND_MS = 6000, LOOK_AGAIN_MS 
 const double NEAR_COURSE_YARDS = 500, AT_TEE_YARDS = 60, NEXT_TEE_YARDS = 30, AT_GREEN_YARDS = 40;
 const float BEND_DEGREES = 15;
 const uint32_t SHOW_EVERYDAY_MS = 15000, SHOW_CAR_MS = 30000, REMEMBER_MS = 120000, CAR_PAUSE_MS = 2000,
-  CAR_GPS_REST_MS = 120000, TRIPLE_MS = 1500, WALKING_MS = 10000;
+  CAR_GPS_REST_MS = 120000, GPS_REST_MS = 900000, TRIPLE_MS = 1500, WALKING_MS = 10000;
 const double AT_CAR_YARDS = 10;
 const float MOVING_KNOTS = 1;  // slower than this, GPS can't tell which way you face
 
@@ -254,6 +254,17 @@ bool GpsReader::readLine() {
   return true;
 }
 
+// A resting lithium battery's usual curve. 0% is 3.4 V, because the finished watch's screen fades below 3.5 V.
+int batteryPercent(int mv) {
+  static const int CURVE[][2] = {{3400, 0}, {3600, 8}, {3680, 20}, {3740, 35}, {3780, 48}, {3830, 58}, {3920, 72}, {4030, 86}, {4180, 100}};
+  if (mv <= CURVE[0][0]) return 0;
+  for (int i = 1; i < 9; i++) {
+    const int *a = CURVE[i - 1], *b = CURVE[i];
+    if (mv < b[0]) return a[1] + (mv - a[0]) * (b[1] - a[1]) / (b[0] - a[0]);
+  }
+  return 100;
+}
+
 void GpsReader::keepSatellite(const char *system, const char *id, const char *elevation, const char *strength) {
   int number = atoi(id), up = atoi(elevation), heard = atoi(strength);
   if (number < 1 || number > 255 || up < 0 || up > 90 || heard < 0 || heard > 99) return;
@@ -281,10 +292,10 @@ void GpsReader::writeSignal(void (*write)(const char *text)) {
 
 // -------------------------------------------------------------- the rules
 
-// Which pages the crown goes through.
-static const Page GOLF_PAGES[] = {CENTER, FRONT_BACK, BEND, LAST_SHOT, HOLE, PACE, ROUND, SUNSET, SUN_TIMES, GPS};
-static const Page TRAIL_PAGES[] = {SUNSET, SUN_TIMES, LAST_SHOT, GPS};  // golf mode, away from a course
-static const Page EVERYDAY_PAGES[] = {STEPS, MY_CAR, TIMER, MOON, SUNSET};
+// Which pages the bottom pusher goes through.
+static const Page GOLF_PAGES[] = {CENTER, FRONT_BACK, BEND, LAST_SHOT, HOLE, PACE, ROUND, SUNSET, SUN_TIMES, GPS, BATTERY};
+static const Page TRAIL_PAGES[] = {SUNSET, SUN_TIMES, LAST_SHOT, GPS, BATTERY};  // golf mode, away from a course
+static const Page EVERYDAY_PAGES[] = {STEPS, MY_CAR, TIMER, MOON, SUNSET, BATTERY};
 
 template <int N> static Page after(const Page (&pages)[N], Page page) {
   for (int i = 0; i < N; i++) if (pages[i] == page) return pages[(i + 1) % N];
@@ -445,10 +456,42 @@ void Watch::setFix(const GpsFix &fix, uint32_t now) {
 void Watch::tick(uint32_t now) {
   runTimer(now);
   runCar(now);
+  if (golf && !resting && course < 0 && !inRound && now - pressedAt >= GPS_REST_MS) {
+    resting = true;
+    gps.valid = freshFix = false;
+  }
   if (golf && looking && gps.valid && int32_t(now - lookAt) >= 0) look(now);
 }
 
-void Watch::pressCrown(uint32_t now) {
+// Every press. It wakes a resting GPS, which then looks for your course again.
+void Watch::woken(uint32_t now) {
+  pressedAt = now;
+  if (!resting) return;
+  resting = false;
+  looking = true;
+  quiet = false;
+  lookAt = now;
+}
+
+// Warns once at 20% and once at 10%, until it is charged again.
+void Watch::setPower(int percent, bool usb, bool isCharging, uint32_t now) {
+  bool pluggedIn = usb && !onUsb && battery >= 0;
+  // On the battery it only goes down. A small rise is the voltage recovering, not more charge.
+  if (battery < 0 || usb || percent < battery) battery = percent;
+  if (usb && isCharging && battery > 99) battery = 99;  // 100 is for when the charger has finished
+  onUsb = usb;
+  charging = isCharging;
+  if (usb) warnedAt = 100;
+  if (pluggedIn && setting == NOT_SETTING) { show(BATTERY, now); return; }
+  int level = battery <= 10 ? 10 : battery <= 20 ? 20 : 100;
+  if (usb || level >= warnedAt || (notice == FOUND && int32_t(noticeUntil - now) > 0)) return;
+  warnedAt = level;
+  board.buzz(300);
+  show(screenOn(now) ? page : wakePage(now), now, LOW_BATTERY);
+}
+
+void Watch::pressBottom(uint32_t now) {
+  woken(now);
   if (settingTimer(now)) {  // minutes, then seconds, then done
     setting = setting == MINUTES ? SECONDS : NOT_SETTING;
     show(TIMER, now);
@@ -463,19 +506,21 @@ void Watch::pressCrown(uint32_t now) {
   show(screenOn(now) ? nextPage() : wakePage(now), now);
 }
 
-void Watch::holdCrown(uint32_t now) {
+void Watch::holdBottom(uint32_t now) {
+  woken(now);
   if (settingTimer(now)) {  // back to zero
     timer.total = setting == MINUTES ? timer.total % 60 : timer.total - timer.total % 60;
     show(TIMER, now);
     return;
   }
-  if (!golf || course < 0) { pressCrown(now); return; }
+  if (!golf || course < 0) { pressBottom(now); return; }
   holesDone++;
   loadHole(nextHole());
   show(CENTER, now, NEW_HOLE);
 }
 
-void Watch::pressPusher(uint32_t now) {
+void Watch::pressTop(uint32_t now) {
+  woken(now);
   if (settingTimer(now)) { countUp(now); return; }  // so quick presses here never change the mode
   if (pressCount && now - presses[0] >= TRIPLE_MS) {
     pressCount--;
@@ -528,7 +573,8 @@ void Watch::markShot(uint32_t now) {
   show(LAST_SHOT, now, MARKED);
 }
 
-bool Watch::holdPusher(uint32_t now) {
+bool Watch::holdTop(uint32_t now) {
+  woken(now);
   if (settingTimer(now)) return true;
   pressCount = 0;
   if (!golf) {

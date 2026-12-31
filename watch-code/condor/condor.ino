@@ -3,10 +3,11 @@
 //
 //   Screen   SDA D4, SCL D5, 3V3, GND
 //   GPS      its TX to D7, its RX to D6, 3V3, GND
-//   Crown    a button between D1 and GND
-//   Pusher   a button between D2 and GND
+//   Top pusher      a button between D1 and GND: mark a shot
+//   Bottom pusher   a button between D2 and GND: the next page
 //   Buzzer   D3, through the resistors and transistor
 //   Steps    counted by the motion sensor already on the board
+//   Battery  read by the board itself, from the pads underneath
 //
 // In the Serial Monitor (115200): r lists the saved rounds
 // (the website's Round Replay asks for them the same way), g shows the raw GPS text,
@@ -22,8 +23,9 @@
 
 using namespace Adafruit_LittleFS_Namespace;
 
-const int CROWN = D1, PUSHER = D2, BUZZER = D3;
-const uint32_t HOLD_MS = 1000, DEBOUNCE_MS = 25, KEEP_AFTER_MS = 2000;
+const int TOP = D1, BOTTOM = D2, BUZZER = D3;
+const int CHARGING = 23;  // the charger chip holds this low while it charges
+const uint32_t HOLD_MS = 1000, DEBOUNCE_MS = 25, KEEP_AFTER_MS = 2000, BATTERY_MS = 10000;
 const int SAVED_ROUNDS = 8;
 const char *NOW_FILE = "/now", *CAR_FILE = "/car";
 
@@ -226,16 +228,67 @@ struct Button {
     return false;
   }
 };
-Button crown(CROWN, &Watch::pressCrown, [](uint32_t now) { watch.holdCrown(now); return false; });
-Button pusher(PUSHER, &Watch::pressPusher, [](uint32_t now) { return watch.holdPusher(now); });
+Button bottom(BOTTOM, &Watch::pressBottom, [](uint32_t now) { watch.holdBottom(now); return false; });
+Button top(TOP, &Watch::pressTop, [](uint32_t now) { return watch.holdTop(now); });
+
+// ------------------------------------------------- battery and power saving
+
+bool onUsb() { return NRF_POWER->USBREGSTATUS & POWER_USBREGSTATUS_VBUSDETECT_Msk; }
+
+// The board divides the battery's voltage by about 3 (1 M over 510 k ohms) before the chip reads it.
+int batteryMillivolts() {
+  uint32_t sum = 0;
+  for (int i = 0; i < 16; i++) sum += analogRead(PIN_VBAT);
+  return sum * 2400 / 4096 * 1510 / 510 / 16;
+}
+
+void checkPower(uint32_t now) {
+  static uint32_t checkedAt = 0;
+  static bool wasUsb = false;
+  bool usb = onUsb();
+  if (checkedAt && usb == wasUsb && now - checkedAt < BATTERY_MS) return;
+  checkedAt = now;
+  wasUsb = usb;
+  watch.setPower(batteryPercent(batteryMillivolts()), usb, digitalRead(CHARGING) == LOW, now);
+}
+
+// This GPS ignores sleep commands, and nothing on the breadboard can cut its power. So here the chip only
+// stops listening to it. The finished watch's board has a switch (GPS_OFF) that turns the GPS off for real.
+bool listening = true;
+void listenToGps(bool on) {
+  if (on == listening) return;
+  listening = on;
+  if (on) Serial1.begin(9600);
+  else Serial1.end();
+  pinMode(PIN_SERIAL1_RX, INPUT_PULLUP);
+}
+
+TaskHandle_t loopTask;
+void buttonMoved() {
+  BaseType_t switchNow = pdFALSE;
+  vTaskNotifyGiveFromISR(loopTask, &switchNow);
+  portYIELD_FROM_ISR(switchNow);
+}
+
+// The chip sleeps between looks. A button wakes it at once.
+void rest(uint32_t now) {
+  bool busy = lit || buzzUntil || onUsb() || bottom.down || top.down || now - bottom.since < 200 || now - top.since < 200;
+  ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(busy ? 5 : watch.wantsGps() ? 20 : 250));
+}
 
 void setup() {
   pinMode(VBAT_ENABLE, OUTPUT);
   digitalWrite(VBAT_ENABLE, LOW);  // Seeed: high can harm the battery pin while charging
   pinMode(BUZZER, OUTPUT);
   digitalWrite(BUZZER, LOW);
-  pinMode(CROWN, INPUT_PULLUP);
-  pinMode(PUSHER, INPUT_PULLUP);
+  pinMode(BOTTOM, INPUT_PULLUP);
+  pinMode(TOP, INPUT_PULLUP);
+  loopTask = xTaskGetCurrentTaskHandle();
+  attachInterrupt(BOTTOM, buttonMoved, CHANGE);
+  attachInterrupt(TOP, buttonMoved, CHANGE);
+  pinMode(CHARGING, INPUT_PULLUP);
+  analogReference(AR_INTERNAL_2_4);
+  analogReadResolution(12);
   Serial.begin(115200);
   Serial1.begin(9600);
   pinMode(PIN_SERIAL1_RX, INPUT_PULLUP);  // quiet until a GPS is wired up
@@ -251,7 +304,7 @@ void setup() {
     if (f.read(reinterpret_cast<uint8_t *>(&car), sizeof car) == int(sizeof car)) watch.setCar(car);
     f.close();
   }
-  watch.pressCrown(millis());
+  watch.pressBottom(millis());
   vTaskPrioritySet(NULL, TASK_PRIO_NORMAL);  // above the sensor task
   xTaskCreate(sensorTask, "sensors", 512, NULL, TASK_PRIO_LOW, NULL);
 }
@@ -260,7 +313,8 @@ void loop() {
   uint32_t now = millis();
   static uint32_t drawnAt = 0;
   bool changed = false;
-  while (Serial1.available()) {
+  listenToGps(watch.wantsGps());
+  while (listening && Serial1.available()) {
     char c = Serial1.read();
     gpsLetters++;
     if (echoGps) Serial.write(c);
@@ -270,9 +324,10 @@ void loop() {
       gps.writeSignal([](const char *text) { if (showSignal) Serial.print(text); });
     }
   }
-  changed |= crown.check(now);
-  changed |= pusher.check(now);
-  if (!crown.down && !pusher.down) board.keepWhenQuiet(now);
+  changed |= bottom.check(now);
+  changed |= top.check(now);
+  checkPower(now);
+  if (!bottom.down && !top.down) board.keepWhenQuiet(now);
   int steps = stepsCounted;
   if (steps >= 0) { stepsCounted = -1; watch.setSteps(steps, now); }
   watch.tick(now);
@@ -284,8 +339,9 @@ void loop() {
     if (c == 'h') {
       Wire.beginTransmission(OLED);
       bool screenWorks = busFree(SDA, SCL) && Wire.endTransmission() == 0;
-      Serial.printf("CONDOR screen %s, motion %s, GPS letters %lu, courses %d\n", screenWorks ? "OK" : "missing",
-        motionWorks ? "OK" : "missing", (unsigned long)gpsLetters, COURSE_COUNT);
+      Serial.printf("CONDOR screen %s, motion %s, GPS letters %lu, courses %d, battery %d mV%s\n", screenWorks ? "OK" : "missing",
+        motionWorks ? "OK" : "missing", (unsigned long)gpsLetters, COURSE_COUNT,
+        batteryMillivolts(), onUsb() ? digitalRead(CHARGING) == LOW ? ", charging" : ", on USB" : "");
     }
     if (c == 's') showSignal = !showSignal;
   }
@@ -300,5 +356,5 @@ void loop() {
     oledCommand({uint8_t(on ? 0xAF : 0xAE)});
     lit = on;
   }
-  delay(5);  // lets the chip rest
+  rest(now);
 }

@@ -26,8 +26,8 @@ The Build lesson tab on the website shows every wire.
 |---|---|
 | Screen | SDA to D4, SCL to D5, power to 3V3, ground to GND |
 | GPS | its TX to D7, its RX to D6, power to 3V3, ground to GND |
-| Crown button | D1 and GND |
-| Pusher button | D2 and GND |
+| Top pusher button (marks a shot) | D1 and GND |
+| Bottom pusher button (next page) | D2 and GND |
 | Buzzer | D3, through the resistors and transistor |
 
 ## Build and load
@@ -58,6 +58,6 @@ Any C++ compiler works. With Zig (`pip install ziglang`), from this folder:
 
 - AssistNow Predictive Orbits, for faster GPS starts. Planned in `ASSISTNOW-PLAN.md`.
 - Marking a shot by feeling the swing. It needs tuning on a real wrist.
-- Turning the GPS off to save power. The rules already say when it isn't needed, but the desk
-  build leaves it on.
+- Turning the desk build's GPS off to save power. The L76K ignores sleep commands and the breadboard can't cut its
+  power, so the chip only stops listening to it. The finished watch's board has a switch for this (GPS_OFF).
 - Fetching saved rounds with the website's "Get rounds from my watch" button is written, but only tested with a pretend watch.

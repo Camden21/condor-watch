@@ -20,10 +20,10 @@ const WIRES = [
   ['gps', 'gps.GND', '-', 'black', 'GPS ground'],
   ['gps', 'gps.TX', 'j7', 'green', 'What the GPS says, to D7'],
   ['gps', 'gps.RX', 'a7', 'blue', 'What the XIAO says to the GPS, from D6'],
-  ['buttons', 'a20', 'a2', 'orange', 'Crown button to D1'],
-  ['buttons', 'j22', '-', 'black', 'Crown button to ground'],
-  ['buttons', 'a28', 'a3', 'purple', 'Pusher button to D2'],
-  ['buttons', 'j30', '-', 'black', 'Pusher button to ground'],
+  ['buttons', 'a20', 'a2', 'orange', 'Top pusher to D1'],
+  ['buttons', 'j22', '-', 'black', 'Top pusher to ground'],
+  ['buttons', 'a28', 'a3', 'purple', 'Bottom pusher to D2'],
+  ['buttons', 'j30', '-', 'black', 'Bottom pusher to ground'],
   ['buzzer', 'a38', 'a4', 'green', 'Buzzer signal from D3'],
   ['buzzer', 'a45', '-', 'black', 'Transistor to ground'],
   ['buzzer', 'a52', '+', 'red', 'Buzzer power'],
@@ -31,8 +31,8 @@ const WIRES = [
 // Parts pushed into the breadboard: [group, name, holes in order, how to place it].
 const PARTS_ON_BOARD = [
   ['power', 'XIAO', Object.values(XIAO_PINS), 'USB socket at the top, over the edge. Pins in columns d and h, rows 1 to 7.'],
-  ['buttons', 'Crown button', ['d20', 'g20', 'd22', 'g22'], 'Across the middle gap, rows 20 and 22.'],
-  ['buttons', 'Pusher button', ['d28', 'g28', 'd30', 'g30'], 'Across the middle gap, rows 28 and 30.'],
+  ['buttons', 'Top pusher button', ['d20', 'g20', 'd22', 'g22'], 'Across the middle gap, rows 20 and 22.'],
+  ['buttons', 'Bottom pusher button', ['d28', 'g28', 'd30', 'g30'], 'Across the middle gap, rows 28 and 30.'],
   ['buzzer', 'Transistor', ['e45', 'e46', 'e47'], 'One leg each in e45, e46 and e47. The flat side faces column a.'],
   ['buzzer', 'Resistor 1', ['b46', 'b42'], 'From b46 to b42. Either way around.'],
   ['buzzer', 'Resistor 2', ['c42', 'c38'], 'From c42 to c38. Either way around.'],
@@ -76,7 +76,7 @@ function wiringDrawing(group) {
   add(`<rect x="${xl - 8}" y="${yt - 10}" width="${xr - xl + 16}" height="${yb - yt + 20}" rx="4" fill="#26343d"/><rect x="${(xl + xr) / 2 - 14}" y="${yt - 20}" width="28" height="16" rx="3" fill="#b7bfc4"/>
     <text x="${(xl + xr) / 2}" y="${(yt + yb) / 2}" text-anchor="middle" font-size="9" fill="#fff">XIAO</text>`);
   layer = 'buttons';
-  for (const [name, top] of [['Crown', 'd20'], ['Pusher', 'd28']]) {
+  for (const [name, top] of [['Top', 'd20'], ['Bottom', 'd28']]) {
     const [x, y] = at(top);
     add(`<rect x="${x - 4}" y="${y - 12}" width="${5 * G + 8}" height="${2 * G + 24}" rx="4" fill="#4a5157"/><circle cx="${x + 2.5 * G}" cy="${y + G}" r="13" fill="#7f878d"/>
       <text x="${x + 2.5 * G}" y="${y + G + 3}" text-anchor="middle" font-size="8.5" fill="#fff">${name}</text>`);
@@ -241,11 +241,11 @@ function setUpLesson() {
     ${art('sky')}
 
     <h2 id="l-buttons">9. Add the two buttons</h2>
-    <p><b>Want one wire at a time?</b> <a href="#n-twobuttons">Connect the crown and pusher</a> has a picture for every wire. It needs no soldering, so you can do it before the GPS.</p>
+    <p><b>Want one wire at a time?</b> <a href="#n-twobuttons">Connect the two pushers</a> has a picture for every wire. It needs no soldering, so you can do it before the GPS.</p>
     ${partsOf('buttons')}
     ${wiresOf('buttons')}
     <p>Each button uses two legs at <b>opposite corners</b>, so it doesn't matter which way around you put it.</p>
-    <p><b>Test:</b> press each one. The board test says which one you pressed.</p>
+    <p><b>Test:</b> press each one. The board test calls the top one Crown and the bottom one Pusher, their old names.</p>
 
     <h2 id="l-buzzer">10. Add the buzzer</h2>
     <p>The hardest step. The XIAO can't power the buzzer by itself, so the transistor works as a switch: a small signal from D3 turns on the bigger current.</p>
@@ -259,7 +259,7 @@ function setUpLesson() {
     <h2 id="l-golf">11. Load the golf software</h2>
     <ol>
       <li>Load <a href="https://github.com/Camden21/condor-watch/tree/main/watch-code" target="_blank" rel="noopener">watch-code/condor</a>. <a href="#n-condor">Load the golf software</a> has the file and pictures. It says NO GPS until the GPS finds you.</li>
-      <li>Press the crown to go through the pages, and the pusher to mark a shot.</li>
+      <li>Press the bottom pusher to go through the pages, and the top pusher to mark a shot.</li>
       <li>Stand on a tee of a course in our list. It should name the course and the hole.</li>
       <li>Compare the yards with a range finder.</li>
     </ol>

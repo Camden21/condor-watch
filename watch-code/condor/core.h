@@ -51,6 +51,7 @@ void writeOut(const Round &round, void (*line)(const char *text));
 // course: the way you are moving, 0 is north. Only true while moving is true.
 struct GpsFix { bool valid; int sats; Point pos; uint32_t utc; bool moving; float course; };
 
+int batteryPercent(int millivolts);  // an estimate, from the battery's voltage
 float moonPhase(uint32_t utc);  // 0 new, 0.5 full, 1 new again
 
 // How strongly one satellite is heard. system is the two letters the GPS chip uses: GP is GPS,
@@ -74,9 +75,9 @@ class GpsReader {
   bool readLine();
 };
 
-enum Page { CENTER, FRONT_BACK, BEND, LAST_SHOT, HOLE, PACE, ROUND, SUNSET, SUN_TIMES, GPS, STEPS, MY_CAR, TIMER, MOON };
+enum Page { CENTER, FRONT_BACK, BEND, LAST_SHOT, HOLE, PACE, ROUND, SUNSET, SUN_TIMES, GPS, STEPS, MY_CAR, TIMER, MOON, BATTERY };
 enum Notice { NONE, MARKED, DELETED, NO_SHOTS, NO_FIX, NEW_HOLE, FOUND, FINDING, NO_COURSE, GO_TO_TEE, ROUND_SAVED, FULL,
-  GOLF_MODE, EVERYDAY_MODE, CAR_SAVED, TIME_UP };
+  GOLF_MODE, EVERYDAY_MODE, CAR_SAVED, TIME_UP, LOW_BATTERY };
 enum Setting { NOT_SETTING, MINUTES, SECONDS };
 enum CarStatus { NO_CAR, SAVING, CAR_FINDING, CAR_FOUND, AT_CAR };
 
@@ -97,15 +98,17 @@ class Watch {
   // Call these. now is milliseconds since the watch started.
   void setFix(const GpsFix &fix, uint32_t now);
   void tick(uint32_t now);
-  void pressCrown(uint32_t now);   // next page
-  void holdCrown(uint32_t now);    // next hole
-  void pressPusher(uint32_t now);  // mark a shot
+  // The two pushers. The crown only sets the hands: nothing on the board can feel it.
+  void pressBottom(uint32_t now);  // next page
+  void holdBottom(uint32_t now);   // next hole
+  void pressTop(uint32_t now);     // mark a shot
   // Deletes the last shot, or finishes the round. True while setting the timer:
-  // then call countUp every tenth of a second until the pusher is let go.
-  bool holdPusher(uint32_t now);
+  // then call countUp every tenth of a second until it is let go.
+  bool holdTop(uint32_t now);
   void countUp(uint32_t now);
   void setSteps(uint16_t counter, uint32_t now);  // the sensor's own count, which never resets
   void setCar(Point p) { car = p; hasCar = true; }  // the one saved before the power went off
+  void setPower(int percent, bool usb, bool charging, uint32_t now);
   void chooseCourse(int i, int holeNumber, uint32_t now);
 
   bool screenOn(uint32_t now) const { return int32_t(shownUntil - now) > 0; }
@@ -113,7 +116,9 @@ class Watch {
 
   // What the screen reads.
   bool golf = true;                // or everyday mode
-  bool wantsGps() const { return golf || carJob != IDLE; }
+  bool wantsGps() const { return (golf && !resting) || carJob != IDLE; }
+  int battery = -1;                // percent, or -1 before the first reading
+  bool onUsb = false, charging = false;
   uint32_t utc(uint32_t now) const { return gps.utc ? gps.utc + (now - fixAt) / 1000 : 0; }
   GpsFix gps = {};
   Page page = CENTER;
@@ -154,7 +159,7 @@ class Watch {
   bool hasCar = false, atCar = false, hasMoved = false, freshFix = false;
   Point car = {0, 0};
   float heading = 0;
-  uint32_t presses[2] = {0, 0};    // the last two pusher presses, for the triple press
+  uint32_t presses[2] = {0, 0};    // the last two presses of the top pusher, for the triple press
   int pressCount = 0, countBefore = 0;
   bool roundBefore = false;
   Timer timerBefore;
@@ -170,6 +175,10 @@ class Watch {
   void markShot(uint32_t now);
   void runTimer(uint32_t now);
   void runCar(uint32_t now);
+  void woken(uint32_t now);
+  bool resting = false;            // golf mode with nothing to do, so the GPS is off
+  uint32_t pressedAt = 0;
+  int warnedAt = 100;              // the lowest battery warning given since it was charged
   int holesDone = 0;
   uint32_t startedAt = 0;          // of the course, for the pace
   int lastShots = -1, lastLongest = -1;

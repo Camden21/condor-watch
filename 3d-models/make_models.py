@@ -16,8 +16,8 @@ import cadquery as cq
 
 # The stack, from the wrist up. It must stay at 10 mm or less in all.
 BACK = 1.0              # case back
-BATTERY = 2.0
-FOAM = 0.3              # thin foam tape that presses the movement up against the dial
+BATTERY = 1.8           # the most a new one may measure
+FOAM = 0.5              # soft foam that presses the movement up against the dial. It gives way if the battery swells
 MOVEMENT = 3.15         # Miyota 2035
 DIAL = 0.4              # printed clear plastic
 HANDS_ROOM = 1.7        # between dial and crystal; the hand posts take up 1.2 of it
@@ -38,8 +38,12 @@ DIAL_HOLE_R = 0.85       # Miyota asks for a 1.70 mm hole
 OPENING_R = 15.5        # the lip the dial rests against
 CRYSTAL_SEAT_R = 16.1   # for a 32.0 mm crystal, glued in
 SCREW = 1.6             # M1.6 countersunk screws, 5 mm long
-STEM_R = 1.0
-STEM_HOLE_R = 1.15
+TUBE_R = 1.0            # the steel case tube, 2.0 mm across, that a waterproof crown closes over
+TUBE_HOLE_R = 1.03      # the tube is glued in here
+PUSHER_R = 1.2          # the pusher's rod, and the hole it slides in
+PUSHER_HOLE_R = 1.25
+SEAL_R = 0.85           # the pusher's groove for a 1.6 x 0.5 mm o-ring, which the hole squeezes by a fifth
+SEAL = (17.35, 18.1)    # where that groove is with the pusher out. Pressed, it is PRESS closer in
 PRESS = 0.5             # how far the pushers move
 
 Z_FOAM = BACK + BATTERY
@@ -192,7 +196,7 @@ def make_body(shape):
         hole = cq.Workplane('YZ', origin=(-12.2, sy * bar, BACK + 2.4)).circle(0.5).extrude(24.4)
         body = body.cut(hole)
     for angle in (0, 31, -31):   # the crown, and a pusher on each side of it
-        body = body.cut(along_x(STEM_HOLE_R, 14, 30, angle, Z_PUSH if angle else Z_STEM))
+        body = body.cut(along_x(PUSHER_HOLE_R if angle else TUBE_HOLE_R, 14, 30, angle, Z_PUSH if angle else Z_STEM))
     return body, solid
 
 
@@ -294,13 +298,21 @@ def reach(solid, half_width, half_height, angle, z=Z_STEM):
 
 
 def make_stem(cap_x):
-    stem = along_x(STEM_R, 15.4, cap_x + 0.5, z=Z_PUSH)
-    ring = along_x(STEM_R + 1, 15.8, 16.2, z=Z_PUSH).cut(along_x(0.6, 15, 17, z=Z_PUSH))  # groove for a size 1.2 E-clip
-    return stem.cut(ring)
+    stem = along_x(PUSHER_R, 15.4, cap_x + 0.5, z=Z_PUSH)
+    groove = lambda r, x0, x1: along_x(PUSHER_R + 1, x0, x1, z=Z_PUSH).cut(along_x(r, x0 - 1, x1 + 1, z=Z_PUSH))
+    # Two grooves: a size 1.2 E-clip inside the case, and the o-ring that keeps water out
+    return stem.cut(groove(0.6, 15.8, 16.2)).cut(groove(SEAL_R, *SEAL))
+
+
+def make_tube(solid):
+    """The bought steel tube, only used to check the fit. It stands 1.3 mm out of the case, inside the crown."""
+    x = reach(solid, 2.6, 2.6, 0) + 0.2
+    return along_x(TUBE_R, CAVITY_R, x + 1.3).cut(along_x(0.75, 0, 30))
 
 
 def make_crown(solid):
-    """Screws onto the movement's own stem, which holds it in. Pull it out to set the time."""
+    """Looks only: buy a waterproof one with a gasket inside. It screws onto the movement's stem and closes over
+    the case tube. Pull it out to set the time."""
     x = reach(solid, 2.6, 2.6, 0) + 0.2
     cap = along_x(2.6, x, x + 2.5).edges().chamfer(0.3)
     for i in range(20):
@@ -308,7 +320,8 @@ def make_crown(solid):
         cut = (cq.Workplane('YZ', origin=(x - 1, 2.65 * math.cos(a), Z_STEM + 2.65 * math.sin(a)))
                .circle(0.22).extrude(5))
         cap = cap.cut(cut)
-    crown = cap.union(along_x(STEM_R, CAVITY_R, x + 0.5))
+    # Hollow, so it fits over the tube, with a thin post down the middle for the stem
+    crown = cap.cut(along_x(1.5, x - 1, x + 1.5)).union(along_x(0.7, CAVITY_R, x + 1.7))
     # Bore for the stem, narrower at the end: cut the stem's 0.9 mm thread there with a tap
     return crown.cut(along_x(0.55, CAVITY_R - 1, x - 0.6)).cut(along_x(0.35, CAVITY_R - 1, x + 1.6))
 
@@ -338,6 +351,9 @@ def make_all(shape):
         b = part.val().BoundingBox()
         report.append(f'{shape:15}{name:16}{b.xlen:6.1f} x{b.ylen:5.1f} x{b.zlen:5.1f} mm{part.val().Volume() / 1000:6.2f} cm3')
     parts['second pusher'] = parts['pusher'].mirror('XZ')
+    parts['case tube'] = make_tube(solid).cut(body)
+    sides = reach(solid, PUSHER_HOLE_R, PUSHER_HOLE_R, 31, Z_PUSH)
+    assert SEAL[0] - PRESS > CAVITY_R and SEAL[1] < sides - 0.3, f'{shape}: the o-ring leaves its hole ({sides:.2f})'
     parts.update(inside_parts(shape))
     names, problems = list(parts), []
     for i, a in enumerate(names):

@@ -130,6 +130,12 @@ void Screen::draw(const Watch &watch, const CourseInfo *courses, uint32_t now) {
     case CAR_SAVED: message("CAR SAVED"); break;
     case TIME_UP: message("TIME IS UP"); break;
     case ROUND_SAVED: message("ROUND", "SAVED"); break;
+    case LOW_BATTERY: {
+      char s[12];
+      sprintf(s, "LOW %d%%", watch.battery);
+      message("BATTERY", s);
+      break;
+    }
     case NEW_HOLE: {
       char s[8];
       label("HOLE", 17, 1);
@@ -142,7 +148,7 @@ void Screen::draw(const Watch &watch, const CourseInfo *courses, uint32_t now) {
     }
     case FOUND: {
       char all[80];
-      sprintf(all, "%.40s\nHOLE %d%s", courses[watch.course].shortName, watch.hole.n, watch.moreCourses() ? "\nCROWN=NEXT" : "");
+      sprintf(all, "%.40s\nHOLE %d%s", courses[watch.course].shortName, watch.hole.n, watch.moreCourses() ? "\nLOWER=NEXT" : "");
       int lines = 1;
       for (char *p = all; *p; p++) lines += *p == '\n';
       int step = lines > 3 ? 9 : 11, y = nearest(18 - lines * step / 2.0f) + 1;
@@ -215,6 +221,17 @@ void Screen::moon(float phase) {
     dot(x, y);
     if (i % 3 == 0) { dot(x + 1, y); dot(x - 1, y); dot(x, y + 1); dot(x, y - 1); }
   }
+}
+
+void Screen::battery(const Watch &watch) {
+  label(!watch.onUsb ? "BATTERY" : watch.charging ? "CHARGING" : "CHARGED", 32, 1);
+  if (watch.battery < 0) { numberCenter("---", 32, 12, BIG); return; }
+  char s[8];
+  sprintf(s, "%d", watch.battery);
+  float wide = width(s, BIG);
+  int x = nearest((64 - wide - 7) / 2);
+  number(s, x, 12, BIG);
+  label("%", nearest(x + wide + 4.5f), 28);
 }
 
 void Screen::page(const Watch &watch, uint32_t now) {
@@ -334,6 +351,7 @@ void Screen::page(const Watch &watch, uint32_t now) {
       }
       break;
     case TIMER: timer(watch, now); break;
+    case BATTERY: battery(watch); break;
     case MOON:
       if (time) moon(moonPhase(time)); else message("NO GPS");
       break;

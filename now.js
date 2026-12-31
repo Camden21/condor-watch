@@ -57,8 +57,9 @@ const NOW_STEPS = [
       <li><b>Anything hot, or a strange smell?</b> Unplug USB right away and tell me.</li>
       <li><b>It lights up?</b> Leave it all connected. The other parts join it later.</li>
     </ul>`],
-  ['twobuttons', 'Connect the crown and pusher', '15 minutes', `
+  ['twobuttons', 'Connect the two pushers', '15 minutes', `
     <p><b>No soldering.</b> Do this after the screen lights up. The screen and its wires stay where they are.</p>
+    <p>They stand in for the watch's <b>top pusher</b> (marks a shot) and <b>bottom pusher</b> (next page). The real crown only sets the time, so it has no button here.</p>
     <p>You need the <b>two push buttons</b> and <b>four jumper wires</b> with a pin on both ends. Any color works.</p>
     <p class="warning"><b>Unplug USB first.</b> Plug it back in only after picture G.</p>
     ${art('nowButtons')}
@@ -68,16 +69,16 @@ const NOW_STEPS = [
     <p id="buttonsSay" role="status"></p>
     <ul>
       <li><b>Button won't sit flat?</b> Its legs should cross the middle gap, two on each side. If they don't line up, turn it a quarter turn. Straighten any bent leg gently.</li>
-      <li><b>One isn't seen?</b> Unplug USB. For the crown, check a20, a2 and j22. For the pusher, check a28, a3 and j30.</li>
+      <li><b>One isn't seen?</b> Unplug USB. For the top one, check a20, a2 and j22. For the bottom one, check a28, a3 and j30.</li>
       <li><b>The wrong one is named?</b> The wires in a2 and a3 are swapped.</li>
     </ul>`],
   ['condor', 'Load the golf software', '15 minutes', `
     <p>Do this after both buttons work. It replaces the test on the XIAO with <b>the real watch software</b>. You can always load the test again.</p>
-    <p><a class="download" href="watch-code/downloads/xiao-condor-golf-2.uf2" download>Download the golf software</a></p>
+    <p><a class="download" href="watch-code/downloads/xiao-condor-golf-3.uf2" download>Download the golf software</a></p>
     <ol>
       <li>Keep all your wires in. Plug in USB.</li>
       <li>Press the XIAO's <b>Reset</b> button twice, quickly. The <b>XIAO-SENSE</b> drive appears.</li>
-      <li>Drag <b>xiao-condor-golf-2</b> onto it. It is bigger than the test, so give it up to a minute.</li>
+      <li>Drag <b>xiao-condor-golf-3</b> onto it. It is bigger than the test, so give it up to a minute.</li>
       <li>If Windows shows an error at the end, press Cancel. That's normal.</li>
     </ol>
     <h3>What you should see</h3>
@@ -89,7 +90,7 @@ const NOW_STEPS = [
     <p id="condorSays" role="status"></p>
     <ul>
       <li><b>Every dot is still lit?</b> The old test is still on it. Do steps 2 and 3 again.</li>
-      <li><b>Screen is dark?</b> Press the crown. It turns itself off to save power.</li>
+      <li><b>Screen is dark?</b> Press the bottom pusher. It turns itself off to save power.</li>
       <li><b>Still dark?</b> Use the button above, then tell me what it says.</li>
     </ul>`],
   ['meter', 'Learn the multimeter', '15 minutes', `
@@ -241,7 +242,8 @@ async function showButtonTest() {
   if (!navigator.serial) { say('This browser can\'t talk to a USB device. Open this page in Chrome or Edge on the laptop.'); return; }
   button.disabled = true;
   say('Pick XIAO nRF52840 Sense in the list, then press Connect.');
-  const pressed = (text) => ['Crown', 'Pusher'].filter((b) => text.includes(`${b} button pressed`));
+  const NAMES = { Crown: 'Top pusher', Pusher: 'Bottom pusher' }; // the board test still sends their old names
+  const pressed = (text) => Object.keys(NAMES).filter((b) => text.includes(`${b} button pressed`)).map((b) => NAMES[b]);
   try {
     const text = await readBoardTest(navigator.serial, 20000, (sofar) => {
       const got = pressed(sofar);
@@ -265,11 +267,11 @@ async function showCondorTest() {
   if (!navigator.serial) { say('This browser can\'t talk to a USB device. Open this page in Chrome or Edge on the laptop.'); return; }
   button.disabled = true;
   say('Pick XIAO nRF52840 Sense in the list, then press Connect.');
-  const line = /CONDOR screen (\w+), motion (\w+), GPS letters (\d+), courses (\d+)\r?\n/;
+  const line = /CONDOR screen (\w+), motion (\w+), GPS letters (\d+), courses (\d+)(?:, battery (\d+) mV)?[^\r\n]*\r?\n/;
   try {
     const text = await readBoardTest(navigator.serial, 6000, (sofar) => line.test(sofar), 'h');
     const got = text.match(line);
-    say(got ? `The golf software is running with ${got[4]} courses. Screen: ${got[1]}. Motion sensor: ${got[2]}. GPS: ${got[3] === '0' ? 'nothing heard. That is normal if you haven\'t wired it yet' : 'talking'}.`
+    say(got ? `The golf software is running with ${got[4]} courses. Screen: ${got[1]}. Motion sensor: ${got[2]}. GPS: ${got[3] === '0' ? 'nothing heard. That is normal if you haven\'t wired it yet' : 'talking'}.${got[5] ? ` Battery reading: ${(got[5] / 1000).toFixed(2)} V, which means nothing until a battery is connected.` : ''}`
       : /Board check|button pressed/.test(text) ? 'The old board test is still on the XIAO. Load the golf software again.' : 'The XIAO connected but didn\'t answer. Unplug it, plug it back in and try again.');
   } catch (e) {
     say(e.name === 'NotFoundError' ? 'Nothing was picked. If the list was empty, the golf software may not have started. Tell me.'

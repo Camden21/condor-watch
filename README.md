@@ -16,22 +16,23 @@ The earlier Casio-style version is in `old-digital-design/`.
 
 | Control | Key | Action |
 |---|---|---|
-| Crown, press | M | Show the first page. Press again for the next one |
-| Crown, hold 1 second | hold M | Golf: go to the next hole |
-| Pusher at 2 o'clock, press | K | Golf: mark where you are hitting from. Timer page: start or pause |
-| Pusher, hold 1 second | hold K | Golf: delete the last mark. My car page: save this spot. Timer page: set the time, or put a used timer back to the start |
-| Pusher, 3 quick presses | K K K | Switch between golf and everyday mode |
+| Bottom pusher at 4 o'clock, press | M | Show the first page. Press again for the next one |
+| Bottom pusher, hold 1 second | hold M | Golf: go to the next hole |
+| Top pusher at 2 o'clock, press | K | Golf: mark where you are hitting from. Timer page: start or pause |
+| Top pusher, hold 1 second | hold K | Golf: delete the last mark. My car page: save this spot. Timer page: set the time, or put a used timer back to the start |
+| Top pusher, 3 quick presses | K K K | Switch between golf and everyday mode |
+| Crown at 3 o'clock, pull out and turn | | Set the time. It is joined only to the Miyota, so the electronics can't feel it |
 
 The first of three quick presses does its normal job at once, and the third takes it back, so changing mode never
 leaves a false shot. Nothing else changes the mode.
 
-The timer is set as on a Casio, from 0:01 to 99:59. The minutes flash: the pusher adds 1, and holding it counts fast.
-The crown moves on to the seconds, then finishes; holding it sets that part to zero. Quick presses don't change the mode
+The timer is set as on a Casio, from 0:01 to 99:59. The minutes flash: the top pusher adds 1, and holding it counts fast.
+The bottom one moves on to the seconds, then finishes; holding it sets that part to zero. Quick presses don't change the mode
 while you are setting it.
 
-You can also click the crown and pusher on the drawing. The golf pages are CENTER,
+You can also click the pushers on the drawing. The golf pages are CENTER,
 BACK and FRONT, BEND (yards to the next bend and which way it goes), LAST SHOT, HOLE and PAR, PACE (minutes per hole
-and when you would finish), SUNSET, sun times, and GPS. The everyday pages are STEPS, MY CAR, TIMER, MOON and SUNSET. The moon
+and when you would finish), SUNSET, sun times, GPS and BATTERY. The everyday pages are STEPS, MY CAR, TIMER, MOON, SUNSET and BATTERY. The moon
 is placed so that the part showing above the humps matches the part of the real moon that is lit.
 The car arrow only shows while you walk, because the watch has no compass. The screen
 turns off 8 seconds after the last press in golf mode and 15 in everyday mode (30 while finding the car), and
@@ -127,8 +128,8 @@ program to edit it. Units are millimeters, and the closed case is 9.85 mm thick.
 |---|---|
 | `case-body`, `case-back` | The case. Four screws hold the back on |
 | `bezel-ring` | Only in `cushion-round`. Print it in resin to test, then have it machined in 316L steel and glued onto a plastic case |
-| `crown` | For looks. Buy a ready-made one: the 0.9 mm thread is too fine to print |
-| `pusher` | Print two |
+| `crown` | For looks. Buy a ready-made waterproof one: the 0.9 mm thread is too fine to print |
+| `pusher` | Print two. Each takes a size 1.2 E-clip and a 1.6 x 0.5 mm o-ring |
 | `movement-holder` | Holds the movement, and the dial against its lip |
 | `battery-spacer` | Holds up the ring board, around the battery |
 | `dial` | A blank for checking the fit. The real dial is printed clear plastic |
@@ -143,9 +144,11 @@ paying for metal, measure these on the real parts and correct them at the top of
 
 You also need a 32.0 x 1.0 mm crystal (glued in), four M1.6 x 5 mm countersunk screws,
 an M1.6 tap, an o-ring 0.7 mm thick and about 33.7 mm inside, two size 1.2 E-clips for
-the pushers, a crown with a 0.9 mm thread, and thin foam tape under the movement. The strap is 22 mm, or
+the pushers, two o-rings 1.6 mm inside and 0.5 mm thick for them, a waterproof crown with a 0.9 mm thread and its 2.0 mm
+case tube (glued in), and 0.5 mm soft foam under the movement. Finish the holes by hand with a 2.0 mm bit (crown) and a
+2.5 mm bit (pushers). The strap is 22 mm, or
 20 mm on the tonneau and round cases. There are no holes for the charging pins yet,
-and it is not waterproof.
+and it is not waterproof until it passes a pressure test.
 
 `ring-board/` has the drafted board: a KiCad 10 project, the circuit as a PDF, draft factory files, and
 `SPEC.md`, which says what was checked and what an engineer should review.
@@ -167,7 +170,7 @@ coverage report. Compare the yardages with a scorecard, since the map is drawn b
 volunteers.
 
 Refresh the simulator and choose the course in the side panel. Choosing a course
-or hole there moves you to its tee. Holding the crown does not, as on a real
+or hole there moves you to its tee. Holding the bottom pusher does not, as on a real
 watch. **Walk** moves you along the hole.
 
 `python get_top.py --saved FOLDER` adds up to 20 well-known courses for every other state, from the names in `top_courses.txt`.
@@ -209,7 +212,7 @@ This is a design study, not a proven build. Open questions:
 - **GPS:** the watch's tiny antenna hears less than a desk board's, and metal blocks
   signal. The outdoor test is in `watch-code/antenna-test/`, and what to fix on the board is in
   `ring-board/ANTENNA-REVIEW.md`. Test it inside the case too, and before committing to steel.
-- **Battery:** measure on the first ring board whether about 80 mAh lasts a round.
+- **Battery:** measure on the first ring board whether about 70 mAh lasts a round.
 - **Ring board:** drafted, and it passes KiCad's checks. It has not been reviewed or built.
   See `ring-board/SPEC.md`.
 
@@ -218,7 +221,7 @@ This is a design study, not a proven build. Open questions:
 `round.js` works out the course and hole from your position, and keeps the shots of a
 round. It opens only the courses within 500 yards (the `box` in `courses.js`), then picks
 the closest tee within 60 yards. In the simulator, choose a course and hole and press
-"Arrive here, let the watch find it". A round is saved when you hold the pusher on the
+"Arrive here, let the watch find it". A round is saved when you hold the top pusher on the
 ROUND page, leave the course or start another one. The Courses tab draws saved rounds on
 the hole maps. Rounds stay in your browser: nothing is uploaded.
 

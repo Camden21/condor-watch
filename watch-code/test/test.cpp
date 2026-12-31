@@ -64,9 +64,9 @@ struct Player {
       second(3);
     }
   }
-  void crown() { watch.pressCrown(now); }
-  void pusher() { watch.pressPusher(now); }
-  void triple() { quiet(2000); pusher(); quiet(200); pusher(); quiet(200); pusher(); }
+  void bottom() { watch.pressBottom(now); }
+  void top() { watch.pressTop(now); }
+  void triple() { quiet(2000); top(); quiet(200); top(); quiet(200); top(); }
 };
 
 int readCourse(int i, Hole *holes) {
@@ -96,7 +96,9 @@ void screens(const char *file) {
     w.setFix(fix, 0);
     w.page = Page(atoi(page));
     w.golf = w.page < STEPS;
-    if (strchr(page, ':')) w.stepsToday = atoi(strchr(page, ':') + 1);
+    int number = strchr(page, ':') ? atoi(strchr(page, ':') + 1) : 0;
+    if (w.page == STEPS) w.stepsToday = number;
+    if (w.page == BATTERY) w.setPower(number, true, number < 100, 0);
     Screen s;
     s.draw(w, COURSES, 0);
     int different = 0;
@@ -114,7 +116,7 @@ void screens(const char *file) {
     } else ok(true, "");
   }
   fclose(f);
-  ok(count == 840, "all reference screens read", count);
+  ok(count == 900, "all reference screens read", count);
   printf("screens: %d of %d exactly the same, %d within 4 dots\n", same, count, close);
 }
 
@@ -156,10 +158,10 @@ void exportRounds() {
     p.second();
     for (int k = 0; k < 3 && h[k].hasTee && h[k].hasGreen; k++) {
       if (k) p.walk(h[k].tee, 12);
-      p.pusher();
+      p.top();
       p.quiet(1500);
       p.walk({(h[k].tee.lat + h[k].center.lat) / 2, (h[k].tee.lon + h[k].center.lon) / 2}, 12);
-      p.pusher();
+      p.top();
       p.quiet(1500);
       p.walk(h[k].center, 12);
     }
@@ -207,11 +209,11 @@ void rounds() {
     for (int k = 0; k < n; k++) {
       if (k) p.walk(h[k].tee, 12);
       right += p.watch.hole.n == k + 1;
-      p.pusher();
+      p.top();
       p.quiet(1500);
       Point middle = h[k].lineCount > 2 ? h[k].line[1] : Point{(h[k].tee.lat + h[k].center.lat) / 2, (h[k].tee.lon + h[k].center.lon) / 2};
       p.walk(middle, 12);
-      p.pusher();
+      p.top();
       p.quiet(1500);
       p.walk(h[k].center, 12);
     }
@@ -232,9 +234,9 @@ void golfButtons() {
   int rancho = findCourse("rancho-park-golf-course");
   readCourse(rancho, h);
   p.signal = false;
-  p.crown();
+  p.bottom();
   p.wait(3);
-  p.pusher();
+  p.top();
   ok(p.watch.showing(p.now) == NO_FIX && !p.board.kept, "no mark without GPS");
   p.signal = true;
   p.pos = {h[0].tee.lat, h[0].tee.lon - 0.0045};  // near the course, but at no tee
@@ -246,16 +248,16 @@ void golfButtons() {
   ok(p.watch.showing(p.now) == FOUND, "says which course");
   p.quiet(9000);
   ok(p.watch.yardsTo(true, p.watch.hole.center) == 383, "383 yards on the first tee", p.watch.yardsTo(true, p.watch.hole.center));
-  p.pusher();
+  p.top();
   p.quiet(2000);
   p.walk(h[0].line[1]);
   int drive = p.watch.lastShotYards();
-  p.pusher();
+  p.top();
   int shots, longest;
   p.watch.roundTotals(&shots, &longest);
   ok(shots == 2 && longest == drive && drive > 200, "longest shot", longest);
   p.quiet(2000);
-  p.watch.holdPusher(p.now);
+  p.watch.holdTop(p.now);
   p.watch.roundTotals(&shots, &longest);
   ok(shots == 1 && longest == -1, "hold deletes the last one", shots);
   p.quiet(2000);
@@ -266,16 +268,16 @@ void golfButtons() {
   ok(p.watch.golf && shots == 1, "no false shots from three presses", shots);
   p.second();
   p.quiet(20000);
-  p.watch.holdCrown(p.now);
-  ok(p.watch.hole.n == 2 && p.watch.showing(p.now) == NEW_HOLE, "hold the crown: next hole", p.watch.hole.n);
+  p.watch.holdBottom(p.now);
+  ok(p.watch.hole.n == 2 && p.watch.showing(p.now) == NEW_HOLE, "hold the bottom pusher: next hole", p.watch.hole.n);
   p.quiet(2000);
-  for (int i = 0; i < 10; i++) p.crown();
-  ok(p.watch.page == CENTER, "ten golf pages, then around again", p.watch.page);
-  while (p.watch.page != ROUND) p.crown();
-  p.watch.holdPusher(p.now);
+  for (int i = 0; i < 11; i++) p.bottom();
+  ok(p.watch.page == CENTER, "eleven golf pages, then around again", p.watch.page);
+  while (p.watch.page != ROUND) p.bottom();
+  p.watch.holdTop(p.now);
   ok(p.board.finished == 1 && p.watch.showing(p.now) == ROUND_SAVED && !strcmp(p.board.last.course, "rancho-park-golf-course"), "round saved");
   p.quiet(2000);
-  p.watch.holdPusher(p.now);
+  p.watch.holdTop(p.now);
   ok(p.board.finished == 1, "not saved twice");
   p.quiet(30000);
   ok(!p.watch.screenOn(p.now), "screen goes off");
@@ -285,11 +287,11 @@ void everyday() {
   Player p;
   Watch &w = p.watch;
   p.pos = {34.2, -119.0};  // no course here
-  p.crown();
+  p.bottom();
   p.wait(3);
   ok(w.course < 0, "no course nearby");
   p.quiet(20000);
-  p.crown();
+  p.bottom();
   p.wait(3);
   p.quiet(20000);
   p.triple();
@@ -298,18 +300,18 @@ void everyday() {
   w.setSteps(20, p.now);
   ok(w.stepsToday == 26, "steps, even when the sensor's count starts over", w.stepsToday);
   p.quiet(2000);
-  p.crown();
+  p.bottom();
   ok(w.page == MY_CAR && w.carStatus(p.now) == NO_CAR, "car page");
   p.quiet(5000);
   ok(!w.wantsGps(), "no car: GPS stays off");
-  w.holdPusher(p.now);
+  w.holdTop(p.now);
   ok(w.wantsGps() && w.carStatus(p.now) == SAVING, "saving the car");
   p.second();
   ok(p.board.cars == 1 && w.showing(p.now) == CAR_SAVED && !w.wantsGps(), "car saved, GPS off again");
   p.quiet(60000);
   Point car = p.pos;
   p.pos = {car.lat + 0.002, car.lon};
-  p.crown();
+  p.bottom();
   p.quiet(1000);
   ok(w.page == MY_CAR && !w.wantsGps(), "reopens the same page, GPS not yet on");
   p.quiet(1100);
@@ -323,31 +325,31 @@ void everyday() {
   p.walk(car);
   ok(w.carStatus(p.now) == AT_CAR && !w.wantsGps(), "at the car, GPS off");
   p.quiet(125000 + 40000);
-  p.crown();
+  p.bottom();
   ok(w.page == STEPS, "opens on steps after two minutes", w.page);
-  p.crown();
-  p.crown();
+  p.bottom();
+  p.bottom();
   ok(w.page == TIMER, "timer page", w.page);
-  ok(!w.holdPusher(p.now) && w.setting == MINUTES, "hold: set the timer");
-  ok(w.holdPusher(p.now), "hold again: counts fast");
-  w.holdCrown(p.now);
-  ok(w.timerSeconds(p.now) == 0, "hold the crown: zero", w.timerSeconds(p.now));
-  for (int i = 0; i < 2; i++) p.pusher();
-  p.crown();
-  for (int i = 0; i < 5; i++) p.pusher();
+  ok(!w.holdTop(p.now) && w.setting == MINUTES, "hold: set the timer");
+  ok(w.holdTop(p.now), "hold again: counts fast");
+  w.holdBottom(p.now);
+  ok(w.timerSeconds(p.now) == 0, "hold the bottom pusher: zero", w.timerSeconds(p.now));
+  for (int i = 0; i < 2; i++) p.top();
+  p.bottom();
+  for (int i = 0; i < 5; i++) p.top();
   ok(w.timerSeconds(p.now) == 125 && !w.golf, "2:05 set with quick presses, mode unchanged", w.timerSeconds(p.now));
-  p.crown();
+  p.bottom();
   ok(w.setting == NOT_SETTING, "done setting");
-  p.pusher();
+  p.top();
   p.quiet(60000);
   ok(w.timerSeconds(p.now) == 65, "counts down", w.timerSeconds(p.now));
-  p.pusher();
+  p.top();
   ok(w.timerSeconds(p.now) == 65 && !w.timerPaused(), "screen off: the first press only wakes it");
   p.quiet(2000);
-  p.pusher();
+  p.top();
   ok(w.timerPaused() && w.timerSeconds(p.now) == 63, "paused", w.timerSeconds(p.now));
   p.quiet(10000);
-  p.pusher();
+  p.top();
   int before = p.board.buzzes;
   p.quiet(63000);
   ok(p.board.buzzes == before + 1 && w.showing(p.now) == TIME_UP, "buzzes when time is up");
@@ -413,6 +415,65 @@ void signalStrength() {
   ok(found > 0 && found <= MAX_SATELLITES, "never more than there is room for", found);
 }
 
+void power() {
+  ok(batteryPercent(3000) == 0 && batteryPercent(3400) == 0 && batteryPercent(4200) == 100, "empty and full");
+  bool up = true;
+  for (int mv = 3300; mv < 4300; mv++) up &= batteryPercent(mv) <= batteryPercent(mv + 1);
+  ok(up, "more volts never means less battery");
+
+  Player p;
+  Watch &w = p.watch;
+  p.triple();
+  p.quiet(20000);
+  w.setPower(55, false, false, p.now);
+  ok(w.battery == 55 && !w.screenOn(p.now) && !p.board.buzzes, "first reading, no warning");
+  w.setPower(57, false, false, p.now);
+  ok(w.battery == 55, "never goes up on the battery", w.battery);
+  w.setPower(20, false, false, p.now);
+  ok(w.showing(p.now) == LOW_BATTERY && p.board.buzzes == 1, "warns at 20%");
+  p.quiet(20000);
+  w.setPower(15, false, false, p.now);
+  ok(!w.screenOn(p.now) && p.board.buzzes == 1, "only once");
+  w.setPower(9, false, false, p.now);
+  ok(w.showing(p.now) == LOW_BATTERY && p.board.buzzes == 2, "and again at 10%");
+  p.quiet(20000);
+  w.setPower(12, true, true, p.now);
+  ok(w.page == BATTERY && w.screenOn(p.now) && w.charging && p.board.buzzes == 2, "plugged in: shows the battery");
+  w.setPower(100, true, true, p.now);
+  ok(w.battery == 99, "not full until the charger says so", w.battery);
+  w.setPower(100, true, false, p.now);
+  ok(w.battery == 100, "full", w.battery);
+  w.setPower(19, false, false, p.now);
+  ok(p.board.buzzes == 3, "warns again after a charge");
+
+  Player g;  // golf mode at home: the GPS rests after 15 minutes, and any press wakes it
+  g.pos = {34.2, -119.0};
+  g.bottom();
+  g.wait(14 * 60);
+  ok(g.watch.wantsGps(), "GPS on for 14 minutes");
+  g.wait(120);
+  ok(!g.watch.wantsGps() && !g.watch.gps.valid && g.watch.utc(g.now), "then it rests, and keeps the time");
+  Hole h[40];
+  int rancho = findCourse("rancho-park-golf-course");
+  readCourse(rancho, h);
+  g.pos = h[0].tee;
+  g.wait(30);
+  ok(g.watch.course < 0, "resting: does not look for a course");
+  g.bottom();
+  g.wait(5);
+  ok(g.watch.wantsGps() && g.watch.course == rancho, "a press wakes it and finds the course", g.watch.course);
+  g.wait(3600);
+  ok(g.watch.wantsGps(), "never rests on a course");
+
+  Player s;  // marking shots away from a course
+  s.pos = {34.2, -119.0};
+  s.bottom();
+  s.wait(3);
+  s.top();
+  s.wait(3600);
+  ok(s.watch.wantsGps() && s.watch.lastShotYards() == 0, "never rests during a round");
+}
+
 int main(int count, char **args) {
   const char *only = count > 2 ? args[2] : "all";
   auto run = [&](const char *name) { return !strcmp(only, "all") || !strcmp(only, name); };
@@ -421,7 +482,7 @@ int main(int count, char **args) {
   if (run("rounds")) rounds();
   if (run("zones")) zones();
   if (!strcmp(only, "export")) { exportRounds(); return 0; }
-  if (run("buttons")) { golfButtons(); everyday(); badGps(); signalStrength(); }
+  if (run("buttons")) { golfButtons(); everyday(); badGps(); signalStrength(); power(); }
   printf("%d passed, %d failed\n", passed, failed);
   return failed > 0;
 }

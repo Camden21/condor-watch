@@ -1,4 +1,4 @@
-// app.js - simulator only: state, crown and pusher, fake GPS, and the page.
+// app.js - simulator only: state, the two pushers, fake GPS, and the page.
 
 const $ = (id) => document.getElementById(id);
 
@@ -13,11 +13,11 @@ const CAR_GPS_REST_MS = 120000; // GPS stops this long after you last looked
 const AT_CAR_YARDS = 10;
 const NOTICE_MS = 1500;        // "MARKED" and new hole messages
 const HOLD_MS = 1000;          // hold a button this long for its second job
-const TRIPLE_MS = 1500;        // three pusher presses within this change the mode
+const TRIPLE_MS = 1500;        // three presses of the top pusher within this change the mode
 const WALKING_MS = 10000;      // the car arrow shows this long after you last moved
 const STEPS_PER_YARD = 1.2;
 const TIMER_START = 300;       // seconds, until you set your own
-const FAST_MS = 100;           // holding the pusher while setting counts this fast
+const FAST_MS = 100;           // holding the top pusher while setting counts this fast
 const BLINK_MS = 400;
 const FOUND_MS = 6000;         // how long the course it found stays up
 const LOOK_AGAIN_MS = 5000;    // between looks for a tee, once you are at a course
@@ -37,6 +37,7 @@ const state = {
   lastRound: null,       // the summary of the round you just finished
   finding: null,         // { readyAt, quiet, busy } while it looks for the course you are at
   found: null,           // { list, i }: the courses it found, and the one in use
+  battery: 80, onUsb: false, warnedAt: 100, // percent, and the lowest warning given since it was charged
   steps: 0, stepsDay: null,
   // total: what it is set to. left: seconds left while paused. setting: 'min', 'sec' or null
   timer: { total: TIMER_START, left: null, endsAt: null, setting: null },
@@ -301,6 +302,8 @@ function buildData() {
     pace: paceSoFar(now),
     round: state.marks.length ? roundSummary(state.marks) : state.lastRound,
     steps: state.steps,
+    battery: state.battery,
+    onUsb: state.onUsb,
     timer: { seconds: timerSeconds(), setting: state.timer.setting, paused: state.timer.left !== null,
       blink: Date.now() - state.timer.changedAt > BLINK_MS && Math.floor(Date.now() / BLINK_MS) % 2 === 1 },
     moon: moonPhase(now),
@@ -329,7 +332,7 @@ function carFrom(yards) {
     arrow: walking && yards([lat, lon]) > AT_CAR_YARDS ? bearing([state.lat, state.lon], [lat, lon]) - state.heading.degrees : null };
 }
 
-// --------------------------------------------------------- crown and pusher
+// ----------------------------------------------------------- the pushers
 
 const slopeOn = () => Boolean($('slope').checked && state.course && state.course.ground);
 const pages = () => (state.mode === 'everyday' ? EVERYDAY_PAGES : !state.course ? TRAIL_PAGES : slopeOn() ? SLOPE_PAGES : GOLF_PAGES);
@@ -355,7 +358,7 @@ function show(page, notice = null) {
 const wakePage = () => (state.mode === 'everyday' && Date.now() - state.shownUntil < REMEMBER_MS ? state.page : 0);
 
 // The first press wakes the screen. More presses step through the pages.
-function pressCrown() {
+function pressBottom() {
   if (settingTimer()) { // minutes, then seconds, then done
     state.timer.setting = state.timer.setting === 'min' ? 'sec' : null;
     show(state.page);
@@ -408,23 +411,23 @@ function gpsUse() {
   return state.carGps.job === 'save' ? 'on, saving your spot' : 'on, finding your car';
 }
 
-function holdCrown() {
+function holdBottom() {
   if (settingTimer()) { // back to zero
     state.timer.total = state.timer.setting === 'min' ? state.timer.total % 60 : state.timer.total - state.timer.total % 60;
     show(state.page);
     return;
   }
-  if (!state.course || state.mode !== 'golf') { pressCrown(); return; }
+  if (!state.course || state.mode !== 'golf') { pressBottom(); return; }
   finishHole();
   setHole(nextHoleNumber());
   show(0, drawHole);
 }
 
-// The pusher acts at once. If two more presses follow quickly, it takes that
+// The top pusher acts at once. If two more presses follow quickly, it takes that
 // back and changes the mode instead, so changing mode never leaves a false shot.
 let presses = [];
 let beforePresses = null;
-function pressPusher() {
+function pressTop() {
   if (settingTimer()) { countUp(); return; } // so quick presses here never change the mode
   const now = Date.now();
   presses = presses.filter((t) => now - t < TRIPLE_MS);
@@ -459,7 +462,7 @@ function markShot() {
   show(shotPage(), drawMarked);
 }
 
-function holdPusher() {
+function holdTop() {
   if (settingTimer()) return countUp; // again and again until you let go
   presses = [];
   if (state.mode === 'golf' && pageIs('ROUND')) {
@@ -475,6 +478,24 @@ function holdPusher() {
     state.timer = { total, left: null, endsAt: null, setting: used ? null : 'min' };
     show(state.page);
   }
+}
+
+// ----------------------------------------------------------------- battery
+
+// Warns once at 20% and once at 10%, until it is charged again. Plugging it in shows the battery page.
+function setBattery(percent, onUsb) {
+  const pluggedIn = onUsb && !state.onUsb;
+  Object.assign(state, { battery: percent, onUsb });
+  if (onUsb) state.warnedAt = 100;
+  const level = percent <= 10 ? 10 : percent <= 20 ? 20 : 100;
+  if (pluggedIn && !settingTimer()) show(pages().findIndex((p) => p.name === 'BATTERY'));
+  else if (!onUsb && level < state.warnedAt) {
+    state.warnedAt = level; // the watch buzzes too
+    show(isShowing() ? state.page : wakePage(), drawLowBattery);
+  } else update();
+}
+for (const id of ['battery', 'onUsb']) {
+  $(id).addEventListener('input', () => setBattery($('battery').valueAsNumber, $('onUsb').checked));
 }
 
 // ------------------------------------------------------------------- timer
@@ -539,10 +560,10 @@ function twoJobs(press, hold) {
   window.addEventListener('blur', cancel);
   return { down, up, bind };
 }
-const crown = twoJobs(pressCrown, holdCrown);
-const pusher = twoJobs(pressPusher, holdPusher);
-crown.bind($('btnCrown'));
-pusher.bind($('btnMark'));
+const bottomPusher = twoJobs(pressBottom, holdBottom);
+const topPusher = twoJobs(pressTop, holdTop);
+bottomPusher.bind($('btnBottom'));
+topPusher.bind($('btnTop'));
 $('btnMode').addEventListener('click', changeMode);
 
 document.addEventListener('keydown', (e) => {
@@ -550,12 +571,12 @@ document.addEventListener('keydown', (e) => {
   // Leave keys alone while typing in a field.
   if (e.target.matches('select, input[type=number], input[type=datetime-local]')) return;
   const key = e.key.toLowerCase();
-  if (key === 'm') crown.down();
-  if (key === 'k') pusher.down();
+  if (key === 'm') bottomPusher.down();
+  if (key === 'k') topPusher.down();
 });
 document.addEventListener('keyup', (e) => {
-  if (e.key.toLowerCase() === 'm') crown.up();
-  if (e.key.toLowerCase() === 'k') pusher.up();
+  if (e.key.toLowerCase() === 'm') bottomPusher.up();
+  if (e.key.toLowerCase() === 'k') topPusher.up();
 });
 
 // -------------------------------------------------------------- showing it
@@ -676,8 +697,8 @@ function savedLook() {
 
 function makeWatch() {
   buildWatch(svg, currentLook());
-  crown.bind($('crown'));
-  pusher.bind($('pusher'));
+  bottomPusher.bind($('bottomPusher'));
+  topPusher.bind($('topPusher'));
   lastImage = '';
   if (state.hands) applyHands();
 }
@@ -899,7 +920,7 @@ $('arrive').addEventListener('click', () => {
 });
 $('goTee').addEventListener('click', () => goToTee(state.holeNumber));
 $('goNextTee').addEventListener('click', () => goToTee(nextHoleNumber()));
-// Choosing a hole here also moves you to its tee. Holding the crown does not.
+// Choosing a hole here also moves you to its tee. Holding the bottom pusher does not.
 $('hole').addEventListener('input', () => {
   setHole(Number($('hole').value));
   goToTee(state.holeNumber);

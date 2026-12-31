@@ -186,8 +186,13 @@ function watchParts(look) {
     ...(look.shape === 'tonneau' ? [{ id: 'dots', group: 'look', title: DIALS[look.dial].accent ? 'Two red dots' : 'Two pale dots', does: 'Decoration at 12 and 6. They don\'t light up.',
       name: `${DIALS[look.dial].accent ? 'Red' : 'Pearl white'} flat-back crystals, size SS5 (about 1.8 mm)`, price: 6, est: true, shop: 'Amazon', url: AMAZON + (DIALS[look.dial].accent ? 'ss5+flatback+crystals+red+siam' : 'ss5+flatback+pearl+white'),
       note: 'The 3D case file already has two round seats for them, 1.9 mm wide and 0.6 mm deep. Glue them in with a tiny drop of clear epoxy. For the first test case, a drop of nail polish in each seat is enough. The silver ring is not in the case file: paint it on, or leave it off.' }] : []),
-    { id: 'crown', group: 'look', name: 'Ready-made crown, 0.9 mm thread (tap 10)', price: 5, est: true, shop: 'Esslinger',
-      url: 'https://www.esslinger.com/watch-crowns/', note: 'Screws onto the Miyota\'s stem. Buy this one: the thread is too fine to 3D print.' },
+    { id: 'crown', group: 'look', name: 'Waterproof crown for a 2.0 mm case tube, 0.9 mm thread (tap 10), with its steel tube', price: 12, est: true, shop: 'Esslinger',
+      url: 'https://esslinger.com/waterproof-watch-crowns', note: 'It only sets the time. The tube is glued into the case, and a rubber gasket inside the crown seals against it. Check that the tube is included. If not, order a 2.0 mm one too.' },
+    { id: 'seals', group: 'look', title: 'Pusher seals', does: 'A tiny rubber ring on each pusher keeps water out.',
+      name: 'O-rings, 1.6 mm inside x 0.5 mm thick, pack', price: 8, est: true, shop: 'Cousins UK', url: 'https://www.cousinsuk.com/category/micro-ring-rubber-gaskets',
+      note: 'You need two, plus spares. I have not confirmed that this shop has this exact size, so check before paying. Add a little silicone grease.' },
+    { id: 'drills', group: 'look', name: 'Drill bits, 2.0 and 2.5 mm, and clear epoxy', price: 12, est: true, shop: 'Amazon', url: AMAZON + 'hss+drill+bit+2.0mm+2.5mm',
+      note: 'Printed holes come out rough and a little small. Turn the bits by hand: 2.0 for the crown\'s tube, 2.5 for the pushers. The epoxy holds the tube and seals the charging contacts.' },
     { id: 'hardware', group: 'look', name: 'Four M1.6 x 5 mm countersunk screws, an M1.6 tap and two 1.2 mm E-clips', price: 20, est: true, shop: 'Amazon',
       url: AMAZON + 'm1.6+x+5mm+countersunk+screws+stainless', note: `The screws hold the back on. Also: <a href="${AMAZON}m1.6+hand+tap" target="_blank" rel="noopener">tap</a>, ` +
         `<a href="${AMAZON}1.2mm+e-clip+assortment" target="_blank" rel="noopener">E-clips</a> (they keep the pushers in).` },
@@ -255,13 +260,13 @@ function watchParts(look) {
       note: 'Must be 5 mm across and 2 mm thick or less. If it won\'t fit beside the screen, flash the screen instead.' },
     { id: 'switches', group: 'electronics', title: 'Pusher switches', does: 'On the board\'s edge, right behind the two pushers.',
       name: 'Panasonic EVQP7C side-push switches, pair', price: 0.18, shop: 'JLCPCB parts', url: 'https://www.lcsc.com/product-detail/C388883.html' },
-    { id: 'battery', group: 'electronics', title: 'Thin battery', does: 'Sits under the movement. About 80 mAh: roughly 6 hours of GPS.',
-      name: 'Ultra-thin LiPo, about 2 x 18 x 24 mm', price: 12, est: true, shop: 'PowerStream', url: 'https://www.powerstream.com/thin-lithium-ion.htm',
-      note: 'PowerStream does not stock this exact size: its small ones are $7.50 to $15 each. Ask them for the closest, with a protection circuit, before the final case.' },
+    { id: 'battery', group: 'electronics', title: 'Thin battery', does: 'Sits under the movement. About 70 mAh: roughly 5 to 6 hours of GPS, an estimate.',
+      name: 'Ultra-thin LiPo, 1.8 x 18 x 24 mm at most', price: 12, est: true, shop: 'PowerStream', url: 'https://www.powerstream.com/thin-lithium-ion.htm',
+      note: 'PowerStream does not stock this exact size: its small ones are $7.50 to $15 each. Ask them for the closest, with a protection circuit, before the final case. It is thinner than the 2.0 mm I first planned, because these batteries can swell with age and there was no room for that.' },
     { id: 'holder', group: 'electronics', name: 'Movement holder and battery spacer, 3D-printed', price: 10, est: true, shop: 'JLC3DP', url: 'https://jlc3dp.com/',
       note: 'Hold the movement, board and battery in place, and the dial at the right height. Files: ' +
         ['movement-holder', 'battery-spacer'].map((name) => `<a href="${modelFolder(look.shape)}/${name}.stl" download>${name}</a>`).join(', ') + '.' },
-    { id: 'charging', group: 'electronics', title: 'Charging pins', does: 'A magnetic USB cable snaps onto four contacts in the case back.',
+    { id: 'charging', group: 'electronics', title: 'Charging contacts', does: 'Four small metal dots on the back of the watch. A magnetic USB cable snaps onto them.',
       name: 'Magnetic USB cable, 4 pins', price: 4.95, shop: 'Adafruit', url: 'https://www.adafruit.com/product/5412',
       note: 'Carries power and data. Sold out when checked, so sign up for the alert or try ' +
         '<a href="https://www.digikey.com/en/products/detail/adafruit-industries-llc/5412/24639132" target="_blank" rel="noopener">DigiKey</a>. ' +
@@ -474,8 +479,8 @@ function watchLayers(look) {
         onBoard.map((c) => chipSvg(c)).join('') + box(12.4, 0, 6, 1, 0.2)('#bfc4c8') +
         `<path d="${roundRectPath(BOARD.hole.w, BOARD.hole.h, BOARD.hole.r)}" fill="none" stroke="#d9a441" stroke-width=".25"/>`) },
     { right: ['battery', 12, 0],
-      art: solid(box(0, 0, 24, 18, 1), 2.0, '#8e959b', '#c8cdd1',
-        box(-10.8, 0, 1.6, 17.8, 0.3)('#d8a13a') + mmText(1, 1.4, 3.4, '#4a5056', 'about 80 mAh')) },
+      art: solid(box(0, 0, 24, 18, 1), 1.8, '#8e959b', '#c8cdd1',
+        box(-10.8, 0, 1.6, 17.8, 0.3)('#d8a13a') + mmText(1, 1.4, 3.4, '#4a5056', 'about 70 mAh')) },
     { left: ['gasket', -16.6, 0],
       art: solid(ringShape, 0.6, '#111', '#33373a') },
     { right: ['charging', 3.81, 12.5],
@@ -706,8 +711,8 @@ function watchStack(look) {
       { id: 'ring', x: -12.35, w: 6.1, mm: 0.8, at: 2.55, fill: '#1f6a43' },
       { id: 'ring', x: 12.35, w: 6.1, mm: 0.8, at: 2.55, fill: '#1f6a43' },
     ] },
-    { name: 'Clearance', mm: 0.3 },
-    { id: 'battery', mm: 2.0, w: 18, fill: '#c8cdd1' },
+    { name: 'Soft foam', mm: 0.5 },
+    { id: 'battery', mm: 1.8, w: 18, fill: '#c8cdd1' },
     { name: 'Case back', mm: 1.0, w: 33, fill: '#9aa0a5' },
   ];
 }
@@ -799,7 +804,7 @@ const SIDE_NOTE = {
     watch, and the same motion sensor. The GPS is a cheaper chip than the watch's. Their extra board, pins and USB port stack up
     about twice as tall as the room in a case. The watch puts its chips on one thin ring board, and most of the code carries over.`,
   watch: (total) => `<b>About ${total.toFixed(1)} mm thick: under your 10 mm.</b> Nothing stacks on the movement except the dial.
-    The board wraps around it, and only a 2 mm battery goes underneath. <b>The desk's 0.66 inch screen does not
+    The board wraps around it, and only a 1.8 mm battery goes underneath. <b>The desk's 0.66 inch screen does not
     fit.</b> A 0.32 inch one does, using a pocket in the case at 6, and so do LED digits. The Build steps tab compares them. Also, the movement's coin cell is under the battery, so changing it every few years means lifting the battery out.`,
 };
 

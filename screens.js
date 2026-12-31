@@ -244,6 +244,14 @@ function drawSteps(d, data) {
   numberCenter(d, str, 32, 12, str.length > 4 ? { ...NUM_BIG_4, w: 10, t: 2.4 } : str.length > 3 ? NUM_BIG_4 : NUM_BIG);
 }
 
+function drawBattery(d, data) {
+  const str = String(data.battery);
+  label(d, !data.onUsb ? 'BATTERY' : data.battery < 100 ? 'CHARGING' : 'CHARGED', 32, 1);
+  const wide = numberWidth(str, NUM_BIG), x = Math.round((64 - wide - 7) / 2);
+  drawNumber(d, str, x, 12, NUM_BIG);
+  label(d, '%', Math.round(x + wide + 4.5), 28);
+}
+
 function drawTimer(d, data) {
   const { seconds, setting, paused, blink } = data.timer; // setting: 'min', 'sec' or null
   label(d, setting ? 'SET ' + setting.toUpperCase() : paused ? 'PAUSED' : 'TIMER', 32, 1);
@@ -335,18 +343,19 @@ const drawEverydayMode = message('EVERYDAY', 'MODE');
 const drawCarSaved = message('CAR SAVED');
 const drawSavingCar = message('SAVING', 'YOUR SPOT');
 const drawTimeUp = message('TIME IS UP');
+const drawLowBattery = (d, data) => message('BATTERY', `LOW ${data.battery}%`)(d);
 const drawRoundSaved = message('ROUND', 'SAVED');
 const drawFinding = message('FINDING', 'COURSE');
 const drawNoCourse = message('NO COURSE', 'NEARBY');
 const drawGoToTee = message('WALK TO', 'A TEE');
-// The course it found. more: there is another one here, so the crown can switch.
+// The course it found. more: there is another one here, so the bottom pusher can switch.
 const drawFound = (lines, hole, more) => (d) => {
-  const all = [...lines, 'HOLE ' + hole, ...(more ? ['CROWN=NEXT'] : [])];
+  const all = [...lines, 'HOLE ' + hole, ...(more ? ['LOWER=NEXT'] : [])];
   const step = all.length > 3 ? 9 : 11;
   all.forEach((text, i) => label(d, text, 32, Math.round(18 - all.length * step / 2) + 1 + i * step));
 };
 
-// Each press of the crown shows the next page. The first one comes up first.
+// Each press of the bottom pusher shows the next page. The first one comes up first.
 const GOLF_PAGES = [
   { name: 'CENTER', draw: drawCenter },
   { name: 'FRONT/BACK', draw: drawFrontBack },
@@ -358,15 +367,17 @@ const GOLF_PAGES = [
   { name: 'SUNSET', draw: drawSunset },
   { name: 'SUN TIMES', draw: drawSunTimes },
   { name: 'GPS', draw: drawPosition },
+  { name: 'BATTERY', draw: drawBattery },
 ];
 // With slope switched on. Golf's rules don't allow that in a round unless a local rule does, so it starts off.
 const SLOPE_PAGES = [GOLF_PAGES[0], { name: 'PLAYS LIKE', draw: drawPlaysLike }, ...GOLF_PAGES.slice(1)];
 // Golf mode with no course loaded, for hiking.
-const TRAIL_PAGES = ['SUNSET', 'SUN TIMES', 'LAST SHOT', 'GPS'].map((name) => GOLF_PAGES.find((p) => p.name === name));
+const TRAIL_PAGES = ['SUNSET', 'SUN TIMES', 'LAST SHOT', 'GPS', 'BATTERY'].map((name) => GOLF_PAGES.find((p) => p.name === name));
 const EVERYDAY_PAGES = [
   { name: 'STEPS', draw: drawSteps },
   { name: 'MY CAR', draw: drawCar },
   { name: 'TIMER', draw: drawTimer },
   { name: 'MOON', draw: drawMoon },
   { name: 'SUNSET', draw: drawSunset },
+  { name: 'BATTERY', draw: drawBattery },
 ];

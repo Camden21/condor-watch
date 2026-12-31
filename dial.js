@@ -57,7 +57,7 @@ const STRAPS = {
   rubberRed:    { label: 'Red rubber', rubber: '#97272a' },
 };
 
-// The accent color on the pusher. The Clubhouse and Tonneau dials keep a plain one.
+// The accent color on the top pusher. The Clubhouse and Tonneau dials keep a plain one.
 const ACCENT = '#e9b52c';
 
 const DIAL_STYLES = {
@@ -90,7 +90,7 @@ const barrel = (r) => Array.from({ length: 96 }, (_, i) => {
 });
 
 // strap: where it starts (mm from the center) and its width there.
-// pusher: how far out the mark pusher sits.
+// pusher: how far out the two pushers sit.
 const SHAPES = {
   cushion: {
     label: 'Cushion, 12-sided bezel', bezel: ring(12), strap: { start: 21, width: 25.4 }, pusher: 20.5,
@@ -813,14 +813,15 @@ function buildWatch(svg, look) {
       <clipPath id="strapClip"><path d="${strapPath(shape.strap)}"/></clipPath>
     </defs>
     ${strapSvg(look)}
-    <g id="crown" class="control"><title>Crown: press to show yards, hold for next hole</title>
-      <rect x="19" y="-4" width="6" height="8" fill="transparent"/>
+    <g id="crown"><title>Crown: pull it out and turn it to set the time</title>
       <rect x="19.3" y="-1.5" width="1.6" height="3" fill="#6c7278"/>
       <rect x="20.4" y="-2.6" width="2.5" height="5.2" rx=".6" fill="url(#polish)"/>${flutes}
     </g>
-    ${look.style === 'chrono' ? `<g transform="rotate(31)"><title>Second pusher: for looks, like a chronograph's</title>
-      <rect x="${shape.pusher}" y="-1.9" width="2.7" height="3.8" rx=".5" fill="url(#polish)"/></g>` : ''}
-    <g id="pusher" class="control" transform="rotate(-31)"><title>Pusher: mark your shot</title>
+    <g id="bottomPusher" class="control" transform="rotate(31)"><title>Bottom pusher: next page, or hold for the next hole</title>
+      <rect x="${shape.pusher - 1}" y="-3.4" width="5" height="6.8" fill="transparent"/>
+      <rect x="${shape.pusher}" y="-1.9" width="2.7" height="3.8" rx=".5" fill="url(#polish)"/>
+    </g>
+    <g id="topPusher" class="control" transform="rotate(-31)"><title>Top pusher: mark your shot</title>
       <rect x="${shape.pusher - 1}" y="-3.4" width="5" height="6.8" fill="transparent"/>
       <rect x="${shape.pusher}" y="-1.9" width="2.7" height="3.8" rx=".5" fill="url(#polish)"/>
       ${!['roman', 'bridges', 'sandpiper'].includes(look.style) ? `<rect x="${shape.pusher + 1.75}" y="-1.9" width=".95" height="3.8" rx=".4" fill="${colors.gold ? GOLD(85) : colors.accent || ACCENT}"/>` : ''}

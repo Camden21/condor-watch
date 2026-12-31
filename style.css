@@ -38,7 +38,7 @@ body.night main .note { color: #8b9299; }
 
 .buttons { display: flex; justify-content: center; gap: 10px; margin-top: 14px; }
 .buttons button { padding: 9px 18px; font-weight: 600; }
-#btnCrown { touch-action: none; user-select: none; }
+#btnBottom { touch-action: none; user-select: none; }
 
 button {
   margin: 2px 0;

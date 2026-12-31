@@ -25,5 +25,6 @@ class Screen {
   void message(const char *a, const char *b = nullptr);
   void timer(const Watch &watch, uint32_t now);
   void moon(float phase);
+  void battery(const Watch &watch);
   void page(const Watch &watch, uint32_t now);
 };

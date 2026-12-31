@@ -143,10 +143,10 @@ function setUpHoles() {
     <h2 id="find-hole">How the watch knows the course and the hole</h2>
     <p>GPS only gives the watch a position: two numbers. It compares them with the course maps stored in its memory.</p>
     <ol>
-      <li><b>Course:</b> it picks the stored course you are standing on. If two courses have tees side by side, press the crown to switch. <i>Works in the simulator: use "Arrive here, let the watch find it".</i></li>
+      <li><b>Course:</b> it picks the stored course you are standing on. If two courses have tees side by side, press the bottom pusher to switch. <i>Works in the simulator: use "Arrive here, let the watch find it".</i></li>
       <li><b>First hole:</b> it picks the closest tee, so starting on the 10th works too. It must be within 60 yards. <i>Works in the simulator.</i></li>
       <li><b>Next hole:</b> once you have been within 40 yards of the green, it waits until you are within 30 yards of the next tee, then moves on. <i>Works in the simulator.</i></li>
-      <li><b>If it is wrong:</b> hold the crown for 1 second to move to the next hole. <i>Works in the simulator.</i></li>
+      <li><b>If it is wrong:</b> hold the bottom pusher for 1 second to move to the next hole. <i>Works in the simulator.</i></li>
     </ol>
     <p>It stays on your hole until you finish it, so walking near another fairway doesn't change it. A course has to be loaded before you play it: with no map
       stored, the watch can still measure your shots, but not yards to the green.</p>
