@@ -201,7 +201,7 @@ function watchParts(look) {
       name: `${DIALS[look.dial].label} dial on clear plastic (PET), ${{
         roman: 'printed numerals',
         bridges: 'printed bridges and big 12',
-        field: 'printed triangle, 3 and 9',
+        field: 'printed 12, 3 and 9',
         sandpiper: 'printed golf hole and big 12',
         racing: 'printed numbers',
         chrono: 'printed sub-dials at 3 and 9',

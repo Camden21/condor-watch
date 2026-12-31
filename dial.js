@@ -71,7 +71,7 @@ const DIAL_STYLES = {
   dimples: { label: 'Golf ball dimples, baton markers' },
   racing: { label: 'Racing: big numbers, bold track' },
   classic: { label: 'Classic: slim markers' },
-  field: { label: 'Field: triangle at 12, big 3 and 9' },
+  field: { label: 'Field: big 12, 3 and 9' },
 };
 
 // Outlines of the bezel: a list of points at about radius r.
@@ -488,17 +488,21 @@ function slimMarkers(lumeOnly, tone) {
   return out;
 }
 
-// A field watch: a triangle at 12, big numbers at 3 and 9 in our own lettering, plain bars between. 6 is the screen.
+// A field watch: big 12, 3 and 9 in our own lettering, a small triangle over the 12, plain bars between. 6 is the screen.
 function fieldMarkers(lumeOnly) {
   let out = '';
   const line = (d, stroke, width) => `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
-  for (const [ch, cx] of [['3', 11.6], ['9', -11.6]]) {
-    const digit = NUMERALS[ch], h = 3.7, w = digit.w * h * 0.62;
-    const d = digit.strokes.map((s) => 'M' + s.map(([u, v]) => `${(cx + (u - 0.5) * w).toFixed(2)} ${((v - 0.5) * h).toFixed(2)}`).join('L')).join('');
+  for (const [number, cx, cy, h] of [['12', 0, -11.15, 3.2], ['3', 11.6, 0, 3.7], ['9', -11.6, 0, 3.7]]) {
+    const digits = [...number].map((ch) => NUMERALS[ch]), size = h * 0.62, gap = 1.25;
+    let x = cx - digits.reduce((sum, digit) => sum + digit.w * size + gap, -gap) / 2, d = '';
+    for (const digit of digits) {
+      for (const s of digit.strokes) d += 'M' + s.map(([u, v]) => `${(x + u * digit.w * size).toFixed(2)} ${(cy + (v - 0.5) * h).toFixed(2)}`).join('L');
+      x += digit.w * size + gap;
+    }
     out += lumeOnly ? line(d, GLOW, 0.45) : `<g transform="translate(.1 .14)" opacity=".4">${line(d, '#000', 0.95)}</g>` + line(d, STEEL(88), 0.9) + line(d, LUME, 0.46);
   }
-  if (!lumeOnly) out += polygon([[-1.7, -14], [1.9, -14], [0.1, -10.5]], '#000', 'opacity=".4"') + polygon([[-1.8, -14.1], [1.8, -14.1], [0, -10.6]], STEEL(90));
-  out += polygon([[-1.25, -13.78], [1.25, -13.78], [0, -11.35]], lumeOnly ? GLOW : LUME);
+  if (!lumeOnly) out += polygon([[-0.95, -15.2], [0.95, -15.2], [0, -13.5]], STEEL(90));
+  out += polygon([[-0.6, -15], [0.6, -15], [0, -13.92]], lumeOnly ? GLOW : LUME);
   return out + batonMarkers(lumeOnly, [0, 3, 9]);
 }
 
@@ -550,7 +554,7 @@ const LETTERS = {
 // The name under 12 o'clock, in the same kind of lettering as the window:
 // serif on Roman dials, round-ended strokes on baton dials.
 function nameSvg(look, color) {
-  const base = -7.4;
+  const base = look.style === 'field' ? -6.5 : -7.4; // clear of the big 12
   if (look.style === 'roman') {
     return `<text y="${base}" text-anchor="middle" font-family="Georgia, serif" font-size="1.5" letter-spacing=".25" fill="${color}">${WATCH.name}</text>`;
   }
