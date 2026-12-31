@@ -27,8 +27,8 @@ An analog golf watch. Real hands show the time. A small screen hidden in the dia
 |---|---|
 | Website and simulator | Live |
 | Desk version parts | **Received:** XIAO Sense, multimeter, 500 mAh battery and safety glasses (December 27, 2026), all 12 Adafruit parts (December 29), and the Miyota 2035, GPS kit, screen and screen cable (December 30). A spare starter kit is delivered but not picked up. **On the way:** a spare XIAO from Seeed (not confirmed yet). **Not ordered:** the clear film for the screen test |
-| Desk version | Not built yet. The XIAO can be tested by itself now. The rest needs a computer and a soldering iron stand |
-| Watch software | Written and tested on a computer. **Never run on a real board** |
+| Desk version | Not built yet. **The XIAO passed all 5 checks by itself on December 30, 2026** (USB, power, heat, motion sensor, microphone). The rest needs a computer and a soldering iron stand |
+| Watch software | Written and tested on a computer. The board test runs on the real XIAO. **The golf software has never run on a real board.** The first board test stayed dark until the sensors were started more carefully, so check `condor.ino` for the same start-up problem before loading it |
 | Golf courses | 1,245 courses in all 50 states |
 | Custom ring board | Drafted. Not checked by an engineer, not built |
 | 3D case files | Made for five shapes. No test print yet |
@@ -139,7 +139,7 @@ A resin test case, crystal, crown, screws and strap can be ordered any time.
 
 ## 11. My next steps
 
-- [ ] Test the XIAO by itself (it is here)
+- [x] Test the XIAO by itself (passed December 30, 2026)
 - [ ] Build the desk version with the lesson
 - [ ] Do the GPS antenna test outside
 - [ ] Approve or change the proposed antenna layout fixes
