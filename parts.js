@@ -46,6 +46,10 @@ function strapPart(look) {
       (small ? '20 mm was out of stock when checked. ' : '') +
       'Closest one sold. The flowing links in the picture would be custom.');
   }
+  if (look.strap === 'links') {
+    return { name: `Steel 3-link bracelet, ${mm} mm`, price: 45, est: true, shop: 'Any watch strap shop', url: SEARCH + '3+link+steel+watch+bracelet+' + mm + 'mm',
+      note: 'The end near 12 is metal close to the GPS antenna, so test it before you buy.' };
+  }
   if (STRAPS[look.strap].leather) {
     const color = look.strap === 'leather' ? 'Brown' : 'Black';
     return { name: `${color} alligator-pattern leather strap, ${mm} mm`, price: 30, est: true, shop: 'Any watch strap shop',
@@ -67,6 +71,8 @@ function strapPart(look) {
     green: () => barton('Army green silicone strap', 20.99, 'army-green-silicone-rubber-quick-release-watch-band'),
     black,
     graphite: black,
+    slate: black,
+    royal: () => ({ name: `Blue rubber strap, ${mm} mm`, price: 21, est: true, shop: 'Any watch strap shop', url: SEARCH + 'royal+blue+rubber+watch+strap+' + mm + 'mm' }),
     racing: black,
     turquoise: () => ({ name: `Dark teal rubber strap, ${mm} mm`, price: 21, est: true, shop: 'Any watch strap shop', url: SEARCH + 'dark+teal+rubber+watch+strap+' + mm + 'mm' }),
     creamGold: () => ({ name: `Brown rubber strap, ${mm} mm`, price: 21, est: true, shop: 'Any watch strap shop', url: SEARCH + 'brown+rubber+watch+strap+' + mm + 'mm' }),
