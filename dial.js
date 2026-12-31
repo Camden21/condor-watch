@@ -124,6 +124,12 @@ const SHAPES = {
     label: 'Round with lugs', bezel: ring(72), strap: { start: 16.5, width: 19.4 }, pusher: 19.2, lugs: true,
     path: 'M0-20A20 20 0 0 1 0 20A20 20 0 0 1 0-20Z',
   },
+  // A bigger round case, so the bezel can be twice as wide. 42 mm across. No 3D files yet.
+  roundWide: {
+    label: 'Round, wide bezel', bezel: (r) => ring(120)(r + 1.9), strap: { start: 17.5, width: 20 }, pusher: 20.5, out: 1.5, lugs: true,
+    wide: { outer: 20.8, field: 20.25, inner: 16.3, numbers: 2.15 },
+    path: 'M0-21A21 21 0 0 1 0 21A21 21 0 0 1 0-21Z',
+  },
   square: {
     label: 'Soft square', bezel: softSquare, strap: { start: 21, width: 25 }, pusher: 21.7,
     path: 'M-12.5-21H12.5C17.5-21 19.5-19 19.5-14V14C19.5 19 17.5 21 12.5 21H-12.5C-17.5 21-19.5 19-19.5 14V-14C-19.5-19-17.5-21-12.5-21Z',
@@ -214,6 +220,9 @@ const DESIGNS = [
   { name: 'Ridgeline',   shape: 'cushionRound', style: 'field', hands: 'beacon', dial: 'green', case: 'steel', strap: 'rubberDial' },
   { name: 'Slate', shape: 'cushionRound', style: 'sunray', hands: 'baton', dial: 'slate', case: 'slateNylon', bezel: 'holes', strap: 'rubber' },
   { name: 'Slate Green', shape: 'cushionRound', style: 'sunray', hands: 'baton', dial: 'green', case: 'slateNylon', bezel: 'holes', strap: 'rubberDial' },
+  { name: 'Marshal Slate', shape: 'roundWide', style: 'plain', hands: 'baton', dial: 'slate', case: 'slateNylon', bezel: 'holes', strap: 'rubber' },
+  { name: 'Marshal Black', shape: 'roundWide', style: 'plain', hands: 'baton', dial: 'black', case: 'blackResin', bezel: 'holes', strap: 'rubber' },
+  { name: 'Marshal Green', shape: 'roundWide', style: 'plain', hands: 'baton', dial: 'green', case: 'blackResin', bezel: 'holes', strap: 'rubber' },
   { name: 'Tonneau',     shape: 'tonneau', style: 'bridges', hands: 'baton',  dial: 'graphite', case: 'blackResin', strap: 'rubberRed' },
   { name: 'Sandpiper',   shape: 'tonneau', style: 'sandpiper', hands: 'baton', dial: 'graphite', case: 'blackResin', strap: 'rubberSand' },
   { name: 'Sandpiper Green', shape: 'tonneau', style: 'sandpiper', hands: 'leaf', dial: 'green', case: 'steel', strap: 'rubber' },
@@ -366,11 +375,16 @@ function strapSvg(look) {
 }
 
 // Four lugs that hold the strap of a round case
-function lugsSvg() {
+function lugsSvg(shape) {
   let out = '';
   for (const sx of [-1, 1]) {
     for (const sy of [-1, 1]) {
       const p = (x, y) => `${sx * x} ${sy * y}`;
+      if (shape.wide) { // fuller, and they flow out of the case
+        out += `<path d="M${p(10.1, 12)}L${p(10.1, 23.3)}Q${p(10.1, 24.1)} ${p(10.9, 24.1)}L${p(13.2, 23.9)}Q${p(14.3, 23.7)} ${p(14.7, 22.4)}Q${p(15.9, 16)} ${p(19.2, 8.4)}L${p(12, 7)}Z" fill="url(#caseTop)" stroke="url(#caseEdge)" stroke-width=".4"/>` +
+          `<path d="M${p(13.9, 23.5)}Q${p(15, 16.6)} ${p(18, 9.6)}" fill="none" stroke="${sx < 0 || sy < 0 ? '#fff' : '#000'}" stroke-width=".22" opacity=".28"/>`;
+        continue;
+      }
       out += `<path d="M${p(9.9, 12)}L${p(9.9, 22.4)}Q${p(9.9, 23.4)} ${p(10.9, 23.4)}L${p(11.3, 23.4)}Q${p(12.4, 23.2)} ${p(12.9, 21.4)}L${p(17.6, 9.5)}Z" fill="url(#caseTop)" stroke="url(#caseEdge)" stroke-width=".4"/>`;
     }
   }
@@ -388,8 +402,8 @@ function specks(count, place, strength = 1) {
 }
 
 // A wide matte ring with raised, polished marks for the 18 holes, and a fine grip around the outside.
-const WIDE = { outer: 18.9, field: 18.3, inner: 16.45 }; // the outside matches the 3D file
-function raisedBezelSvg({ tone, raised: [matte, bright, deep] }) {
+const RAISED = { outer: 18.9, field: 18.3, inner: 16.45, numbers: 1.22 }; // the outside matches the 3D file
+function raisedBezelSvg({ tone, raised: [matte, bright, deep] }, WIDE) {
   const band = (r0, r1, color, extra = '') => `<circle r="${(r0 + r1) / 2}" fill="none" stroke="${color}" stroke-width="${r1 - r0}" ${extra}/>`;
   let out = `<circle r="${WIDE.outer}" cx=".3" cy=".6" opacity=".45" filter="url(#soft)"/><circle r="${WIDE.outer}" fill="${tone(40)}"/>`;
   for (let a = 0; a < 360; a += 3) {
@@ -405,9 +419,9 @@ function raisedBezelSvg({ tone, raised: [matte, bright, deep] }) {
   for (let hole = 1; hole <= 18; hole++) {
     const angle = hole * 20;
     let d = '';
-    if (hole % 3) d = `M0 ${-middle - 0.52}V${-middle + 0.52}`;
+    if (hole % 3) d = `M0 ${-middle - 0.43 * WIDE.numbers}V${-middle + 0.43 * WIDE.numbers}`;
     else {
-      const h = 1.22, digits = [...String(hole)].map((ch) => NUMERALS[ch]), w = h * 0.68, gap = 0.5;
+      const h = WIDE.numbers, digits = [...String(hole)].map((ch) => NUMERALS[ch]), w = h * 0.68, gap = h * 0.41;
       let x = -(digits.reduce((sum, digit) => sum + digit.w * w + gap, -gap)) / 2;
       for (const digit of digits) {
         for (const s of digit.strokes) d += 'M' + s.map(([u, v]) => `${(x + u * digit.w * w).toFixed(2)} ${(-middle + (v - 0.5) * h).toFixed(2)}`).join('L');
@@ -417,15 +431,15 @@ function raisedBezelSvg({ tone, raised: [matte, bright, deep] }) {
     // The light always comes from the upper left, whichever way the mark is turned
     const [lx, ly] = polar(LIGHT_FROM - angle, 0.075);
     const line = (color, width, k = 0, more = '') => `<path d="${d}" transform="translate(${(lx * k).toFixed(3)} ${(ly * k).toFixed(3)})" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" ${more}/>`;
-    const wide = hole % 3 ? 0.42 : 0.32;
+    const wide = WIDE.numbers * (hole % 3 ? 0.34 : 0.24);
     out += `<g transform="rotate(${angle})">${line('#000', wide + 0.1, -1.5, 'opacity=".5"')}${line(deep, wide)}${line(bright, wide * 0.62, 0.55)}</g>`;
   }
-  return out + band(16, WIDE.inner, 'url(#innerRing)') + band(WIDE.inner - 0.03, WIDE.inner + 0.05, '#000', 'opacity=".45"');
+  return out + band(Math.min(16, WIDE.inner - 0.3), WIDE.inner, 'url(#innerRing)') + band(WIDE.inner - 0.03, WIDE.inner + 0.05, '#000', 'opacity=".45"');
 }
 
 function bezelSvg(shape, material) {
   const { tone, brushed } = material;
-  if (material.raised) return raisedBezelSvg(material);
+  if (material.raised) return raisedBezelSvg(material, shape.wide || RAISED);
   const outer = shape.bezel(WATCH.bezelOuter), flat = shape.bezel(WATCH.bezelFlat);
   let out = `<g transform="translate(.25 .5)" opacity=".35" filter="url(#soft)">${polygon(outer, '#000')}</g>`;
   // Edge: facets that each catch the light according to the way they face
@@ -919,7 +933,7 @@ function buildWatch(svg, look) {
       <clipPath id="strapClip"><path d="${strapPath(shape.strap)}"/></clipPath>
     </defs>
     ${strapSvg(look)}
-    <g id="crown"><title>Crown: pull it out and turn it to set the time</title>
+    <g id="crown"${shape.out ? ` transform="translate(${shape.out})"` : ''}><title>Crown: pull it out and turn it to set the time</title>
       <rect x="19.3" y="-1.5" width="1.6" height="3" fill="#6c7278"/>
       <rect x="20.4" y="-2.6" width="2.5" height="5.2" rx=".6" fill="url(#polish)"/>${flutes}
     </g>
@@ -930,9 +944,9 @@ function buildWatch(svg, look) {
     <g id="topPusher" class="control" transform="rotate(-31)"><title>Top pusher: mark your shot</title>
       <rect x="${shape.pusher - 1}" y="-3.4" width="5" height="6.8" fill="transparent"/>
       <rect x="${shape.pusher}" y="-1.9" width="2.7" height="3.8" rx=".5" fill="url(#polish)"/>
-      ${!['roman', 'bridges', 'sandpiper', 'field', 'sunray'].includes(look.style) ? `<rect x="${shape.pusher + 1.75}" y="-1.9" width=".95" height="3.8" rx=".4" fill="${colors.gold ? GOLD(85) : colors.accent || ACCENT}"/>` : ''}
+      ${!['roman', 'bridges', 'sandpiper', 'field', 'sunray'].includes(look.style) && !shape.wide ? `<rect x="${shape.pusher + 1.75}" y="-1.9" width=".95" height="3.8" rx=".4" fill="${colors.gold ? GOLD(85) : colors.accent || ACCENT}"/>` : ''}
     </g>
-    ${shape.lugs ? lugsSvg() : ''}
+    ${shape.lugs ? lugsSvg(shape) : ''}
     <path d="${shape.path}" fill="url(#caseTop)"/>
     ${material.brushed ? `<g clip-path="url(#caseClip)">${brushing(-20, 20, -22, 22)}</g>` : ''}
     ${material.grain ? `<g clip-path="url(#caseClip)">${specks(2600, (a, b) => [a * 40 - 20, b * 46 - 23], 0.35)}</g>` : ''}
