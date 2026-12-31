@@ -67,6 +67,7 @@ function strapPart(look) {
     green: () => barton('Army green silicone strap', 20.99, 'army-green-silicone-rubber-quick-release-watch-band'),
     black,
     graphite: black,
+    slate: black,
     racing: black,
     turquoise: () => ({ name: `Dark teal rubber strap, ${mm} mm`, price: 21, est: true, shop: 'Any watch strap shop', url: SEARCH + 'dark+teal+rubber+watch+strap+' + mm + 'mm' }),
     creamGold: () => ({ name: `Brown rubber strap, ${mm} mm`, price: 21, est: true, shop: 'Any watch strap shop', url: SEARCH + 'brown+rubber+watch+strap+' + mm + 'mm' }),
