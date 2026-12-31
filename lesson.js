@@ -199,6 +199,7 @@ function setUpLesson() {
     <p class="note">The colors only help you follow the drawing. Any jumper wire works, except the Grove cable, where the color matters. The GPS and screen lie beside the breadboard, not in it.</p>
 
     <h2 id="l-power">6. Put in the XIAO</h2>
+    <p><b>Want one wire at a time?</b> <a href="#n-screen">Connect the screen</a> has a picture for every wire in steps 6 and 7.</p>
     ${partsOf('power')}
     <p>Press evenly on both sides until it sits flat. Then add two wires:</p>
     ${wiresOf('power')}

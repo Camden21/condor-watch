@@ -27,6 +27,35 @@ const NOW_STEPS = [
       <li><b>Leave it on for 10 minutes.</b> Slightly warm is fine. If it's too hot to keep a finger on, unplug it and tell me.</li>
       <li><b>Finished?</b> Just unplug it. The test stays on the XIAO.</li>
     </ul>`],
+  ['screen', 'Connect the screen', '30 minutes', `
+    <p><b>No soldering.</b> Do this once the XIAO has passed its test and its two rows of pins are attached. Go one picture at a time.</p>
+    <p><b>Get these ready:</b></p>
+    <ul>
+      <li>The XIAO, the breadboard and the USB cable</li>
+      <li>Four jumper wires with a pin on both ends. Black and red are easiest to follow, but any color works. Two of them are only for the meter.</li>
+      <li>The screen, and <b>one cable from the silver bag</b> (white plug on one end, 4 metal pins on the other)</li>
+      <li>The multimeter</li>
+    </ul>
+    <p class="warning"><b>Keep USB unplugged whenever you add or move a wire.</b> Leave the battery and the GPS out of this.</p>
+    <h3>Check the letters first</h3>
+    <p>Look for tiny letters beside the socket on the screen. <b>GND</b> should line up with black, <b>VCC</b> with red, <b>SDA</b> with white and <b>SCL</b> with yellow. If they don't, or your cable has other colors, stop and send me a photo.</p>
+    <h3>For the meter tests, pictures E and F</h3>
+    <p>The meter's tips are too thick for the holes. Push one spare jumper wire into the + line and one into the &#8722; line, then touch the tips to their loose metal ends. <b>Don't let the two loose ends touch each other.</b> Take both wires out afterward.</p>
+    <ul>
+      <li><b>E beeps and doesn't stop?</b> Don't plug in. Check the black wire is in row 2 and the red one in row 3.</li>
+      <li><b>F isn't between 3.1 and 3.5?</b> Unplug it and tell me the number. If it's about 5, the red wire is in row 1.</li>
+    </ul>
+    <h3>Now build it, one picture at a time</h3>
+    ${art('nowScreen')}
+    <h3>Ask the XIAO if it sees the screen</h3>
+    <p>With USB plugged in, press this in <b>Chrome or Edge</b> on the laptop. It uses the test that is already on the XIAO.</p>
+    <p><button type="button" id="readScreen">Check the screen</button></p>
+    <p id="screenSays" role="status"></p>
+    <ul>
+      <li><b>Screen stays dark?</b> Unplug USB, push all six wires in firmly, and check white is in a5 and yellow in a6.</li>
+      <li><b>Anything hot, or a strange smell?</b> Unplug USB right away and tell me.</li>
+      <li><b>It lights up?</b> Leave it all connected. The other parts join it later.</li>
+    </ul>`],
   ['meter', 'Learn the multimeter', '15 minutes', `
     <p>You need the multimeter and any AA or AAA battery. The drawings match your meter, the red <b>AstroAI AM33B</b>. Peel the clear film off its screen first.</p>
     ${art('nowMeter')}
@@ -115,7 +144,7 @@ function boardResults(text) {
   if (!report) return null;
   const good = BOARD_PARTS.filter((p) => new RegExp(`^\\s*${p.replace('.', '\\.')}\\s+OK\\b`, 'm').test(report));
   const stuck = (report.match(/STUCK while trying: (.+)/) || [])[1];
-  return { good, stuck: stuck && stuck.trim(), bad: BOARD_PARTS.filter((p) => !good.includes(p)), report: `Board check,${report}`.split('Parts you wire up')[0].trim() };
+  return { good, stuck: stuck && stuck.trim(), bad: BOARD_PARTS.filter((p) => !good.includes(p)), screen: /^\s*Screen\s+OK\b/m.test(report), report: `Board check,${report}`.split('Parts you wire up')[0].trim() };
 }
 // Listens to the board test over USB for a few reports. The first can come too soon for the microphone.
 async function readBoardTest(serial = navigator.serial, patience = 11000) {
@@ -163,6 +192,24 @@ async function showBoardTest() {
   button.disabled = false;
 }
 
+async function showScreenTest() {
+  const button = document.getElementById('readScreen');
+  const say = (words) => { document.getElementById('screenSays').textContent = words; };
+  if (!navigator.serial) { say('This browser can\'t talk to a USB device. Open this page in Chrome or Edge on the laptop.'); return; }
+  button.disabled = true;
+  say('Pick XIAO nRF52840 Sense in the list, then press Connect. It takes about 10 seconds.');
+  try {
+    const results = boardResults(await readBoardTest());
+    say(!results ? 'The XIAO connected but sent no results. Is its light going red, green, blue?'
+      : results.screen ? 'The XIAO found the screen. Every dot should be lit.'
+        : `The XIAO works but can\'t find the screen${results.stuck ? `, and got stuck on: ${results.stuck}` : ''}. Unplug USB, then check all four cable wires.`);
+  } catch (e) {
+    say(e.name === 'NotFoundError' ? 'Nothing was picked. If the list was empty, check the USB cable and the XIAO\'s light.'
+      : 'Could not connect. Unplug the XIAO, plug it back in and try again.');
+  }
+  button.disabled = false;
+}
+
 function setUpNow() {
   const box = document.getElementById('now');
   let done = {};
@@ -176,14 +223,15 @@ function setUpNow() {
       <label class="tick"><input type="checkbox" data-now="${id}" ${done[id] ? 'checked' : ''}> Step ${i + 1} is done</label></section>`).join('')}
     <h2 id="n-wait">Don't do these yet</h2>
     ${art('nowWait')}
-    <h2 id="n-next">After the XIAO passes its test</h2>
-    <p>Follow the <a href="#lesson">Build lesson</a> from the breadboard step. The golf software comes at the end.</p>`;
+    <h2 id="n-next">After the screen lights up</h2>
+    <p>Follow the <a href="#lesson">Build lesson</a> from step 8, the GPS. That one needs soldering first. The golf software comes at the end.</p>`;
   const count = () => {
     const n = NOW_STEPS.filter(([id]) => done[id]).length;
     document.getElementById('nowCount').innerHTML = n === NOW_STEPS.length ? '<b>All done!</b> Next is the Build lesson.' : `<b>${n} of ${NOW_STEPS.length} done.</b>`;
   };
   count();
   document.getElementById('readTest').addEventListener('click', showBoardTest);
+  document.getElementById('readScreen').addEventListener('click', showScreenTest);
   box.addEventListener('change', (e) => {
     const id = e.target.dataset.now;
     if (!id) return;
