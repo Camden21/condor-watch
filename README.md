@@ -127,7 +127,7 @@ program to edit it. Units are millimeters, and the closed case is 9.85 mm thick.
 | File | What it is |
 |---|---|
 | `case-body`, `case-back` | The case. Four screws hold the back on |
-| `bezel-ring` | Only in `cushion-round`. Print it in resin to test, then have it machined in 316L steel and glued onto a plastic case |
+| `bezel-ring` | In `cushion` (12-sided, with a notch at 6 so it fits one way) and `cushion-round`. Print it in resin to test, then have it machined in 316L steel and glued onto a plastic case |
 | `crown` | For looks. Buy a ready-made waterproof one: the 0.9 mm thread is too fine to print |
 | `pusher` | Print two. Each takes a size 1.2 E-clip and a 1.6 x 0.5 mm o-ring |
 | `movement-holder` | Holds the movement, and the dial against its lip |

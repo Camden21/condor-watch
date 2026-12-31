@@ -101,8 +101,8 @@ Main parts: Seeed XIAO nRF52840 Sense, L76K GPS module with antenna, Grove 0.66 
 
 **Case material**
 - First test case: resin. Watch to wear: black nylon. GPS passes through both.
-- Steel can weaken GPS. The plan is a plastic body with a separate steel bezel, tested against all-resin. Full steel only if GPS works in a metal test case.
-- The Clubhouse Sport has 3D files for a plastic body and a separate steel bezel ring (about 3 g, glued on). The ring sits 3.9 mm from the GPS antenna, so test it before paying for steel. Print the ring in resin first. Keep it plain trim, not wired to anything.
+- Steel can weaken GPS. The plan is a plastic body with a separate steel bezel ring, tested against all-resin. **All steel is ruled out for the first watch (December 31, 2026):** a Seiko Epson patent says the steel wall should be at least as far from the antenna as the antenna is deep. Ours would be about 1.7 mm away and 4.8 mm deep, so it would probably lose more than 3.5 dB. The data is on the site under Steel or plastic. **Backup: a ceramic bezel ring** if steel fails the GPS test. It is safer for GPS, but it can crack, costs more and doesn't look like steel.
+- The Clubhouse (12-sided, about 2 g) and Clubhouse Sport (round, about 3 g) have 3D files for a plastic body and a separate steel bezel ring, glued on. The Clubhouse looks the same as before, and its ring has a notch at 6 so it fits one way. Each ring sits 3.8 to 3.9 mm from the GPS antenna, so test it before paying for steel. Print the ring in resin first. Keep it plain trim, not wired to anything.
 
 ## 8. Biggest risks
 
@@ -114,7 +114,7 @@ Main parts: Seeed XIAO nRF52840 Sense, L76K GPS module with antenna, Grove 0.66 
 6. The charging contacts aren't in the case files yet. Buy the cable and measure it first.
 7. The watch's chip has half the XIAO's storage, so the software must read courses from the 8 MB chip. Not written yet.
 8. The software draws 64 x 36 dots, but the 0.32 inch screen has 60 x 32. If that screen is chosen, every page must be redrawn.
-9. No steel case has been tested. The 1 mm plastic back also bends under water pressure (about 0.1 mm at 1 m deep, 0.8 mm at 10 m, a simple estimate), so plan for rain and sweat, not swimming.
+9. No steel part has been tested with our GPS, not even the bezel ring. The 1 mm plastic back also bends under water pressure (about 0.1 mm at 1 m deep, 0.8 mm at 10 m, a simple estimate), so plan for rain and sweat, not swimming.
 10. Cost per watch.
 
 ## 9. GPS antenna: the open issue (December 28, 2026)
@@ -151,4 +151,4 @@ A resin test case, crystal, crown, screws and strap can be ordered any time.
 - [ ] Approve or change the proposed antenna layout fixes
 - [ ] Do the film test in full sun and choose the screen
 - [ ] Share the PCBSignoff report
-- [ ] Print a resin test case (the Clubhouse Sport files are ready too)
+- [ ] Print a resin test case (the Clubhouse and Clubhouse Sport files are ready too)

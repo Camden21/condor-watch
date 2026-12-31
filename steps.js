@@ -72,7 +72,7 @@ const PHASES = [
     ['l-gps', 'Get a GPS fix with the board inside the test case', 'The antenna is tiny. If this fails, it is the time to change it.', 'Software loaded, test case'],
   ]],
   ['final', '7. Final case and assembly', '', [
-    ['z-case', `Order the final case from ${watch('case', 'JLC3DP')} in black nylon (MJF)`, 'Tougher than resin for daily wear. See <a href="#s-material">Resin or nylon</a>. Pay for steel only after GPS works inside a metal test case.', 'GPS works in the test case'],
+    ['z-case', `Order the final case from ${watch('case', 'JLC3DP')} in black nylon (MJF)`, 'Tougher than resin for daily wear. See <a href="#s-material">Resin or nylon</a>. Pay for a steel ring only after the resin one fits and GPS passes with steel near it.', 'GPS works in the test case'],
     ['z-build', 'Assemble it', `Tools: ${watch('toolkit', 'watch tool kit')}, ${watch('grease', 'gasket grease')} and ${amazon('watch+dial+dots', 'dial dots')}. Glue in the crystal. Fix the dial to the movement with the dots and fit the hands. Lower the ring board around the movement, connect the screen and battery, then close the back.`, 'Everything above'],
     ['z-seal', `${watch('watchmaker', 'Watchmaker')}: charging holes and pressure test`, 'Until it passes a pressure test, treat it as not waterproof.', 'Assembled watch'],
   ]],
@@ -168,14 +168,48 @@ const STEP_NOTES = `
     thick, so check that the shop accepts it in nylon.</p>
 
   <h2 id="s-steel">Steel or plastic</h2>
-  <p><b>No steel case has been tested, not even on a computer for GPS.</b> The steel in the drawings and photos is only the look so far.</p>
+  <p><b>No steel version of the Condor has been tested.</b> The steel in the drawings and photos is only the look so far.</p>
   ${table(['', 'All plastic', 'Plastic with a steel bezel ring', 'All steel'], [
-    ['GPS', 'Safest. Signals pass through', 'Probably fine, but must be tested: the ring is 3.9 mm from the antenna', '<b>Biggest risk.</b> Signals could only come in through the crystal'],
+    ['GPS', 'Safest. Signals pass through', 'Probably fine, but must be tested: the ring is 3.8 to 3.9 mm from the antenna', '<b>Biggest risk.</b> Signals could only come in through the crystal'],
     ['Strength', 'Fine for golf, but the thin back bends', 'Same, with a tougher front edge', 'Strongest'],
     ['Weight of the case', 'About 7 g', 'About 10 g', 'About 55 g'],
     ['Charging contacts', 'Easy: plastic doesn\'t carry electricity', 'Easy', 'Each one needs a plastic sleeve, or it shorts out'],
   ])}
-  <p><b>My pick:</b> plastic with a steel bezel ring. Files exist for the round bezel, which the Clubhouse Sport and Ridgeline use. The Clubhouse's 12-sided ring isn't made yet.</p>
+  <p><b>My pick:</b> plastic with a steel bezel ring. It's one ring, glued into a groove in the case. Print it in resin first.</p>
+  <figure style="max-width:340px;margin:0 0 16px"><img src="3d-models/cushion/ring-fit.svg?v=2" alt="The Clubhouse's 12-sided ring floating above the case, with the groove it drops into" style="width:100%;background:#fff;border-radius:6px"><figcaption><b>The Clubhouse ring, lifted off its case.</b> A notch at 6 o'clock lets it fit only one way, so its corners line up.</figcaption></figure>
+  ${table(['Ring', 'Size', 'In steel', 'Used by'], [
+    ['12-sided: <a href="3d-models/cushion/bezel-ring.stl" download>STL to print</a>, <a href="3d-models/cushion/bezel-ring.step" download>STEP for the machine shop</a>', '37.8 x 37.8 x 1.6 mm', 'about 2 g', 'Clubhouse'],
+    ['Round: <a href="3d-models/cushion-round/bezel-ring.stl" download>STL to print</a>, <a href="3d-models/cushion-round/bezel-ring.step" download>STEP for the machine shop</a>', '37.8 x 37.8 x 1.6 mm', 'about 3 g', 'Clubhouse Sport, Ridgeline'],
+  ])}
+  <p>A plastic body won't look like brushed steel. Avoid paint with metal in it, because it could weaken GPS.</p>
+
+  <h3>What about ceramic?</h3>
+  <p><b>For GPS, a ceramic ring is safer than a steel one</b>, because ceramic doesn't carry electricity. Seiko Epson has a ${link('https://patents.google.com/patent/US10209679B2/en', 'patent')} for a GPS watch with a metal case and a ceramic bezel above the antenna.
+    It is also very hard to scratch.</p>
+  <ul>
+    <li><b>It can crack</b> if you drop it or hit it. Steel only dents.</li>
+    <li><b>It costs more to make.</b> It is baked, shrinks, and then needs diamond tools. I have no price yet.</li>
+    <li><b>It won't look like steel.</b> It is usually black, white or gray.</li>
+    <li><b>It still needs the GPS test.</b> Ceramic can shift the antenna's tuning a little, even though signals pass through.</li>
+    <li><b>The ring file is drawn for steel.</b> The thin ridge underneath may be too thin for ceramic, so ask the maker first.</li>
+  </ul>
+  <p><b>Steel for the Clubhouse look, ceramic if steel fails the GPS test.</b> An all-ceramic case would let GPS through too, but it costs the most and can break.</p>
+
+  <h3>The data: steel and GPS</h3>
+  <p><b>A dB says how much signal is lost.</b> 3 dB is half, 6 dB is three quarters. For this watch, a total loss of 3 dB or less is good, 3 to 6 is borderline, and over 6 fails.</p>
+  ${table(['What was looked at', 'Result', 'How sure'], [
+    [`${link('https://patents.google.com/patent/EP2410391B1/en', 'Seiko Epson patent, Figure 4')}: antenna inside a stainless steel case`, 'Lost about 1 to 3.5 dB. Their limit was 3 dB', 'I read the chart. It doesn\'t say if the points were measured or simulated'],
+    [`${link('https://www.researchgate.net/publication/369341768_Design_of_Dual-Band_Antenna_for_Metal-Bezel_Smartwatches_with_Circular-Polarization_in_GPS_Band_and_Low_Wrist_Effect', 'Study')}: stainless steel watch case, on a fake hand`, '57 to 66% efficient', 'From a search summary, not checked'],
+    [`${link('https://www.researchgate.net/publication/309073844_Metal-frame_GPS_antenna_for_smartwatch_applications', 'Study')}: the metal frame is the GPS antenna`, '41 to 47% efficient', 'From a search summary, not checked'],
+  ])}
+  <p><b>Epson's rule:</b> the steel wall should be at least as far from the antenna as the antenna is deep below the top of the case.</p>
+  ${table(['', 'Distance to the wall', 'Depth', 'Distance ÷ depth'], [
+    ['Epson\'s own design', '5 mm', '2.5 mm', '2.0'],
+    ['Epson\'s minimum, which loses 3 dB', '', '', '1.0'],
+    ['<b>Condor, if the whole case were steel</b>', 'about 1.7 mm', 'about 4.8 mm', '<b>about 0.35</b>'],
+  ])}
+  <p>That is below the bottom of Epson's chart, so an all-steel Condor would probably lose <b>more than 3.5 dB</b>, before counting the Miyota and battery. It is a warning, not a measurement: Epson used a bigger, different kind of antenna.
+    <b>So all steel is ruled out for the first watch.</b> With plastic walls this problem mostly goes away, but the ring still needs its own test: test E in the <a href="https://github.com/Camden21/condor-watch/tree/main/watch-code/antenna-test" target="_blank" rel="noopener">antenna test</a>.</p>
   <p><b>The back is a weak spot.</b> By a simple calculation, water pressure 1 m deep would push a 1 mm nylon back in by about 0.1 mm, and 10 m deep by about 0.8 mm, onto the battery.
     Steel would hardly move, but a steel back sits right under the GPS antenna. So plan for rain and sweat, <b>not swimming</b>, and tell the watchmaker the back is plastic before a pressure test.</p>
 

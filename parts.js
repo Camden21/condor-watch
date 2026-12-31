@@ -166,9 +166,10 @@ function deskParts() {
 
 // Links to the files to upload to a 3D-printing shop.
 const modelFolder = (shape) => '3d-models/' + (shape === 'cushionRound' ? 'cushion-round' : shape);
-const modelLinks = (shape) => 'Files: ' + ['case-body', 'case-back', 'pusher', ...(shape === 'cushionRound' ? ['bezel-ring'] : [])]
+const hasRing = (shape) => shape === 'cushionRound' || shape === 'cushion'; // the bezel is a separate file
+const modelLinks = (shape) => 'Files: ' + ['case-body', 'case-back', 'pusher', ...(hasRing(shape) ? ['bezel-ring'] : [])]
   .map((name) => `<a href="${modelFolder(shape)}/${name}.stl" download>${name}</a>`).join(', ') + ' (print two pushers).' +
-  (shape === 'cushionRound' ? ' The bezel is a separate ring, so it can be steel on a plastic case. Print it in resin first. Its <a href="3d-models/cushion-round/bezel-ring.step" download>STEP file</a> is for the machine shop.' : '');
+  (hasRing(shape) ? ` The bezel is a separate ring, so it can be steel on a plastic case. Print it in resin first. Its <a href="${modelFolder(shape)}/bezel-ring.step" download>STEP file</a> is for the machine shop.` : '');
 
 function watchParts(look) {
   const steel = look.case === 'steel';
@@ -178,11 +179,11 @@ function watchParts(look) {
       url: 'https://www.jewelerssupplies.com/product10753.html',
       note: '1.0 mm thick instead of the usual 1.5, to save half a millimeter. Size it to the case.' },
     { id: 'case', group: 'look', title: 'Slim case', does: 'Holds everything, 10 mm or less. Includes two pushers.',
-      name: `${SHAPES[look.shape].label} case, ${steel ? '316L steel' : 'resin or nylon'}, 10 mm`, price: steel ? 60 : 12, est: true,
+      name: `${SHAPES[look.shape].label} case, ${steel ? (hasRing(look.shape) ? 'plastic with a 316L steel bezel ring' : '316L steel') : 'resin or nylon'}, 10 mm`, price: steel ? 60 : 12, est: true,
       shop: 'JLC3DP', url: 'https://jlc3dp.com/',
       note: look.shape === 'tonneau'
         ? 'Print it in resin first to check the fit, then black nylon (MJF) to wear. Both let GPS through. It takes a 20 mm strap, which tucks in under each end. ' + modelLinks(look.shape)
-        : 'Print it in resin first to check the fit. ' + (steel ? '<b>Steel is not tested and may block GPS.</b> See <a href="#s-steel">Steel or plastic</a>. ' : '') + modelLinks(look.shape) },
+        : 'Print it in resin first to check the fit. ' + (steel ? (hasRing(look.shape) ? '<b>The steel ring still needs a GPS test</b> and its own price quote. See' : '<b>Steel is not tested and may block GPS.</b> See') + ' <a href="#s-steel">Steel or plastic</a>. ' : '') + modelLinks(look.shape) },
     ...(look.shape === 'tonneau' ? [{ id: 'dots', group: 'look', title: DIALS[look.dial].accent ? 'Two red dots' : 'Two pale dots', does: 'Decoration at 12 and 6. They don\'t light up.',
       name: `${DIALS[look.dial].accent ? 'Red' : 'Pearl white'} flat-back crystals, size SS5 (about 1.8 mm)`, price: 6, est: true, shop: 'Amazon', url: AMAZON + (DIALS[look.dial].accent ? 'ss5+flatback+crystals+red+siam' : 'ss5+flatback+pearl+white'),
       note: 'The 3D case file already has two round seats for them, 1.9 mm wide and 0.6 mm deep. Glue them in with a tiny drop of clear epoxy. For the first test case, a drop of nail polish in each seat is enough. The silver ring is not in the case file: paint it on, or leave it off.' }] : []),

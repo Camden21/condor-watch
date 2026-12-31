@@ -60,16 +60,20 @@ SCREEN = (9.96, 8.85, 1.2)   # the 0.32 inch OLED's glass (BuyDisplay ER-OLED0.3
 SCREEN_TOP = 9.25         # its edge nearest the center, just clear of the movement
 Z_PLATE = Z_BOARD + 2.05  # underside of the holder's plate, just above the chips
 
-# The steel bezel ring (Clubhouse Sport) has a low ridge underneath that drops into a groove in the plastic case,
+# The steel bezel ring (Clubhouse and Clubhouse Sport) has a low ridge underneath that drops into a groove in the plastic case,
 # to center it. The groove is bigger, to leave room for glue and for printing errors.
 RIDGE = (17.05, 18.0, 0.4)       # inner radius, outer radius, height
 GROOVE = (16.9, 18.15, 0.5)
+# The 12-sided ring is narrower at the middle of each side, so its ridge is too. It must not go on twisted, so the
+# groove is filled in for KEY mm at 6 o'clock, away from the GPS antenna, and the ridge has a gap there.
+RIDGE_12, GROOVE_12 = (17.05, 17.7, 0.4), (16.9, 17.85, 0.5)
+KEY, KEY_GAP = 2.0, 0.15         # width of the filled-in part, and the space on each side of it
 
 # steel_ring: the bezel is a separate part
 # lug: inner x, outer x, start y, end y, spring bar y
 SHAPES = {
     'tonneau': dict(bezel=(18.9, 18.1), lug=None, screw=(13.5, 14.8), bar=21.5),
-    'cushion': dict(bezel=(18.9, 18.1), lug=(11.2, 13.0, 18.0, 24.6, 23.0), screw=(13.5, 14.8)),
+    'cushion': dict(bezel=(18.9, 18.1), lug=(11.2, 13.0, 18.0, 24.6, 23.0), screw=(13.5, 14.8), steel_ring=True),
     'cushion-round': dict(bezel=(18.9, 18.1), lug=(11.2, 13.0, 18.0, 24.6, 23.0), screw=(13.5, 14.8), steel_ring=True),
     'round': dict(bezel=(18.9, 18.1), lug=None, screw=(12.5, 16.5), bar=22.9),
     'square': dict(bezel=(19.3, 18.5), lug=(11.2, 13.0, 18.0, 25.4, 23.7), screw=(14.2, 15.2)),
@@ -105,6 +109,11 @@ def outline(shape, z):
             .bezier([(19.5, -14), (19.5, -19), (17.5, -21), (12.5, -21)]).lineTo(-12.5, -21)
             .bezier([(-12.5, -21), (-17.5, -21), (-19.5, -19), (-19.5, -14)]).lineTo(-19.5, 14)
             .bezier([(-19.5, 14), (-19.5, 19), (-17.5, 21), (-12.5, 21)]).close())
+
+
+def ring_fit(shape):
+    """The ridge, the groove, and whether they have a key so the ring only fits one way."""
+    return (RIDGE_12, GROOVE_12, True) if shape == 'cushion' else (RIDGE, GROOVE, False)
 
 
 def bezel(shape):
@@ -182,7 +191,9 @@ def make_body(shape):
     solid = body
     if s.get('steel_ring'):
         body = body.cut(plane(Z_CASE).circle(30).extrude(5))
-        body = body.cut(tube(GROOVE[0], GROOVE[1], Z_CASE - GROOVE[2], Z_CASE + 1))
+        _, groove, key = ring_fit(shape)
+        cut = tube(groove[0], groove[1], Z_CASE - groove[2], Z_CASE + 1)
+        body = body.cut(cut.cut(block(-KEY / 2, KEY / 2, -20, -10, 0, 20)) if key else cut)
 
     body = body.cut(cylinder(CAVITY_R, BACK - 1, Z_CAVITY))
     if shape != 'round':   # a pocket at 6 for the screen's lower half and its folded ribbon; the round case has no room
@@ -202,7 +213,11 @@ def make_body(shape):
 
 def make_bezel_ring(shape):
     """Print it in resin to check the fit, then have it machined in 316L steel. The crystal glues into it."""
-    ring = bezel(shape).union(tube(RIDGE[0], RIDGE[1], Z_CASE - RIDGE[2], Z_CASE + 0.1))
+    size, _, key = ring_fit(shape)
+    ridge = tube(size[0], size[1], Z_CASE - size[2], Z_CASE + 0.1)
+    if key:
+        ridge = ridge.cut(block(-KEY / 2 - KEY_GAP, KEY / 2 + KEY_GAP, -20, -10, 0, Z_CASE))
+    ring = bezel(shape).union(ridge)
     return ring.cut(cylinder(CRYSTAL_SEAT_R, 0, Z_TOP + 1))
 
 
