@@ -328,6 +328,18 @@ const ART = {
     photo('back', '0 0 1000 803', [[1, 203, 364, 172, GREEN, 60, 170], [2, 393, 468, 0, RED, 520, 640]],
       'Later: change the coin cell.', 'Every few years. Lift out the thin watch battery first, because it sits on top. Then take out the cell <b>(1)</b>. Don\'t bend the metal arm beside it <b>(2)</b>. A watch shop can do this for you.'),
   ].join(''),
+  nowLaptop: () => {
+    const laptop = (inside) => `${box(20, 16, 180, 104, '#3a4046', 'rx="6"')}${box(28, 24, 164, 88, '#fff')}${inside}${box(6, 122, 208, 10, '#8c9196', 'rx="4"')}`;
+    const file = (x, y) => `${box(x, y, 26, 32, '#eef4fb', 'rx="2" stroke="#2f6fc0"')}${say(x + 13, y + 20, 'UF2', 9, BLUE)}`;
+    const drive = (x, y) => `${box(x, y, 46, 26, '#dfe3e6', 'rx="4" stroke="#8c9196"')}<circle cx="${x + 38}" cy="${y + 19}" r="3" fill="${GREEN}"/>`;
+    return [
+      pic(220, 150, laptop(`${file(97, 40)}${say(110, 92, 'xiao-board-test.uf2', 10)}`), 'A. Download the file', 'on the laptop, with the blue button below. Don\'t open it.'),
+      pic(220, 150, `${xiaoTop(66, 34, 1)}${box(92, 0, 38, 22, '#4a5157', 'rx="5"')}${pointer(36, 30, 83, 40)}${say(30, 24, 'Reset', 12, RED)}${say(30, 52, 'x 2', 14, RED)}`, 'B. Plug in, then press Reset twice.', 'Two quick presses, like a double-click, on the tiny button left of the USB socket. Use a toothpick, not metal.'),
+      pic(220, 150, laptop(`${drive(87, 42)}${say(110, 90, 'XIAO-SENSE', 13, INK, 'middle', 'font-weight="700"')}`), 'C. A new drive appears.', 'It shows up like a USB stick, named <b>XIAO-SENSE</b>. If it says XIAO-BOOT, stop and tell me: that\'s the kind without the motion sensor.'),
+      pic(220, 150, laptop(`${file(44, 50)}${wirePath('M78 66H122m-8-6l8 6-8 6', RED, 3)}${drive(130, 52)}${say(110, 104, 'drag it on', 11, RED)}`), 'D. Drag the file onto the drive.', 'The drive then disappears by itself. <b>That\'s normal</b>, even if the laptop complains.'),
+      pic(220, 150, `${xiaoTop(66, 20, 1)}${[[RED, 60], [GREEN, 110], [BLUE, 160]].map(([c, x]) => `<circle cx="${x}" cy="138" r="8" fill="${c}"/>`).join('')}`, 'E. Watch the light.', 'Red, green, blue, over and over: <b>the XIAO runs the test.</b>'),
+    ].join('');
+  },
   nowOnline: () => [
     pic(220, 150, `${box(60, 26, 100, 96, '#fff', 'rx="6" stroke="#8c9196"')}${box(60, 26, 100, 24, RED, 'rx="6"')}${say(110, 43, 'Return by', 13, '#fff')}${say(110, 98, '?', 46)}`, 'Amazon:', 'open your XIAO order and write down the last day you can return it. Tell me the date.'),
   ].join(''),

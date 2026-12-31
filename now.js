@@ -12,6 +12,20 @@ const NOW_STEPS = [
     <p>You need the Adafruit USB cable and a normal USB phone charger.</p>
     ${art('nowLight')}
     <p><b>No light?</b> Don't send it back yet. Try another charger, then tell me. A light is a good sign, but the full test still needs a computer.</p>`],
+  ['laptop', 'Test the XIAO with a laptop', '15 minutes', `
+    <p><b>Nothing to install.</b> You need the laptop, the Adafruit USB cable, and the XIAO <b>by itself</b>: not in the breadboard, with no battery and no wires. The cable's other end is the older, wide USB plug. If the laptop has only small USB-C sockets, use a USB-C to USB-C cable that carries data.</p>
+    ${art('nowLaptop')}
+    <p><a class="download" href="watch-code/downloads/xiao-board-test.uf2" download>Download the test file</a></p>
+    <h3>See the full results</h3>
+    <p>Open this page on the laptop in <b>Chrome or Edge</b>, with the XIAO still plugged in. Press the button, pick <b>XIAO nRF52840 Sense</b> in the list, then press Connect.</p>
+    <p><button type="button" id="readTest">Read the test results</button></p>
+    <p id="testSays" role="status"></p>
+    <pre id="testText" hidden></pre>
+    <ul>
+      <li><b>No drive?</b> Press Reset twice again, a little faster. Still nothing? Try another cable, because some only charge.</li>
+      <li><b>Leave it on for 10 minutes.</b> Slightly warm is fine. If it's too hot to keep a finger on, unplug it and tell me.</li>
+      <li><b>Finished?</b> Just unplug it. The test stays on the XIAO.</li>
+    </ul>`],
   ['meter', 'Learn the multimeter', '15 minutes', `
     <p>You need the multimeter and any AA or AAA battery. The drawings match your meter, the red <b>AstroAI AM33B</b>. Peel the clear film off its screen first.</p>
     ${art('nowMeter')}
@@ -93,11 +107,65 @@ const NOW_STEPS = [
   ['online', 'Check your return date', '5 minutes', art('nowOnline')],
 ];
 
+// What the board test said about the XIAO by itself: the parts that passed and the ones that didn't.
+const BOARD_PARTS = ['USB', '3.3V power', 'Heat', 'Motion sensor', 'Microphone'];
+function boardResults(text) {
+  const report = text.split('Board check,').slice(1).filter((r) => r.includes('Parts you wire up')).pop();
+  if (!report) return null;
+  const good = BOARD_PARTS.filter((p) => new RegExp(`^\\s*${p.replace('.', '\\.')}\\s+OK\\b`, 'm').test(report));
+  return { good, bad: BOARD_PARTS.filter((p) => !good.includes(p)), report: `Board check,${report}`.split('Parts you wire up')[0].trim() };
+}
+// Listens to the board test over USB for a few reports. The first can come too soon for the microphone.
+async function readBoardTest(serial = navigator.serial, patience = 11000) {
+  const port = await serial.requestPort();
+  await port.open({ baudRate: 115200 });
+  let text = '';
+  try {
+    await port.setSignals({ dataTerminalReady: true }); // the board stays quiet without this
+    const reader = port.readable.getReader(), decoder = new TextDecoder();
+    const timer = setTimeout(() => reader.cancel().catch(() => {}), patience);
+    try {
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        text += decoder.decode(value, { stream: true });
+      }
+    } finally {
+      clearTimeout(timer);
+      reader.releaseLock();
+    }
+  } finally {
+    await port.close().catch(() => {});
+  }
+  return text;
+}
+async function showBoardTest() {
+  const button = document.getElementById('readTest'), box = document.getElementById('testText');
+  const say = (words) => { document.getElementById('testSays').textContent = words; };
+  if (!navigator.serial) { say('This browser can\'t talk to a USB device. Open this page in Chrome or Edge on the laptop.'); return; }
+  button.disabled = true;
+  box.hidden = true;
+  say('Pick XIAO nRF52840 Sense in the list, then press Connect. It takes about 10 seconds.');
+  try {
+    const results = boardResults(await readBoardTest());
+    if (!results) say('The XIAO connected but sent no results. Is its light going red, green, blue? If not, do steps B to D again.');
+    else {
+      say(results.bad.length ? `Problem with: ${results.bad.join(', ')}. Send me a photo of this.` : 'All 5 checks passed. This XIAO works.');
+      box.textContent = results.report;
+      box.hidden = false;
+    }
+  } catch (e) {
+    say(e.name === 'NotFoundError' ? 'Nothing was picked. If the list was empty, the XIAO isn\'t running the test yet.'
+      : 'Could not connect. Unplug the XIAO, plug it back in and try again.');
+  }
+  button.disabled = false;
+}
+
 function setUpNow() {
   const box = document.getElementById('now');
   let done = {};
   try { done = JSON.parse(localStorage.getItem('watchNow')) || {}; } catch (e) { /* nothing saved yet */ }
-  box.innerHTML = `<h2>Do now: no computer needed</h2>
+  box.innerHTML = `<h2>Do now</h2>
     <p>Everything you can do with the parts that are here. Work from top to bottom, and tick each step when it's done. Your ticks are saved in this browser only.</p>
     <p id="nowCount" role="status"></p>
     ${NOW_STEPS.map(([id, title, time, body], i) => `<section class="task${done[id] ? ' done' : ''}">
@@ -106,13 +174,14 @@ function setUpNow() {
       <label class="tick"><input type="checkbox" data-now="${id}" ${done[id] ? 'checked' : ''}> Step ${i + 1} is done</label></section>`).join('')}
     <h2 id="n-wait">Don't do these yet</h2>
     ${art('nowWait')}
-    <h2 id="n-next">When you're back at your PC</h2>
-    <p>Do the full XIAO test first, before the Amazon return deadline. It is step 2 of the <a href="#l-alone">Build lesson</a>.</p>`;
+    <h2 id="n-next">After the XIAO passes its test</h2>
+    <p>Follow the <a href="#lesson">Build lesson</a> from the breadboard step. The golf software comes at the end.</p>`;
   const count = () => {
     const n = NOW_STEPS.filter(([id]) => done[id]).length;
-    document.getElementById('nowCount').innerHTML = n === NOW_STEPS.length ? '<b>All done!</b> The rest needs a computer.' : `<b>${n} of ${NOW_STEPS.length} done.</b>`;
+    document.getElementById('nowCount').innerHTML = n === NOW_STEPS.length ? '<b>All done!</b> Next is the Build lesson.' : `<b>${n} of ${NOW_STEPS.length} done.</b>`;
   };
   count();
+  document.getElementById('readTest').addEventListener('click', showBoardTest);
   box.addEventListener('change', (e) => {
     const id = e.target.dataset.now;
     if (!id) return;
