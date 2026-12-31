@@ -81,6 +81,27 @@ const PHASES = [
 const table = (head, rows) => `<div class="tableWrap"><table><thead><tr>${head.map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead>
   <tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 
+// The back of the watch, and a slice through it, to explain the charging contacts. Sizes wait for the real cable.
+const chargingPictures = () => {
+  const text = (x, y, words, more = '') => `<text x="${x}" y="${y}" font-size="13" fill="#23292e" ${more}>${words}</text>`;
+  const lead = (d) => `<path d="${d}" fill="none" stroke="#8d959c" stroke-width="1.6"/>`;
+  const frame = (label, body, caption) => `<figure style="flex:1 1 300px;max-width:430px;margin:0"><svg viewBox="0 0 360 290" role="img" aria-label="${label}" style="width:100%;background:#f6f5f1;border-radius:6px">${body}</svg><figcaption>${caption}</figcaption></figure>`;
+  const dots = CONTACTS.map((x) => `<circle cx="${x}" cy="12.5" r=".75" fill="#e0b04a"/>`).join('');
+  const plates = [-7.3, 7.3].map((x) => `<rect x="${x - 1.3}" y="11.3" width="2.6" height="2.4" rx=".4" fill="#9aa1a8"/>`).join('');
+  const outside = `<g transform="translate(125 145) scale(5.4)"><path d="${SHAPES.cushion.path}" fill="#2a2d30"/><circle r="16.6" fill="none" stroke="#4a4f54" stroke-width=".3"/>
+    ${[[-13.5, -14.8], [13.5, -14.8], [-13.5, 14.8], [13.5, 14.8]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.5" fill="#9aa1a8"/>`).join('')}${plates}${dots}</g>` +
+    text(245, 95, 'Plastic back') + lead('M241 91L200 100') + text(245, 175, '4 gold contacts') + lead('M241 171L149 210') + text(245, 222, '2 steel pieces') + lead('M241 218L172 213') + text(245, 238, 'for the magnets');
+  const pins = [0, 1, 2, 3].map((i) => { const x = 126 + i * 28; return `<rect x="${x - 6}" y="118" width="12" height="38" rx="2" fill="#e0b04a"/><path d="M${x} 118V72" stroke="#b5803a" stroke-width="3"/><rect x="${x - 3}" y="172" width="6" height="22" rx="2" fill="#e0b04a"/>`; }).join('');
+  const slice = `<rect x="40" y="48" width="256" height="24" fill="#2f6b4a"/>${text(168, 65, 'Ring board', 'text-anchor="middle" style="fill:#fff"')}
+    <rect x="20" y="120" width="296" height="34" fill="#2a2d30"/>${pins}
+    <rect x="70" y="122" width="26" height="22" fill="#9aa1a8"/><rect x="240" y="122" width="26" height="22" fill="#9aa1a8"/>
+    <rect x="58" y="190" width="220" height="46" rx="8" fill="#5b6167"/><rect x="70" y="194" width="26" height="22" fill="#c0392b"/><rect x="240" y="194" width="26" height="22" fill="#c0392b"/>` +
+    text(168, 230, 'Cable end', 'text-anchor="middle" style="fill:#fff"') + text(20, 30, 'Inside the watch') + text(20, 112, 'Case back') + text(238, 95, 'Wires') + lead('M234 91L212 95') +
+    text(20, 262, 'Red: magnets, only in the cable.') + text(20, 280, 'Gray: plain steel, which they grab.');
+  return `<div style="display:flex;flex-wrap:wrap;gap:16px">${frame('The back of the watch with four gold contacts and two steel pieces at 6 o\'clock', outside, '<b>The back of the watch.</b> The contacts sit flat, at 6 o\'clock. The GPS antenna is at 12, on the other end.')}
+    ${frame('A slice through the case back, with the cable below it', slice, '<b>A slice through it, not to scale.</b> Each contact goes right through the plastic, and epoxy seals around it.')}</div>`;
+};
+
 const STEP_NOTES = `
   <h2 id="s-reuse">What carries over from the desk to the watch</h2>
   ${table(['Part', 'Goes in the watch?'], [
@@ -145,6 +166,18 @@ const STEP_NOTES = `
     It is not the brittle resin used in 3D printing: nylon is the closer match. A G-Shock is also tough because its insides are cushioned, which a 10 mm watch has little room for.</p>
   <p>Neither is waterproof as printed. The o-ring needs a smooth surface, so sand and seal the nylon groove with clear coat. The case back is only 1.0 mm
     thick, so check that the shop accepts it in nylon.</p>
+
+  <h2 id="s-steel">Steel or plastic</h2>
+  <p><b>No steel case has been tested, not even on a computer for GPS.</b> The steel in the drawings and photos is only the look so far.</p>
+  ${table(['', 'All plastic', 'Plastic with a steel bezel ring', 'All steel'], [
+    ['GPS', 'Safest. Signals pass through', 'Probably fine, but must be tested: the ring is 3.9 mm from the antenna', '<b>Biggest risk.</b> Signals could only come in through the crystal'],
+    ['Strength', 'Fine for golf, but the thin back bends', 'Same, with a tougher front edge', 'Strongest'],
+    ['Weight of the case', 'About 7 g', 'About 10 g', 'About 55 g'],
+    ['Charging contacts', 'Easy: plastic doesn\'t carry electricity', 'Easy', 'Each one needs a plastic sleeve, or it shorts out'],
+  ])}
+  <p><b>My pick:</b> plastic with a steel bezel ring. Files exist for the round bezel, which the Clubhouse Sport and Ridgeline use. The Clubhouse's 12-sided ring isn't made yet.</p>
+  <p><b>The back is a weak spot.</b> By a simple calculation, water pressure 1 m deep would push a 1 mm nylon back in by about 0.1 mm, and 10 m deep by about 0.8 mm, onto the battery.
+    Steel would hardly move, but a steel back sits right under the GPS antenna. So plan for rain and sweat, <b>not swimming</b>, and tell the watchmaker the back is plastic before a pressure test.</p>
 
   <h2 id="s-depends">What waits on what</h2>
   ${table(['Don\'t order this', 'Until you have'], [
@@ -231,6 +264,10 @@ const STEP_NOTES = `
   <h2 id="s-charging">Charging</h2>
   <p>There is no USB port in the watch. A port is too tall, and it lets water in. Instead, a magnetic cable snaps onto <b>four contacts</b> on the case back and
     plugs into any USB charger or computer. Two contacts carry power and two carry data. The charger chip is on the ring board.</p>
+  ${chargingPictures()}
+  <p><b>Does the back have to be metal?</b> No, and plastic is better. The contacts must not touch each other through the back. Only the contacts are gold plated metal.</p>
+  <p><b>It is not wireless.</b> It snaps on like MagSafe, but metal has to touch metal. An iPhone MagSafe charger won't charge it. Wireless charging needs a coil and a shield under the battery, which adds thickness this watch doesn't have.</p>
+  <p><b>What isn't done:</b> the case files have no holes for the contacts yet. There is room for them, but the holes must match the real cable, so buy and measure it first. The steel pieces must also fit without weakening the back or bothering the Miyota.</p>
   <p><b>The cable:</b> ${watch('charging', 'Adafruit 5412')}, $4.95, sold out when I checked. ${link('https://www.digikey.com/en/products/detail/adafruit-industries-llc/5412/24639132', 'DigiKey')} lists it too.
     The watch side needs two small pieces of steel for its magnets to grab. Keep strong magnets out of the watch itself, because they can stop a quartz movement.</p>
   <p><b>The desk version does not use it.</b> The XIAO has its own USB-C port, and its built-in charger charges the battery. Any normal USB-C data cable works.</p>
@@ -263,7 +300,7 @@ function setUpSteps() {
   const stepBox = ([id, title, text, needs]) => `<label class="step${done[id] ? ' done' : ''}">
     <input type="checkbox" data-step="${id}" ${done[id] ? 'checked' : ''}>
     <span><b>${title}</b>${text ? `<p>${text}</p>` : ''}${needs ? `<span class="needs">Needs first: ${needs}</span>` : ''}</span></label>`;
-  const jumps = [['s-reuse', 'What carries over'], ['s-screens', 'Screen choices'], ['s-material', 'Resin or nylon'], ['s-depends', 'What waits on what'], ['s-upload', '3D print uploads'],
+  const jumps = [['s-reuse', 'What carries over'], ['s-screens', 'Screen choices'], ['s-material', 'Resin or nylon'], ['s-steel', 'Steel or plastic'], ['s-depends', 'What waits on what'], ['s-upload', '3D print uploads'],
     ['s-dial', 'Dial files'], ['s-board', 'Ordering the ring board'], ['s-software', 'Loading the software'], ['s-charging', 'Charging'], ['s-courses', 'Golf courses'], ['s-sizes', 'Sizing problems']];
   box.innerHTML = `<h2>Build steps</h2>
     <p>From the first order to a finished Tonneau. Your ticks are saved in this browser only.</p>

@@ -71,6 +71,7 @@ const DIAL_STYLES = {
   dimples: { label: 'Golf ball dimples, baton markers' },
   racing: { label: 'Racing: big numbers, bold track' },
   classic: { label: 'Classic: slim markers' },
+  field: { label: 'Field: triangle at 12, big 3 and 9' },
 };
 
 // Outlines of the bezel: a list of points at about radius r.
@@ -142,6 +143,15 @@ const HANDS = {
     half: (s, length, w) => [[0, 2.6], [s * 0.2, 2.6], ...leafEdge(s, length, w * 1.25), [0, -length]],
     lume: (length, w) => strip(w * 0.22, length * 0.86),
   },
+  // Our own field-watch hands: a round glowing spot on the hour hand, so the two are easy to tell apart.
+  beacon: {
+    label: 'Beacon',
+    half: (s, length, w) => (length > 11
+      ? [[0, 2.6], [s * w * 0.9, 2.6], [s * w * 0.9, -length + 1.3], [0, -length]]
+      : [[0, 2.6], [s * w * 0.75, 2.6], [s * w * 0.75, -length + 3.8], ...halfCircle(s, -length + 2.7, 1.3, 33, 158), [0, -length]]),
+    lume: (length, w) => (length > 11 ? strip(w * 0.42, length - 0.6)
+      : Array.from({ length: 24 }, (_, i) => { const [x, y] = polar(i * 15, 0.9); return [x, y - length + 2.7]; })),
+  },
   breguet: {
     label: 'Breguet (no glow)',
     half: (s, length, w) => {
@@ -182,6 +192,7 @@ function subDialSvg(look) {
 
 const DESIGNS = [
   { name: 'Clubhouse',   shape: 'cushion', style: 'roman', hands: 'baton',    dial: 'green',  case: 'steel',      strap: 'rubberDial' },
+  { name: 'Ridgeline',   shape: 'cushionRound', style: 'field', hands: 'beacon', dial: 'green', case: 'steel', strap: 'rubberDial' },
   { name: 'Tonneau',     shape: 'tonneau', style: 'bridges', hands: 'baton',  dial: 'graphite', case: 'blackResin', strap: 'rubberRed' },
   { name: 'Sandpiper',   shape: 'tonneau', style: 'sandpiper', hands: 'baton', dial: 'graphite', case: 'blackResin', strap: 'rubberSand' },
   { name: 'Sandpiper Green', shape: 'tonneau', style: 'sandpiper', hands: 'leaf', dial: 'green', case: 'steel', strap: 'rubber' },
@@ -477,7 +488,22 @@ function slimMarkers(lumeOnly, tone) {
   return out;
 }
 
+// A field watch: a triangle at 12, big numbers at 3 and 9 in our own lettering, plain bars between. 6 is the screen.
+function fieldMarkers(lumeOnly) {
+  let out = '';
+  const line = (d, stroke, width) => `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  for (const [ch, cx] of [['3', 11.6], ['9', -11.6]]) {
+    const digit = NUMERALS[ch], h = 3.7, w = digit.w * h * 0.62;
+    const d = digit.strokes.map((s) => 'M' + s.map(([u, v]) => `${(cx + (u - 0.5) * w).toFixed(2)} ${((v - 0.5) * h).toFixed(2)}`).join('L')).join('');
+    out += lumeOnly ? line(d, GLOW, 0.45) : `<g transform="translate(.1 .14)" opacity=".4">${line(d, '#000', 0.95)}</g>` + line(d, STEEL(88), 0.9) + line(d, LUME, 0.46);
+  }
+  if (!lumeOnly) out += polygon([[-1.7, -14], [1.9, -14], [0.1, -10.5]], '#000', 'opacity=".4"') + polygon([[-1.8, -14.1], [1.8, -14.1], [0, -10.6]], STEEL(90));
+  out += polygon([[-1.25, -13.78], [1.25, -13.78], [0, -11.35]], lumeOnly ? GLOW : LUME);
+  return out + batonMarkers(lumeOnly, [0, 3, 9]);
+}
+
 function markers(look, lumeOnly) {
+  if (look.style === 'field') return fieldMarkers(lumeOnly);
   if (look.style === 'racing') return racingMarkers(lumeOnly, { accent: ACCENT, ...DIALS[look.dial] });
   if (look.style === 'classic') return slimMarkers(lumeOnly, DIALS[look.dial].gold ? GOLD : STEEL);
   if (look.style === 'roman') return romanMarkers(lumeOnly, DIALS[look.dial].print);
@@ -664,7 +690,7 @@ function dialFaceSvg(look) {
     out += bridgesFace(colors);
   } else if (look.style === 'sandpiper') {
     out += sandpiperFace(colors);
-  } else if (look.style === 'plain') {
+  } else if (look.style === 'plain' || look.style === 'field') {
     // Nothing but the color
   } else if (look.style === 'dimples') {
     // Rows of golf ball dimples: each has a shaded top and a lit bottom
@@ -824,7 +850,7 @@ function buildWatch(svg, look) {
     <g id="topPusher" class="control" transform="rotate(-31)"><title>Top pusher: mark your shot</title>
       <rect x="${shape.pusher - 1}" y="-3.4" width="5" height="6.8" fill="transparent"/>
       <rect x="${shape.pusher}" y="-1.9" width="2.7" height="3.8" rx=".5" fill="url(#polish)"/>
-      ${!['roman', 'bridges', 'sandpiper'].includes(look.style) ? `<rect x="${shape.pusher + 1.75}" y="-1.9" width=".95" height="3.8" rx=".4" fill="${colors.gold ? GOLD(85) : colors.accent || ACCENT}"/>` : ''}
+      ${!['roman', 'bridges', 'sandpiper', 'field'].includes(look.style) ? `<rect x="${shape.pusher + 1.75}" y="-1.9" width=".95" height="3.8" rx=".4" fill="${colors.gold ? GOLD(85) : colors.accent || ACCENT}"/>` : ''}
     </g>
     ${shape.lugs ? lugsSvg() : ''}
     <path d="${shape.path}" fill="url(#caseTop)"/>

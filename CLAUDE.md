@@ -42,6 +42,7 @@ An analog golf watch. Real hands show the time. A small screen hidden in the dia
 - **Clubhouse:** steel cushion case, 39 x 42 mm (49 mm tip to tip), 22 mm strap, green Roman dial, green strap.
 - **Sandpiper (new):** the Tonneau case with a dial drawn from hole 11 at Sandpiper in Goleta. The long bar is the shot from the high tee to the green. The green and bunkers use their real outlines. The screen hides in the ocean. It has no print files yet.
 - **Clubhouse Sport (new):** round bezel, fairway stripes, yellow pusher. Claude's pick as the best all-rounder for golf, work and weekends. Its 3D files are in `3d-models/cushion-round/`, with the bezel as a separate ring.
+- **Ridgeline (new, December 31, 2026):** the Clubhouse case with a smooth round bezel and a field-watch dial: triangle at 12, big 3 and 9, green dial and strap. The numbers and hands are our own drawing. It uses the `cushion-round` 3D files and has no print files yet.
 - **Also new:** Bunker, Links, Twilight, Nineteenth, Member, Scorecard and Range. They replaced the older designs.
 
 **Photos on the site are design images.** The watch hasn't been built, and they are labelled that way.
@@ -113,7 +114,8 @@ Main parts: Seeed XIAO nRF52840 Sense, L76K GPS module with antenna, Grove 0.66 
 6. The charging contacts aren't in the case files yet. Buy the cable and measure it first.
 7. The watch's chip has half the XIAO's storage, so the software must read courses from the 8 MB chip. Not written yet.
 8. The software draws 64 x 36 dots, but the 0.32 inch screen has 60 x 32. If that screen is chosen, every page must be redrawn.
-9. Cost per watch.
+9. No steel case has been tested. The 1 mm plastic back also bends under water pressure (about 0.1 mm at 1 m deep, 0.8 mm at 10 m, a simple estimate), so plan for rain and sweat, not swimming.
+10. Cost per watch.
 
 ## 9. GPS antenna: the open issue (December 28, 2026)
 

@@ -182,7 +182,7 @@ function watchParts(look) {
       shop: 'JLC3DP', url: 'https://jlc3dp.com/',
       note: look.shape === 'tonneau'
         ? 'Print it in resin first to check the fit, then black nylon (MJF) to wear. Both let GPS through. It takes a 20 mm strap, which tucks in under each end. ' + modelLinks(look.shape)
-        : 'Print it in resin first to check the fit, before paying for steel. ' + modelLinks(look.shape) },
+        : 'Print it in resin first to check the fit. ' + (steel ? '<b>Steel is not tested and may block GPS.</b> See <a href="#s-steel">Steel or plastic</a>. ' : '') + modelLinks(look.shape) },
     ...(look.shape === 'tonneau' ? [{ id: 'dots', group: 'look', title: DIALS[look.dial].accent ? 'Two red dots' : 'Two pale dots', does: 'Decoration at 12 and 6. They don\'t light up.',
       name: `${DIALS[look.dial].accent ? 'Red' : 'Pearl white'} flat-back crystals, size SS5 (about 1.8 mm)`, price: 6, est: true, shop: 'Amazon', url: AMAZON + (DIALS[look.dial].accent ? 'ss5+flatback+crystals+red+siam' : 'ss5+flatback+pearl+white'),
       note: 'The 3D case file already has two round seats for them, 1.9 mm wide and 0.6 mm deep. Glue them in with a tiny drop of clear epoxy. For the first test case, a drop of nail polish in each seat is enough. The silver ring is not in the case file: paint it on, or leave it off.' }] : []),
@@ -201,6 +201,7 @@ function watchParts(look) {
       name: `${DIALS[look.dial].label} dial on clear plastic (PET), ${{
         roman: 'printed numerals',
         bridges: 'printed bridges and big 12',
+        field: 'printed triangle, 3 and 9',
         sandpiper: 'printed golf hole and big 12',
         racing: 'printed numbers',
         chrono: 'printed sub-dials at 3 and 9',
@@ -232,9 +233,11 @@ function watchParts(look) {
       name: 'u-blox ANNA-B402 module', price: 12, est: true, shop: 'DigiKey', url: 'https://www.digikey.ca/en/products/detail/u-blox/ANNA-B402-00B/15929819',
       note: '6.5 x 6.5 x 1.2 mm. Its nRF52833 is the smaller sister of the XIAO\'s chip, so the desk code carries over with small changes. ' +
         'Replaces the bare chip, which needed a crystal and antenna added around it.' },
-    { id: 'memory', group: 'electronics', title: 'Memory and power', does: 'Stores golf courses, and keeps the power at a steady 3 V.',
-      name: '8 MB flash chip (Puya PY25Q64HA-UXH-IR) + 3.0 V regulator (MCP1700)', price: 2, est: true, shop: 'Ask for a quote', url: 'https://www.puyasemi.com/en/h_series153/3099.html',
-      note: 'Two tiny chips. I found no shop price for the memory in this 3 x 2 mm size, so get a quote before ordering boards. If nobody has it, the <a href="https://www.lcsc.com/product-detail/C2843335.html" target="_blank" rel="noopener">2 MB W25Q16</a> fits the same spot. The <a href="https://www.lcsc.com/product-detail/C62244.html" target="_blank" rel="noopener">regulator</a> sits at 1 o\'clock, the memory under the screen.' },
+    { id: 'memory', group: 'electronics', title: 'Memory chip, 8 MB', does: 'Extra storage that holds all the golf courses.',
+      name: '8 MB flash memory chip (Puya PY25Q64HA-UXH-IR)', price: 1.5, est: true, shop: 'Ask for a quote', url: 'https://www.puyasemi.com/en/h_series153/3099.html',
+      note: 'I found no shop price for it in this 3 x 2 mm size, so get a quote before ordering boards. If nobody has it, the <a href="https://www.lcsc.com/product-detail/C2843335.html" target="_blank" rel="noopener">2 MB W25Q16</a> fits the same spot, but holds fewer courses. It sits under the screen.' },
+    { id: 'regulator', group: 'electronics', name: '3.0 V regulator (MCP1700)', price: 0.5, est: true, shop: 'JLCPCB parts', url: 'https://www.lcsc.com/product-detail/C62244.html',
+      note: 'Keeps the power at a steady 3 V. It sits at 1 o\'clock on the ring board.' },
     { id: 'gnss', group: 'electronics', title: 'GPS chip', does: 'Your position. Tiny and low-power, so a small battery lasts a round.',
       name: 'u-blox MIA-M10Q GPS module', price: 10.31, est: true, shop: 'DigiKey',
       url: 'https://www.digikey.com/en/products/detail/u-blox/MIA-M10Q-00B/16034297',
@@ -305,7 +308,7 @@ const HOW = {
 };
 const HOW_BY_ID = {
   case: 'print', holder: 'print', dial: 'custom', ring: 'custom', design: 'custom', watchmaker: 'service',
-  mcu: 'chips', memory: 'chips', gnss: 'chips', antenna: 'chips', imu: 'chips', chargerChip: 'chips', switches: 'chips',
+  mcu: 'chips', memory: 'chips', regulator: 'chips', gnss: 'chips', antenna: 'chips', imu: 'chips', chargerChip: 'chips', switches: 'chips',
 };
 function howToGet(part) {
   if (part.price === 0) return 'have';
