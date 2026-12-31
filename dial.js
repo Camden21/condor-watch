@@ -112,7 +112,7 @@ const barrel = (r) => Array.from({ length: 96 }, (_, i) => {
   return [s * k * r * (1 - 0.2 * (y / (r * 1.1)) ** 2), y];
 });
 
-// The barrel case with a barrel-shaped window, in mm, from the center to the upper right. 41 mm wide.
+// The barrel case with a barrel-shaped window, in mm, from the center to the upper right. 37.5 mm wide.
 const smoothPoints = (pts) => pts.slice(0, -1).flatMap((b, i) => {
   const a = pts[i - 1] || b, c = pts[i + 1], d = pts[i + 2] || c;
   return Array.from({ length: 8 }, (_, k) => {
@@ -125,10 +125,20 @@ const allSides = (corner) => { // mirrors one quarter to make the whole outline
   return `M${[...right.map(([x, y]) => [x, -y]), ...right.map(([x, y]) => [-x, y])].map((p) => p.map((n) => n.toFixed(2)).join(' ')).join('L')}Z`;
 };
 const BARREL = {
-  outside: [[13.7, 20.7], [14.45, 18.65], [15.95, 16.05], [17.3, 13.85], [18.65, 11], [19.7, 7.35], [20.3, 3.35], [20.5, 0]],
-  opening: [[10.4, 16.1], [12.75, 12.55], [14.9, 7.05], [16, 0]],
-  dial: 13.77, screws: [14.2, 14.45], smallScrews: [11.1, 10.9],
+  outside: [[12.54, 18.92], [13.21, 17.07], [14.61, 14.63], [15.84, 12.65], [17.07, 10.07], [18.02, 6.72], [18.58, 3.08], [18.75, 0]],
+  opening: [[10.1, 15.35], [12.45, 11.9], [14.45, 6.6], [15.4, 0]],
+  screws: [13.95, 13],
 };
+// The window drawn a little smaller, for the lines printed along its edge.
+const barrelInside = (mm) => BARREL.opening.map(([x, y], i) => [x - mm, i ? y : y - mm]);
+// How far the center is from that line, toward a given angle.
+function barrelReach(angle, mm) {
+  const [dx, dy] = polar(angle, 1).map(Math.abs), points = smoothPoints(barrelInside(mm));
+  if (dx * points[0][1] <= dy * points[0][0]) return points[0][1] / dy; // the flat top or bottom
+  const i = points.findIndex(([x, y]) => dx * y <= dy * x), [a, b] = [points[i - 1], points[i]];
+  const side = ([x, y]) => dx * y - dy * x, k = side(a) / (side(a) - side(b));
+  return Math.hypot(a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k);
+}
 
 // strap: where it starts (mm from the center) and its width there.
 // pusher: how far out the two pushers sit.
@@ -145,9 +155,9 @@ const SHAPES = {
     label: 'Round with lugs', bezel: ring(72), strap: { start: 16.5, width: 19.4 }, pusher: 19.2, lugs: true,
     path: 'M0-20A20 20 0 0 1 0 20A20 20 0 0 1 0-20Z',
   },
-  // dialScale: the window shows less of the dial, so the print and the hands are a little smaller.
+  // dialScale: the window is a little narrower than a round dial, so the print and the hands are smaller.
   barrelWindow: {
-    label: 'Barrel, barrel-shaped window', bezel: ring(72), strap: { start: 20.4, width: 20 }, pusher: 20.6, crownOut: 0.7, barrel: BARREL, dialScale: 0.88,
+    label: 'Barrel, barrel-shaped window', bezel: ring(72), strap: { start: 18.7, width: 18 }, pusher: 18.7, crownOut: -1.1, barrel: BARREL, dialScale: 0.94,
     path: allSides(BARREL.outside),
   },
   square: {
@@ -410,29 +420,44 @@ function lugsSvg() {
 // The square blocks at each end that hold the strap of the barrel case
 function strapBlocksSvg() {
   return [-1, 1].flatMap((sx) => [-1, 1].map((sy) => {
-    const x = sx < 0 ? -13.7 : 10.15, y = sy < 0 ? -25.1 : 19;
-    return `<rect x="${x}" y="${y}" width="3.55" height="6.1" rx=".35" fill="url(#caseTop)" stroke="url(#caseEdge)" stroke-width=".25"/>` +
-      `<rect x="${x}" y="${y}" width="3.55" height="6.1" rx=".35" fill="#000" opacity=".16"/><rect x="${x}" y="${sy < 0 ? -21.3 : 20.5}" width="3.55" height=".8" opacity=".3"/>`;
+    const x = sx < 0 ? -12.35 : 9.1, y = sy < 0 ? -23 : 17;
+    return `<rect x="${x}" y="${y}" width="3.25" height="6" rx=".35" fill="url(#caseTop)" stroke="url(#caseEdge)" stroke-width=".25"/>` +
+      `<rect x="${x}" y="${y}" width="3.25" height="6" rx=".35" fill="#000" opacity=".16"/><rect x="${x}" y="${sy < 0 ? -19.6 : 18.8}" width="3.25" height=".8" opacity=".3"/>`;
   })).join('');
 }
 
-// The window of the barrel case: four panels between it and the round dial, and eight screws.
-function barrelWindowSvg({ opening, dial, screws, smallScrews }, { tone }) {
-  const path = allSides(opening), [cx, cy] = opening[0], hole = `M${-dial} 0a${dial} ${dial} 0 1 0 ${2 * dial} 0a${dial} ${dial} 0 1 0 ${-2 * dial} 0Z`;
-  const panel = (points, light) => `<path d="M0 0L${points.map(xy).join('L')}Z" fill="${tone(light)}"/>`;
-  const far = 1.8, a = [-cx * far, -cy * far], b = [cx * far, -cy * far], c = [cx * far, cy * far], d = [-cx * far, cy * far];
-  let out = `<path d="${path}" fill="none" stroke="${tone(24)}" stroke-width="1.1"/><path d="${path}" fill="none" stroke="${tone(84)}" stroke-width=".35" transform="translate(.12 .16)"/>`;
-  out += `<clipPath id="barrelOpening"><path clip-rule="evenodd" d="${path}${hole}"/></clipPath><g clip-path="url(#barrelOpening)">`;
-  out += panel([a, b], 52) + panel([b, c], 66) + panel([c, d], 74) + panel([d, a], 58);
-  out += [a, b, c, d].map((p) => `<path d="M0 0L${xy(p)}" stroke="${tone(16)}" stroke-width=".12"/>`).join('');
-  out += `<path d="${path}" fill="none" stroke="#000" stroke-width="1.6" opacity=".22" transform="translate(.25 .35)"/></g><path d="${path}" fill="none" stroke="${tone(14)}" stroke-width=".16"/>`;
-  const screw = (x, y, r, turn, cross) => `<g transform="translate(${x} ${y}) rotate(${turn})"><circle r="${r + 0.13}" fill="#000" opacity=".55"/><circle r="${r}" fill="url(#cap)"/>` +
-    `<path d="M${-r * 0.62} 0H${r * 0.62}${cross ? `M0 ${-r * 0.62}V${r * 0.62}` : ''}" stroke="#30353a" stroke-width="${r * 0.26}"/></g>`;
+// The barrel case's window, with the edge's shadow on the dial, and four screws.
+function barrelWindowSvg({ opening, screws }, { tone }) {
+  const path = allSides(opening);
+  let out = `<clipPath id="barrelOpening"><path d="${path}"/></clipPath><path d="${path}" fill="none" stroke="${tone(30)}" stroke-width=".9"/>` +
+    `<path d="${path}" fill="none" stroke="${tone(86)}" stroke-width=".3" transform="translate(.1 .14)"/>` +
+    `<g clip-path="url(#barrelOpening)"><path d="${path}" fill="none" stroke="#000" stroke-width="1.5" opacity=".2" transform="translate(.25 .35)"/></g>` +
+    `<path d="${path}" fill="none" stroke="${tone(14)}" stroke-width=".16"/>`;
   [[1, -1, 20], [1, 1, 57], [-1, 1, 94], [-1, -1, 131]].forEach(([sx, sy, turn]) => {
-    out += screw(sx * screws[0], sy * screws[1], 1.05, turn, true) + screw(sx * smallScrews[0], sy * smallScrews[1], 0.4, turn + 30, false);
+    out += `<g transform="translate(${sx * screws[0]} ${sy * screws[1]}) rotate(${turn})"><circle r="1" fill="#000" opacity=".55"/><circle r=".88" fill="url(#cap)"/>` +
+      '<path d="M-.6 0H.6M0 -.6V.6" stroke="#30353a" stroke-width=".25"/></g>';
   });
-  return out + `<circle r="${dial}" fill="none" stroke="#000" stroke-width=".3" opacity=".45"/>`;
+  return out;
 }
+
+// A dial that fills the barrel window, right into the corners.
+function barrelDialSvg(look) {
+  const { print, edge } = DIALS[look.dial], size = SHAPES[look.shape].dialScale;
+  if (look.style !== 'track') return `<rect x="-20" y="-20" width="40" height="40" fill="${edge}"/><g transform="scale(${size})">${dialSvg(look)}</g>`;
+  let out = '<rect x="-20" y="-20" width="40" height="40" fill="url(#dialFill)"/>';
+  for (const mm of [0.75, 1.4]) out += `<path d="${allSides(barrelInside(mm))}" fill="none" stroke="${print}" stroke-width=".06"/>`;
+  for (let m = 0; m < 60; m++) {
+    out += `<path d="M${xy(polar(m * 6, barrelReach(m * 6, 1.4)))}L${xy(polar(m * 6, barrelReach(m * 6, 0.75)))}" stroke="${print}" stroke-width="${m % 5 ? 0.09 : 0.28}"/>`;
+  }
+  const far = { 1: 13.9, 2: 12.7, 3: 12, 4: 12.7, 5: 13.9, 7: 13.9, 8: 12.7, 9: 12, 10: 12.7, 11: 13.9, 12: 11.9 };
+  for (const h in far) out += trackNumber(h, far[h], 4.3, print);
+  return out + `<circle r="7.4" fill="none" stroke="${print}" stroke-width=".06"/>` + (WATCH.name ? nameSvg(look, print) : '') + subDialSvg(look);
+}
+
+const trackNumber = (h, r, size, color) => {
+  const [x, y] = polar(h * 30, r);
+  return `<text x="${x.toFixed(2)}" y="${(y + size * 0.33).toFixed(2)}" text-anchor="middle" font-size="${size}" font-family="Baskerville, 'Libre Baskerville', Cambria, Caladea, 'Times New Roman', serif" fill="${color}">${h}</text>`;
+};
 
 // Printed serif numbers inside a fine double track, and a thin ring in the middle. The screen is at 6.
 function trackMarkers(color) {
@@ -441,8 +466,8 @@ function trackMarkers(color) {
   for (const r of [14.6, 15.35, 8.6]) out += `<circle r="${r}" fill="none" stroke="${color}" stroke-width=".06"/>`;
   for (let h = 1; h <= 12; h++) {
     if (h === 6) continue;
-    const low = h === 5 || h === 7, size = low ? 3 : 4.4, [x, y] = polar(h * 30, low ? 13.2 : 11.8); // clear of the screen
-    out += `<text x="${x.toFixed(2)}" y="${(y + size * 0.33).toFixed(2)}" text-anchor="middle" font-size="${size}" font-family="Baskerville, 'Libre Baskerville', Cambria, Caladea, 'Times New Roman', serif" fill="${color}">${h}</text>`;
+    const low = h === 5 || h === 7; // clear of the screen
+    out += trackNumber(h, low ? 13.2 : 11.8, low ? 3 : 4.4, color);
   }
   return out;
 }
@@ -695,7 +720,7 @@ const LETTERS = {
 // The name under 12 o'clock, in the same kind of lettering as the window:
 // serif on Roman dials, round-ended strokes on baton dials.
 function nameSvg(look, color) {
-  const base = look.style === 'field' ? -6.5 : look.style === 'track' ? -5.7 : -7.4; // clear of the big 12
+  const base = look.style === 'field' ? -6.5 : look.style === 'track' ? (SHAPES[look.shape].barrel ? -4.6 : -5.7) : -7.4; // clear of the big 12
   if (look.style === 'roman') {
     return `<text y="${base}" text-anchor="middle" font-family="Georgia, serif" font-size="1.5" letter-spacing=".25" fill="${color}">${WATCH.name}</text>`;
   }
@@ -987,7 +1012,7 @@ function buildWatch(svg, look) {
       <filter id="soft"><feGaussianBlur stdDeviation=".6"/></filter>
       <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation=".35" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
       <clipPath id="dialClip"><circle r="${WATCH.dialRadius}"/></clipPath>      <clipPath id="bezelClip"><polygon points="${corners}"/></clipPath>
-      ${shape.barrel ? `<clipPath id="barrelDial"><circle r="${shape.barrel.dial}"/></clipPath>` : ''}<clipPath id="caseClip"><path d="${shape.path}"/></clipPath>
+      ${shape.barrel ? `<clipPath id="barrelDial"><path d="${allSides(shape.barrel.opening)}"/></clipPath>` : ''}<clipPath id="caseClip"><path d="${shape.path}"/></clipPath>
       <clipPath id="strapClip"><path d="${strapPath(shape.strap)}"/></clipPath>
     </defs>
     ${strapSvg(look)}
@@ -1012,7 +1037,7 @@ function buildWatch(svg, look) {
     ${shape.step ? caseStepSvg(shape, tone) : ''}
     ${shape.barrel ? '' : bezelSvg(shape, bezelMaterial(look))}
     ${shape.inserts ? bezelInsertsSvg(colors) : ''}
-    ${shape.barrel ? `<g clip-path="url(#barrelDial)">${scaled(dialSvg(look))}</g>${barrelWindowSvg(shape.barrel, material)}` : dialSvg(look)}
+    ${shape.barrel ? `<g clip-path="url(#barrelDial)">${barrelDialSvg(look)}</g>${barrelWindowSvg(shape.barrel, material)}` : dialSvg(look)}
     ${windowGhost()}${windowImage('windowDay')}
     ${hour.shadow}${hour.hand}${minute.shadow}${minute.hand}
     <circle r="1.05" fill="url(#cap)" stroke="#666c72" stroke-width=".08"/>

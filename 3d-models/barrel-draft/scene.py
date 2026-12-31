@@ -55,7 +55,7 @@ def stl(n,m,smooth=35):
     bpy.ops.object.shade_smooth_by_angle(angle=math.radians(smooth)); return ob
 if J:
     nylon=mat('nylon',DS['case'],.56,ior=1.53,bump=((55,55,55),.16,.012)); panel=mat('panel','a09a8f',.42,ior=1.53,bump=((40,40,40),.08,.01)); lower=mat('lower','817c75',.6,ior=1.53,bump=((55,55,55),.16,.012))
-    stl('j_plate',nylon); stl('j_band',lower); stl('j_panels',panel); stl('j_screws',steel); stl('j_tiny',steel); stl('j_crystal',glass); stl('j_crown',steel); stl('j_push',steel); so=stl('j_straps',rubber,50); bv=so.modifiers.new('b','BEVEL'); bv.width=.5; bv.segments=4; bv.limit_method='ANGLE'; bv.angle_limit=math.radians(60); so.modifiers.move(len(so.modifiers)-1,0)
+    stl('j_plate',nylon); stl('j_band',lower); stl('j_screws',steel); stl('j_dial',dialm); stl('j_crystal',glass); stl('j_crown',steel); stl('j_push',steel); so=stl('j_straps',rubber,50); bv=so.modifiers.new('b','BEVEL'); bv.width=.5; bv.segments=4; bv.limit_method='ANGLE'; bv.angle_limit=math.radians(60); so.modifiers.move(len(so.modifiers)-1,0)
 else:
   stl('case_satin',satin); stl('case_polish',polish,60); stl('ring',ringm); stl('crystal',glass); stl('crown',steel); stl('push',steel); stl('straps',rubber,50)
 def poly(name,pts,z,h,m,bev=0):
@@ -67,7 +67,7 @@ def poly(name,pts,z,h,m,bev=0):
 pol=lambda a,r:(r*math.sin(math.radians(a)),r*math.cos(math.radians(a)))
 circ=lambda r,n=180,x=0,y=0:[(x+r*math.sin(2*math.pi*i/n),y+r*math.cos(2*math.pi*i/n)) for i in range(n)]
 Z=6.86
-poly('dial',circ(15.6),Z-.4,.4,dialm)
+J or poly('dial',circ(15.6),Z-.4,.4,dialm)
 def tick(a,r0,r1,w,m=ink,z=Z,h=.012):
     dx,dy=pol(a+90,w/2); p,q=pol(a,r0),pol(a,r1); poly('t',[(p[0]-dx,p[1]-dy),(q[0]-dx,q[1]-dy),(q[0]+dx,q[1]+dy),(p[0]+dx,p[1]+dy)],z,h,m)
 def ringline(r,w,m=ink): poly('r',[circ(r+w/2),circ(r-w/2)],Z,.012,m)
@@ -88,12 +88,33 @@ def hand(L,w,a,z,tail,m,style):
         q=poly('lume',[(-w*.36,L*.32),(-w*.32,L-1.3),(w*.32,L-1.3),(w*.36,L*.32)],z+.2,.09,lume); q.rotation_euler.z=-math.radians(a)
 name='/usr/share/fonts/opentype/inter/InterDisplay-Medium.otf'
 if J:
-    for m in range(60): tick(m*6,12.85,13.5,.075 if m%5 else .24)
-    ringline(12.85,.045); ringline(13.5,.045); ringline(7.6,.045)
+    # the track follows the barrel shape. Points run around the window, in mm.
+    q=[(10.1,15.35),(12.45,11.9),(14.45,6.6),(15.4,0)]
+    def smooth(p):
+        o=[]
+        for i in range(len(p)-1):
+            a,b,c,d=p[max(i-1,0)],p[i],p[i+1],p[min(i+2,len(p)-1)]
+            for k in range(12):
+                u=k/12; o.append(tuple(.5*(2*b[n]+(c[n]-a[n])*u+(2*a[n]-5*b[n]+4*c[n]-d[n])*u*u+(3*b[n]-a[n]-3*c[n]+d[n])*u**3) for n in(0,1)))
+        return o+[p[-1]]
+    def shape(s): # the window, s mm smaller all around
+        rr=smooth([(x-s,y-(s if i==0 else 0)) for i,(x,y) in enumerate(q)]+[(x-s,-(y-(s if i==0 else 0))) for i,(x,y) in list(enumerate(q))[-2::-1]])
+        return rr+[(-x,y) for x,y in rr[::-1]]
+    def ray(a,s): # where a line from the center at angle a meets it
+        dx,dy=pol(a,1); P=shape(s); best=0
+        for (x1,y1),(x2,y2) in zip(P,P[1:]+P[:1]):
+            ex,ey=x2-x1,y2-y1; det=ex*dy-ey*dx
+            if abs(det)<1e-9: continue
+            L=(ex*y1-ey*x1)/det; v=(dx*y1-dy*x1)/det
+            if L>0 and -1e-6<=v<=1+1e-6: best=max(best,L)
+        return best
+    for s in (.75,1.4): poly('r',[shape(s-.025),shape(s+.025)],Z,.012,ink)
+    for m in range(60): tick(m*6,ray(m*6,1.4),ray(m*6,.75),.075 if m%5 else .26)
+    ringline(7.4,.045)
     for h in range(1,13):
         if h==6: continue
-        low=h in(5,7); x,y=pol(h*30,10.35 if not low else 11.35); text(str(h),x,y,3.7 if not low else 2.9,DS['font'],spacing=.93)
-    text('CONDOR',0,5.35,1.05,DS['font'],spacing=1.35)
+        x,y=pol(h*30,{12:11.9,1:13.9,2:12.7,3:12.0}[min(h if h<=6 else 12-h,6-(h if h<=6 else 12-h)) or 12] if h!=12 else 11.9); text(str(h),x,y,4.3,DS['font'],spacing=.93)
+    text('CONDOR',0,5.2,1.05,DS['font'],spacing=1.35)
 elif D=='A':
     for m in range(60): tick(m*6,14.0,14.75 if m%5 else 14.95,.09 if m%5 else .26)
     ringline(14.0,.05); ringline(14.75,.05); ringline(8.3,.05)
@@ -119,7 +140,7 @@ else:
     text('12',0,11.3,5.4,DS['font'],rim,h=.24,bev=.03,offset=.12,sx=.82,spacing=.9); text('12',0,11.3,5.4,DS['font'],lume,z=Z+.28,h=.06,offset=-.04,sx=.82,spacing=.9)
     text('CONDOR',0,6.4,1.0,name,spacing=1.4)
 st='lance' if D in 'AJ' else 'baton'
-hand(7.9 if J else 8.9,.62 if D in 'AJ' else .78,304.5,7.35,2.2,handm,st); hand(12.3 if J else 13.3,.5 if D in 'AJ' else .6,54,7.8,2.6,handm,st)
+hand(8.4 if J else 8.9,.62 if D in 'AJ' else .78,304.5,7.35,2.2,handm,st); hand(12.8 if J else 13.3,.5 if D in 'AJ' else .6,54,7.8,2.6,handm,st)
 bpy.ops.mesh.primitive_cylinder_add(radius=.85,depth=.95,location=(0,0,7.95),vertices=64); c=bpy.context.object; c.data.materials.append(handm if D in 'AJ' else rim); c.parent=watch; bpy.ops.object.shade_smooth_by_angle(angle=.6)
 # ---- set
 gm=mat('ground',{'J':'a39a8c','A':'a89f90','B':'a9b2bb','C':'77767a'}[D],.75)
@@ -131,7 +152,7 @@ def area(loc,size,power,tgt=(0,0,5),color=(1,1,1),sy=None):
 area((-150,-25,105),90,2.9e5,sy=60,color=(1,.97,.93)); area((110,20,70),24,8e4,sy=130,color=(.93,.97,1)); area((0,-120,40),120,1.5e4,sy=20); area((-20,130,50),140,5e4,sy=25)
 w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=(.55,.57,.6,1); w.node_tree.nodes['Background'].inputs[1].default_value=.16
 cd=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',cd); sc.collection.objects.link(co); sc.camera=co
-loc,tgt,lens={'front':((1.2,-22,300),(1.2,-.5,5),136),'angle':((95,-120,185),(1.5,-1.5,2),124),'close':((70,-95,110),(3,-1,6),120)}[CAM]
+loc,tgt,lens={'front':((1.2,-22,300),(1.2,-.5,5),146),'angle':((95,-120,185),(1.5,-1.5,2),134),'close':((70,-95,110),(3,-1,6),120)}[CAM]
 co.location=loc; co.rotation_euler=(Vector(tgt)-Vector(loc)).to_track_quat('-Z','Y').to_euler(); cd.lens=lens; cd.clip_end=3000
 cd.dof.use_dof=CAM!='front'; cd.dof.focus_distance=(Vector(loc)-Vector((0,-3,8))).length; cd.dof.aperture_fstop=.16
 sc.render.engine='CYCLES'; c=sc.cycles; c.device='CPU'; c.samples=SPP; c.use_denoising=True; c.denoiser='OPENIMAGEDENOISE'; c.max_bounces=8; c.adaptive_threshold=.02

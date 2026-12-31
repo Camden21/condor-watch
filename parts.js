@@ -25,8 +25,8 @@ function handsPart(look) {
 }
 
 function strapPart(look) {
-  const mm = ['round', 'tonneau', 'barrelWindow'].includes(look.shape) ? 20 : 22;
-  const small = mm === 20;
+  const mm = look.shape === 'barrelWindow' ? 18 : look.shape === 'round' || look.shape === 'tonneau' ? 20 : 22;
+  const small = mm <= 20;
   const barton = (name, price, page, soldOut) => ({
     name: `${name}, ${mm} mm`, price, shop: 'Barton', url: BARTON + page,
     note: soldOut ? '20 mm was sold out when checked.' : '',
@@ -180,7 +180,7 @@ function watchParts(look) {
   const ring = BEZELS[look.bezel || 'match'];
   return [
     { id: 'crystal', group: 'look', title: 'Crystal', does: 'Clear sapphire cover. GPS signals pass through it.',
-      name: SHAPES[look.shape].barrel ? 'Flat sapphire crystal, cut to the barrel shape, about 33 x 33 x 1.0 mm' : 'Flat sapphire crystal, about 32 x 1.0 mm', price: 23, est: true, shop: 'Jewelers Supplies',
+      name: SHAPES[look.shape].barrel ? 'Flat sapphire crystal, cut to the barrel shape, about 32 x 32 x 1.0 mm' : 'Flat sapphire crystal, about 32 x 1.0 mm', price: 23, est: true, shop: 'Jewelers Supplies',
       url: 'https://www.jewelerssupplies.com/product10753.html',
       note: (SHAPES[look.shape].barrel ? '<b>The price is for a round one.</b> This shape has to be custom cut, and will cost more. ' : '') + '1.0 mm thick instead of the usual 1.5, to save half a millimeter. Size it to the case.' },
     { id: 'case', group: 'look', title: 'Slim case', does: 'Holds everything, 10 mm or less. Includes two pushers.',
@@ -453,7 +453,8 @@ function watchLayers(look) {
   const handColor = light && (look.style === 'roman' || look.hands === 'leaf' || look.hands === 'breguet') ? BLUED(95) : STEEL(88);
   const hand = (length, width, angle) => `<g transform="rotate(${angle})">` +
     [-1, 1].map((s) => polygon(HANDS[look.hands].half(s, length, width / 2), handColor, 'stroke="#222" stroke-width=".12"')).join('') + '</g>';
-  const hollow = (fill) => `<path fill-rule="evenodd" d="${shape.path}M-16.2 0a16.2 16.2 0 1 0 32.4 0a16.2 16.2 0 1 0-32.4 0Z" fill="${fill}"/>`;
+  const opening = shape.barrel && allSides(shape.barrel.opening);
+  const hollow = (fill) => `<path fill-rule="evenodd" d="${shape.path}${opening || 'M-16.2 0a16.2 16.2 0 1 0 32.4 0a16.2 16.2 0 1 0-32.4 0Z'}" fill="${fill}"/>`;
   const ringShape = (fill) => `<circle r="16.6" fill="none" stroke="${fill}" stroke-width=".9"/>`;
   const back = (fill) => `<path d="${shape.path}" fill="${fill}"/>`;
   const dial = DIALS[look.dial];
@@ -464,9 +465,9 @@ function watchLayers(look) {
 
   return [
     { right: ['crystal', 14, 0],
-      art: solid(disc(0, 0, 16.2), 1.0, '#9fc0d0', '#d8ebf3', '<path d="M-12-6L2-15M-13 0L9-13" stroke="#fff" stroke-width="1.2" opacity=".8"/>') },
+      art: solid(opening ? (f) => `<path d="${opening}" fill="${f}"/>` : disc(0, 0, 16.2), 1.0, '#9fc0d0', '#d8ebf3', '<path d="M-12-6L2-15M-13 0L9-13" stroke="#fff" stroke-width="1.2" opacity=".8"/>') },
     { left: ['case', -18.5, 0],
-      art: solid((f) => box(21.5, 0, 3.4, 4)(f) +
+      art: solid((f) => box(21.5 + (shape.crownOut || 0), 0, 3.4, 4)(f) +
         [-31, 31].map((a) => `<g transform="rotate(${a})">${box(shape.pusher + 1, 0, 3, 3.4)(f)}</g>`).join(''), 2.4, tone(40), tone(75)) +
         solid(hollow, 4.4, tone(42), 'url(#caseTop)', shape.barrel ? barrelWindowSvg(shape.barrel, CASES[look.case]) : bezelSvg(shape, bezelMaterial(look))) },
     { left: ['hands', -6, -4],
@@ -474,7 +475,7 @@ function watchLayers(look) {
     // No cut-out: the screen glows through the dial print. The dashed line only
     // shows where it sits.
     { right: ['dial', 13.5, -3], left: ['cover', win.x, winMid],
-      art: solid(disc(0, 0, WATCH.dialRadius), 0.4, '#55585b', '#777', dialSvg(look) +
+      art: solid(opening ? (f) => `<path d="${opening}" fill="${f}"/>` : disc(0, 0, WATCH.dialRadius), 0.4, '#55585b', '#777', (opening ? `<clipPath id="openDial"><path d="${opening}"/></clipPath><g clip-path="url(#openDial)">${barrelDialSvg(look)}</g>` : dialSvg(look)) +
         `<rect x="${win.x}" y="${win.y}" width="${win.w}" height="${win.h}" rx=".25" fill="none"
           stroke="${dial.print}" stroke-width=".15" stroke-dasharray=".6 .4" opacity=".6"/>`) },
     // The screen's space, lit up here to show it. The movement
