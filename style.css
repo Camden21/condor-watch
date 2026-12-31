@@ -320,3 +320,23 @@ body[data-show=now] #now, body[data-show=photos] #photos, body[data-show=steps] 
   #courses .holeControls label { flex: 1 1 130px; min-width: 0; margin: 2px 0; }
   .hole { padding: 12px; }
 }
+
+/* The watch at its real size, over the whole phone screen */
+.rsOpen, .rsOpen body { overflow: hidden; }
+#realSizeView { position: fixed; inset: 0; z-index: 50; background: #e9e8e4; color: #24272a; touch-action: none; user-select: none; -webkit-user-select: none; }
+.rsStage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.rsStage img { flex: none; max-width: none; }
+.rsTop, .rsBottom { position: absolute; left: 0; right: 0; display: flex; align-items: center; justify-content: center; gap: 8px; background: rgba(233, 232, 228, .92); }
+.rsTop { top: 0; padding: calc(env(safe-area-inset-top) + 4px) 10px 4px; justify-content: space-between; text-align: center; }
+.rsTop b, .rsTop span { display: block; line-height: 1.25; }
+.rsTop b { font-size: 16px; }
+.rsTop span, .rsNote { font-size: 13px; color: #565b60; }
+.rsTop button { min-width: 48px; min-height: 44px; font-size: 26px; line-height: 1; }
+.rsBottom { bottom: 0; flex-wrap: wrap; padding: 6px 10px calc(env(safe-area-inset-bottom) + 6px); }
+.rsBottom button { min-height: 44px; flex: 1; }
+.rsNote { flex-basis: 100%; text-align: center; }
+.rsSlide { display: none; flex-basis: 100%; align-items: center; gap: 8px; font-size: 13px; }
+.rsSlide input { flex: 1; min-width: 0; min-height: 36px; }
+.rsChecking .rsSlide { display: flex; }
+.rsChecking .rsTop, .rsChecking .rsLight { display: none; }
+.rsCard { flex: none; box-sizing: border-box; border: 1.5px solid #2f4f6b; border-radius: 3.2mm; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 16px; text-align: center; font-size: 14px; }

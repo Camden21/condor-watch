@@ -25,7 +25,7 @@ function handsPart(look) {
 }
 
 function strapPart(look) {
-  const mm = look.shape === 'barrelWindow' ? 18 : look.shape === 'round' || look.shape === 'tonneau' ? 20 : 22;
+  const mm = SHAPES[look.shape].barrel ? 18 : look.shape === 'round' || look.shape === 'tonneau' ? 20 : 22;
   const small = mm <= 20;
   const barton = (name, price, page, soldOut) => ({
     name: `${name}, ${mm} mm`, price, shop: 'Barton', url: BARTON + page,
@@ -71,9 +71,12 @@ function strapPart(look) {
     black,
     graphite: black,
     slate: black,
+    charcoal: black,
     racing: black,
     turquoise: () => ({ name: `Dark teal rubber strap, ${mm} mm`, price: 21, est: true, shop: 'Any watch strap shop', url: SEARCH + 'dark+teal+rubber+watch+strap+' + mm + 'mm' }),
     creamGold: () => ({ name: `Brown rubber strap, ${mm} mm`, price: 21, est: true, shop: 'Any watch strap shop', url: SEARCH + 'brown+rubber+watch+strap+' + mm + 'mm' }),
+    softSilver: () => barton('Grey silicone strap', 20.99, 'smokey-grey-silicone-rubber-quick-release-watch-band-strap'),
+    warmWhite: () => barton('Khaki silicone strap', 28.99, 'khaki-tan-top-black-bottom-elite-silicone', small),
     silver: () => barton('Grey silicone strap', 20.99, 'smokey-grey-silicone-rubber-quick-release-watch-band-strap'),
     cream: () => barton('Khaki silicone strap', 28.99, 'khaki-tan-top-black-bottom-elite-silicone', small),
   }[look.dial]();
@@ -184,7 +187,7 @@ function watchParts(look) {
       url: 'https://www.jewelerssupplies.com/product10753.html',
       note: (SHAPES[look.shape].barrel ? '<b>The price is for a round one.</b> This shape has to be custom cut, and will cost more. ' : '') + '1.0 mm thick instead of the usual 1.5, to save half a millimeter. Size it to the case.' },
     { id: 'case', group: 'look', title: 'Slim case', does: 'Holds everything, 10 mm or less. Includes two pushers.',
-      name: `${SHAPES[look.shape].label} case, ${SHAPES[look.shape].barrel && !steel ? 'nylon' : steel ? (hasRing(look.shape) ? 'plastic with a 316L steel bezel ring' : '316L steel') : ring.ceramic ? 'nylon with a ceramic bezel ring' : ring.tone ? 'nylon with a 316L steel bezel ring' : 'resin or nylon'}, 10 mm`, price: steel ? 60 : 12, est: true,
+      name: `${SHAPES[look.shape].label} case, ${SHAPES[look.shape].barrel && !steel ? (SHAPES[look.shape].barrel.plate && ring.tone ? `nylon with a ${ring.ceramic ? 'ceramic' : '316L steel'} bezel plate` : 'nylon') : steel ? (hasRing(look.shape) ? 'plastic with a 316L steel bezel ring' : '316L steel') : ring.ceramic ? 'nylon with a ceramic bezel ring' : ring.tone ? 'nylon with a 316L steel bezel ring' : 'resin or nylon'}, 10 mm`, price: steel ? 60 : 12, est: true,
       shop: 'JLC3DP', url: 'https://jlc3dp.com/',
       note: look.shape === 'tonneau'
         ? 'Print it in resin first to check the fit, then black nylon (MJF) to wear. Both let GPS through. It takes a 20 mm strap, which tucks in under each end. ' + modelLinks(look.shape)
@@ -211,11 +214,14 @@ function watchParts(look) {
         field: 'printed 12, 3 and 9',
         sandpiper: 'printed golf hole and big 12',
         track: 'printed numbers',
+        slimNumbers: 'printed numbers',
+        slimMarkers: 'thin raised markers',
+        slimRoman: 'printed Roman numerals',
         racing: 'printed numbers',
         chrono: 'printed sub-dials at 3 and 9',
       }[look.style] || 'with applied markers'}`,
       price: 60, est: true, shop: 'LCSC front panels', url: 'https://www.lcsc.com/front-panel/custom-quote',
-      note: (look.style === 'sandpiper' || look.style === 'track' ? '<b>This dial is an idea:</b> it has no print files yet. ' : '') + (look.style === 'bridges' ? 'Files: <a href="dial-artwork/tonneau-dial-1-artwork.svg" download>artwork</a>, <a href="dial-artwork/tonneau-dial-2-backing.svg" download>backing</a>, <a href="dial-artwork/ORDER-NOTES.txt" download>notes for the printer</a>. Wait for the film test before ordering. ' : '') +
+      note: (look.style === 'sandpiper' || look.style === 'track' || SLIM[look.style] ? '<b>This dial is an idea:</b> it has no print files yet. ' : '') + (look.style === 'bridges' ? 'Files: <a href="dial-artwork/tonneau-dial-1-artwork.svg" download>artwork</a>, <a href="dial-artwork/tonneau-dial-2-backing.svg" download>backing</a>, <a href="dial-artwork/ORDER-NOTES.txt" download>notes for the printer</a>. Wait for the film test before ordering. ' : '') +
         'Choose "Graphic Overlay": 0.4 mm clear glossy PET, printed on the back, no adhesive, cut to the dial\'s outline. ' +
         'Ask frontpanel@lcsc.com first about the minimum order, the tiny center hole, and a "dead front" (black you can\'t see ' +
         'through until the screen lights up). They cut to about 0.3 mm, and lines must be thicker than 0.25 mm. ' +
@@ -469,7 +475,7 @@ function watchLayers(look) {
     { left: ['case', -18.5, 0],
       art: solid((f) => box(21.5 + (shape.crownOut || 0), 0, 3.4, 4)(f) +
         [-31, 31].map((a) => `<g transform="rotate(${a})">${box(shape.pusher + 1, 0, 3, 3.4)(f)}</g>`).join(''), 2.4, tone(40), tone(75)) +
-        solid(hollow, 4.4, tone(42), 'url(#caseTop)', shape.barrel ? barrelWindowSvg(shape.barrel, CASES[look.case]) : bezelSvg(shape, bezelMaterial(look))) },
+        solid(hollow, 4.4, tone(42), 'url(#caseTop)', shape.barrel ? barrelWindowSvg(shape.barrel, shape.barrel.plate ? bezelMaterial(look) : CASES[look.case]) : bezelSvg(shape, bezelMaterial(look))) },
     { left: ['hands', -6, -4],
       art: flat(hand(WATCH.hourHand, 1.7, 304.5), 5) + flat(hand(WATCH.minuteHand, 1.25, 54) + disc(0, 0, 1.1)('#c9ced2')) },
     // No cut-out: the screen glows through the dial print. The dashed line only

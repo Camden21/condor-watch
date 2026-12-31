@@ -82,10 +82,10 @@ its parts, using the keys from these tables:
 
 | Part | Table | Keys |
 |---|---|---|
-| `shape` | `SHAPES` | `cushion`, `cushionRound`, `round`, `square`, `tonneau`, `barrelWindow` (no print files yet) |
-| `style` | `DIAL_STYLES` | `baton`, `fairway`, `roman`, `bridges`, `chrono`, `sandpiper` (no print files yet), `plain`, `dimples`, `racing`, `classic`, `field`, `sunray` and `track` (no print files yet) |
-| `hands` | `HANDS` | `baton`, `dauphine`, `leaf`, `beacon`, `breguet` and `lance` (no glow at night) |
-| `dial` | `DIALS` | `blue`, `green`, `black`, `silver`, `cream`, `graphite`, `turquoise`, `creamGold`, `racing`, `slate` |
+| `shape` | `SHAPES` | `cushion`, `cushionRound`, `round`, `square`, `tonneau`, `barrelWindow` and `barrelBezel` (no print files yet) |
+| `style` | `DIAL_STYLES` | `baton`, `fairway`, `roman`, `bridges`, `chrono`, `sandpiper` (no print files yet), `plain`, `dimples`, `racing`, `classic`, `field`, `sunray`, `track`, `slimNumbers`, `slimMarkers` and `slimRoman` (no print files yet) |
+| `hands` | `HANDS` | `baton`, `dauphine`, `leaf`, `beacon`, `breguet`, `lance` and `lanceBlue` (no glow at night) |
+| `dial` | `DIALS` | `blue`, `green`, `black`, `silver`, `cream`, `graphite`, `turquoise`, `creamGold`, `racing`, `slate`, `charcoal`, `warmWhite`, `softSilver` |
 | `case` | `CASES` | `steel`, `blackResin`, `warmNylon`, `slateNylon`, `grayNylon`, `sandResin` |
 | `bezel` | `BEZELS` | `match` (same as the case, and what you get if you leave it out), `steelRing`, `blackCeramic`, `greenCeramic`, `grayCeramic`, `whiteCeramic`, `holes` and `holesBlack` (matte, with raised marks for the 18 holes) |
 | `strap` | `STRAPS` | `bracelet` (matches the case), `rubber`, `rubberDial`, `rubberSand`, `rubberSage` (smooth), `rubberRed`, `leather`, `leatherBlack` |

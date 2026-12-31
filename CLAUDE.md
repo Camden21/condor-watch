@@ -43,7 +43,9 @@ An analog golf watch. Real hands show the time. A small screen hidden in the dia
 - **Sandpiper (new):** the Tonneau case with a dial drawn from hole 11 at Sandpiper in Goleta. The long bar is the shot from the high tee to the green. The green and bunkers use their real outlines. The screen hides in the ocean. It has no print files yet.
 - **Clubhouse Sport (new):** round bezel, fairway stripes, yellow pusher. Claude's pick as the best all-rounder for golf, work and weekends. Its 3D files are in `3d-models/cushion-round/`, with the bezel as a separate ring.
 - **Ridgeline (new, December 31, 2026):** the Clubhouse case with a smooth round bezel and a field-watch dial: big 12, 3 and 9, a small triangle above the 12, green dial and strap. The numbers and hands are our own drawing. It uses the `cushion-round` 3D files and has no print files yet.
+- **Barrel Dark, Barrel Light and Barrel Dressy (new, December 31, 2026): I like these.** One case with three dials: a brushed bezel plate with four screws and a fine engraved scale, on a matte gray nylon body. 37.5 mm wide, about 46 mm tip to tip, sage green 18 mm band. Dark has slim raised markers, Light has slim numbers, and Dressy has Roman numerals and blue hands. Looks I want: subtle, precise, good with a suit or on the course, and a watch first with a hidden screen second. Not wanted: sunburst dials, fanned numbers, glossy plastic, all one color. It's a draft with no print files. The body is too thin near the back at 3 and 9 (about 0.75 mm), so fix that first. A steel bezel needs the GPS test, and ceramic is the backup. The drafts are in `3d-models/barrel-bezel-draft/`.
 - **Barrel Sage (new, December 31, 2026):** a barrel case with a barrel-shaped window, four screws and square strap blocks, in warm gray nylon. 37.5 mm wide, 46 mm tip to tip, 9.85 mm thick, to wear like a 38 to 39 mm round watch. The cream dial fills the whole window, with black numbers, and the band is smooth sage green rubber, 18 mm. The parts inside fit it in the drawing. It has no print files yet, and its sapphire has to be custom cut to the window's shape. No ceramic for now. The drafts are in `3d-models/barrel-draft/`. It replaced Slate and Slate Green, which I didn't like. The matte bezels with raised hole marks are still in the Bezel menu. A bezel that turns is an idea for a later version.
+- **Real size on a phone (December 31, 2026):** on the Watch tab, "See it at real size" draws any design at its true size, to hold against a wrist. It knows the iPhone X. "Check size" sets any other phone with a bank card.
 - **Also new:** Bunker, Links, Twilight, Nineteenth, Member, Scorecard and Range. They replaced the older designs.
 
 **Photos on the site are design images.** The watch hasn't been built, and they are labelled that way.
@@ -132,6 +134,8 @@ Main parts: Seeed XIAO nRF52840 Sense, L76K GPS module with antenna, Grove 0.66 
 **Test plan** (`watch-code/antenna-test/README.md`): 10 minutes each, same spot, clear sky. A: GPS alone. B: Miyota running, touching. C: Miyota 4 mm away. D: as C, plus the battery. Then A again.
 - Good enough: C and D lose 3 dB or less. Borderline: 3 to 6 dB. Fail: over 6 dB.
 - The desk antenna is a different type, so a pass doesn't prove the watch works. The real W3011 needs its own test before 5 full boards are ordered.
+
+**Dial printer (LCSC, answered December 31, 2026):** they can print the see-through black area and leave the opening behind it, and will sell 1 piece. They cut to about 0.3 mm. A 0.4 mm sheet with ink is about 0.55 mm without glue, and the design has room for 0.4 mm, so use the 0.25 mm sheet (about 0.4 mm with ink, my estimate).
 
 ## 10. Don't order these yet
 

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Watch simulator</title>
   <!-- Change every ?v= number when publishing, so browsers don't mix old and new files. -->
-  <link rel="stylesheet" href="style.css?v=202612312000">
+  <link rel="stylesheet" href="style.css?v=202612312359">
 </head>
 <body>
   <main>
@@ -42,6 +42,27 @@
       </div>
       <figure><img src="photos/tonneau-grass.jpg" loading="lazy" width="1440" height="960" alt="Design image: the Tonneau lying on the grass beside a golf ball">
         <figcaption><b>39 mm wide, 46 mm long, under 10 mm thick.</b> Entirely a computer picture.</figcaption></figure>
+      <h2 id="barrel-three">The barrel watch: one case, three dials</h2>
+      <p>A brushed bezel with four real screws and a fine engraved scale, on a matte gray nylon body. It's 37.5 mm wide and about 46 mm from tip to tip. The screen hides in the empty space at 6.</p>
+      <h3>Barrel Dark</h3>
+      <p>Matte charcoal with slim raised markers. The easiest one to hide a screen under. <a href="?design=Barrel+Dark#watch">Try it in the simulator</a>.</p>
+      <div class="pair">
+        <figure><img src="photos/barrel-dark-front.jpg" loading="lazy" width="1000" height="1200" alt="Design image: a barrel watch with a brushed bezel, four screws and a green band. A charcoal dial with thin raised markers. Seen from the front"></figure>
+        <figure><img src="photos/barrel-dark-angle.jpg" loading="lazy" width="1000" height="1200" alt="Design image: the same watch at an angle, showing the crown and both pushers"></figure>
+      </div>
+      <h3>Barrel Light</h3>
+      <p>Warm white with slim numbers and a sunken middle. <a href="?design=Barrel+Light#watch">Try it in the simulator</a>.</p>
+      <div class="pair">
+        <figure><img src="photos/barrel-light-front.jpg" loading="lazy" width="1000" height="1200" alt="Design image: a barrel watch with a brushed bezel, four screws and a green band. A warm white dial with slim numbers. Seen from the front"></figure>
+        <figure><img src="photos/barrel-light-angle.jpg" loading="lazy" width="1000" height="1200" alt="Design image: the same watch at an angle, showing the crown and both pushers"></figure>
+      </div>
+      <h3>Barrel Dressy</h3>
+      <p>Soft silver with fine Roman numerals and blue hands. <a href="?design=Barrel+Dressy#watch">Try it in the simulator</a>.</p>
+      <div class="pair">
+        <figure><img src="photos/barrel-dressy-front.jpg" loading="lazy" width="1000" height="1200" alt="Design image: a barrel watch with a brushed bezel, four screws and a green band. A silver dial with Roman numerals and blue hands. Seen from the front"></figure>
+        <figure><img src="photos/barrel-dressy-angle.jpg" loading="lazy" width="1000" height="1200" alt="Design image: the same watch at an angle, showing the crown and both pushers"></figure>
+      </div>
+      <p class="note">Entirely computer pictures, and still a draft. It has no files to print yet. A steel bezel has to pass the <a href="#s-steel">GPS test</a> first. If it doesn't, the plate would be ceramic.</p>
       <h2 id="barrel">Barrel Sage: the barrel case in nylon</h2>
       <p>A 37.5 mm wide barrel case in warm gray nylon, 46 mm from tip to tip, so it should wear about like a 38 to 39 mm round watch. The cream dial fills the whole window, and the band is smooth sage green rubber. <a href="?design=Barrel+Sage#watch">Try it in the simulator</a>.</p>
       <div class="pair">
@@ -85,6 +106,7 @@
       <button id="btnBottom">Bottom pusher <kbd>M</kbd></button>
       <button id="btnMode">Mode: <b id="modeName">Golf</b></button>
     </div>
+    <div class="buttons phoneOnly"><button id="wristSize">See it at real size</button></div>
     <p class="phoneOnly"><a href="#controls">Choose a course and change settings</a></p>
     <p class="note">Press the top pusher three times quickly to switch between golf and everyday mode. The crown between them only sets the time: pull it out and turn it.
       <b>GPS: <span id="gpsUse"></span></b></p>
@@ -280,20 +302,21 @@
   <script src="gfx.js?v=202612250100"></script>
   <script src="geo.js?v=202612290300"></script>
   <script src="screens.js?v=202612311400"></script>
-  <script src="dial.js?v=202612312330"></script>
+  <script src="dial.js?v=202612312359"></script>
   <script src="round.js?v=202612250100"></script>
   <script src="map.js?v=202612250100"></script>
   <!-- Made by get_course.py: the list of courses. Each one is loaded when it is chosen. -->
   <script src="courses/courses.js?v=202612290300"></script>
   <script src="courselist.js?v=202612250100"></script>
-  <script src="parts.js?v=202612312330"></script>
+  <script src="parts.js?v=202612312359"></script>
   <script src="lesson-art.js?v=202612312000"></script>
-  <script src="steps.js?v=202612312330"></script>
+  <script src="steps.js?v=202612312359"></script>
   <script src="lesson.js?v=202612311400"></script>
   <script src="steeltest.js?v=202612312000"></script>
   <script src="now.js?v=202612312000"></script>
   <script src="holes.js?v=202612311400"></script>
-  <script src="app.js?v=202612312330"></script>
+  <script src="app.js?v=202612312359"></script>
+  <script src="realsize.js?v=202612312359"></script>
   <script src="builds.js?v=202612300500"></script>
   <script src="tabs.js?v=202612300500"></script>
 </body>

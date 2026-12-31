@@ -27,6 +27,9 @@ const DIALS = {
   slate:  { label: 'Slate gray',    center: '#747a7f', edge: '#26292c', stripe: 0.045, print: '#eceeed', lit: '#e6e9e4', ground: '#1c1f21', strap: '#2b2e31' },
   black:  { label: 'Black',         center: '#34373a', edge: '#0c0d0e', stripe: 0.045, print: '#e4e4e0', lit: '#dde1d8', ground: '#17191b', strap: '#222426' },
   graphite: { label: 'Graphite, red accents', center: '#3b3e42', edge: '#101113', stripe: 0.04, print: '#e6e6e2', lit: '#dde1d8', ground: '#17191b', strap: '#97272a', accent: '#d8342c' },
+  charcoal: { label: 'Charcoal, matte', center: '#2b2d2f', edge: '#222426', stripe: 0, print: '#e9e5da', lit: '#dde1d8', ground: '#17191b', strap: '#26282a' },
+  softSilver: { label: 'Soft silver, matte', center: '#dcddda', edge: '#cfd0ce', stripe: 0, print: '#1a1b1e', lit: '#23272b', ground: '#dcddd8', strap: '#a9acab', light: true },
+  warmWhite: { label: 'Warm white, matte', center: '#f2e9d6', edge: '#eadfc9', stripe: 0, print: '#17181a', lit: '#2a2622', ground: '#e9e0ca', strap: '#b7a788', light: true },
   silver: { label: 'Silver',        center: '#f1f1ec', edge: '#c3c5c3', stripe: 0.07,  print: '#33383d', lit: '#23272b', ground: '#dcddd8', strap: '#a9acab', light: true },
   cream:  { label: 'Cream',         center: '#f6efdd', edge: '#d8ccb0', stripe: 0.06,  print: '#2e2a26', lit: '#2a2622', ground: '#e9e0ca', strap: '#b7a788', light: true },
   // Our own turquoise: a famous jeweler owns a very similar blue as a trademark.
@@ -94,6 +97,9 @@ const DIAL_STYLES = {
   field: { label: 'Field: big 12, 3 and 9' },
   sunray: { label: 'Sunray, baton markers' },
   track: { label: 'Printed numbers, fine track' },
+  slimNumbers: { label: 'Slim numbers, sunken middle' },
+  slimMarkers: { label: 'Slim raised markers' },
+  slimRoman: { label: 'Slim Roman numerals, sunken middle' },
 };
 
 // Outlines of the bezel: a list of points at about radius r.
@@ -129,11 +135,18 @@ const BARREL = {
   opening: [[10.1, 15.35], [12.45, 11.9], [14.45, 6.6], [15.4, 0]],
   screws: [13.95, 13],
 };
+// The barrel case with a metal bezel plate: softer corners, and a fine scale cut into the top.
+const BEZEL_BARREL = {
+  outside: [[12.3, 20.25], [13.05, 20], [13.5, 19.2], [14.75, 16.85], [16.35, 13.1], [17.55, 9.3], [18.4, 5], [18.75, 0]],
+  opening: [[10.5, 15.3], [11.2, 15.05], [11.65, 14.3], [12.7, 11.75], [13.75, 8.6], [14.6, 4.4], [14.9, 0]],
+  screws: [13.35, 13.6], plate: true,
+};
 // The window drawn a little smaller, for the lines printed along its edge.
-const barrelInside = (mm) => BARREL.opening.map(([x, y], i) => [x - mm, i ? y : y - mm]);
+const barrelInside = (mm, { opening, plate } = BARREL) => opening.map(([x, y], i) =>
+  (plate ? [x * (1 - mm / 14.9), y * (1 - mm / 15.3)] : [x - mm, i ? y : y - mm]));
 // How far the center is from that line, toward a given angle.
-function barrelReach(angle, mm) {
-  const [dx, dy] = polar(angle, 1).map(Math.abs), points = smoothPoints(barrelInside(mm));
+function barrelReach(angle, mm, window) {
+  const [dx, dy] = polar(angle, 1).map(Math.abs), points = smoothPoints(barrelInside(mm, window));
   if (dx * points[0][1] <= dy * points[0][0]) return points[0][1] / dy; // the flat top or bottom
   const i = points.findIndex(([x, y]) => dx * y <= dy * x), [a, b] = [points[i - 1], points[i]];
   const side = ([x, y]) => dx * y - dy * x, k = side(a) / (side(a) - side(b));
@@ -159,6 +172,10 @@ const SHAPES = {
   barrelWindow: {
     label: 'Barrel, barrel-shaped window', bezel: ring(72), strap: { start: 18.7, width: 18 }, pusher: 18.7, crownOut: -1.1, barrel: BARREL, dialScale: 0.94,
     path: allSides(BARREL.outside),
+  },
+  barrelBezel: {
+    label: 'Barrel, metal bezel plate', bezel: ring(72), strap: { start: 20, width: 18 }, pusher: 18.4, crownOut: -1.0, barrel: BEZEL_BARREL, dialScale: 0.93,
+    path: allSides(BEZEL_BARREL.outside),
   },
   square: {
     label: 'Soft square', bezel: softSquare, strap: { start: 21, width: 25 }, pusher: 21.7,
@@ -212,6 +229,7 @@ const HANDS = {
     half: (s, length, w) => [[0, 2.4], [s * 0.36, 2.4], [s * 0.42, 0], [s * w * 0.42, -length * 0.12], [s * w * 0.95, -length * 0.52], [s * 0.1, -length], [0, -length]],
     lume: () => null,
   },
+  lanceBlue: { label: 'Lance, blue (no glow)', blue: true, half: (...a) => HANDS.lance.half(...a), lume: () => null },
   breguet: {
     label: 'Breguet (no glow)',
     half: (s, length, w) => {
@@ -253,6 +271,9 @@ function subDialSvg(look) {
 const DESIGNS = [
   { name: 'Clubhouse',   shape: 'cushion', style: 'roman', hands: 'baton',    dial: 'green',  case: 'steel',      strap: 'rubberDial' },
   { name: 'Ridgeline',   shape: 'cushionRound', style: 'field', hands: 'beacon', dial: 'green', case: 'steel', strap: 'rubberDial' },
+  { name: 'Barrel Dark', shape: 'barrelBezel', style: 'slimMarkers', hands: 'baton', dial: 'charcoal', case: 'grayNylon', bezel: 'steelRing', strap: 'rubberSage' },
+  { name: 'Barrel Light', shape: 'barrelBezel', style: 'slimNumbers', hands: 'lance', dial: 'warmWhite', case: 'grayNylon', bezel: 'steelRing', strap: 'rubberSage' },
+  { name: 'Barrel Dressy', shape: 'barrelBezel', style: 'slimRoman', hands: 'lanceBlue', dial: 'softSilver', case: 'grayNylon', bezel: 'steelRing', strap: 'rubberSage' },
   { name: 'Barrel Sage', shape: 'barrelWindow', style: 'track', hands: 'lance', dial: 'cream', case: 'warmNylon', strap: 'rubberSage' },
   { name: 'Tonneau',     shape: 'tonneau', style: 'bridges', hands: 'baton',  dial: 'graphite', case: 'blackResin', strap: 'rubberRed' },
   { name: 'Sandpiper',   shape: 'tonneau', style: 'sandpiper', hands: 'baton', dial: 'graphite', case: 'blackResin', strap: 'rubberSand' },
@@ -426,28 +447,52 @@ function strapBlocksSvg() {
   })).join('');
 }
 
+// The metal plate on top: brushed, with a bright sloped edge and 60 fine lines cut into it.
+function bezelPlateSvg({ outside, opening, screws }, tone) {
+  const scaled = (k, m) => outside.map(([x, y]) => [x * k, y * m]);
+  const d = allSides(scaled(0.985, 0.985)) + allSides(opening), top = allSides(scaled(0.94, 0.94)) + allSides(opening);
+  const stops = [[0, 82], [0.3, 60], [0.55, 71], [1, 48]].map(([at, l]) => `<stop offset="${at}" stop-color="${tone(l)}"/>`).join('');
+  const edge = [[0, 97], [0.4, 70], [0.6, 90], [1, 40]].map(([at, l]) => `<stop offset="${at}" stop-color="${tone(l)}"/>`).join('');
+  let out = `<linearGradient id="plateTop" x1="0" y1="0" x2=".7" y2="1">${stops}</linearGradient><linearGradient id="plateEdge" x1="0" y1="0" x2="1" y2="1">${edge}</linearGradient>` +
+    `<clipPath id="plateClip"><path clip-rule="evenodd" d="${top}"/></clipPath><path fill-rule="evenodd" d="${d}" fill="url(#plateEdge)"/><path fill-rule="evenodd" d="${top}" fill="url(#plateTop)"/>`;
+  let light = '', dark = '';
+  for (let i = 0; i < 260; i++) {
+    const line = `M${(noise(i) * 36 - 18).toFixed(2)} ${(noise(i + 900) * 40 - 26).toFixed(2)}v${(3 + noise(i + 400) * 9).toFixed(1)}`;
+    if (i % 2) light += line; else dark += line;
+  }
+  out += `<g clip-path="url(#plateClip)" stroke-width=".07"><path d="${light}" stroke="#fff" opacity=".2"/><path d="${dark}" stroke="#000" opacity=".13"/></g>`;
+  for (let m = 0; m < 60; m++) {
+    const five = m % 5 === 0, r = barrelReach(m * 6, 0, { opening, plate: true }) + 0.6, [x, y] = polar(m * 6, r + 0.4);
+    if (Math.hypot(Math.abs(x) - screws[0], Math.abs(y) - screws[1]) < 1.6) continue;
+    out += `<path d="M${xy(polar(m * 6, r))}L${xy(polar(m * 6, r + (five ? 1 : 0.6)))}" stroke="${tone(10)}" stroke-width="${five ? 0.2 : 0.11}"/>`;
+  }
+  return out;
+}
+
 // The barrel case's window, with the edge's shadow on the dial, and four screws.
-function barrelWindowSvg({ opening, screws }, { tone }) {
-  const path = allSides(opening);
-  let out = `<clipPath id="barrelOpening"><path d="${path}"/></clipPath><path d="${path}" fill="none" stroke="${tone(30)}" stroke-width=".9"/>` +
+function barrelWindowSvg(window, { tone }) {
+  const { opening, screws, plate } = window, path = allSides(opening);
+  let out = plate ? bezelPlateSvg(window, tone) : '';
+  out += `<clipPath id="barrelOpening"><path d="${path}"/></clipPath><path d="${path}" fill="none" stroke="${tone(30)}" stroke-width=".9"/>` +
     `<path d="${path}" fill="none" stroke="${tone(86)}" stroke-width=".3" transform="translate(.1 .14)"/>` +
     `<g clip-path="url(#barrelOpening)"><path d="${path}" fill="none" stroke="#000" stroke-width="1.5" opacity=".2" transform="translate(.25 .35)"/></g>` +
     `<path d="${path}" fill="none" stroke="${tone(14)}" stroke-width=".16"/>`;
   [[1, -1, 20], [1, 1, 57], [-1, 1, 94], [-1, -1, 131]].forEach(([sx, sy, turn]) => {
-    out += `<g transform="translate(${sx * screws[0]} ${sy * screws[1]}) rotate(${turn})"><circle r="1" fill="#000" opacity=".55"/><circle r=".88" fill="url(#cap)"/>` +
-      '<path d="M-.6 0H.6M0 -.6V.6" stroke="#30353a" stroke-width=".25"/></g>';
+    out += `<g transform="translate(${sx * screws[0]} ${sy * screws[1]}) rotate(${plate ? 0 : turn})"><circle r="1" fill="#000" opacity=".55"/><circle r=".88" fill="url(#cap)"/>` +
+      `<path d="M-.6 0H.6${plate ? '' : 'M0 -.6V.6'}" stroke="#30353a" stroke-width=".25"/></g>`;
   });
   return out;
 }
 
 // A dial that fills the barrel window, right into the corners.
 function barrelDialSvg(look) {
-  const { print, edge } = DIALS[look.dial], size = SHAPES[look.shape].dialScale;
+  const { print, edge } = DIALS[look.dial], { dialScale: size, barrel } = SHAPES[look.shape];
+  if (SLIM[look.style]) return slimDialSvg(look, barrel);
   if (look.style !== 'track') return `<rect x="-20" y="-20" width="40" height="40" fill="${edge}"/><g transform="scale(${size})">${dialSvg(look)}</g>`;
   let out = '<rect x="-20" y="-20" width="40" height="40" fill="url(#dialFill)"/>';
-  for (const mm of [0.75, 1.4]) out += `<path d="${allSides(barrelInside(mm))}" fill="none" stroke="${print}" stroke-width=".06"/>`;
+  for (const mm of [0.75, 1.4]) out += `<path d="${allSides(barrelInside(mm, barrel))}" fill="none" stroke="${print}" stroke-width=".06"/>`;
   for (let m = 0; m < 60; m++) {
-    out += `<path d="M${xy(polar(m * 6, barrelReach(m * 6, 1.4)))}L${xy(polar(m * 6, barrelReach(m * 6, 0.75)))}" stroke="${print}" stroke-width="${m % 5 ? 0.09 : 0.28}"/>`;
+    out += `<path d="M${xy(polar(m * 6, barrelReach(m * 6, 1.4, barrel)))}L${xy(polar(m * 6, barrelReach(m * 6, 0.75, barrel)))}" stroke="${print}" stroke-width="${m % 5 ? 0.09 : 0.28}"/>`;
   }
   const far = { 1: 13.9, 2: 12.7, 3: 12, 4: 12.7, 5: 13.9, 7: 13.9, 8: 12.7, 9: 12, 10: 12.7, 11: 13.9, 12: 11.9 };
   for (const h in far) out += trackNumber(h, far[h], 4.3, print);
@@ -458,6 +503,81 @@ const trackNumber = (h, r, size, color) => {
   const [x, y] = polar(h * 30, r);
   return `<text x="${x.toFixed(2)}" y="${(y + size * 0.33).toFixed(2)}" text-anchor="middle" font-size="${size}" font-family="Baskerville, 'Libre Baskerville', Cambria, Caladea, 'Times New Roman', serif" fill="${color}">${h}</text>`;
 };
+
+// ---- The three slim dials: numbers, raised markers or Roman numerals, with a raised minute track.
+// The number shapes come from two free fonts, Jost and Cinzel (SIL Open Font License).
+const SLIM_DIGITS = {
+  0: [8.45, 'M1.76 -4.93Q1.76 -5.79 1.93 -6.51Q2.1 -7.24 2.42 -7.77Q2.75 -8.3 3.2 -8.58Q3.66 -8.87 4.23 -8.87Q4.8 -8.87 5.25 -8.58Q5.7 -8.3 6.03 -7.77Q6.35 -7.24 6.52 -6.51Q6.69 -5.79 6.69 -4.93Q6.69 -4.07 6.52 -3.35Q6.35 -2.62 6.03 -2.09Q5.7 -1.56 5.25 -1.27Q4.8 -0.99 4.23 -0.99Q3.66 -0.99 3.2 -1.27Q2.75 -1.56 2.42 -2.09Q2.1 -2.62 1.93 -3.35Q1.76 -4.07 1.76 -4.93ZM0.56 -4.93Q0.56 -3.45 1.03 -2.31Q1.49 -1.17 2.32 -0.51Q3.14 0.14 4.23 0.14Q5.31 0.14 6.13 -0.51Q6.96 -1.17 7.42 -2.31Q7.89 -3.45 7.89 -4.93Q7.89 -6.41 7.42 -7.55Q6.96 -8.69 6.13 -9.35Q5.31 -10 4.23 -10Q3.14 -10 2.32 -9.35Q1.49 -8.69 1.03 -7.55Q0.56 -6.41 0.56 -4.93Z'],
+  1: [6.34, 'M1.13 -7.92 3.31 -8.56V0H4.51V-10L1.13 -9.15Z'],
+  2: [8.01, 'M0.28 0H7.24V-1.13H2.75L5.89 -4.32Q6.46 -4.92 6.83 -5.66Q7.2 -6.41 7.2 -7.17Q7.2 -7.62 7.01 -8.11Q6.83 -8.61 6.45 -9.04Q6.07 -9.46 5.48 -9.74Q4.89 -10.01 4.07 -10.01Q3.06 -10.01 2.33 -9.57Q1.61 -9.13 1.23 -8.33Q0.85 -7.54 0.85 -6.48H2.04Q2.04 -7.23 2.28 -7.77Q2.52 -8.31 2.98 -8.6Q3.44 -8.89 4.07 -8.89Q4.52 -8.89 4.87 -8.73Q5.23 -8.58 5.47 -8.32Q5.72 -8.07 5.85 -7.76Q5.97 -7.45 5.97 -7.13Q5.97 -6.73 5.85 -6.37Q5.73 -6.01 5.5 -5.67Q5.27 -5.32 4.94 -4.97Z'],
+  3: [7.69, 'M3.56 -4.86Q4.52 -4.86 5.24 -5.2Q5.96 -5.54 6.37 -6.11Q6.77 -6.69 6.77 -7.38Q6.77 -8.08 6.44 -8.68Q6.11 -9.27 5.5 -9.63Q4.89 -10 4.04 -10Q3.24 -10 2.61 -9.67Q1.99 -9.34 1.63 -8.76Q1.27 -8.18 1.27 -7.41H2.41Q2.41 -8.06 2.89 -8.49Q3.37 -8.92 4.06 -8.92Q4.55 -8.92 4.88 -8.72Q5.21 -8.52 5.38 -8.16Q5.55 -7.8 5.55 -7.34Q5.55 -6.99 5.42 -6.68Q5.28 -6.37 5.03 -6.13Q4.77 -5.9 4.41 -5.77Q4.04 -5.63 3.56 -5.63ZM3.99 0.14Q4.87 0.14 5.56 -0.2Q6.25 -0.54 6.65 -1.15Q7.06 -1.77 7.06 -2.61Q7.06 -3.34 6.78 -3.86Q6.51 -4.38 6.02 -4.71Q5.54 -5.04 4.91 -5.2Q4.28 -5.35 3.56 -5.35V-4.58Q4.04 -4.58 4.45 -4.46Q4.86 -4.35 5.17 -4.12Q5.48 -3.89 5.65 -3.54Q5.83 -3.2 5.83 -2.75Q5.83 -2.21 5.61 -1.82Q5.38 -1.42 4.96 -1.2Q4.55 -0.99 3.99 -0.99Q3.42 -0.99 2.99 -1.2Q2.55 -1.41 2.3 -1.77Q2.06 -2.14 2.06 -2.61H0.85Q0.85 -2.03 1.07 -1.53Q1.3 -1.03 1.7 -0.65Q2.11 -0.28 2.69 -0.07Q3.27 0.14 3.99 0.14Z'],
+  4: [8.21, 'M0.28 -1.97H7.79V-3.03H5.77H5.54H2.25L5.04 -7.2V-2.63V-2.48V0H6.24V-9.86H5.75Z'],
+  5: [7.94, 'M7.38 -3.24Q7.38 -4.23 7 -4.97Q6.62 -5.72 5.95 -6.14Q5.28 -6.56 4.44 -6.56Q4.07 -6.56 3.7 -6.47Q3.32 -6.38 2.97 -6.2L3.63 -8.8H7.35V-9.86H2.7L1.41 -4.61Q1.92 -4.96 2.3 -5.15Q2.69 -5.34 3.08 -5.42Q3.46 -5.49 3.93 -5.49Q4.56 -5.49 5.06 -5.21Q5.56 -4.93 5.85 -4.42Q6.14 -3.92 6.14 -3.24Q6.14 -2.56 5.88 -2.06Q5.62 -1.55 5.13 -1.27Q4.63 -0.99 3.93 -0.99Q3.39 -0.99 2.9 -1.22Q2.41 -1.45 2.04 -1.82Q1.66 -2.2 1.44 -2.62L0.42 -1.93Q0.75 -1.37 1.22 -0.89Q1.69 -0.42 2.36 -0.14Q3.03 0.14 3.93 0.14Q4.65 0.14 5.27 -0.07Q5.89 -0.28 6.37 -0.7Q6.85 -1.13 7.11 -1.76Q7.38 -2.39 7.38 -3.24Z'],
+  6: [8.11, 'M1.85 -3.24Q1.85 -3.92 2.13 -4.44Q2.42 -4.97 2.92 -5.27Q3.42 -5.56 4.06 -5.56Q4.69 -5.56 5.19 -5.27Q5.69 -4.97 5.98 -4.44Q6.27 -3.92 6.27 -3.24Q6.27 -2.56 5.98 -2.05Q5.69 -1.54 5.19 -1.24Q4.69 -0.94 4.06 -0.94Q3.42 -0.94 2.92 -1.24Q2.42 -1.54 2.13 -2.05Q1.85 -2.56 1.85 -3.24ZM4.65 -9.86 1.32 -5.28Q1.04 -4.89 0.87 -4.37Q0.7 -3.85 0.7 -3.24Q0.7 -2.23 1.15 -1.46Q1.59 -0.7 2.35 -0.28Q3.11 0.14 4.06 0.14Q5.01 0.14 5.77 -0.28Q6.52 -0.7 6.96 -1.46Q7.41 -2.23 7.41 -3.24Q7.41 -3.92 7.18 -4.5Q6.96 -5.08 6.56 -5.52Q6.15 -5.96 5.63 -6.2Q5.1 -6.44 4.49 -6.44Q4.01 -6.44 3.64 -6.32Q3.27 -6.21 2.99 -5.86L3.07 -5.79L6.15 -9.86Z'],
+  7: [7.39, 'M0.42 -8.73H5.54L1.35 0H2.61L7.32 -9.86H0.42Z'],
+  8: [7.69, 'M1.13 -7.48Q1.13 -6.9 1.32 -6.44Q1.52 -5.99 1.88 -5.66Q2.24 -5.34 2.74 -5.17Q3.24 -5 3.85 -5Q4.45 -5 4.95 -5.17Q5.45 -5.34 5.81 -5.66Q6.17 -5.99 6.37 -6.44Q6.56 -6.9 6.56 -7.48Q6.56 -8.18 6.2 -8.75Q5.85 -9.32 5.23 -9.66Q4.62 -10 3.85 -10Q3.07 -10 2.46 -9.66Q1.85 -9.32 1.49 -8.75Q1.13 -8.18 1.13 -7.48ZM2.27 -7.34Q2.27 -7.8 2.47 -8.17Q2.68 -8.54 3.04 -8.74Q3.39 -8.94 3.85 -8.94Q4.31 -8.94 4.66 -8.74Q5.01 -8.54 5.22 -8.17Q5.42 -7.8 5.42 -7.34Q5.42 -6.87 5.2 -6.52Q4.99 -6.17 4.63 -5.97Q4.27 -5.77 3.85 -5.77Q3.42 -5.77 3.06 -5.97Q2.7 -6.17 2.49 -6.52Q2.27 -6.87 2.27 -7.34ZM0.77 -2.68Q0.77 -2.1 1.01 -1.59Q1.24 -1.08 1.65 -0.69Q2.07 -0.3 2.63 -0.08Q3.18 0.14 3.85 0.14Q4.51 0.14 5.06 -0.08Q5.62 -0.3 6.04 -0.69Q6.45 -1.08 6.68 -1.59Q6.92 -2.1 6.92 -2.68Q6.92 -3.35 6.67 -3.88Q6.42 -4.41 5.99 -4.77Q5.56 -5.13 5.01 -5.31Q4.45 -5.49 3.85 -5.49Q3.24 -5.49 2.68 -5.31Q2.13 -5.13 1.7 -4.77Q1.27 -4.41 1.02 -3.88Q0.77 -3.35 0.77 -2.68ZM1.92 -2.82Q1.92 -3.35 2.19 -3.78Q2.46 -4.21 2.91 -4.46Q3.35 -4.72 3.85 -4.72Q4.34 -4.72 4.78 -4.46Q5.23 -4.21 5.5 -3.78Q5.77 -3.35 5.77 -2.82Q5.77 -2.21 5.5 -1.79Q5.23 -1.37 4.78 -1.14Q4.34 -0.92 3.85 -0.92Q3.35 -0.92 2.91 -1.14Q2.46 -1.37 2.19 -1.79Q1.92 -2.21 1.92 -2.82Z'],
+  9: [8.11, 'M6.27 -6.62Q6.27 -5.94 5.98 -5.42Q5.69 -4.9 5.19 -4.6Q4.69 -4.3 4.06 -4.3Q3.42 -4.3 2.92 -4.6Q2.42 -4.9 2.13 -5.42Q1.85 -5.94 1.85 -6.62Q1.85 -7.3 2.13 -7.81Q2.42 -8.32 2.92 -8.62Q3.42 -8.92 4.06 -8.92Q4.69 -8.92 5.19 -8.62Q5.69 -8.32 5.98 -7.81Q6.27 -7.3 6.27 -6.62ZM3.46 0 6.79 -4.58Q7.07 -4.97 7.24 -5.49Q7.41 -6.01 7.41 -6.62Q7.41 -7.63 6.96 -8.39Q6.52 -9.15 5.77 -9.58Q5.01 -10 4.06 -10Q3.11 -10 2.35 -9.58Q1.59 -9.15 1.15 -8.39Q0.7 -7.63 0.7 -6.62Q0.7 -5.94 0.93 -5.36Q1.15 -4.77 1.56 -4.34Q1.96 -3.9 2.49 -3.66Q3.01 -3.42 3.62 -3.42Q4.1 -3.42 4.47 -3.54Q4.85 -3.65 5.13 -4L5.04 -4.07L1.96 0Z'],
+};
+const SLIM_ROMAN = {
+  I: [4.83, 'M2.89 -10V0H1.96V-10ZM2 -1.04V0H0.86V-0.14Q0.86 -0.14 0.95 -0.14Q1.04 -0.14 1.04 -0.14Q1.41 -0.14 1.68 -0.41Q1.94 -0.67 1.96 -1.04ZM2 -8.96H1.96Q1.94 -9.33 1.68 -9.59Q1.41 -9.86 1.04 -9.86Q1.04 -9.86 0.95 -9.86Q0.86 -9.86 0.86 -9.86V-10H2ZM2.84 -1.04H2.89Q2.9 -0.67 3.16 -0.41Q3.43 -0.14 3.8 -0.14Q3.8 -0.14 3.89 -0.14Q3.97 -0.14 3.99 -0.14V0H2.84ZM2.84 -8.96V-10H3.99V-9.86Q3.97 -9.86 3.89 -9.86Q3.8 -9.86 3.8 -9.86Q3.43 -9.86 3.16 -9.59Q2.9 -9.33 2.89 -8.96Z'],
+  V: [10.57, 'M5.24 0.2 0.81 -9.91H2.03L5.53 -1.16ZM5.24 0.2 5.11 -0.8 8.91 -9.96H9.77L5.9 -1.27Q5.9 -1.27 5.82 -1.09Q5.74 -0.91 5.64 -0.66Q5.53 -0.4 5.45 -0.16Q5.37 0.09 5.37 0.2ZM8.51 -8.97Q8.67 -9.4 8.46 -9.63Q8.24 -9.86 7.97 -9.86H7.84V-10H10.71V-9.86Q10.71 -9.86 10.65 -9.86Q10.59 -9.86 10.59 -9.86Q10.27 -9.86 9.91 -9.65Q9.56 -9.44 9.33 -8.96ZM2.41 -8.97 1.23 -8.96Q1.01 -9.44 0.66 -9.65Q0.3 -9.86 -0.03 -9.86Q-0.03 -9.86 -0.09 -9.86Q-0.14 -9.86 -0.14 -9.86V-10H3.07V-9.86H2.94Q2.67 -9.86 2.46 -9.63Q2.26 -9.4 2.41 -8.97Z'],
+  X: [9.46, 'M2.23 -10 8.59 -0.01H7.44L1.11 -10ZM2.41 -1.03Q2.29 -0.83 2.34 -0.62Q2.4 -0.41 2.56 -0.28Q2.73 -0.14 2.91 -0.14Q2.91 -0.14 3.01 -0.14Q3.1 -0.14 3.1 -0.14V0H-0.14V-0.14H0.06Q0.51 -0.14 0.9 -0.4Q1.29 -0.66 1.51 -0.99ZM4.41 -5.31 4.74 -4.7 1.77 -0.01H0.86ZM6.8 -1.03 7.97 -0.97Q8.2 -0.64 8.59 -0.39Q8.97 -0.14 9.41 -0.14H9.61V0H6.13V-0.14Q6.13 -0.14 6.21 -0.14Q6.3 -0.14 6.3 -0.14Q6.6 -0.14 6.79 -0.43Q6.99 -0.71 6.8 -1.03ZM3.56 -10V-9.86Q3.56 -9.86 3.47 -9.86Q3.39 -9.86 3.39 -9.86Q3.2 -9.86 3.04 -9.72Q2.87 -9.59 2.82 -9.38Q2.77 -9.17 2.89 -8.97L1.74 -9.01Q1.51 -9.34 1.14 -9.6Q0.76 -9.86 0.3 -9.86H0.1V-10ZM8.37 -10 5.01 -5.06 4.53 -5.4 7.44 -10ZM9.34 -10V-9.86H9.14Q8.7 -9.86 8.32 -9.6Q7.94 -9.34 7.7 -9.01L6.79 -8.97Q6.91 -9.17 6.86 -9.38Q6.81 -9.59 6.66 -9.72Q6.5 -9.86 6.3 -9.86Q6.3 -9.86 6.21 -9.86Q6.13 -9.86 6.13 -9.86V-10Z'],
+};
+
+const SLIM = { slimNumbers: true, slimMarkers: true, slimRoman: true };
+
+// Text drawn from the shapes above. width: stretch it to this, or leave it out.
+function slimText(shapes, text, x, y, height, turn = 0, width = 0) {
+  const total = [...text].reduce((sum, ch) => sum + shapes[ch][0], 0), k = height / 10, kx = width ? width / total : k * 0.97;
+  let at = -total / 2, out = '';
+  for (const ch of text) { out += `<path transform="translate(${at.toFixed(2)} 5)" d="${shapes[ch][1]}"/>`; at += shapes[ch][0]; }
+  return `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${kx.toFixed(3)} ${k.toFixed(3)})">${out}</g>`;
+}
+
+function slimHours(style, color, lumeOnly, reach) {
+  let out = '';
+  if (style === 'slimMarkers') {
+    for (let h = 1; h <= 12; h++) {
+      if (h === 6) continue; // the screen
+      const far = reach(h * 30) - 2.75, near = far - (h === 5 || h === 7 ? 2.5 : 4.3);
+      for (const side of h === 12 ? [-0.55, 0.55] : [0]) {
+        const box = (w, inset, fill) => `<rect x="${side - w / 2}" y="${-far + inset}" width="${w}" height="${far - near - 2 * inset}" rx=".05" fill="${fill}" transform="rotate(${h * 30})"/>`;
+        out += lumeOnly ? box(0.46, 0.16, GLOW) : box(0.84, 0, '#7f8488') + box(0.72, 0.06, '#d9dcde') + box(0.46, 0.16, '#f1f3ee');
+      }
+    }
+    return out;
+  }
+  if (lumeOnly) return '';
+  const numbers = { 12: [0, -10.6], 1: [5.75, -10.5], 2: [9.75, -6], 3: [10.9, 0], 4: [9.8, 6], 5: [7.3, 10.6], 7: [-7.3, 10.6], 8: [-9.8, 6], 9: [-10.9, 0], 10: [-9.6, -6], 11: [-5.75, -10.5] };
+  const roman = { 12: ['XII', 0, -10.3, 4.1, 0], 1: ['I', 5.45, -10.1, 0, 27], 2: ['II', 9.3, -5.6, 1.9, 58], 3: ['III', 10, 0, 2.8, 90], 4: ['IIII', 9.3, 5.6, 3.5, 122], 5: ['V', 7.35, 10.4, 2.3, 146],
+    7: ['VII', -7.35, 10.4, 3, 214], 8: ['VIII', -9.3, 5.6, 4.1, 238], 9: ['IX', -10, 0, 2.8, 270], 10: ['X', -9.3, -5.6, 2.5, 302], 11: ['XI', -5.45, -10.1, 2.7, 333] };
+  if (style === 'slimNumbers') for (const h in numbers) out += slimText(SLIM_DIGITS, h, ...numbers[h], 3);
+  else for (const h in roman) { const [text, x, y, w, turn] = roman[h]; out += slimText(SLIM_ROMAN, text, x, y, h === '5' || h === '7' ? 3 : 4, turn, w); }
+  return `<g fill="${color}">${out}</g>`;
+}
+
+// window: the barrel opening, or nothing for a round dial.
+function slimDialSvg(look, window) {
+  const { print, light } = DIALS[look.dial], { style } = look;
+  const reach = window ? (a) => barrelReach(a, 0, window) : () => WATCH.dialRadius - 0.4;
+  const edge = (mm) => (window ? allSides(barrelInside(mm, window)) : `M${xy(polar(0, 15.5 - mm))}A${15.5 - mm} ${15.5 - mm} 0 1 1 -.01 ${-(15.5 - mm)}Z`);
+  let out = window ? '<rect x="-20" y="-20" width="40" height="40" fill="url(#dialFill)"/>' : `<circle r="${WATCH.dialRadius}" fill="url(#dialFill)"/>`;
+  out += `<path fill-rule="evenodd" d="M-20-20H20V20H-20Z${edge(2.35)}" fill="${light ? '#fff' : '#000'}" opacity="${light ? 0.35 : 0.3}"${window ? '' : ' clip-path="url(#dialClip)"'}/>`; // the raised track
+  out += `<path d="${edge(2.35)}" fill="none" stroke="#000" stroke-width=".12" opacity=".28"/><path d="${edge(2.45)}" fill="none" stroke="#fff" stroke-width=".08" opacity="${light ? 0.8 : 0.12}"/>`;
+  if (style !== 'slimMarkers') {
+    for (const mm of [1.05, 1.7]) out += `<path d="${edge(mm)}" fill="none" stroke="${print}" stroke-width=".05"/>`;
+    const middle = allSides([[4.7, 6.75], [5.2, 6.6], [5.5, 6.1], [6.2, 4.6], [6.8, 2.4], [7.05, 0]]); // sunken, above the screen
+    out += `<path d="${middle}" fill="#000" opacity=".045"/><path d="${middle}" fill="none" stroke="#000" stroke-width=".12" opacity=".28"/><path d="${middle}" fill="none" stroke="#fff" stroke-width=".1" opacity=".8" transform="translate(.09 .12)"/>`;
+    let lines = '';
+    for (let y = -6.2; y < 6.3; y += 0.36) lines += `M${-(6.9 - (Math.abs(y) / 6.7) ** 2 * 1.5).toFixed(2)} ${y.toFixed(2)}H${(6.9 - (Math.abs(y) / 6.7) ** 2 * 1.5).toFixed(2)}`;
+    out += `<path d="${lines}" stroke="#000" stroke-width=".05" opacity=".1"/>`;
+  }
+  for (let m = 0; m < 60; m++) {
+    const five = m % 5 === 0, r = reach(m * 6);
+    out += `<path d="M${xy(polar(m * 6, r - 1.05))}L${xy(polar(m * 6, r - (five ? 2.05 : 1.7)))}" stroke="${print}" stroke-width="${five ? 0.24 : 0.08}"/>`;
+  }
+  return out + (WATCH.name ? nameSvg(look, print) : '') + slimHours(style, print, false, reach) + subDialSvg(look);
+}
 
 // Printed serif numbers inside a fine double track, and a thin ring in the middle. The screen is at 6.
 function trackMarkers(color) {
@@ -672,6 +792,7 @@ function fieldMarkers(lumeOnly) {
 }
 
 function markers(look, lumeOnly) {
+  if (SLIM[look.style]) return lumeOnly ? slimHours(look.style, '', true, SHAPES[look.shape].barrel ? (a) => barrelReach(a, 0, SHAPES[look.shape].barrel) : () => WATCH.dialRadius - 0.4) : '';
   if (look.style === 'track') return lumeOnly ? '' : trackMarkers(DIALS[look.dial].print);
   if (look.style === 'field') return fieldMarkers(lumeOnly);
   if (look.style === 'racing') return racingMarkers(lumeOnly, { accent: ACCENT, ...DIALS[look.dial] });
@@ -720,7 +841,7 @@ const LETTERS = {
 // The name under 12 o'clock, in the same kind of lettering as the window:
 // serif on Roman dials, round-ended strokes on baton dials.
 function nameSvg(look, color) {
-  const base = look.style === 'field' ? -6.5 : look.style === 'track' ? (SHAPES[look.shape].barrel ? -4.6 : -5.7) : -7.4; // clear of the big 12
+  const base = look.style === 'field' ? -6.5 : look.style === 'slimMarkers' ? -5.2 : SLIM[look.style] ? -3.9 : look.style === 'track' ? (SHAPES[look.shape].barrel ? -4.6 : -5.7) : -7.4; // clear of the big 12
   if (look.style === 'roman') {
     return `<text y="${base}" text-anchor="middle" font-family="Georgia, serif" font-size="1.5" letter-spacing=".25" fill="${color}">${WATCH.name}</text>`;
   }
@@ -907,6 +1028,7 @@ function dialFaceSvg(look) {
 }
 
 function dialSvg(look) {
+  if (SLIM[look.style]) return slimDialSvg(look);
   const colors = DIALS[look.dial];
   const r = WATCH.dialRadius;
   let out = dialFaceSvg(look);
@@ -1027,7 +1149,7 @@ function buildWatch(svg, look) {
     <g id="topPusher" class="control" transform="rotate(-31)"><title>Top pusher: mark your shot</title>
       <rect x="${shape.pusher - 1}" y="-3.4" width="5" height="6.8" fill="transparent"/>
       <rect x="${shape.pusher}" y="-1.9" width="2.7" height="3.8" rx=".5" fill="url(#polish)"/>
-      ${!['roman', 'bridges', 'sandpiper', 'field', 'sunray', 'track'].includes(look.style) ? `<rect x="${shape.pusher + 1.75}" y="-1.9" width=".95" height="3.8" rx=".4" fill="${colors.gold ? GOLD(85) : colors.accent || ACCENT}"/>` : ''}
+      ${!['roman', 'bridges', 'sandpiper', 'field', 'sunray', 'track', 'slimNumbers', 'slimMarkers', 'slimRoman'].includes(look.style) ? `<rect x="${shape.pusher + 1.75}" y="-1.9" width=".95" height="3.8" rx=".4" fill="${colors.gold ? GOLD(85) : colors.accent || ACCENT}"/>` : ''}
     </g>
     ${shape.lugs ? lugsSvg() : ''}${shape.barrel ? strapBlocksSvg() : ''}
     <path d="${shape.path}" fill="url(#caseTop)"/>
@@ -1037,14 +1159,14 @@ function buildWatch(svg, look) {
     ${shape.step ? caseStepSvg(shape, tone) : ''}
     ${shape.barrel ? '' : bezelSvg(shape, bezelMaterial(look))}
     ${shape.inserts ? bezelInsertsSvg(colors) : ''}
-    ${shape.barrel ? `<g clip-path="url(#barrelDial)">${barrelDialSvg(look)}</g>${barrelWindowSvg(shape.barrel, material)}` : dialSvg(look)}
+    ${shape.barrel ? `<g clip-path="url(#barrelDial)">${barrelDialSvg(look)}</g>${barrelWindowSvg(shape.barrel, shape.barrel.plate ? bezelMaterial(look) : material)}` : dialSvg(look)}
     ${windowGhost()}${windowImage('windowDay')}
     ${hour.shadow}${hour.hand}${minute.shadow}${minute.hand}
-    <circle r="1.05" fill="url(#cap)" stroke="#666c72" stroke-width=".08"/>
+    <circle r="${size === 1 || !SLIM[look.style] ? 1.05 : 0.85}" fill="${SLIM[look.style] && HANDS[look.hands].blue ? '#24458f' : SLIM[look.style] && HANDS[look.hands].black ? '#1c1f23' : 'url(#cap)'}" stroke="#666c72" stroke-width=".08"/>
     <ellipse cx="-5" cy="-8" rx="9" ry="4" transform="rotate(-38 -5 -8)" fill="#fff" opacity=".045"/>
     <g id="night">
       <rect x="-60" y="-60" width="120" height="120" fill="#04070b" opacity=".88"/>
-      <g filter="url(#glow)">${scaled(markers(look, true))}${hour.lume}${minute.lume}</g>
+      <g filter="url(#glow)">${(shape.barrel && SLIM[look.style] ? (art) => art : scaled)(markers(look, true))}${hour.lume}${minute.lume}</g>
       ${windowImage('windowNight')}
     </g>`;
 }
@@ -1057,7 +1179,7 @@ function turnHand(svg, id, angle) {
   }
   const { style, hands, dial } = svg.look;
   const dressy = style === 'roman' || hands === 'leaf' || hands === 'breguet';
-  const tone = HANDS[hands].black ? (l) => `hsl(215 12% ${(3 + clampLight(l) * 0.16).toFixed(1)}%)` : DIALS[dial].gold ? GOLD : dressy && (dial === 'silver' || dial === 'cream') ? BLUED : STEEL;
+  const tone = HANDS[hands].blue ? BLUED : HANDS[hands].black ? (l) => `hsl(215 12% ${(3 + clampLight(l) * 0.16).toFixed(1)}%)` : DIALS[dial].gold ? GOLD : dressy && (dial === 'silver' || dial === 'cream') ? BLUED : STEEL;
   const hand = svg.querySelector(`.${id}.hand`);
   hand.querySelector('.left').setAttribute('fill', tone(68 + 29 * facing(angle - 90)));
   hand.querySelector('.right').setAttribute('fill', tone(68 + 29 * facing(angle + 90)));
