@@ -240,9 +240,10 @@ const STEP_NOTES = `
     A STEP file holds the unit too. After uploading, check the size the site shows against this table. It should match to about 0.1 mm. If it is 25 times off, the unit is wrong.</p>
   ${table(['Barrel Green file', 'How many', 'Size it should show'], [
     ['case-body', '37.5 x 46.0 x 8.3 mm'], ['case-back', '37.5 x 37.8 x 1.0 mm'], ['bezel-ring', '37.4 x 37.7 x 1.5 mm'],
-    ['pusher-pair', '8.6 x 11.8 x 3.2 mm'], ['movement-holder', '32.6 x 31.8 x 2.6 mm'], ['battery-spacer', '32.6 x 32.6 x 2.1 mm'],
+    ['pusher-pair', '8.6 x 11.8 x 3.2 mm'], ['movement-holder', '32.6 x 31.8 x 2.6 mm'], ['battery-spacer', '32.6 x 32.6 x 2.1 mm'], ['board-dummy', '30.8 x 30.8 x 2.8 mm'],
   ].map(([name, size]) => [`<a href="3d-models/barrel/${name}.stl" download>${name}.stl</a>`, '1', size]))}
-  <p>The pusher pair is both pushers on a thin bar, because the shop's smallest part is 10 mm long. Snip the bar off and sand the ends.</p>
+  <p>The pusher pair is both pushers on a thin bar, because the shop's smallest part is 10 mm long. Snip the bar off and sand the ends.
+    The board dummy stands in for the ring board, with blocks where its bigger parts go, so you can test the fit before paying for the real one.</p>
   ${table(['Tonneau file', 'How many', 'Size it should show'], [
     ['<a href="3d-models/tonneau/case-body.stl" download>case-body.stl</a>', '1', '39.0 x 46.0 x 8.9 mm'],
     ['<a href="3d-models/tonneau/case-back.stl" download>case-back.stl</a>', '1', '39.0 x 45.5 x 1.0 mm'],

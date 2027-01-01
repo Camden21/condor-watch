@@ -424,6 +424,16 @@ def make_pusher_pair(pusher):
     return bar.union(one.translate((0, 4, 0))).union(one.translate((0, -4, 0)))
 
 
+def make_board_dummy(shape):
+    """A stand-in for the ring board, with blocks the size of its bigger parts, to test the fit before the real one exists."""
+    parts = inside_parts(shape)
+    dummy = parts['board']
+    for name, part in parts.items():
+        if name not in ('movement', 'stem', 'board', 'battery', 'crystal', '0.32 inch screen'):
+            dummy = dummy.union(part)
+    return dummy
+
+
 def make_all(shape):
     body, solid = make_barrel_body() if shape == 'barrel' else make_body(shape)
     parts = {'case-body': body, 'case-back': make_back(shape), 'dial': make_dial(shape),
@@ -433,6 +443,7 @@ def make_all(shape):
         parts['bezel-ring'] = make_bezel_ring(shape)
     if shape == 'barrel':
         parts['pusher-pair'] = make_pusher_pair(parts['pusher'])
+        parts['board-dummy'] = make_board_dummy(shape)
         parts['bezel-ring'] = make_barrel_bezel()
     folder = Path(__file__).parent / shape
     folder.mkdir(exist_ok=True)
@@ -449,7 +460,8 @@ def make_all(shape):
     sides = reach(solid, PUSHER_HOLE_R, PUSHER_HOLE_R, 31, Z_PUSH)
     assert SEAL[0] - PRESS > CAVITY_R and SEAL[1] < sides - 0.3, f'{shape}: the o-ring leaves its hole ({sides:.2f})'
     parts.update(inside_parts(shape))
-    parts.pop('pusher-pair', None)   # only for the printer, so it isn't in the watch
+    for name in ('pusher-pair', 'board-dummy'):   # only for the test print, so they aren't in the watch
+        parts.pop(name, None)
     names, problems = list(parts), []
     for i, a in enumerate(names):
         for b in names[i + 1:]:
