@@ -27,6 +27,7 @@ const DIALS = {
   slate:  { label: 'Slate gray',    center: '#747a7f', edge: '#26292c', stripe: 0.045, print: '#eceeed', lit: '#e6e9e4', ground: '#1c1f21', strap: '#2b2e31' },
   black:  { label: 'Black',         center: '#34373a', edge: '#0c0d0e', stripe: 0.045, print: '#e4e4e0', lit: '#dde1d8', ground: '#17191b', strap: '#222426' },
   graphite: { label: 'Graphite, red accents', center: '#3b3e42', edge: '#101113', stripe: 0.04, print: '#e6e6e2', lit: '#dde1d8', ground: '#17191b', strap: '#97272a', accent: '#d8342c' },
+  matteBlack: { label: 'Matte black', center: '#1d1e20', edge: '#161719', stripe: 0, print: '#eceae2', lit: '#dde1d8', ground: '#131415', strap: '#202224' },
   charcoal: { label: 'Charcoal, matte', center: '#2b2d2f', edge: '#222426', stripe: 0, print: '#e9e5da', lit: '#dde1d8', ground: '#17191b', strap: '#26282a' },
   softSilver: { label: 'Soft silver, matte', center: '#dcddda', edge: '#cfd0ce', stripe: 0, print: '#1a1b1e', lit: '#23272b', ground: '#dcddd8', strap: '#a9acab', light: true },
   warmWhite: { label: 'Warm white, matte', center: '#f2e9d6', edge: '#eadfc9', stripe: 0, print: '#17181a', lit: '#2a2622', ground: '#e9e0ca', strap: '#b7a788', light: true },
@@ -59,6 +60,7 @@ const ceramic = (hue, strength, dark, light) => (l) => `hsl(${hue} ${strength}% 
 const BEZELS = {
   match:        { label: 'Same as the case' },
   steelRing:    { label: 'Steel ring', brushed: 1, tone: STEEL },
+  rubber:       { label: 'Black rubber, matte', rubber: true, brushed: 0, tone: (l) => `hsl(215 5% ${(8 + clampLight(l) * 0.13).toFixed(1)}%)` },
   blackCeramic: { label: 'Black ceramic', ceramic: true, brushed: 0, tone: ceramic(215, 8, 5, 44) },
   greenCeramic: { label: 'Green ceramic', ceramic: true, brushed: 0, tone: ceramic(155, 38, 9, 42) },
   grayCeramic:  { label: 'Gray ceramic', ceramic: true, brushed: 0, tone: ceramic(212, 5, 30, 74) },
@@ -70,11 +72,17 @@ const BEZELS = {
 const bezelMaterial = (look) => (BEZELS[look.bezel] && BEZELS[look.bezel].tone ? BEZELS[look.bezel] : CASES[look.case]);
 
 const STRAPS = {
-  bracelet:     { label: 'Integrated bracelet' },  // same material as the case
+  bracelet:     { label: 'Steel bracelet, polished centers', dot: '#c3c8cc' },  // always stainless steel, whatever the case
   rubber:       { label: 'Black rubber', rubber: '#202224' },
   rubberDial:   { label: 'Rubber in dial color' },
-  leather:      { label: 'Brown alligator leather', leather: '#6b4128', thread: '#d9c3a0' },
-  leatherBlack: { label: 'Black alligator leather', leather: '#27262a', thread: '#77757a' },
+  // Thin, flat alligator, half matte, stitched in its own color
+  leather:         { label: 'Alligator, brown', leather: '#553624' },
+  leatherBlack:    { label: 'Alligator, black', leather: '#232427' },
+  leatherNavy:     { label: 'Alligator, navy', leather: '#1e2d4b' },
+  leatherGreen:    { label: 'Alligator, green', leather: '#23422f' },
+  leatherBurgundy: { label: 'Alligator, burgundy', leather: '#5c1e29' },
+  leatherGray:     { label: 'Alligator, gray', leather: '#6b6d70' },
+  leatherTan:      { label: 'Alligator, tan', leather: '#a67749' },
   // Smooth, with no ribs. smooth: the color as a shop would search for it
   rubberSage:   { label: 'Smooth rubber, sage green', rubber: '#6d7050', smooth: 'sage green' },
   smoothBlack:  { label: 'Smooth rubber, black', rubber: '#242527', smooth: 'black' },
@@ -110,6 +118,7 @@ const DIAL_STYLES = {
   track: { label: 'Printed numbers, fine track' },
   slimNumbers: { label: 'Slim numbers, sunken middle' },
   slimMarkers: { label: 'Slim raised markers' },
+  signal: { label: 'Signal: big glowing triangles' },
   slimRoman: { label: 'Slim Roman numerals, sunken middle' },
 };
 
@@ -179,6 +188,10 @@ const SHAPES = {
     label: 'Round with lugs', bezel: ring(72), strap: { start: 16.5, width: 19.4 }, pusher: 19.2, lugs: true,
     path: 'M0-20A20 20 0 0 1 0 20A20 20 0 0 1 0-20Z',
   },
+  roundSport: { // a little smaller, with room for a wide bezel
+    label: 'Round, 39 mm, with lugs', bezel: ring(120), strap: { start: 16.5, width: 19.4 }, pusher: 18.9, crownOut: -0.5, lugs: true, draft: true,
+    path: 'M0-19.5A19.5 19.5 0 0 1 0 19.5A19.5 19.5 0 0 1 0-19.5Z',
+  },
   // dialScale: the window is a little narrower than a round dial, so the print and the hands are smaller.
   barrelWindow: {
     label: 'Barrel, barrel-shaped window', bezel: ring(72), strap: { start: 18.7, width: 18 }, pusher: 18.7, crownOut: -1.1, barrel: BARREL, dialScale: 0.94,
@@ -235,6 +248,12 @@ const HANDS = {
     lume: (length, w) => (length > 11 ? strip(w * 0.42, length - 0.6)
       : Array.from({ length: 24 }, (_, i) => { const [x, y] = polar(i * 15, 0.9); return [x, y - length + 2.7]; })),
   },
+  // Broad and mostly glow, on a thin dark stem, to read at a glance
+  signal: {
+    label: 'Signal, extra broad',
+    half: (s, length, w) => [[0, 2.6], [s * 0.4, 2.6], [s * 0.4, -length * 0.2], [s * w * 1.3, -length * 0.27], [s * w * 1.3, -length + w * 1.9], [0, -length]],
+    lume: (length, w) => [[-w * 0.98, -length * 0.27 - 0.3], [-w * 0.98, -length + w * 1.98], [0, -length + 0.5], [w * 0.98, -length + w * 1.98], [w * 0.98, -length * 0.27 - 0.3]],
+  },
   lance: {
     label: 'Lance, black (no glow)', black: true,
     half: (s, length, w) => [[0, 2.4], [s * 0.36, 2.4], [s * 0.42, 0], [s * w * 0.42, -length * 0.12], [s * w * 0.95, -length * 0.52], [s * 0.1, -length], [0, -length]],
@@ -286,6 +305,7 @@ const DESIGNS = [
   { name: 'Barrel Light', shape: 'barrelBezel', style: 'slimNumbers', hands: 'lance', dial: 'warmWhite', case: 'grayNylon', bezel: 'steelRing', strap: 'rubberSage' },
   { name: 'Barrel Dressy', shape: 'barrelBezel', style: 'slimRoman', hands: 'lanceBlue', dial: 'softSilver', case: 'grayNylon', bezel: 'steelRing', strap: 'rubberSage' },
   { name: 'Barrel Sage', shape: 'barrelWindow', style: 'track', hands: 'lance', dial: 'cream', case: 'warmNylon', strap: 'rubberSage' },
+  { name: 'Breakwater', shape: 'roundSport', style: 'signal', hands: 'signal', dial: 'matteBlack', case: 'grayNylon', bezel: 'rubber', strap: 'smoothBlack' },
   { name: 'Tonneau',     shape: 'tonneau', style: 'bridges', hands: 'baton',  dial: 'graphite', case: 'blackResin', strap: 'rubberRed' },
   { name: 'Sandpiper',   shape: 'tonneau', style: 'sandpiper', hands: 'baton', dial: 'graphite', case: 'blackResin', strap: 'rubberSand' },
   { name: 'Sandpiper Green', shape: 'tonneau', style: 'sandpiper', hands: 'leaf', dial: 'green', case: 'steel', strap: 'rubber' },
@@ -337,31 +357,44 @@ function brushing(x0, x1, y0, y1) {
 // --------------------------------------------------------- case and straps
 
 // Half the strap's width at y mm from the center, and its outline on both sides.
-const strapHalf = ({ start, width }, y) => width / 2 * (1 - (y - start) * 0.0095);
+const strapHalf = ({ start, width, taper = 0.0095 }, y) => width / 2 * (1 - (y - start) * taper);
 function strapPath(strap, inset = 0) {
   const a = strapHalf(strap, strap.start) - inset, b = strapHalf(strap, 42) - inset;
   return [-1, 1].map((s) =>
     `M${-a} ${s * strap.start}L${-b} ${s * 42}H${b}L${a} ${s * strap.start}Z`).join('');
 }
 
-function braceletSvg(strap, { tone, brushed }) {
-  const k = strap.width / 25.4;
-  let out = `<path d="${strapPath(strap, 0.5)}" fill="${tone(20)}"/>`;
+// Our own steel bracelet: wide brushed H-shaped links, with a raised polished link set into each
+// joint. It narrows toward the clasp.
+function braceletSvg(shapeStrap) {
+  const strap = { ...shapeStrap, taper: 0.0135 }, pitch = 5.1, first = strap.start - 2; // the first link starts under the case
+  const stops = (list) => list.map(([at, l]) => `<stop offset="${at}" stop-color="${STEEL(l)}"/>`).join('');
+  let out = `<linearGradient id="hLink" x1="0" x2="1">${stops([[0, 52], [0.06, 80], [0.3, 73], [0.7, 69], [0.94, 62], [1, 38]])}</linearGradient>` +
+    `<linearGradient id="hEnd" x1="0" y1="0" x2="0" y2="1">${stops([[0, 92], [0.5, 74], [1, 46]])}</linearGradient>` +
+    `<linearGradient id="centerLink" x1="0" y1="0" x2=".25" y2="1">${stops([[0, 70], [0.16, 98], [0.36, 90], [0.5, 50], [0.66, 62], [0.86, 92], [1, 48]])}</linearGradient>` +
+    `<path d="${strapPath({ ...strap, start: first }, 0.4)}" fill="${STEEL(18)}"/>`;
   for (const side of [-1, 1]) {
-    for (let i = Math.ceil((42 - strap.start) / 4.75) - 1; i >= 0; i--) {
-      const near = strap.start + i * 4.75;
-      const width = 2 * strapHalf(strap, near);
-      const y = side > 0 ? near : -near - 4.1;
-      const gapY = side > 0 ? near + 3.5 : -near - 5.4;
-      for (const x of [-width * 0.27, width * 0.27]) {
-        out += `<rect x="${x - 2.1 * k}" y="${gapY}" width="${4.2 * k}" height="1.9" rx=".5" fill="url(#smallLink)" stroke="${tone(24)}" stroke-width=".12"/>`;
+    const at = (x, y) => `${x.toFixed(2)} ${(side * y).toFixed(2)}`;
+    for (let i = 0; first + i * pitch < 43; i++) { // the wide links
+      const y0 = first + i * pitch, y1 = y0 + pitch - 0.22, a = strapHalf(strap, y0), b = strapHalf(strap, y1);
+      const d = `M${at(-a + 0.25, y0)}L${at(a - 0.25, y0)}L${at(a, y0 + 0.3)}L${at(b, y1 - 0.3)}L${at(b - 0.25, y1)}L${at(-b + 0.25, y1)}L${at(-b, y1 - 0.3)}L${at(-a, y0 + 0.3)}Z`;
+      let light = '', dark = '';
+      for (let k = 0, x = -b + 0.35; x < b - 0.3; x += 0.13, k++) { // brushed along its length
+        const line = `M${at(x, y0 + 0.12)}L${at(x, y1 - 0.12)}`;
+        if (noise(k + i * 50) < 0.5) light += line; else dark += line;
       }
-      out += `<rect x="${-width / 2}" y="${y}" width="${width}" height="4.1" rx=".75" fill="url(#link)" stroke="${tone(34)}" stroke-width=".14"/>`;
-      out += `<rect x="${-width / 2 + 0.3}" y="${y + 0.2}" width="${width - 0.6}" height=".28" rx=".14" fill="#fff" opacity="${brushed ? 0.6 : 0.12}"/>`;
+      out += `<path d="${d}" fill="url(#hLink)"/><path d="${light}" stroke="#fff" stroke-width=".06" opacity=".2"/><path d="${dark}" stroke="#000" stroke-width=".06" opacity=".1"/>` +
+        `<path d="M${at(-a + 0.25, side < 0 ? y1 : y0)}L${at(a - 0.25, side < 0 ? y1 : y0)}" stroke="#fff" stroke-width=".14" opacity=".65"/>` +
+        `<path d="M${at(-a + 0.14, y0 + 0.3)}L${at(-b + 0.14, y1 - 0.3)}" stroke="#fff" stroke-width=".26" opacity=".75"/><path d="M${at(a - 0.14, y0 + 0.3)}L${at(b - 0.14, y1 - 0.3)}" stroke="${STEEL(88)}" stroke-width=".26" opacity=".7"/>`;
+    }
+    for (let i = 1; first + i * pitch < 45; i++) { // the polished ones, over the joints
+      const y = side * (first + i * pitch - 0.11), w = strapHalf(strap, first + i * pitch) * 0.43, h = 1.72;
+      out += `<rect x="${(-w - 0.16).toFixed(2)}" y="${(y - h - 0.16).toFixed(2)}" width="${(2 * w + 0.32).toFixed(2)}" height="${2 * h + 0.32}" rx=".75" fill="${STEEL(20)}"/>` +
+        `<rect x="${(-w).toFixed(2)}" y="${(y - h).toFixed(2)}" width="${(2 * w).toFixed(2)}" height="${2 * h}" rx=".62" fill="url(#centerLink)"/>` +
+        `<rect x="${(-w + 0.3).toFixed(2)}" y="${(y - h + 0.28).toFixed(2)}" width="${(2 * w - 0.6).toFixed(2)}" height=".42" rx=".21" fill="#fff" opacity=".8"/>`;
     }
   }
-  if (brushed) out += `<g clip-path="url(#strapClip)">${brushing(-12.6, 12.6, -42, 42)}</g>`;
-  return out;
+  return `<clipPath id="braceletClip"><path d="${strapPath({ ...strap, start: first })}"/></clipPath><g clip-path="url(#braceletClip)">${out}</g>`;
 }
 
 // A line down the strap at a fraction of its half width, on both sides.
@@ -384,65 +417,65 @@ function rubberSvg(strap, color, smooth) {
   return `<path d="${strapPath(strap)}" fill="${color}"/><path d="${strapPath(strap)}" fill="url(#strapShade)"/>${smooth ? '' : bothEnds(half)}`;
 }
 
-// Glossy alligator pattern: big, squarish scales down the middle, small round
-// ones toward the edges, with dark creases between them and stitched edges.
-function leatherSvg(strap, { leather, thread }) {
-  const step = 3.1;
-  const bumpy = (seed, size) => (noise(seed) - 0.5) * size;
-  // One padded scale: rounded corners, lit at the upper left, darker below
-  const scale = (points, round) => {
-    const d = `M${points.map(xy).join('L')}Z`;
-    return `<path d="${d}" fill="${leather}" stroke="${leather}" stroke-width="${round}" stroke-linejoin="round"/>` +
-      `<path d="${d}" fill="url(#scaleShine)" stroke="url(#scaleShine)" stroke-width="${round}" stroke-linejoin="round"/>`;
-  };
-  const scales = (side) => {
-    let out = '';
-    const cuts = [-0.55, -0.18, 0.18, 0.55];
-    // Corners are shared between neighbors, so the creases run on like real ones
-    const corner = (row, c) => {
-      const y = strap.start - 0.6 + row * step + bumpy(row * 13 + c * 5 + side, 0.7);
-      return [cuts[c] * strapHalf(strap, y) + bumpy(row * 17 + c * 3 + side + 40, 0.7), y];
+// A dress strap in flat alligator: big squarish scales down the middle, smaller ones at the sides,
+// thin creases, a soft half-matte shine, and stitches in the strap's own color.
+function leatherSvg(strap, { leather }) {
+  const wobble = (seed, size) => (noise(seed) - 0.5) * size;
+  const cuts = [-1.02, -0.76, -0.4, 0.02, 0.41, 0.77, 1.02], step = 2.75;
+  const half = (side) => {
+    // Corners are shared between neighbors, so the creases run on like real ones.
+    const corner = (row, c, split = 0) => {
+      const y = strap.start - 1.2 + (row + split) * step + wobble(row * 13 + c * 5 + side + split * 31, 0.45) + (c % 2) * 0.3;
+      return [cuts[c] * strapHalf(strap, y) + (c && c < 6 ? wobble(row * 17 + c * 3 + side * 7 + split * 11, 0.5) : 0), y];
     };
-    const gap = 0.36;
-    for (let row = 0; strap.start + (row - 1) * step < 42; row++) {
-      for (let c = 0; c < 3; c++) {
-        const [a, b, d, e] = [corner(row, c), corner(row, c + 1), corner(row + 1, c + 1), corner(row + 1, c)];
-        out += scale([[a[0] + gap, a[1] + gap], [b[0] - gap, b[1] + gap], [d[0] - gap, d[1] - gap], [e[0] + gap, e[1] - gap]], 0.5);
-      }
-    }
-    const small = step / 2;
-    for (const s of [-1, 1]) {
-      for (let row = 0; strap.start + (row - 1) * small < 42; row++) {
-        for (let c = 0; c < 2; c++) {
-          const y = strap.start + (row + (c ? 0.5 : 0)) * small + bumpy(row * 7 + c + s + side, 0.25);
-          const half = strapHalf(strap, y), x = s * half * (c ? 0.89 : 0.69);
-          const w = half * 0.095 - 0.32, h = small / 2 - 0.36;
-          out += scale([[x - w, y - h * 0.6], [x, y - h], [x + w, y - h * 0.6], [x + w, y + h * 0.6], [x, y + h], [x - w, y + h * 0.6]], 0.5);
+    let scales = '', crease = '', shine = '';
+    const scale = (points, seed) => {
+      // Rounded corners: go from the middle of each edge to the next, bending at the corner.
+      const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], near = (a, b) => [a[0] + (b[0] - a[0]) * 0.17, a[1] + (b[1] - a[1]) * 0.17];
+      const n = points.length;
+      const d = `M${xy(mid(points[n - 1], points[0]))}` + points.map((p, i) => `L${xy(near(p, points[(i + n - 1) % n]))}Q${xy(p)} ${xy(near(p, points[(i + 1) % n]))}`).join('') + 'Z';
+      const light = noise(seed);
+      scales += `<path d="${d}" fill="${light > 0.5 ? '#fff' : '#000'}" opacity="${(Math.abs(light - 0.5) * 0.13).toFixed(3)}"/>`;
+      crease += d;
+    };
+    for (let row = 0; strap.start + (row - 1) * step < 43; row++) {
+      for (let c = 0; c < 6; c++) {
+        const seed = row * 29 + c * 7 + side * 101;
+        if (c === 0 || c === 5) { // the small ones, two to a row
+          scale([corner(row, c), corner(row, c + 1), corner(row, c + 1, 0.5), corner(row, c, 0.5)], seed);
+          scale([corner(row, c, 0.5), corner(row, c + 1, 0.5), corner(row + 1, c + 1), corner(row + 1, c)], seed + 3);
+        } else {
+          const right = c === 4 ? [corner(row, 5), corner(row, 5, 0.5), corner(row + 1, 5)] : [corner(row, c + 1), corner(row + 1, c + 1)];
+          const left = c === 1 ? [corner(row + 1, 1), corner(row, 1, 0.5), corner(row, 1)] : [corner(row + 1, c), corner(row, c)];
+          scale([...right, ...left], seed);
         }
       }
     }
-    return out + strapLines(strap, 0.91, 0, `stroke="${thread}" stroke-width=".26" stroke-dasharray=".95 .55" stroke-linecap="round"`);
+    shine = `<path d="${crease}" transform="translate(.1 .12)" fill="none" stroke="#fff" stroke-width=".12" opacity=".13"/>`;
+    return `${scales}${shine}<path d="${crease}" fill="none" stroke="#000" stroke-width=".2" opacity=".42"/>`;
   };
-  return `<radialGradient id="scaleShine" cx=".38" cy=".3" r=".8"><stop stop-color="#fff" stop-opacity=".26"/><stop offset=".5" stop-color="#fff" stop-opacity=".04"/><stop offset=".55" stop-opacity=".02"/><stop offset="1" stop-opacity=".3"/></radialGradient>` +
-    `<path d="${strapPath(strap)}" fill="${leather}"/><path d="${strapPath(strap)}" opacity=".5"/>` +
-    `<g clip-path="url(#strapClip)"><g>${scales(1)}</g><g transform="rotate(180)">${scales(2)}</g></g>` +
-    `<path d="${strapPath(strap)}" fill="url(#strapShade)"/>`;
+  const thread = mixColor(leather, '#ffffff', 0.17);
+  return `<linearGradient id="leatherShine" x1="0" x2="1"><stop stop-opacity=".34"/><stop offset=".07" stop-opacity=".04"/><stop offset=".3" stop-color="#fff" stop-opacity=".1"/><stop offset=".55" stop-color="#fff" stop-opacity=".02"/><stop offset=".92" stop-opacity=".08"/><stop offset="1" stop-opacity=".4"/></linearGradient>` +
+    `<path d="${strapPath(strap)}" fill="${leather}"/><g clip-path="url(#strapClip)"><g>${half(1)}</g><g transform="rotate(180)">${half(2)}</g></g>` +
+    strapLines(strap, 0.925, 0, `stroke="#000" stroke-width=".3" opacity=".25"`) + strapLines(strap, 0.925, 0, `stroke="${thread}" stroke-width=".17" stroke-dasharray=".8 .42" stroke-linecap="round"`) +
+    `<path d="${strapPath(strap)}" fill="url(#leatherShine)"/>`;
 }
 
 function strapSvg(look) {
   const { strap } = SHAPES[look.shape];
   const kind = STRAPS[look.strap];
   if (kind.leather) return leatherSvg(strap, kind);
-  if (look.strap === 'bracelet') return braceletSvg(strap, CASES[look.case]);
+  if (look.strap === 'bracelet') return braceletSvg(strap);
   return rubberSvg(strap, kind.rubber || DIALS[look.dial].strap, kind.smooth);
 }
 
 // Four lugs that hold the strap of a round case
-function lugsSvg() {
+function lugsSvg({ draft }) {
+  const k = draft ? 0.97 : 1; // the 39 mm case
   let out = '';
   for (const sx of [-1, 1]) {
     for (const sy of [-1, 1]) {
-      const p = (x, y) => `${sx * x} ${sy * y}`;
+      const p = (x, y) => `${sx * (x > 11 ? x * k : x)} ${sy * y * k}`;
       out += `<path d="M${p(9.9, 12)}L${p(9.9, 22.4)}Q${p(9.9, 23.4)} ${p(10.9, 23.4)}L${p(11.3, 23.4)}Q${p(12.4, 23.2)} ${p(12.9, 21.4)}L${p(17.6, 9.5)}Z" fill="url(#caseTop)" stroke="url(#caseEdge)" stroke-width=".4"/>`;
     }
   }
@@ -820,7 +853,23 @@ function fieldMarkers(lumeOnly) {
   return out + batonMarkers(lumeOnly, [0, 3, 9]);
 }
 
+// Flat glowing shapes, no metal: big triangles at 12, 3 and 9, and blocks between. The screen is at 6.
+function signalMarkers(lumeOnly) {
+  const color = lumeOnly ? GLOW : LUME;
+  let out = '';
+  for (let hour = 0; hour < 12; hour++) {
+    if (hour === 6) continue;
+    const beside = hour === 5 || hour === 7, outer = 14.1;
+    const points = hour === 0 ? [[-2.25, -outer], [2.25, -outer], [0, -9.5]]
+      : hour % 3 === 0 ? [[-1.45, -outer], [1.45, -outer], [0, -9.9]]
+        : [[-0.82, -outer], [0.82, -outer], [0.58, beside ? -11.9 : -10.7], [-0.58, beside ? -11.9 : -10.7]];
+    out += `<g transform="rotate(${hour * 30})">${polygon(points, color, `stroke="${color}" stroke-width=".3" stroke-linejoin="round"`)}</g>`;
+  }
+  return out;
+}
+
 function markers(look, lumeOnly) {
+  if (look.style === 'signal') return signalMarkers(lumeOnly);
   if (SLIM[look.style]) return lumeOnly ? slimHours(look.style, '', true, SHAPES[look.shape].barrel ? (a) => barrelReach(a, 0, SHAPES[look.shape].barrel) : () => WATCH.dialRadius - 0.4) : '';
   if (look.style === 'track') return lumeOnly ? '' : trackMarkers(DIALS[look.dial].print);
   if (look.style === 'field') return fieldMarkers(lumeOnly);
@@ -1179,9 +1228,9 @@ function buildWatch(svg, look) {
     <g id="topPusher" class="control" transform="rotate(-31)"><title>Top pusher: mark your shot</title>
       <rect x="${shape.pusher - 1}" y="-3.4" width="5" height="6.8" fill="transparent"/>
       <rect x="${shape.pusher}" y="-1.9" width="2.7" height="3.8" rx=".5" fill="url(#polish)"/>
-      ${!['roman', 'bridges', 'sandpiper', 'field', 'sunray', 'track', 'slimNumbers', 'slimMarkers', 'slimRoman'].includes(look.style) ? `<rect x="${shape.pusher + 1.75}" y="-1.9" width=".95" height="3.8" rx=".4" fill="${colors.gold ? GOLD(85) : colors.accent || ACCENT}"/>` : ''}
+      ${!['roman', 'bridges', 'sandpiper', 'field', 'sunray', 'track', 'slimNumbers', 'slimMarkers', 'slimRoman', 'signal'].includes(look.style) ? `<rect x="${shape.pusher + 1.75}" y="-1.9" width=".95" height="3.8" rx=".4" fill="${colors.gold ? GOLD(85) : colors.accent || ACCENT}"/>` : ''}
     </g>
-    ${shape.lugs ? lugsSvg() : ''}${shape.barrel ? strapBlocksSvg() : ''}
+    ${shape.lugs ? lugsSvg(shape) : ''}${shape.barrel ? strapBlocksSvg() : ''}
     <path d="${shape.path}" fill="url(#caseTop)"/>
     ${material.brushed ? `<g clip-path="url(#caseClip)">${brushing(-20, 20, -22, 22)}</g>` : ''}
     ${material.grain ? `<g clip-path="url(#caseClip)">${specks(2600, (a, b) => [a * 40 - 20, b * 46 - 23], 0.35)}</g>` : ''}
