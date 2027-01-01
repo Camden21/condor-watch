@@ -26,6 +26,7 @@ main > .note { text-align: center; }
 #buildRow .remove { position: absolute; top: 2px; right: 2px; width: 22px; height: 22px; margin: 0; padding: 0; border-color: transparent; background: #ffffffcc; line-height: 1; }
 #buildRow .remove:hover, #buildRow .remove:focus-visible { border-color: #94989c; background: #fff; }
 #gallery button, #buildRow .open { width: 72px; margin: 0; padding: 5px 2px; border-color: transparent; background: #f1efea; font-size: 12px; }
+#buildRow .open { overflow-wrap: anywhere; }
 #gallery button:hover, #buildRow .open:hover { background: #fff; }
 #gallery button[aria-pressed=true], #buildRow .open[aria-pressed=true] { border-color: #33506b; background: #fff; box-shadow: 0 0 0 1px #33506b; }
 #gallery canvas, #buildRow canvas { display: block; width: 60px; height: 77px; margin: 0 auto 3px; }

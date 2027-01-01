@@ -36,7 +36,10 @@ function buildsToCode(builds) {
 }
 function codeToBuilds(code) {
   const text = new TextDecoder().decode(Uint8Array.from(atob(code.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)));
-  return JSON.parse(text).filter((row) => Array.isArray(row) && typeof row[0] === 'string' && row[0].trim()).slice(0, 200).map(([name, ...keys]) =>
+  return rowsToBuilds(JSON.parse(text));
+}
+function rowsToBuilds(rows) {
+  return rows.filter((row) => Array.isArray(row) && typeof row[0] === 'string' && row[0].trim()).slice(0, 200).map(([name, ...keys]) =>
     ({ name: name.trim().slice(0, 40), look: Object.fromEntries(LINK_PARTS.map((part, i) => [part, keys[i]]).filter(([, key]) => typeof key === 'string')) }));
 }
 
@@ -179,12 +182,9 @@ const buildStore = { changed: () => {} };
 
   const link = () => `${location.href.split(/[?#]/)[0]}#builds=${buildsToCode(builds())}`;
 
-  // Adds the builds in a link to the ones here. Nothing here is replaced.
-  function addFrom(address) {
-    let incoming;
-    try { incoming = codeToBuilds(address.match(/builds=([\w-]+)/)[1]); } catch (e) { incoming = []; }
-    if (!incoming.length) { say('I couldn\'t read any builds in that link. Copy it again, and make sure you get all of it.'); return; }
-    const all = stored(), added = [];
+  // The ones in a list that aren't here yet. A different watch with a name already in use gets a number.
+  function newOnes(incoming, all) {
+    const added = [];
     for (const build of incoming) {
       const names = [...all, ...added].filter(isBuild);
       const { name } = build, same = (b) => b.name.toLowerCase().replace(/ \(\d+\)$/, '') === name.toLowerCase().replace(/ \(\d+\)$/, '');
@@ -192,6 +192,15 @@ const buildStore = { changed: () => {} };
       for (let n = 2; names.some((b) => b.name.toLowerCase() === build.name.toLowerCase()); n++) build.name = `${name.replace(/ \(\d+\)$/, '')} (${n})`;
       added.push(build);
     }
+    return added;
+  }
+
+  // Adds the builds in a link to the ones here. Nothing here is replaced.
+  function addFrom(address) {
+    let incoming;
+    try { incoming = codeToBuilds(address.match(/builds=([\w-]+)/)[1]); } catch (e) { incoming = []; }
+    if (!incoming.length) { say('I couldn\'t read any builds in that link. Copy it again, and make sure you get all of it.'); return; }
+    const all = stored(), added = newOnes(incoming, all);
     if (!added.length) { say('You already have every build in that link.'); return; }
     const saved = keep([...added, ...all]);
     say(`Added ${added.map((b) => `"${b.name}"`).join(', ')}.${saved ? '' : ' This browser isn\'t letting the site save, so they will be gone when you close this page.'}`,
@@ -225,11 +234,23 @@ const buildStore = { changed: () => {} };
     document.body.classList.add('menusOpen');
   }
 
+  // The builds that come with the site (mybuilds.js), each added once to this browser.
+  function addSiteBuilds() {
+    let seen = [];
+    try { seen = JSON.parse(localStorage.getItem('siteBuildsSeen')) || []; } catch (e) { /* first visit, or not available */ }
+    const fresh = SITE_BUILDS.filter((r) => !seen.includes(r.join('|')));
+    if (!fresh.length) return;
+    const all = stored(), added = newOnes(rowsToBuilds(fresh), all);
+    if (added.length && !keep([...all, ...added])) return;
+    try { localStorage.setItem('siteBuildsSeen', JSON.stringify([...seen, ...fresh.map((r) => r.join('|'))])); } catch (e) { /* not available */ }
+  }
+
   document.addEventListener('lookchanged', markOpen);
   const refresh = () => { if (JSON.stringify(builds()) !== drawn) draw(); };
   window.addEventListener('storage', refresh); // saved in another tab
   window.addEventListener('pageshow', refresh);
   window.addEventListener('hashchange', fromAddress);
   draw();
+  addSiteBuilds();
   fromAddress();
 })();
