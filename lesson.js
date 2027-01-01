@@ -249,13 +249,15 @@ function setUpLesson() {
     <p><b>Test:</b> press each one. The board test calls the top one Crown and the bottom one Pusher, their old names.</p>
 
     <h2 id="l-buzzer">10. Add the buzzer</h2>
-    <p>The hardest step. The XIAO can't power the buzzer by itself, so the transistor works as a switch: a small signal from D3 turns on the bigger current.</p>
+    <p><a class="download" href="#n-buzzer">Open the picture for every step</a></p>
+    <p>That page goes one part and one wire at a time, with labels for both ends, and ends with a 5 second test. What's below is the short version.</p>
+    <p>The XIAO can't power the buzzer by itself, so the transistor works as a switch: a small signal from D3 turns on the bigger current.</p>
     <p><b>First,</b> cut one jumper wire in half, strip a little off each cut end, and solder the halves to the buzzer's two thin wires. They break easily, so tape the joints. You have a spare buzzer.</p>
     <div class="pics">${ART.buzzerWires()}${ART.transistorClose()}${ART.diodeClose()}</div>
     ${partsOf('buzzer')}
     ${wiresOf('buzzer')}
     <p><b>Check two things before you plug in:</b> the transistor's flat side faces column a, and the diode's stripe is at d52. A backwards diode makes a short circuit when the buzzer runs.</p>
-    <p><b>Test:</b> type <b>b</b> in the Serial Monitor. It should buzz for half a second.</p>
+    <p><b>Test:</b> set a 5 second timer on the watch, as the <a href="#n-buzzer">step by step page</a> shows. It should buzz when the time is up.</p>
 
     <h2 id="l-golf">11. Load the golf software</h2>
     <ol>

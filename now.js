@@ -172,6 +172,56 @@ const NOW_STEPS = [
       <li>The factory puts tiny resistors on the board for you</li>
     </ul>
     <p>If your XIAO's pins came loose in a bag, the desk version has 14 more. The watch numbers are a plan and can change.</p>`],
+  ['buzzer', 'Solder and connect the buzzer', '1 hour', `
+    <p>The buzzer is a tiny motor that shakes, so you can feel when a shot is saved. You'll solder <b>2 spots</b>. Everything else pushes into the breadboard.</p>
+    <p><b>Before you start:</b> do <a href="#n-solder">Practice soldering</a> first, and finish the two outdoor tests, so nothing on the board changes before them.</p>
+    <p class="warning"><b>Unplug USB and keep it unplugged</b> until the list under picture K is done.</p>
+    <h3>Part 1. Lay out the parts and label them</h3>
+    <p>You also need the iron and its stand, solder, tape, a pen, something to cut wire, your wood board, safety glasses and the meter.</p>
+    ${art('buzzParts')}
+    <h3>Part 2. Give the motor longer wires</h3>
+    <p>Its own wires are too thin to push into the breadboard, so you add half a jumper wire to each. Work on the wood board, <b>away from the breadboard</b>. Glasses on, window open, and heat the iron the way you practiced.</p>
+    ${art('buzzSolder')}
+    <h3>Part 3. Put it on the breadboard</h3>
+    <p>Each picture adds <b>one thing</b>, shown in full color. Red circles are the holes to use. A hole's name is its column letter, then its row number, so <b>a45</b> is column a, row 45.</p>
+    <p class="note">Columns f to j are drawn narrow here, because nothing goes in them. Each yellow label names the circled or dotted hole it touches.</p>
+    ${art('buzzBoard')}
+    <h3>Part 4. Check every hole before you plug in</h3>
+    <div class="tableWrap"><table><thead><tr><th>Part</th><th>One end</th><th>Other end</th><th>Look for</th></tr></thead><tbody>
+      <tr><td>Black wire</td><td><b>a45</b></td><td><b>&#8722;</b> line, right side</td><td></td></tr>
+      <tr><td>Red wire</td><td><b>a52</b></td><td><b>+</b> line, right side</td><td></td></tr>
+      <tr><td>Green wire</td><td><b>a38</b></td><td><b>a4</b></td><td>Beside D3 on the XIAO</td></tr>
+      <tr><td>Transistor</td><td colspan="2"><b>e45, e46, e47</b></td><td>Flat side faces column a</td></tr>
+      <tr><td>First resistor</td><td><b>b42</b></td><td><b>b46</b></td><td></td></tr>
+      <tr><td>Second resistor</td><td><b>c38</b></td><td><b>c42</b></td><td></td></tr>
+      <tr><td>Diode</td><td><b>d47</b></td><td><b>d52</b></td><td>Stripe at d52</td></tr>
+      <tr><td>Motor, blue</td><td><b>c47</b></td><td></td><td></td></tr>
+      <tr><td>Motor, red</td><td><b>c52</b></td><td></td><td></td></tr>
+    </tbody></table></div>
+    <ol>
+      <li>Make sure no bare legs touch each other, especially around row 47.</li>
+      <li>Set the meter to beep (<b>&#8226;)))</b>). Touch one probe to the + line and one to the &#8722; line. <b>It must not keep beeping.</b> If it does, don't plug in.</li>
+      <li><b>Send me a photo from straight above</b>, and one of the transistor from the left side. Wait for my OK.</li>
+    </ol>
+    <h3>Part 5. Make it buzz</h3>
+    <p>Plug in USB. The motor should stay <b>still</b> at first. Then set a short timer. This works with the golf software you already have:</p>
+    <ol>
+      <li>Press the <b>top</b> button 3 times quickly. The screen says EVERYDAY MODE.</li>
+      <li>Press the <b>bottom</b> button until you see <b>TIMER</b>.</li>
+      <li><b>Hold</b> the top button. It says <b>SET MIN</b> and shows 5:00.</li>
+      <li><b>Hold</b> the bottom button. It changes to 0:00.</li>
+      <li>Press the <b>bottom</b> button once. It says <b>SET SEC</b>.</li>
+      <li>Press the <b>top</b> button 5 times. It shows 0:05.</li>
+      <li>Press the <b>bottom</b> button once. It says <b>TIMER</b> again.</li>
+      <li>Press the <b>top</b> button to start, and rest a finger on the motor. <b>After 5 seconds it should buzz for 1 second.</b></li>
+    </ol>
+    <h3>If something's wrong</h3>
+    <ul>
+      <li><b>Anything hot, or a strange smell?</b> Unplug USB right away. Check the diode's stripe is at d52.</li>
+      <li><b>The screen goes dark when it should buzz?</b> Unplug USB, then check the diode and the transistor.</li>
+      <li><b>It buzzes all the time?</b> Unplug USB. The transistor is probably backwards, or the green wire isn't in a4.</li>
+      <li><b>TIME IS UP shows but nothing buzzes?</b> Unplug USB, push every part in firmly, and check the list again. Then repeat the meter test in picture 9 on the motor's two pins, out of the board.</li>
+    </ul>`],
   ['miyota', 'Look over the Miyota', '10 minutes', `
     <p><b>What it is:</b> the small motor and gears that turn the watch's hands. It's the one desk part that goes in the finished watch. These are photos of your own.</p>
     ${art('miyotaSides')}

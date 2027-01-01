@@ -447,6 +447,102 @@ const ART = {
       pic(270, 452, board + crown + pusher + w1 + w3 + ground(22) + ground(30), 'G. Stop and compare.', 'Your screen and power wires stay in too. They are left out here so you can see the new ones.'),
     ].join('');
   },
+  // ---- the buzzer, in now.js. First the pieces and their labels, then the motor's wires, then one part or wire in each board picture.
+  ...(() => {
+    const TAG = '#fff3b0';
+    const tag = (x, y, words, w = words.length * 7 + 10) => box(x - w / 2, y - 9, w, 17, TAG, 'rx="2" stroke="#b99a2c"') + say(x, y + 4, words, 11, INK, 'middle', 'font-weight="700"');
+    const BARE = '#c98a3c', SOLDER = '#dfe4e7';
+    const pin = (x, y) => box(x, y - 5, 20, 10, INK, 'rx="2"') + box(x + 20, y - 1.5, 16, 3, GOLD);           // the plug end of a jumper wire
+    const half = (y, color, bare = true) => wirePath(`M92 ${y}H170`, color, 7) + (bare ? wirePath(`M72 ${y}H92`, BARE, 4) : '') + pin(170, y);
+    const motor = (x, y) => `<circle cx="${x}" cy="${y}" r="20" fill="#cfd4d7" stroke="#8c9196" stroke-width="2"/>`;
+    const hot = (x, y, turn) => ironTip(x, y, turn);
+    const step = (body, title, words) => pic(220, 150, body, title, words);
+
+    // The board from row 36 down. Columns a to e are drawn wide, and f to j narrow, because nothing goes in them here.
+    const X = (c) => ({ a: 62, b: 86, c: 110, d: 134, e: 158, f: 190, g: 199, h: 208, i: 217, j: 226, '+': 254, '-': 276 })[c], Y = (r) => 32 + (r - 36) * 15;
+    const USED = [38, 42, 45, 46, 47, 52];
+    const board = (last) => {
+      const rows = Array.from({ length: last - 35 }, (_, n) => 36 + n), low = Y(last) + 10;
+      const dot = (x, y, s = 5) => box(x - s / 2, y - s / 2, s, s, '#a39d8e');
+      return box(2, 1, 296, low, '#fcfaf5', 'rx="4" stroke="#cfc8b8"') + box(172, 2, 11, low - 2, '#ece7da')
+        + [...'abcde'].map((c) => say(X(c), 17, c, 14, INK, 'middle', 'font-weight="700"')).join('') + say(208, 17, 'f to j', 10, '#777') + say(254, 18, '+', 16, RED, 'middle', 'font-weight="700"') + say(276, 18, '&#8722;', 16, INK, 'middle', 'font-weight="700"')
+        + box(243, 24, 2, low - 26, RED) + box(286, 24, 2, low - 26, '#4a4f54')
+        + rows.map((r) => [...'abcde'].map((c) => dot(X(c), Y(r))).join('') + [...'fghij'].map((c) => dot(X(c), Y(r), 3)).join('')
+          + (r % 6 !== 2 ? dot(X('+'), Y(r)) + dot(X('-'), Y(r)) : '')
+          + say(36, Y(r) + 4, r, USED.includes(r) ? 13 : 9, USED.includes(r) ? INK : '#8b867a', 'middle', USED.includes(r) ? 'font-weight="700"' : '')).join('');
+    };
+    const at = (hole) => [X(hole[0]), Y(Number(hole.slice(1)))];
+    const end = (hole, color) => `<circle cx="${at(hole)[0]}" cy="${at(hole)[1]}" r="4" fill="${color}" stroke="#fff"/>`;
+    const ring = (...holes) => holes.map((h) => `<circle cx="${at(h)[0]}" cy="${at(h)[1]}" r="9" fill="none" stroke="${RED}" stroke-width="2.4"/>`).join('');
+    // The name of each hole, just above it, or below or beside it where a wire is in the way.
+    const SPOT = { a38: [0, 14], a45: [0, 14], b46: [0, 14], c42: [0, 14], d52: [0, 14], '-45': [-3, 14], e45: [40, -2], e46: [40, 0], e47: [40, 2] };
+    const holeTag = (...holes) => holes.map((h) => { const [x, y] = at(h), [dx, dy] = SPOT[h] || [0, -14], words = h === '-45' ? '&#8722; line' : h === '+52' ? '+ line' : h, w = h.length > 3 || !/[a-j]/.test(h[0]) ? 34 : 25; return box(x + dx - w / 2, y + dy - 6.5, w, 13, TAG, 'rx="2" stroke="#b99a2c" stroke-width=".8"') + say(x + dx, y + dy + 4, words, 11, INK, 'middle', 'font-weight="700"'); }).join('');
+    const mark = (...holes) => ring(...holes) + holeTag(...holes);
+    const leg = (from, to, middle) => { const [x, y1] = at(from), y2 = at(to)[1]; return wirePath(`M${x} ${y1}V${y2}`, '#8c9196', 2.5) + `<g transform="translate(${x} ${(y1 + y2) / 2}) rotate(90)">${middle}</g>` + end(from, '#6c7176') + end(to, '#6c7176'); };
+    const wire = (d, color) => wirePath(d, '#fff', 7) + wirePath(d, color, 4);
+    const name = (x, y, words, color = INK) => box(x - words.length * 3.3 - 4, y - 10, words.length * 6.6 + 8, 14, '#fff', `rx="3" stroke="${color}" stroke-width=".8"`) + say(x, y + 1, words, 11, color);
+    const tr = `<path d="M${X('e') - 3} ${Y(45) - 9}V${Y(47) + 9}A24 24 0 0 0 ${X('e') - 3} ${Y(45) - 9}" fill="${INK}"/>` + ['e45', 'e46', 'e47'].map((h) => end(h, '#aab1b5')).join('');
+    const r1 = leg('b42', 'b46', resistorBody(0, 0, 1)), r2 = leg('c38', 'c42', resistorBody(0, 0, 1));
+    const di = leg('d47', 'd52', box(-15, -5.5, 30, 11, '#d98b5a', 'rx="3"') + box(8, -5.5, 5, 11, '#111'));
+    const black = wire(`M${at('a45').join(' ')}C110 ${Y(45) - 22} 220 ${Y(45) - 16} ${at('-45').join(' ')}`, INK) + end('a45', INK) + end('-45', INK);
+    const red = wire(`M${at('a52').join(' ')}C110 ${Y(52) + 20} 210 ${Y(52) + 18} ${at('+52').join(' ')}`, RED) + end('a52', RED) + end('+52', RED);
+    const green = wire(`M${at('a38').join(' ')}Q48 ${Y(36)} 50 22`, GREEN) + end('a38', GREEN);
+    const mx = 134, my = Y(57.5);
+    const buzz = wire(`M${mx - 16} ${my - 8}C92 ${Y(54)} 92 ${Y(50)} ${at('c47').join(' ')}`, BLUE) + wire(`M${mx - 8} ${my - 16}Q114 ${Y(55)} ${at('c52').join(' ')}`, RED) + motor(mx, my) + say(mx, my + 4, 'motor', 10) + end('c47', BLUE) + end('c52', RED);
+    const fig = (old, now, title, words, last = 54) => pic(300, Y(last) + 13, `${board(last)}<g opacity=".4">${old}</g>${now}`, title, words);
+    const all = tr + r1 + r2 + di;
+
+    // The top of the board, around a4, with the wires that are already there.
+    const top = (() => {
+      const rowY = (r) => 36 + (r - 1) * 20, have = { 2: ['#e07b1f', 'top button'], 3: ['#8250b4', 'bottom button'], 5: ['#9aa3a9', 'screen'], 6: ['#d9a400', 'screen'], 7: [BLUE, 'GPS'] };
+      const rows = [1, 2, 3, 4, 5, 6, 7];
+      const cols = { a: 112, b: 136, c: 160, d: 184 };
+      return pic(300, 192, `${box(84, 1, 214, 186, '#fcfaf5', 'rx="4" stroke="#cfc8b8"')}${Object.entries(cols).map(([c, x]) => say(x, 17, c, 14, INK, 'middle', 'font-weight="700"')).join('')}${box(174, 24, 120, 146, BOARD, 'rx="6"')}${say(252, 100, 'XIAO', 16, '#fff')}${box(222, 2, 50, 30, METAL, 'rx="4"')}${say(247, 21, 'USB', 11)}
+        ${rows.map((r) => ['a', 'b', 'c'].map((c) => box(cols[c] - 2.5, rowY(r) - 2.5, 5, 5, '#a39d8e')).join('') + `<circle cx="184" cy="${rowY(r)}" r="4" fill="${GOLD}"/>` + say(193, rowY(r) + 4, `D${r - 1}`, 11, r === 4 ? GOLD : '#fff', 'start', r === 4 ? 'font-weight="700"' : '')).join('')}
+        ${Object.entries(have).map(([r, [color, what]]) => `<g opacity=".45">${wirePath(`M78 ${rowY(r)}H112`, color, 4)}<circle cx="112" cy="${rowY(r)}" r="4" fill="${color}"/></g>${say(74, rowY(r) + 4, what, 10, '#6c7176', 'end')}`).join('')}
+        ${wire(`M20 ${rowY(4)}H112`, GREEN)}<circle cx="112" cy="${rowY(4)}" r="4" fill="${GREEN}" stroke="#fff"/><circle cx="112" cy="${rowY(4)}" r="9" fill="none" stroke="${RED}" stroke-width="2.4"/>${rows.map((r) => box(88, rowY(r) - 7, 12, 14, '#fcfaf5') + say(94, rowY(r) + 4, r, r === 4 ? 14 : 11, INK, 'middle', 'font-weight="700"')).join('')}${tag(142, rowY(4), 'a4', 26)}`,
+        'E. Same wire, top end: a4.', 'Row 4 is <b>D3</b> on the XIAO. a4 is the <b>one empty hole</b> between the bottom button\'s wire (a3) and the screen\'s (a5). The colors of your own wires may differ.');
+    })();
+
+    return {
+      buzzParts: () => [
+        step(buzzer(84, 50) + say(110, 138, 'Motor', 13), '1 motor.', 'The small round metal disc with a thin <b>blue</b> and a thin <b>red</b> wire. It\'s the buzzer: it shakes instead of making a sound.'),
+        step(`<g transform="translate(-32 -18) scale(1.5)">${transistor(95, 42)}</g>` + say(110, 142, 'Transistor', 13), '1 transistor.', 'Black, with three legs, one flat side and one round side. Read the tiny print on the flat side: it should say <b>PN2222</b>. If it says <b>P2N2222</b>, stop and tell me. Those legs are in the opposite order.'),
+        step(`<g transform="translate(-42 -40) scale(1.6)">${diode(95, 62)}</g>` + pointer(150, 26, 127, 50) + say(154, 22, 'black stripe', 12, RED) + say(110, 138, 'Diode', 13), '1 diode.', 'Small orange glass with a <b>black stripe near one end</b>. The stripe decides which way it goes in.'),
+        step(resistor(110, 42, 62) + resistor(110, 78, 62) + say(110, 138, '2 resistors', 13), '2 resistors.', 'Yellow, purple, brown, gold. Use <b>new</b> ones, not the ones you practiced on. They work either way around.'),
+        step([[INK, 30, '1'], [RED, 58, '2'], [GREEN, 86, '3'], ['#e07b1f', 114, '4']].map(([c, y, n]) => say(16, y + 5, n, 13, INK, 'middle', 'font-weight="700"') + wirePath(`M64 ${y}H156`, c, 6) + pin(156, y) + `<g transform="translate(220 0) scale(-1 1)">${pin(156, y)}</g>`).join('') + wirePath('M110 102V126', RED, 2) + say(110, 140, 'cut this one', 12, RED), '4 jumper wires.', 'With a pin on both ends. <b>Number 3 must be at least 5 inches long.</b> Number 4 gets cut in half. Any color works, because you\'ll label them.'),
+        step([[INK, 30, ['a45', '&#8722; line']], [RED, 72, ['a52', '+ line']], [GREEN, 114, ['a38', 'a4']]].map(([c, y, [l, r]]) => wirePath(`M30 ${y}H190`, c, 6) + tag(56, y, l, 40) + tag(160, y, r, 52)).join(''), 'Label both ends.', 'Fold a bit of tape around each end and write its hole on it. <b>Black: a45 and &#8722;. Red: a52 and +. Green: a38 and a4.</b> If your colors are different, go by the labels.'),
+      ].join(''),
+
+      buzzSolder: () => [
+        step(wirePath('M50 60H106M114 60H170', '#e07b1f', 7) + pin(170, 60) + `<g transform="translate(220 0) scale(-1 1)">${pin(170, 60)}</g>` + wirePath('M110 30V90', RED, 2.5) + say(110, 22, 'cut in the middle', 12, RED) + say(110, 122, 'Each half keeps one pin', 13), '1. Cut wire number 4 in half.', 'Use scissors or cutters. You now have two short wires, each with a pin on one end.'),
+        step(half(50, '#e07b1f') + half(96, '#e07b1f') + wirePath('M72 30H92M72 26V34M92 26V34', RED, 1.6) + say(82, 20, '1/4 inch', 12, RED) + say(110, 130, 'Bare metal at the cut ends', 13), '2. Strip the cut ends.', 'Take off 1/4 inch of plastic (6 mm). Roll the wire gently under the blade so you nick only the plastic. Then twist the loose metal hairs together.'),
+        step(half(50, '#e07b1f') + half(96, '#e07b1f') + tag(128, 50, 'BLUE c47') + tag(128, 96, 'RED c52'), '3. Label the two halves now.', 'One says <b>BLUE c47</b>, the other says <b>RED c52</b>. Once they\'re taped they look the same, so this matters.'),
+        step(half(70, '#e07b1f') + box(72, 66, 20, 8, SOLDER, 'rx="4" stroke="#8c9196"') + tag(128, 70, 'BLUE c47') + hot(80, 76, 125) + wirePath('M78 64Q66 40 30 34', '#9aa3a9', 4) + say(34, 24, 'Solder', 12), '4. Coat each bare end with solder.', 'Tape the wire to your wood board first. Iron <b>under</b> the bare metal, count to two, then touch a little solder to the <b>top</b>. It should soak in and turn silver. Do both halves.'),
+        step(motor(26, 42) + wirePath('M44 48Q58 66 90 66', BLUE, 2.5) + wirePath('M76 66H92', '#8c9196', 2.5) + half(72, '#e07b1f') + box(72, 69, 20, 7, SOLDER, 'rx="3" stroke="#8c9196"') + tag(128, 72, 'BLUE c47') + pointer(112, 34, 84, 62) + say(116, 30, 'side by side, touching', 11, RED, 'start').replace('x="116"', 'x="96"') + say(110, 126, 'Tape both wires down', 13), '5. Lay the thin blue wire on top.', 'The motor\'s wire should have a little bare metal at its tip. Lay that tip along the silver end labelled <b>BLUE c47</b>, and tape both down so nothing moves. <b>No bare metal?</b> Stop and send me a photo. Don\'t pull on it.'),
+        step(motor(26, 42) + wirePath('M44 48Q58 66 90 66', BLUE, 2.5) + half(72, '#e07b1f') + `<ellipse cx="82" cy="69" rx="13" ry="7" fill="${SOLDER}" stroke="#8c9196"/>` + tag(128, 72, 'BLUE c47') + hot(84, 78, 110) + say(160, 120, '1 to 2 seconds', 13, RED), '6. Touch them with the iron.', 'The solder already on the wire melts and grabs the thin one. <b>Lift the iron right away</b> and keep still for 5 seconds. The thin wire breaks if it gets too hot.'),
+        step(motor(26, 72) + wirePath('M44 66Q56 44 82 44', BLUE, 2.5) + wirePath('M44 78Q56 104 82 104', RED, 2.5) + half(44, '#e07b1f') + half(104, '#e07b1f') + [44, 104].map((y) => `<ellipse cx="82" cy="${y}" rx="12" ry="6" fill="${SOLDER}" stroke="#8c9196"/>`).join('') + tag(128, 44, 'BLUE c47') + tag(128, 104, 'RED c52') + say(140, 78, 'these must never touch', 11, RED), '7. Do the same with red.', 'The thin <b>red</b> wire goes to the half labelled <b>RED c52</b>. Then unplug the iron and let everything cool for 5 minutes.'),
+        pic(260, 230, bigDial(10), '8. Set the meter to the yellow 200.', 'It\'s in the &#937; part of the dial, right beside the beep setting. Red lead in the <b>right</b> hole, black in the middle.'),
+        step(meter(6, 6, '31.0', -1).replace(say(59, 93, '&#8226;)))', 9, YELLOW, 'middle', 'font-weight="700"'), '').replace('rotate(-18)', 'rotate(180)') + motor(112, 72) + wirePath('M130 64Q140 42 150 42H180M130 80Q140 104 150 104H180', '#e07b1f', 5) + box(180, 40, 16, 4, GOLD) + box(180, 102, 16, 4, GOLD) + `<g transform="translate(192 40) rotate(20)">${probe(0, 0, INK)}</g><g transform="translate(192 106) rotate(160)">${probe(0, 0, RED)}</g>`, '9. Test both joints at once.', 'Touch one probe to each <b>pin</b>, either way around. <b>A number, about 10 to 100, means both joints are good.</b> Yours won\'t be exactly this one. OL or a lone 1 means a joint is loose. Close to 0 means the two joints touch.'),
+        step(motor(26, 72) + wirePath('M44 66Q56 44 82 44', BLUE, 2.5) + wirePath('M44 78Q56 104 82 104', RED, 2.5) + half(44, '#e07b1f') + half(104, '#e07b1f') + tape(62, 34, 42, 20) + tape(62, 94, 42, 20) + tag(138, 44, 'BLUE c47', 60) + tag(138, 104, 'RED c52', 60), '10. Tape each joint by itself.', 'Wrap one piece of tape around each joint, so no bare metal shows. <b>Two joints, two pieces of tape.</b> Set the motor aside. It goes in last.'),
+      ].join(''),
+
+      buzzBoard: () => [
+        fig('', mark('a38', 'a45', 'a52') + name(118, Y(49) + 3, 'all empty now'), 'A. Find this part of the board.', 'It\'s the empty half <b>below your buttons</b>. The board prints only every fifth number, so find <b>45</b> and count from there: 46 and 47 are the next two down. The buttons, screen and GPS stay where they are.'),
+        fig('', black + mark('a45', '-45'), 'B. Black wire: a45 to the &#8722; line.', 'Label a45 goes in column <b>a</b>, row 45. The other end goes straight across to the &#8722; line on the <b>right</b>.'),
+        fig(black, red + mark('a52', '+52'), 'C. Red wire: a52 to the + line.', 'Label a52 goes in column <b>a</b>, row 52. The other end goes across to the + line on the <b>right</b>.'),
+        fig(black + red, green + mark('a38') + name(92, Y(36) + 3, 'up to a4', GREEN), 'D. Green wire, bottom end: a38.', 'Column <b>a</b>, row 38. Lead the rest of the wire up the left side, past the buttons.'),
+        top,
+        fig(black + red + green, tr + `<rect x="${X('e') - 9}" y="${Y(45) - 10}" width="18" height="${Y(47) - Y(45) + 20}" rx="9" fill="none" stroke="${RED}" stroke-width="2.4"/>` + holeTag('e45', 'e46', 'e47') + pointer(112, Y(49), X('e') - 4, Y(46)) + name(96, Y(49) + 3, 'flat side'), 'F. Transistor: e45, e46, e47.', 'One leg in each hole. Spread the legs a little first. <b>The flat side with the print faces column a</b>, and the round side faces the middle gap. Push it in until about half the legs are hidden.'),
+        pic(300, 190, `<g transform="translate(-20 -28) scale(1.8)">${transistor(95, 42)}</g>${say(128, 152, 'e45', 13, INK, 'end')}${say(151, 166, 'e46', 13)}${say(176, 152, 'e47', 13, INK, 'start')}${say(40, 60, 'row 45', 13, '#6c7176')}${say(40, 76, 'is on this side', 10, '#6c7176')}${say(258, 60, 'row 47', 13, '#6c7176')}${say(258, 76, 'is on this side', 10, '#6c7176')}`, 'F, checked from the left.', 'Look at it from the board\'s left edge. You should see the <b>flat side and its print</b>, with row 45 on your left and row 47 on your right. If you see the round side, pull it out and turn it around.'),
+        fig(black + red + green + tr, r1 + mark('b42', 'b46'), 'G. First resistor: b42 and b46.', 'Bend both legs down, 4 holes apart, and trim them to about 3/8 inch. Column <b>b</b>. Either way around is fine.'),
+        fig(black + red + green + tr + r1, r2 + mark('c38', 'c42'), 'H. Second resistor: c38 and c42.', 'Column <b>c</b>, a bit higher up. Row 42 now holds one leg of each resistor. That\'s how they join, with no solder.'),
+        fig(black + red + green + tr + r1 + r2, di + mark('d47', 'd52') + pointer(82, Y(51) + 7, X('d') - 6, Y(50.3)) + name(76, Y(52) - 1, 'stripe', RED), 'I. Diode: d47 and d52.', '<b>The black stripe is at the bottom, toward row 52.</b> Column <b>d</b>. Check it twice: backwards, it makes a short circuit.'),
+        fig(black + red + green + all, buzz + mark('c47', 'c52'), 'J. Motor wires, last: c47 and c52.', 'The one labelled <b>BLUE goes in c47</b>, and the one labelled <b>RED goes in c52</b>. Tape the motor onto the empty rows at the bottom, so nothing pulls on its thin wires.', 60),
+        fig('', black + red + green + all + buzz + name(80, Y(36) + 3, 'to a4', GREEN) + holeTag('a38', 'c38', 'b42', 'c42', 'a45', '-45', 'b46', 'e45', 'e46', 'e47', 'c47', 'd47', 'a52', 'c52', 'd52', '+52'), 'K. Stop and compare.', 'It should look just like this. Now go through the list below.', 60),
+      ].join(''),
+    };
+  })(),
   // What the watch software draws with no GPS, copied from the software itself: 36 rows of 64 dots.
   nowCondor: () => {
     const SHOTS = {
