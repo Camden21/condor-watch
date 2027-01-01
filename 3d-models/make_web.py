@@ -7,7 +7,7 @@ import numpy as np
 HERE = pathlib.Path(__file__).parent
 PARTS = ('case-body', 'bezel-ring', 'case-back')
 CASES = {'cushion': 'cushion', 'cushionRound': 'cushion-round', 'round': 'round', 'square': 'square', 'tonneau': 'tonneau',
-         'barrelWindow': 'barrel'}
+         'barrelWindow': 'barrel', 'roundSport': 'breakwater'}
 
 
 def triangles(path):
@@ -25,14 +25,14 @@ def seen(spots, part, barrel):
     low, high = spots[:, :, 2].min(1), spots[:, :, 2].max(1)
     if part == 'case-back':
         return spots[low < 0.99]
-    if barrel:   # its crystal sits on a ledge you can see
+    if barrel:   # the crystal sits on a ledge in the case that you can see
         return spots[~((middle < 18.3) & (high < 6.4))]
     return spots[~((middle < 18.3) & (high < 6.8)) & ~((middle < 18.3) & (low > 8.1) & (high < 8.66))]
 
 
 def packed(path):
     """Points in 1/500 mm, each kept once, and three point numbers per triangle."""
-    points, faces = np.unique(np.rint(seen(triangles(path), path.stem, path.parent.name == 'barrel') * 500).astype('<i2').reshape(-1, 3), axis=0, return_inverse=True)
+    points, faces = np.unique(np.rint(seen(triangles(path), path.stem, path.parent.name in ('barrel', 'breakwater')) * 500).astype('<i2').reshape(-1, 3), axis=0, return_inverse=True)
     faces = faces.reshape(-1, 3)
     faces = faces[(faces[:, 0] != faces[:, 1]) & (faces[:, 1] != faces[:, 2]) & (faces[:, 0] != faces[:, 2])]
     text = [base64.b64encode(a.tobytes()).decode() for a in (points.astype('<i2'), faces.astype('<u2'))]

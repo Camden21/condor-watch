@@ -91,7 +91,7 @@ its parts, using the keys from these tables:
 
 | Part | Table | Keys |
 |---|---|---|
-| `shape` | `SHAPES` | `cushion`, `cushionRound`, `round`, `square`, `tonneau`, `barrelWindow`, `barrelBezel` and `roundSport` (no print files for the last two) |
+| `shape` | `SHAPES` | `cushion`, `cushionRound`, `round`, `square`, `tonneau`, `barrelWindow`, `roundSport` and `barrelBezel` (no print files for the last one) |
 | `style` | `DIAL_STYLES` | `baton`, `fairway`, `roman`, `bridges`, `chrono`, `sandpiper` (no print files yet), `plain`, `dimples`, `racing`, `classic`, `field`, `sunray`, `track`, `slimNumbers`, `slimMarkers`, `slimRoman` and `signal` (no print files yet) |
 | `hands` | `HANDS` | `baton`, `dauphine`, `leaf`, `beacon`, `signal`, `breguet`, `lance` and `lanceBlue` (no glow at night) |
 | `dial` | `DIALS` | `blue`, `green`, `black`, `silver`, `cream`, `graphite`, `turquoise`, `creamGold`, `racing`, `slate`, `charcoal`, `matteBlack`, `warmWhite`, `softSilver` |
@@ -132,7 +132,7 @@ print on transparency film for testing.
 ## 3D-printed parts
 
 `3d-models/` has a folder for each case shape: `tonneau` (39 x 46 mm), `cushion` (Clubhouse, 39 x 42 mm and 49 mm from tip to tip),
-`cushion-round` (Clubhouse Sport and Ridgeline), `barrel` (Barrel Green and the other barrel-shaped windows with a strap, 37.5 x 46 mm), `round` and `square`. Upload the STL to a print service, or open the STEP in a CAD
+`cushion-round` (Clubhouse Sport and Ridgeline), `barrel` (Barrel Green and the other barrel-shaped windows with a strap, 37.5 x 46 mm), `breakwater` (the round one that runs into the strap, 39 x 47 mm), `round` and `square`. Upload the STL to a print service, or open the STEP in a CAD
 program to edit it. Units are millimeters, and the closed case is 9.85 mm thick.
 
 | File | What it is |
@@ -158,7 +158,7 @@ an M1.6 tap, an o-ring 0.7 mm thick and about 33.7 mm inside, two size 1.2 E-cli
 the pushers, two o-rings 1.6 mm inside and 0.5 mm thick for them, a waterproof crown with a 0.9 mm thread and its 2.0 mm
 case tube (glued in), and 0.5 mm soft foam under the movement. Finish the holes by hand with a 2.0 mm bit (crown) and a
 2.5 mm bit (pushers). The strap is 22 mm,
-20 mm on the tonneau and round cases, or 18 mm on the barrel.
+20 mm on the tonneau and round cases, or 18 mm on the barrel and breakwater.
 
 The barrel case goes together differently. Its dial is wider than the round back opening, so the dial goes in from the front,
 onto a ledge in each corner. Then the hands, the crystal (about 31.8 x 31.7 x 1.0 mm, cut to `window(0.5)` in

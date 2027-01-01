@@ -77,6 +77,8 @@ SHAPES = {
     'cushion-round': dict(bezel=(18.9, 18.1), lug=(11.2, 13.0, 18.0, 24.6, 23.0), screw=(13.5, 14.8), steel_ring=True),
     'round': dict(bezel=(18.9, 18.1), lug=None, screw=(12.5, 16.5), bar=22.9),
     'square': dict(bezel=(19.3, 18.5), lug=(11.2, 13.0, 18.0, 25.4, 23.7), screw=(14.2, 15.2)),
+    # The round case that runs into the strap. An 18 mm strap tucks in under each end
+    'breakwater': dict(bezel=(19.1, 18.3), lug=None, screw=(9.8, 17.15), bar=21.3),
     # Barrel Green and the other barrel-shaped windows. lug: the square strap blocks, for an 18 mm strap
     'barrel': dict(lug=(9.1, 12.35, 17.2, 23.0, 21.3), screw=(11.2, 16.3)),
 }
@@ -117,6 +119,12 @@ def outline(shape, z):
     w = plane(z)
     if shape == 'barrel':
         return barrel_outline(z)
+    if shape == 'breakwater':
+        return (w.moveTo(15, 12.46).threePointArc((19.5, 0), (15, -12.46))
+                .bezier([(15, -12.46), (12.1, -15.95), (11.1, -18.4), (10.7, -23.1)]).bezier([(10.7, -23.1), (0, -23.7), (-10.7, -23.1)])
+                .bezier([(-10.7, -23.1), (-11.1, -18.4), (-12.1, -15.95), (-15, -12.46)]).threePointArc((-19.5, 0), (-15, 12.46))
+                .bezier([(-15, 12.46), (-12.1, 15.95), (-11.1, 18.4), (-10.7, 23.1)]).bezier([(-10.7, 23.1), (0, 23.7), (10.7, 23.1)])
+                .bezier([(10.7, 23.1), (11.1, 18.4), (12.1, 15.95), (15, 12.46)]).close())
     if shape == 'round':
         return w.circle(20)
     if shape in ('cushion', 'cushion-round'):
@@ -268,6 +276,45 @@ def make_barrel_body():
     return body, solid
 
 
+# Breakwater. Its bezel is soft rubber too, so the crystal glues inside a thin wall on the case, and the bezel is glued
+# on around that wall.
+W_WALL, W_TOP = 16.9, 9.25          # the wall's outside radius and its top
+W_NOTCH = (18.4, 19.5, 5.1)         # for the strap's end: width, where it starts, and its roof
+
+
+def breakwater_notches():
+    wide, y, roof = W_NOTCH
+    return block(-wide / 2, wide / 2, y, 30, -1, roof).union(block(-wide / 2, wide / 2, -30, -y, -1, roof))
+
+
+def make_breakwater_body():
+    s = SHAPES['breakwater']
+    body = outline('breakwater', BACK).extrude(Z_CASE - BACK)
+    # Seen from the side, the top is flat under the bezel, then curves down to the strap
+    side = (cq.Workplane('YZ', origin=(-25, 0, 0)).moveTo(-26, 0).lineTo(-26, 4.9).lineTo(-23.5, 6.1)
+            .spline([(-21.5, 7.6), (-19.2, Z_CASE)], includeCurrent=True).lineTo(19.2, Z_CASE)
+            .spline([(21.5, 7.6), (23.5, 6.1)], includeCurrent=True).lineTo(26, 4.9).lineTo(26, 0).close().extrude(50))
+    body = body.intersect(side).cut(breakwater_notches())
+    solid = body.union(make_breakwater_bezel())
+    body = body.union(cylinder(W_WALL, Z_CASE - 0.5, W_TOP))
+    body = body.cut(cylinder(CAVITY_R, BACK - 1, Z_CAVITY))
+    body = body.cut(block(-5.25, 5.25, -18.6, -10, Z_CAVITY - 2.4, Z_CAVITY))   # the screen, as in make_body
+    body = body.cut(cylinder(DIAL_SEAT_R, Z_CAVITY - 0.01, Z_DIAL)).cut(cylinder(OPENING_R, Z_DIAL - 0.01, Z_TOP + 1))
+    body = body.cut(cylinder(CRYSTAL_SEAT_R, Z_SEAT, Z_TOP + 1))
+    body = body.cut(plane(BACK).pushPoints(four(*s['screw'])).circle(0.65).extrude(4.2))
+    for sy in (-1, 1):
+        body = body.cut(cq.Workplane('YZ', origin=(-10.1, sy * s['bar'], BACK + 2.4)).circle(0.5).extrude(20.2))
+    for angle in (0, 31, -31):
+        body = body.cut(along_x(PUSHER_HOLE_R if angle else TUBE_HOLE_R, 14, 30, angle, Z_PUSH if angle else Z_STEM))
+    return body, solid
+
+
+def make_breakwater_bezel():
+    outer, flat = SHAPES['breakwater']['bezel']
+    ring = cylinder(outer, Z_CASE, Z_CASE + 0.5).union(plane(Z_CASE + 0.5).circle(outer).workplane(offset=BEZEL - 0.5).circle(flat).loft(ruled=True))
+    return ring.cut(cylinder(W_WALL + 0.1, 0, W_TOP + 0.05)).cut(cylinder(CRYSTAL_SEAT_R + 0.05, 0, 20))
+
+
 def make_barrel_bezel():
     """Soft rubber, nylon or steel. It fits over the wall that holds the crystal."""
     ring = barrel_outline(B_PLATE, 0.05).extrude(Z_TOP - B_PLATE).faces('>Z').edges().chamfer(0.2)
@@ -298,6 +345,8 @@ def make_back(shape):
         back = outline(shape, 0).extrude(BACK).faces('<Z').edges().chamfer(0.4)
     if shape == 'tonneau':
         back = back.cut(strap_notches())
+    if shape == 'breakwater':
+        back = back.cut(breakwater_notches())
     # Groove for a 0.7 mm thick o-ring, about 33.7 mm inside
     back = back.cut(plane(BACK - 0.45).circle(17.75).circle(16.85).extrude(1))
     holes = plane(-0.01).pushPoints(four(*s['screw']))
@@ -435,16 +484,17 @@ def make_board_dummy(shape):
 
 
 def make_all(shape):
-    body, solid = make_barrel_body() if shape == 'barrel' else make_body(shape)
+    body, solid = (make_barrel_body() if shape == 'barrel' else make_breakwater_body() if shape == 'breakwater' else
+                   make_body(shape))
     parts = {'case-body': body, 'case-back': make_back(shape), 'dial': make_dial(shape),
              'crown': make_crown(solid), 'pusher': make_pusher(solid),
              'movement-holder': make_holder(), 'battery-spacer': make_spacer()}
     if SHAPES[shape].get('steel_ring'):
         parts['bezel-ring'] = make_bezel_ring(shape)
-    if shape == 'barrel':
+    if shape in ('barrel', 'breakwater'):
         parts['pusher-pair'] = make_pusher_pair(parts['pusher'])
         parts['board-dummy'] = make_board_dummy(shape)
-        parts['bezel-ring'] = make_barrel_bezel()
+        parts['bezel-ring'] = make_barrel_bezel() if shape == 'barrel' else make_breakwater_bezel()
     folder = Path(__file__).parent / shape
     folder.mkdir(exist_ok=True)
     report = []

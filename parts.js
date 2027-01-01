@@ -41,7 +41,7 @@ function strapPart(look) {
     const { leather, label, smooth } = STRAPS[look.strap];
     const color = leather ? label.replace(',', '') + '-pattern' : smooth ? `Smooth ${smooth} rubber` : 'Rubber';
     return { name: `${color} strap with ends shaped to meet the case`, price: leather ? 45 : 40, est: true, shop: 'Custom (or trim a 22 mm strap to fit)', url: SEARCH + 'custom+fitted+end+watch+strap+22mm',
-      note: 'The strap is as wide as the end of the case, so they meet in one thin seam. That needs ends shaped to fit. My estimate.' };
+      note: 'The strap is as wide as the end of the case, so they meet in one thin seam. That needs a 22 mm strap with its ends cut to 18 mm. A plain 18 mm strap fits too, but is narrower than the case\'s end. My estimate.' };
   }
   if (look.strap === 'bracelet') {
     const mm = SHAPES[look.shape].barrel ? 24 : look.shape === 'roundSport' ? 22 : small ? 20 : 22; // on the barrel it's as wide as the case's end
@@ -178,13 +178,14 @@ function deskParts() {
 }
 
 // Links to the files to upload to a 3D-printing shop.
-const modelFolder = (shape) => '3d-models/' + ({ cushionRound: 'cushion-round', barrelWindow: 'barrel' }[shape] || shape);
-const hasRing = (shape) => ['cushionRound', 'cushion', 'barrelWindow'].includes(shape); // the bezel is a separate file
-const noFiles = (shape) => shape === 'barrelBezel' || SHAPES[shape].draft;
-const modelLinks = (shape) => (noFiles(shape) ? '<b>This case has no files to print yet.</b>' : 'Files: ' + ['case-body', 'case-back', shape === 'barrelWindow' ? 'pusher-pair' : 'pusher', ...(hasRing(shape) ? ['bezel-ring'] : [])]
-  .map((name) => `<a href="${modelFolder(shape)}/${name}.stl" download>${name}</a>`).join(', ') + (shape === 'barrelWindow' ? ' (one pusher-pair makes both pushers).' : ' (print two pushers).') +
+const modelFolder = (shape) => '3d-models/' + ({ cushionRound: 'cushion-round', barrelWindow: 'barrel', roundSport: 'breakwater' }[shape] || shape);
+const hasRing = (shape) => ['cushionRound', 'cushion', 'barrelWindow', 'roundSport'].includes(shape); // the bezel is a separate file
+const noFiles = (shape) => shape === 'barrelBezel';
+const modelLinks = (shape) => (noFiles(shape) ? '<b>This case has no files to print yet.</b>' : 'Files: ' + ['case-body', 'case-back', ['barrelWindow', 'roundSport'].includes(shape) ? 'pusher-pair' : 'pusher', ...(hasRing(shape) ? ['bezel-ring'] : [])]
+  .map((name) => `<a href="${modelFolder(shape)}/${name}.stl" download>${name}</a>`).join(', ') + (['barrelWindow', 'roundSport'].includes(shape) ? ' (one pusher-pair makes both pushers).' : ' (print two pushers).') +
   (shape === 'barrelWindow' ? ` The bezel is a separate part: print it in resin to check the fit. Four M1 screws hold it on. <b>The <a href="${modelFolder(shape)}/dial.stl" download>dial</a> goes in from the front</b>, then the hands, the crystal and the bezel. Print these in resin first.` : '') +
-  (hasRing(shape) && shape !== 'barrelWindow' ? ` The bezel is a separate ring, so it can be steel on a plastic case. Print it in resin first. Its <a href="${modelFolder(shape)}/bezel-ring.step" download>STEP file</a> is for the machine shop.` : ''));
+  (shape === 'roundSport' ? ' The bezel is a separate part, glued on. An 18 mm strap tucks in under each end. Print these in resin first.' : '') +
+  (hasRing(shape) && !['barrelWindow', 'roundSport'].includes(shape) ? ` The bezel is a separate ring, so it can be steel on a plastic case. Print it in resin first. Its <a href="${modelFolder(shape)}/bezel-ring.step" download>STEP file</a> is for the machine shop.` : ''));
 
 function watchParts(look) {
   const steel = look.case === 'steel', resin = look.case.endsWith('Resin');
@@ -201,11 +202,11 @@ function watchParts(look) {
       note: (steel ? '<b>Steel may block GPS, so it is ruled out for the first watch.</b> See <a href="#s-steel">Steel or plastic</a>. Printing about 54 g is roughly $12 to $25, and the rest is my guess for smoothing and brushing. '
         : resin ? 'Resin is the cheapest, but it can crack. Choose nylon to wear. ' : '') +
         (look.shape === 'tonneau' ? 'It takes a 20 mm strap, which tucks in under each end. ' : '') + modelLinks(look.shape) +
-        (look.shape === 'barrelWindow' && look.strap === 'bracelet' ? ' <b>These files are for a strap.</b> The bracelet needs different ends, which aren\'t made yet.' : '') },
+        (['barrelWindow', 'roundSport'].includes(look.shape) && look.strap === 'bracelet' ? ' <b>These files are for a strap.</b> The bracelet needs different ends, which aren\'t made yet.' : '') },
     ...(ring.tone ? [{ id: 'bezel', group: 'look', name: ring.rubber ? `Matte rubber (TPU) bezel ring, ${ring.rubber}` : ring.ceramic ? `${ring.label} bezel` : 'Separate 316L steel bezel', price: ring.rubber ? (ring.rubber === 'black' ? 10 : 15) : ring.ceramic ? 200 : 30, est: true,
-      shop: ring.ceramic ? 'Ceramic machine shop' : ring.rubber && look.shape === 'barrelWindow' ? 'Sculpteo (ask first)' : 'JLC3DP',
-      url: ring.ceramic ? SEARCH + 'custom+zirconia+ceramic+machining+quote' : ring.rubber && look.shape === 'barrelWindow' ? 'https://pro.sculpteo.com/en/materials/jet-fusion-material/tpu01/' : 'https://jlc3dp.com/',
-      note: ring.rubber ? (look.shape === 'barrelWindow' ? '<b>JLC3DP can\'t print this one in rubber:</b> its smallest TPU part is 15 mm tall, and the bezel is 1.5 mm. Another shop has to, such as Sculpteo, and green isn\'t confirmed. For the test, paint the resin one matte green. ' : '') + 'Printed in flexible TPU and ' + (look.shape === 'barrelWindow' ? 'held on by four small screws' : 'glued on') + '. It lets GPS through and shrugs off knocks. My estimate.' + (ring.rubber === 'black' ? '' : ' Black is the easy color to get. Others need a shop that stocks colored TPU, and the shade may not match exactly.') : ring.ceramic
+      shop: ring.ceramic ? 'Ceramic machine shop' : ring.rubber && ['barrelWindow', 'roundSport'].includes(look.shape) ? 'Sculpteo (ask first)' : 'JLC3DP',
+      url: ring.ceramic ? SEARCH + 'custom+zirconia+ceramic+machining+quote' : ring.rubber && ['barrelWindow', 'roundSport'].includes(look.shape) ? 'https://pro.sculpteo.com/en/materials/jet-fusion-material/tpu01/' : 'https://jlc3dp.com/',
+      note: ring.rubber ? (['barrelWindow', 'roundSport'].includes(look.shape) ? '<b>JLC3DP can\'t print this one in rubber:</b> its smallest TPU part is 15 mm tall, and the bezel is under 2 mm. Another shop has to, such as Sculpteo, and the color isn\'t confirmed. For the test, paint the resin one. ' : '') + 'Printed in flexible TPU and ' + (look.shape === 'barrelWindow' ? 'held on by four small screws' : 'glued on') + '. It lets GPS through and shrugs off knocks. My estimate.' + (ring.rubber === 'black' ? '' : ' Black is the easy color to get. Others need a shop that stocks colored TPU, and the shade may not match exactly.') : ring.ceramic
         ? '<b>The least certain price here.</b> No shop lists one for a single ring. Similar one-off ceramic parts run from about $100 to $500, so get a quote. ' + (ring.raised ? 'Raised hole marks will add to it, and aren\'t in the 3D files yet.' : '')
         : 'Metal printing starts at $8. The rest is my guess for smoothing and brushing. <b>It must pass the GPS test first.</b>' }] : []),
     ...(look.shape === 'tonneau' ? [{ id: 'dots', group: 'look', title: DIALS[look.dial].accent ? 'Two red dots' : 'Two pale dots', does: 'Decoration at 12 and 6. They don\'t light up.',

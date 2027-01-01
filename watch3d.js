@@ -15,6 +15,7 @@
     round: { file: 'round', crown: 20.2, pusher: 21.01, screw: [12.5, 16.5] },
     square: { file: 'square', crown: 19.7, pusher: 24.39, screw: [14.2, 15.2] },
     tonneau: { file: 'tonneau', crown: 19.7, pusher: 22.12, screw: [13.5, 14.8] },
+    roundSport: { file: 'breakwater', crown: 19.7, pusher: 20, screw: [9.8, 17.15], strap: [22.7, -1.5] },
     barrelWindow: { file: 'barrel', crown: 18.95, pusher: 20.56, screw: [11.2, 16.3] },
   };
   const VIEWS = { front: [0, 0], angle: [-0.62, 0.3], crown: [-Math.PI / 2, 0], clasp: [Math.PI - 0.35, 0.12], back: [Math.PI, 0] };
@@ -207,13 +208,14 @@
 
     const real = FILES[look.shape];
     const blocks = shape.barrel && look.strap !== 'bracelet'; // the barrel's file has strap blocks, which the bracelet replaces
-    const file = real && window.CASE3D && !(shape.barrel && !blocks) && CASE3D[look.shape];
+    const draft = look.strap === 'bracelet' && (shape.barrel || shape.seam);
+    const file = real && window.CASE3D && !draft && CASE3D[look.shape];
     const body = outline(shape.path, 400), top = TOP;
     const window2 = shape.barrel && outline(allSides(shape.barrel.opening));
     const inner = ringLook.raised ? WIDE.inner : 16.1; // the crystal is 32 mm across
     let ringDone = false;
     if (file) { // the bezel is everything above the case
-      const over = (p) => p.every(([, , z]) => z > CASE - 0.01), parts = fromFile(file['case-body']);
+      const over = (p) => !file['bezel-ring'] && p.every(([, , z]) => z > CASE - 0.01), parts = fromFile(file['case-body']);
       add(surface(parts.filter((p) => !over(p))), caseMaterial);
       add(surface(fromFile(file['case-back'])), caseMaterial);
       if (!ringLook.raised) { add(surface([...parts.filter(over), ...fromFile(file['bezel-ring'] || ['', ''])]), ringMaterial); ringDone = true; }
@@ -342,7 +344,8 @@
   function addStrap(g, look, art, { add, shiny, steel }) {
     const shape = SHAPES[look.shape], steelOne = look.strap === 'bracelet';
     const { start, width } = steelOne && shape.barrel ? { start: shape.strap.start, width: 24.4 } : shape.strap;
-    const y0 = start - 1.2, z0 = shape.seam ? -3.6 : -1.2;
+    const meets = !steelOne && FILES[look.shape] && FILES[look.shape].strap; // where it meets the end of the case, if it doesn't go under
+    const [y0, z0] = meets || [start - 1.2, shape.seam ? -3.6 : -1.2];
     const path = new T.CatmullRomCurve3((onWrist() ? aroundWrist(y0, z0) : [[0, y0, z0], [0, y0 + 2.6, z0 - 0.9], [0, 27.4, z0 - 6.5], [0, 30.4, -18], [0, 30, -28], [0, 25.4, -37.5], [0, 15, -44.2], [0, 0, -46]]).map((p) => new T.Vector3(...p)), false, 'centripetal');
     const long = path.getLength(), end = path.getPoint(1).z, narrow = (d) => 1 - (steelOne ? 0.34 : 0.22) * Math.min(1, d / 55);
     const place = (d, side) => { // where a point of the strap is, and which way is along it and out of it
@@ -508,7 +511,7 @@
     const look = currentLook(), key = JSON.stringify(look) + (worn ? sizes.value : '');
     if (key === shown) return;
     const real = FILES[look.shape];
-    making = Promise.all([worn && load('vendor/arm3d.js?v=1'), real && load(`vendor/case-${real.file}.js?v=2`).catch((error) => console.warn(error))]).then(() => make(look));
+    making = Promise.all([worn && load('vendor/arm3d.js?v=1'), real && load(`vendor/case-${real.file}.js?v=3`).catch((error) => console.warn(error))]).then(() => make(look));
     try {
       const fresh = await making;
       const reach = worn ? 85 : 45;
