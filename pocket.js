@@ -103,10 +103,10 @@ function pocketLesson() {
     ${rows(['File', 'How many', 'Size it should show'], [[file('body'), '1', '44.0 x 80.0 x 23.0 mm'], [file('back'), '1', '44.0 x 80.0 x 3.6 mm']])}
     <p>At JLC3DP, choose <b>MJF (Nylon)</b>, <b>PA12</b>, in <b>black</b>. Nylon is tougher than resin, holds the screws better, and can take a warm golf cart. GPS passes through it.</p>
 
-    <h3 id="pocket-software">Step 4. Load golf software version 5</h3>
-    <p><a class="download" href="watch-code/downloads/xiao-condor-golf-5.uf2" download>Download version 5</a></p>
+    <h3 id="pocket-software">Step 4. Load golf software version 6</h3>
+    <p><a class="download" href="watch-code/downloads/xiao-condor-golf-6.uf2" download>Download version 6</a></p>
     <p>Press Reset twice, then drag it onto the XIAO-SENSE drive, as before. Do this while everything is still on the breadboard, and check that the screen, both buttons and GPS still work.</p>
-    <p><b>Why a new version?</b> Once the GPS plugs onto the XIAO, its reset pin lands on D2, where your bottom button is now. Every press would restart the GPS. So version 5 also listens on D8. It can also put the GPS to sleep when it isn't needed, to save battery. Version 5 is made to work on the breadboard too, but it hasn't run on a real board yet. If something stops working, load version 4 again and tell me.</p>
+    <p><b>Why a new version?</b> Once the GPS plugs onto the XIAO, its reset pin lands on D2, where your bottom button is now. Every press would restart the GPS. So version 6 also listens on D8. It can also put the GPS to sleep when it isn't needed, to save battery. It also has the slope page. It is made to work on the breadboard too, but it hasn't run on a real board yet. If something stops working, load version 4 again and tell me.</p>
 
     <h3 id="pocket-apart">Step 5. Take the breadboard apart</h3>
     <ol>

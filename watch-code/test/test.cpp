@@ -1,5 +1,6 @@
 // test.cpp - checks the watch code on a computer, without a watch. See README.md.
 #include "../condor/courses_data.h"
+#include "../condor/heights_data.h"
 #include "../condor/screen.h"
 #include <math.h>
 #include <stdio.h>
@@ -24,7 +25,7 @@ struct FakeBoard : Board {
 // A watch, a clock and a pretend GPS that sends the same text as the real one.
 struct Player {
   FakeBoard board;
-  Watch watch{board, COURSES, COURSE_COUNT, COURSE_DATA};
+  Watch watch{board, COURSES, COURSE_COUNT, COURSE_DATA, GROUND_AT, GROUND_DATA};
   GpsReader reader;
   uint32_t now = 1000, startUtc = 1798300800;  // December 27, 2026, 16:00 UTC
   Point pos = {0, 0};
@@ -89,13 +90,13 @@ void screens(const char *file) {
   char page[24], dots[600];
   while (fscanf(f, "%d %d %lf %lf %lld %23s %599s", &course, &hole, &lat, &lon, &time, page, dots) == 7) {
     FakeBoard board;
-    Watch w(board, COURSES, COURSE_COUNT, COURSE_DATA);
+    Watch w(board, COURSES, COURSE_COUNT, COURSE_DATA, GROUND_AT, GROUND_DATA);
     GpsFix fix = {};
     fix.valid = true; fix.sats = 9; fix.pos = {lat, lon}; fix.utc = uint32_t(time);
     w.chooseCourse(course, hole, 0);
     w.setFix(fix, 0);
     w.page = Page(atoi(page));
-    w.golf = w.page < STEPS;
+    w.golf = w.page < STEPS || w.page == PLAYS_LIKE;
     int number = strchr(page, ':') ? atoi(strchr(page, ':') + 1) : 0;
     if (w.page == STEPS) w.stepsToday = number;
     if (w.page == BATTERY) w.setPower(number, true, number < 100, 0);
@@ -116,7 +117,7 @@ void screens(const char *file) {
     } else ok(true, "");
   }
   fclose(f);
-  ok(count == 900, "all reference screens read", count);
+  ok(count == 960, "all reference screens read", count);
   printf("screens: %d of %d exactly the same, %d within 4 dots\n", same, count, close);
 }
 
@@ -228,6 +229,54 @@ void rounds() {
   ok(followed == walked, "every hole followed on every round", followed);
 }
 
+// Turning slope on and off, and what it says on a course we know well.
+void slopePage() {
+  Player p;
+  Hole h[40];
+  int rancho = findCourse("rancho-park-golf-course");
+  readCourse(rancho, h);
+  p.pos = h[0].tee;
+  p.bottom();
+  p.wait(5);
+  p.quiet(9000);
+  Watch &w = p.watch;
+  auto turnTo = [&](Page page) {
+    bool seen = false;
+    for (int i = 0; i < 20 && w.page != page; i++) { p.bottom(); seen |= w.page == PLAYS_LIKE; p.quiet(100); }
+    return seen;
+  };
+  ok(w.course == rancho && w.slopeKnown() && !w.slope, "slope starts off");
+  ok(!turnTo(SLOPE) && w.page == SLOPE, "no PLAYS LIKE page until it is turned on");
+  w.holdTop(p.now);
+  ok(w.slope && w.page == PLAYS_LIKE && w.showing(p.now) == SLOPE_ON, "a hold turns slope on");
+  ok(!p.board.kept, "and that hold marks or deletes nothing");
+  p.quiet(2000);
+  int real = w.yardsTo(true, w.hole.center), like = w.playsLikeYards();
+  ok(like > 0 && abs(like - real) < 40, "plays-like yards are close to the real ones", like);
+  p.quiet(20000);
+  p.bottom();
+  ok(w.page == CENTER, "the watch still opens on the real yards", w.page);
+  p.quiet(100);
+  p.bottom();
+  ok(w.page == PLAYS_LIKE, "PLAYS LIKE is the next page", w.page);
+  turnTo(SLOPE);
+  w.holdTop(p.now);
+  ok(!w.slope && w.showing(p.now) == SLOPE_OFF, "a hold turns it off again");
+  p.quiet(2000);
+  p.bottom();
+  ok(!turnTo(SLOPE), "and the page is gone");
+  int none = findCourse("san-clemente-municipal-golf-course");
+  w.slope = true;
+  w.chooseCourse(none, 1, p.now);
+  ok(!w.slopeKnown() && w.playsLikeYards() == -1, "no slope without a good survey");
+  w.page = SLOPE;
+  w.slope = false;
+  w.holdTop(p.now);
+  ok(!w.slope, "and it can't be turned on there");
+  Screen s;  // the words must fit on every slope screen
+  s.draw(w, COURSES, p.now + 3000);
+}
+
 void golfButtons() {
   Player p;
   Hole h[40];
@@ -271,8 +320,8 @@ void golfButtons() {
   p.watch.holdBottom(p.now);
   ok(p.watch.hole.n == 2 && p.watch.showing(p.now) == NEW_HOLE, "hold the bottom pusher: next hole", p.watch.hole.n);
   p.quiet(2000);
-  for (int i = 0; i < 11; i++) p.bottom();
-  ok(p.watch.page == CENTER, "eleven golf pages, then around again", p.watch.page);
+  for (int i = 0; i < 12; i++) p.bottom();
+  ok(p.watch.page == CENTER, "twelve golf pages, then around again", p.watch.page);
   while (p.watch.page != ROUND) p.bottom();
   p.watch.holdTop(p.now);
   ok(p.board.finished == 1 && p.watch.showing(p.now) == ROUND_SAVED && !strcmp(p.board.last.course, "rancho-park-golf-course"), "round saved");
@@ -482,7 +531,7 @@ int main(int count, char **args) {
   if (run("rounds")) rounds();
   if (run("zones")) zones();
   if (!strcmp(only, "export")) { exportRounds(); return 0; }
-  if (run("buttons")) { golfButtons(); everyday(); badGps(); signalStrength(); power(); }
+  if (run("buttons")) { golfButtons(); slopePage(); everyday(); badGps(); signalStrength(); power(); }
   printf("%d passed, %d failed\n", passed, failed);
   return failed > 0;
 }

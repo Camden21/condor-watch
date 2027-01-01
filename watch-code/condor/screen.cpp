@@ -129,6 +129,8 @@ void Screen::draw(const Watch &watch, const CourseInfo *courses, uint32_t now) {
     case EVERYDAY_MODE: message("EVERYDAY", "MODE"); break;
     case CAR_SAVED: message("CAR SAVED"); break;
     case TIME_UP: message("TIME IS UP"); break;
+    case SLOPE_ON: message("SLOPE ON"); break;
+    case SLOPE_OFF: message("SLOPE OFF"); break;
     case ROUND_SAVED: message("ROUND", "SAVED"); break;
     case LOW_BATTERY: {
       char s[12];
@@ -242,6 +244,16 @@ void Screen::page(const Watch &watch, uint32_t now) {
   switch (watch.page) {
     case CENTER:
       bigYards(fix ? "CENTER" : "NO GPS", watch.yardsTo(hole.hasGreen, hole.center));
+      break;
+    case PLAYS_LIKE:  // never shown as the plain yards
+      bigYards(fix ? "PLAYS LIKE" : "NO GPS", watch.playsLikeYards());
+      break;
+    case SLOPE:
+      if (watch.course >= 0 && !watch.slopeKnown()) { message("NO SLOPE", "DATA HERE"); break; }
+      label(watch.slope ? "SLOPE ON" : "SLOPE OFF", 32, 3);
+      if (watch.course < 0) break;
+      label("HOLD TO", 32, 15);
+      label(watch.slope ? "TURN OFF" : "TURN ON", 32, 25);
       break;
     case FRONT_BACK:
       yardText(watch.yardsTo(hole.hasEdges, hole.back), a);

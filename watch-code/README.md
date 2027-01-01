@@ -12,7 +12,7 @@ The software for the desk build: a Seeed XIAO nRF52840 Sense, an L76K GPS, a 0.6
 | `condor/core.cpp` | The rules: course finder, yards, shots, rounds, steps, timer, find my car |
 | `condor/screen.cpp` | Draws the pages |
 | `condor/condor.ino` | The board: GPS, screen, buttons, buzzer, step counter, saved rounds |
-| `condor/courses_data.h`, `font_data.h` | Made by `make_data.py` from the simulator |
+| `condor/courses_data.h`, `heights_data.h`, `font_data.h` | Made by `make_data.py` from the simulator |
 | `board-test/` | A separate program that checks a new board, then each part as you wire it up |
 | `antenna-test/` | The outdoor GPS test: a logger, a chart and the test plan |
 | `ASSISTNOW-PLAN.md` | The plan for faster GPS starts on the finished watch |
@@ -31,7 +31,14 @@ The Build lesson tab on the website shows every wire.
 | Buzzer | D3, through the resistors and transistor |
 
 **Pocket version:** the GPS plugs straight onto the XIAO. That puts its RESET on D2 and its WAKEUP on D0, so the bottom pusher goes to
-**D8** instead. The same program listens on D2 and D8, and pulls D0 low to put the GPS to sleep (golf-5, not tried on a real board yet).
+**D8** instead. The same program listens on D2 and D8, and pulls D0 low to put the GPS to sleep (golf-5 and newer, not tried on a real board yet).
+
+## Slope
+
+golf-6 adds a PLAYS LIKE page, a yard more for every 3 feet up and a yard less for every 3 feet down. It starts off every time, because
+golf's rules don't allow slope in a round unless a local rule does. Hold the top pusher on the last golf page, SLOPE, to turn it on or off.
+The ground heights are in `heights_data.h`, squeezed to about 40% with nothing lost. Three of the 302 courses have no good survey, so slope is off there.
+At 37,224 spots on the other 299 it gave the same yards as the simulator. Not tried on a real board yet.
 
 ## Build and load
 
@@ -45,7 +52,7 @@ Change COM3 to your board's port. In the Serial Monitor (115200), `r` lists the 
 then press "Get rounds from my watch".
 
 After the courses change, run `python watch-code/make_data.py`. That stores the Southern California and Texas
-courses. The desk board can't hold every state, so name the ones you want, like `make_data.py Hawaii Dallas "New York"`.
+courses and their ground heights. The desk board can't hold every state, so name the ones you want, like `make_data.py Hawaii Dallas "New York"`.
 
 ## Test
 

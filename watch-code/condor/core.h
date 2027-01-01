@@ -14,6 +14,24 @@ struct CourseInfo {
   uint8_t holes;
 };
 
+// The ground's height around one course, for the slope. The same rules as groundFeet and standingFeet in geo.js.
+const uint32_t NO_GROUND = 0xFFFFFFFF;  // no good survey of this course
+const int MAX_GROUND = 15360, MAX_HOLES = 40;
+class Ground {
+ public:
+  void open(const uint8_t *data, int holes);  // unpacks one course's heights, made by make_data.py
+  void close() { known = false; }
+  bool known = false;
+  bool at(Point p, double *feet) const;       // false off the edge of the map
+  // How far the green of hole number k is above you, in feet. False when it isn't known. course: where its holes start.
+  bool feetUp(Point p, int k, const uint8_t *course, double *feet) const;
+ private:
+  double south, west, northStep, eastStep;
+  int low, unit, cols, rows, holes;
+  int16_t greens[MAX_HOLES], tees[MAX_HOLES];
+  uint8_t heights[MAX_GROUND];
+};
+
 const int MAX_LINE = 24;
 struct Hole {
   uint8_t n, par;
@@ -75,9 +93,9 @@ class GpsReader {
   bool readLine();
 };
 
-enum Page { CENTER, FRONT_BACK, BEND, LAST_SHOT, HOLE, PACE, ROUND, SUNSET, SUN_TIMES, GPS, STEPS, MY_CAR, TIMER, MOON, BATTERY };
+enum Page { CENTER, FRONT_BACK, BEND, LAST_SHOT, HOLE, PACE, ROUND, SUNSET, SUN_TIMES, GPS, STEPS, MY_CAR, TIMER, MOON, BATTERY, PLAYS_LIKE, SLOPE };
 enum Notice { NONE, MARKED, DELETED, NO_SHOTS, NO_FIX, NEW_HOLE, FOUND, FINDING, NO_COURSE, GO_TO_TEE, ROUND_SAVED, FULL,
-  GOLF_MODE, EVERYDAY_MODE, CAR_SAVED, TIME_UP, LOW_BATTERY };
+  GOLF_MODE, EVERYDAY_MODE, CAR_SAVED, TIME_UP, LOW_BATTERY, SLOPE_ON, SLOPE_OFF };
 enum Setting { NOT_SETTING, MINUTES, SECONDS };
 enum CarStatus { NO_CAR, SAVING, CAR_FINDING, CAR_FOUND, AT_CAR };
 
@@ -92,8 +110,9 @@ class Board {
 
 class Watch {
  public:
-  Watch(Board &board, const CourseInfo *courses, int count, const uint8_t *data)
-    : board(board), courses(courses), courseCount(count), courseData(data) {}
+  // groundAt and groundData are the ground heights, if the board carries any.
+  Watch(Board &board, const CourseInfo *courses, int count, const uint8_t *data, const uint32_t *groundAt = nullptr, const uint8_t *groundData = nullptr)
+    : board(board), courses(courses), courseCount(count), courseData(data), groundAt(groundAt), groundData(groundData) {}
 
   // Call these. now is milliseconds since the watch started.
   void setFix(const GpsFix &fix, uint32_t now);
@@ -102,7 +121,7 @@ class Watch {
   void pressBottom(uint32_t now);  // next page
   void holdBottom(uint32_t now);   // next hole
   void pressTop(uint32_t now);     // mark a shot
-  // Deletes the last shot, or finishes the round. True while setting the timer:
+  // Deletes the last shot, finishes the round, or turns slope on and off. True while setting the timer:
   // then call countUp every tenth of a second until it is let go.
   bool holdTop(uint32_t now);
   void countUp(uint32_t now);
@@ -127,6 +146,10 @@ class Watch {
   bool moreCourses() const { return foundCount > 1; }
   int yardsTo(bool known, Point p) const;  // -1 when it can't tell
   int lastShotYards() const;
+  // Slope starts off every time, because golf's rules don't allow it in a round unless a local rule does.
+  bool slope = false;
+  bool slopeKnown() const { return course >= 0 && ground.known; }
+  int playsLikeYards() const;      // a yard more for every 3 feet up, a yard less for every 3 feet down
   Bend bend() const;
   bool pace(uint32_t now, float *minutes, uint32_t *finish) const;
   bool roundTotals(int *shots, int *longest) const;
@@ -145,6 +168,9 @@ class Watch {
   const CourseInfo *courses;
   int courseCount;
   const uint8_t *courseData;
+  const uint32_t *groundAt;
+  const uint8_t *groundData;
+  Ground ground;
 
   uint32_t shownUntil = 0, noticeUntil = 0, lookAt = 0;
   Notice notice = NONE;
@@ -188,6 +214,7 @@ class Watch {
   void useFound(int i, uint32_t now);
   bool loadHole(int number);       // false when the course has no such hole
   int nextHole() const;
+  int holePlace() const;           // where this hole is in the course's list, from 0
   bool nearCourse(int i, double yards) const;
   Point holeEnd() const;
   bool endRound();

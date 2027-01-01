@@ -21,6 +21,7 @@
 #include <initializer_list>
 #include "core.h"
 #include "courses_data.h"
+#include "heights_data.h"
 #include "screen.h"
 
 using namespace Adafruit_LittleFS_Namespace;
@@ -196,7 +197,7 @@ void sensorTask(void *) {
 
 // --------------------------------------------------------------- the rest
 
-Watch watch(board, COURSES, COURSE_COUNT, COURSE_DATA);
+Watch watch(board, COURSES, COURSE_COUNT, COURSE_DATA, GROUND_AT, GROUND_DATA);
 GpsReader gps;
 Screen screen;
 bool echoGps = false, showSignal = false;

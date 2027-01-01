@@ -16,7 +16,7 @@ window.addEventListener('load', () => setTimeout(async () => {
   nowUtc = () => time;
   $('tzAuto').checked = false;
   const take = (course, page) => {
-    const pageList = page.golf ? GOLF_PAGES : EVERYDAY_PAGES;
+    const pageList = page.golf ? SLOPE_PAGES : EVERYDAY_PAGES;
     useSerifNumerals(false); // every time, because choosing a course sets it again for the look
     display.clearDisplay();
     pageList.find((p) => p.name === page.name).draw(display, buildData());
@@ -37,6 +37,7 @@ window.addEventListener('load', () => setTimeout(async () => {
     $('tzOffset').value = hoursFromUtc(CENTRAL_PART.includes(courseList[index].id) ? 'Alabama' : courseList[index].area, summer);
     state.steps = Math.floor(random() ** 3 * 30000);
     ['CENTER', 'FRONT/BACK', 'BEND', 'LAST SHOT', 'HOLE', 'PACE', 'ROUND', 'SUNSET', 'SUN TIMES', 'GPS'].forEach((name, id) => take(index, { name, id, golf: true }));
+    take(index, { name: 'PLAYS LIKE', id: 15, golf: true });
     take(index, { name: 'STEPS', id: '10:' + state.steps });
     state.battery = Math.floor(random() * 101);
     state.onUsb = true;

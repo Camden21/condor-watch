@@ -174,6 +174,84 @@ const uint8_t *readHole(const uint8_t *d, Hole *hole) {
   return d;
 }
 
+// ----------------------------------------------------------- ground heights
+
+void Ground::open(const uint8_t *d, int count) {
+  int32_t place[4];
+  int16_t base;
+  uint16_t size[3];
+  memcpy(place, d, 16);
+  memcpy(&base, d + 16, 2);
+  memcpy(size, d + 18, 6);
+  d += 24;
+  south = place[0] / 1e7;
+  west = place[1] / 1e7;
+  northStep = place[2] / 1e9;
+  eastStep = place[3] / 1e9;
+  low = base;
+  unit = size[0];
+  cols = size[1];
+  rows = size[2];
+  holes = count;
+  known = cols > 1 && rows > 1 && cols * rows <= MAX_GROUND && holes <= MAX_HOLES;
+  if (!known) return;
+  for (int k = 0; k < holes; k++, d += 4) {
+    memcpy(&greens[k], d, 2);
+    memcpy(&tees[k], d + 2, 2);
+  }
+  // Undoes squeeze() in make_data.py: a guess from the heights before it, plus the miss that was stored.
+  uint32_t place8 = 0;
+  auto bit = [&]() { int b = d[place8 >> 3] >> (7 - (place8 & 7)) & 1; place8++; return b; };
+  auto bits = [&](int n) { int v = 0; while (n--) v = v << 1 | bit(); return v; };
+  int total[3] = {4, 4, 4}, seen[3] = {1, 1, 1};
+  for (int i = 0; i < cols * rows; i++) {
+    bool row = i >= cols, col = i % cols;
+    int left = col ? heights[i - 1] : row ? heights[i - cols] : 0, below = row ? heights[i - cols] : left;
+    int corner = row && col ? heights[i - cols - 1] : below;
+    int least = left < below ? left : below, most = left < below ? below : left;
+    int guess = corner >= most ? least : corner <= least ? most : left + below - corner;
+    int rough = abs(left - corner) + abs(below - corner), kind = rough < 2 ? 0 : rough < 6 ? 1 : 2, sizeBits = 0;
+    while (seen[kind] << sizeBits < total[kind]) sizeBits++;
+    int ones = 0;
+    while (ones < 20 && bit()) ones++;
+    int code = ones == 20 ? bits(9) : ones << sizeBits | bits(sizeBits);
+    int miss = code & 1 ? -((code + 1) >> 1) : code >> 1;
+    heights[i] = uint8_t(guess + miss);
+    total[kind] += abs(miss);
+    if (++seen[kind] == 64) { total[kind] >>= 1; seen[kind] >>= 1; }
+  }
+}
+
+bool Ground::at(Point p, double *feet) const {
+  double y = (p.lat - south) / northStep, x = (p.lon - west) / eastStep;
+  if (!known || !(y >= 0 && x >= 0 && y < rows - 1 && x < cols - 1)) return false;
+  int row = int(y), col = int(x);
+  double u = y - row, v = x - col;
+  const uint8_t *h = heights + row * cols + col;
+  *feet = low + unit * ((h[0] * (1 - v) + h[1] * v) * (1 - u) + (h[cols] * (1 - v) + h[cols + 1] * v) * u);
+  return true;
+}
+
+// Tee boxes are often small raised platforms that the grid smooths out. So within 10 yards of a tee you stand at
+// the tee's own height, fading to the grid by 20 yards.
+bool Ground::feetUp(Point p, int k, const uint8_t *course, double *feet) const {
+  const int16_t NONE_KNOWN = -32768;
+  double here, teeGround, nearest = 20;
+  if (k < 0 || k >= holes || greens[k] == NONE_KNOWN || !at(p, &here)) return false;
+  int tee = -1;
+  Point teeAt = {};
+  Hole h;
+  for (int i = 0; i < holes; i++) {
+    course = readHole(course, &h);
+    if (!h.hasTee || tees[i] == NONE_KNOWN) continue;
+    double away = yardsBetween(p, h.tee);
+    if (away < nearest) { nearest = away; tee = i; teeAt = h.tee; }
+  }
+  if (tee >= 0 && at(teeAt, &teeGround)) here += fmin(1, (20 - nearest) / 10) * (tees[tee] - teeGround);
+  *feet = greens[k] - here;
+  return true;
+}
+
 void writeOut(const Round &round, void (*line)(const char *text)) {
   char text[120];
   snprintf(text, sizeof text, "ROUND %s %lu %lu %d", round.course[0] ? round.course : "-",
@@ -293,7 +371,8 @@ void GpsReader::writeSignal(void (*write)(const char *text)) {
 // -------------------------------------------------------------- the rules
 
 // Which pages the bottom pusher goes through.
-static const Page GOLF_PAGES[] = {CENTER, FRONT_BACK, BEND, LAST_SHOT, HOLE, PACE, ROUND, SUNSET, SUN_TIMES, GPS, BATTERY};
+static const Page GOLF_PAGES[] = {CENTER, FRONT_BACK, BEND, LAST_SHOT, HOLE, PACE, ROUND, SUNSET, SUN_TIMES, GPS, BATTERY, SLOPE};
+static const Page SLOPE_PAGES[] = {CENTER, PLAYS_LIKE, FRONT_BACK, BEND, LAST_SHOT, HOLE, PACE, ROUND, SUNSET, SUN_TIMES, GPS, BATTERY, SLOPE};
 static const Page TRAIL_PAGES[] = {SUNSET, SUN_TIMES, LAST_SHOT, GPS, BATTERY};  // golf mode, away from a course
 static const Page EVERYDAY_PAGES[] = {STEPS, MY_CAR, TIMER, MOON, SUNSET, BATTERY};
 
@@ -303,7 +382,7 @@ template <int N> static Page after(const Page (&pages)[N], Page page) {
 }
 
 Page Watch::nextPage() const {
-  return !golf ? after(EVERYDAY_PAGES, page) : course >= 0 || looking ? after(GOLF_PAGES, page) : after(TRAIL_PAGES, page);
+  return !golf ? after(EVERYDAY_PAGES, page) : slope && slopeKnown() ? after(SLOPE_PAGES, page) : course >= 0 || looking ? after(GOLF_PAGES, page) : after(TRAIL_PAGES, page);
 }
 
 // Watch always opens on the yards. Everyday mode goes back to where you were,
@@ -373,6 +452,8 @@ void Watch::chooseCourse(int i, int holeNumber, uint32_t now) {
   holesDone = 0;
   startedAt = utc(now);
   lastShots = -1;
+  ground.close();
+  if (groundAt && groundAt[i] != NO_GROUND) ground.open(groundData + groundAt[i], courses[i].holes);
   loadHole(holeNumber);
 }
 
@@ -597,6 +678,13 @@ bool Watch::holdTop(uint32_t now) {
     show(ROUND, now, saved ? ROUND_SAVED : NO_SHOTS);
     return false;
   }
+  if (pageIs(SLOPE, now)) {
+    if (!slopeKnown()) { show(SLOPE, now); return false; }
+    slope = !slope;
+    board.buzz(150);
+    show(slope ? PLAYS_LIKE : SLOPE, now, slope ? SLOPE_ON : SLOPE_OFF);
+    return false;
+  }
   bool any = inRound && round.count;
   if (any) { round.count--; board.keepRound(round); board.buzz(80); }
   show(LAST_SHOT, now, any ? DELETED : NO_SHOTS);
@@ -605,6 +693,23 @@ bool Watch::holdTop(uint32_t now) {
 
 int Watch::yardsTo(bool known, Point p) const {
   return known && gps.valid && course >= 0 ? int(lround(yardsBetween(gps.pos, p))) : -1;
+}
+
+int Watch::holePlace() const {
+  const uint8_t *d = courseData + courses[course].offset;
+  Hole h;
+  for (int k = 0; k < courses[course].holes; k++) {
+    d = readHole(d, &h);
+    if (h.n == hole.n) return k;
+  }
+  return -1;
+}
+
+int Watch::playsLikeYards() const {
+  if (!gps.valid || !slopeKnown() || !hole.hasGreen) return -1;
+  double up;
+  if (!ground.feetUp(gps.pos, holePlace(), courseData + courses[course].offset, &up)) return -1;
+  return int(fmax(0, floor(yardsBetween(gps.pos, hole.center) + up / 3 + 0.5)));
 }
 
 int Watch::lastShotYards() const {

@@ -4,8 +4,9 @@
     python watch-code/make_data.py Hawaii Dallas      only these areas
     python watch-code/make_data.py all                everything: too big for the desk board
 
-Writes condor/courses_data.h and condor/font_data.h. Run it after the courses change.
+Writes condor/courses_data.h, condor/heights_data.h and condor/font_data.h. Run it after the courses change.
 """
+import base64
 import json
 import math
 import re
@@ -17,7 +18,7 @@ from pathlib import Path
 HERE = Path(__file__).parent
 SITE = HERE.parent
 OUT = HERE / "condor"
-# What the desk board carries. It has room for roughly 600 KB of courses.
+# What the desk board carries. With their ground heights these take about 620 KB, and about 50 KB is left.
 HOME = ["Ventura County", "Los Angeles", "Orange County and Corona", "Santa Barbara", "Austin", "Dallas"]
 CREDIT = "// Made by make_data.py. Do not edit."
 
@@ -75,14 +76,65 @@ def c_bytes(data):
     return "\n".join("  " + ",".join(map(str, data[i:i + 32])) + "," for i in range(0, len(data), 32))
 
 
+MAX_GROUND = 15360   # the most heights one course can have. The same number is in core.h
+NO_HEIGHT = -32768
+
+
+def squeeze(heights, cols):
+    """The height grid with nothing lost. Each height is guessed from the three before it (left, below and diagonal),
+    and only the miss is stored, in as few bits as misses have needed lately. Ground::open in core.cpp undoes it."""
+    bits = []
+    total, seen = [4, 4, 4], [1, 1, 1]
+    for i, height in enumerate(heights):
+        row, col = divmod(i, cols)
+        left = heights[i - 1] if col else heights[i - cols] if row else 0
+        below = heights[i - cols] if row else left
+        corner = heights[i - cols - 1] if row and col else below
+        guess = min(left, below) if corner >= max(left, below) else max(left, below) if corner <= min(left, below) else left + below - corner
+        rough = abs(left - corner) + abs(below - corner)
+        kind = 0 if rough < 2 else 1 if rough < 6 else 2
+        size = 0
+        while seen[kind] << size < total[kind]:
+            size += 1
+        miss = height - guess
+        code = 2 * miss if miss >= 0 else -2 * miss - 1
+        ones = code >> size
+        bits.append("1" * 20 + f"{code:09b}" if ones >= 20 else "1" * ones + "0" + (f"{code & (1 << size) - 1:0{size}b}" if size else ""))
+        total[kind] += abs(miss)
+        seen[kind] += 1
+        if seen[kind] == 64:
+            total[kind] >>= 1
+            seen[kind] >>= 1
+    text = "".join(bits)
+    return bytes(int(text[i:i + 8].ljust(8, "0"), 2) for i in range(0, len(text), 8))
+
+
+def pack_ground(course):
+    """Where the grid is, then each hole's green and tee height in feet, then the squeezed grid."""
+    ground = course["ground"]
+    heights = base64.b64decode(ground["feet"])
+    cols = ground["cols"]
+    exact = [ground["south"] * 1e7, ground["west"] * 1e7, ground["north_step"] * 1e9, ground["east_step"] * 1e9]
+    assert all(abs(v - round(v)) < 1e-3 for v in exact) and len(heights) <= MAX_GROUND and len(heights) % cols == 0, course["name"]
+    out = struct.pack("<4ihHHH", *map(round, exact), ground["low"], ground["unit"], cols, len(heights) // cols)
+    for hole in course["holes"]:
+        n = str(hole["n"])
+        out += struct.pack("<2h", ground["greens"].get(n, NO_HEIGHT), ground.get("tees", {}).get(n, NO_HEIGHT))
+    return out + squeeze(heights, cols)
+
+
 def write_courses(areas):
     listing = json.loads(re.search(r"COURSE_LIST = (\[.*\]);", (SITE / "courses/courses.js").read_text(encoding="utf-8"), re.S)[1])
-    data = bytearray()
-    rows = []
+    data, ground = bytearray(), bytearray()
+    rows, starts = [], []
     for c in listing:
         if areas and c["area"] not in areas:
             continue
-        holes = json.loads((SITE / f"courses/{c['id']}.json").read_text(encoding="utf-8"))["holes"]
+        course = json.loads((SITE / f"courses/{c['id']}.json").read_text(encoding="utf-8"))
+        holes = course["holes"]
+        starts.append(len(ground) if course.get("ground") else 0xFFFFFFFF)
+        if course.get("ground"):
+            ground += pack_ground(course)
         south, west, north, east = (round(v * 1e6) for v in c["box"])
         rows.append(f'  {{{json.dumps(c["id"])}, {json.dumps(short_name(c["name"]))}, {south}, {west}, {north}, {east}, {len(data)}, {len(holes)}}},')
         for hole in holes:
@@ -91,7 +143,12 @@ def write_courses(areas):
         f"{CREDIT}\n// Course data (c) OpenStreetMap contributors, Open Database License.\n#pragma once\n#include \"core.h\"\n\n"
         f"const CourseInfo COURSES[] = {{\n" + "\n".join(rows) + f"\n}};\nconst int COURSE_COUNT = {len(rows)};\n\n"
         f"const uint8_t COURSE_DATA[] = {{\n{c_bytes(data)}\n}};\n", encoding="utf-8")
-    print(f"{len(rows)} courses, {len(data) / 1000:.0f} KB")
+    (OUT / "heights_data.h").write_text(
+        f"{CREDIT}\n// Ground heights: U.S. Geological Survey and Texas Geographic Information Office.\n#pragma once\n#include <stdint.h>\n\n"
+        f"// Where each course's heights start in GROUND_DATA. NO_GROUND: there is no good survey of it.\nconst uint32_t GROUND_AT[] = {{\n"
+        + "\n".join("  " + ",".join(map(str, starts[i:i + 12])) + "," for i in range(0, len(starts), 12))
+        + f"\n}};\n\nconst uint8_t GROUND_DATA[] = {{\n{c_bytes(ground)}\n}};\n", encoding="utf-8")
+    print(f"{len(rows)} courses, {len(data) / 1000:.0f} KB, and {len(ground) / 1000:.0f} KB of ground heights for {len(rows) - starts.count(0xFFFFFFFF)} of them")
 
 
 def arc(cx, cy, rx, ry, start, end):

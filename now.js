@@ -92,7 +92,19 @@ const NOW_STEPS = [
       <li><b>Every dot is still lit?</b> The old test is still on it. Do steps 2 and 3 again.</li>
       <li><b>Screen is dark?</b> Press the bottom pusher. It turns itself off to save power.</li>
       <li><b>Still dark?</b> Use the button above, then tell me what it says.</li>
-    </ul>`],
+    </ul>
+    <h3 id="n-slope">Later: try slope (version 6)</h3>
+    <p><b>Do the GPS antenna test and the steel test with version 4 first.</b> Version 6 is new and hasn't run on a real board yet.</p>
+    <p><a class="download" href="watch-code/downloads/xiao-condor-golf-6.uf2" download>Download version 6</a></p>
+    <p>Load it the same way. It's about twice as big, so give it up to two minutes. It adds the height of the ground at 299 of its 302 courses.</p>
+    <ol>
+      <li>At a golf course, wait for the watch to find your hole.</li>
+      <li>Press the bottom button until you see <b>SLOPE OFF</b>. It's the last page, after the battery.</li>
+      <li><b>Hold the top button</b> until you see SLOPE ON.</li>
+      <li>There's now a <b>PLAYS LIKE</b> page right after CENTER. It adds 1 yard for every 3 feet up, and takes 1 off for every 3 feet down.</li>
+    </ol>
+    <p>To turn it off, go back to the slope page and hold the top button again. It's also off every time the watch starts, because golf's rules don't allow slope in a round unless a local rule does.</p>
+    <p>Away from a course it only says SLOPE OFF, so you can't try the yards at home. If anything stops working, load version 4 again and tell me.</p>`],
   ['meter', 'Learn the multimeter', '15 minutes', `
     <p>You need the multimeter and any AA or AAA battery. The drawings match your meter, the red <b>AstroAI AM33B</b>. Peel the clear film off its screen first.</p>
     ${art('nowMeter')}
