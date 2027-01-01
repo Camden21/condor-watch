@@ -239,13 +239,14 @@ const STEP_NOTES = `
   <p>The sizes are inside the files. An STL holds the numbers but not the unit, so if the site asks, choose <b>millimeters</b>.
     A STEP file holds the unit too. After uploading, check the size the site shows against this table. It should match to about 0.1 mm. If it is 25 times off, the unit is wrong.</p>
   ${table(['Barrel Green file', 'How many', 'Size it should show'], [
-    ['case-body', '37.5 x 46.0 x 8.3 mm'], ['case-back', '37.5 x 37.8 x 1.0 mm'], ['bezel-ring', '37.4 x 37.7 x 1.5 mm'],
+    ['case-body', '37.5 x 46.0 x 8.3 mm'], ['test-case-back', '37.5 x 37.8 x 2.8 mm'], ['test-bezel-ring', '37.4 x 37.7 x 2.4 mm'],
     ['pusher-pair', '8.6 x 11.8 x 3.2 mm'], ['movement-holder', '32.6 x 31.8 x 2.6 mm'], ['battery-spacer', '32.6 x 32.6 x 2.1 mm'], ['board-dummy', '30.8 x 30.8 x 2.8 mm'],
   ].map(([name, size]) => [`<a href="3d-models/barrel/${name}.stl" download>${name}.stl</a>`, '1', size]))}
   ${table(['Breakwater file (SB Special and the other round ones)', 'How many', 'Size it should show'], [
-    ['case-body', '39.0 x 46.8 x 8.3 mm'], ['case-back', '39.0 x 46.4 x 1.0 mm'], ['bezel-ring', '38.2 x 38.2 x 1.2 mm'], ['pusher-pair', '8.0 x 11.8 x 3.2 mm'],
+    ['case-body', '39.0 x 46.8 x 8.3 mm'], ['test-case-back', '39.0 x 46.4 x 2.8 mm'], ['test-bezel-ring', '38.2 x 38.2 x 2.4 mm'], ['pusher-pair', '8.0 x 11.8 x 3.2 mm'],
   ].map(([name, size]) => [`<a href="3d-models/breakwater/${name}.stl" download>${name}.stl</a>`, '1', size]))}
   <p>The movement holder, battery spacer and board dummy are the same for every case, so you only need one set.</p>
+  <p>JLC3DP refuses resin parts under 2 mm thick. So the test back has a block the size of the battery on it, and the test bezel has a bar across the middle. Snip the bar off at both ends. Neither is for the final watch.</p>
   <p>The pusher pair is both pushers on a thin bar, because the shop's smallest part is 10 mm long. Snip the bar off and sand the ends.
     The board dummy stands in for the ring board, with blocks where its bigger parts go, so you can test the fit before paying for the real one.</p>
   ${table(['Tonneau file', 'How many', 'Size it should show'], [

@@ -141,6 +141,7 @@ program to edit it. Units are millimeters, and the closed case is 9.85 mm thick.
 | `bezel-ring` | In `cushion` (12-sided, with a notch at 6 so it fits one way) and `cushion-round`. Print it in resin to test, then have it machined in 316L steel and glued onto a plastic case. In `barrel` it can be printed in flexible TPU, and four M1 x 3 mm screws hold it on |
 | `crown` | For looks. Buy a ready-made waterproof one: the 0.9 mm thread is too fine to print |
 | `pusher` | Print two. Each takes a size 1.2 E-clip and a 1.6 x 0.5 mm o-ring |
+| `test-case-back`, `test-bezel-ring` | In `barrel` and `breakwater`, for the resin test print only. JLC3DP refuses resin parts under 2 mm thick, so the back has a battery-sized block on it and the bezel has a bar to snip off |
 | `movement-holder` | Holds the movement, and the dial against its lip |
 | `battery-spacer` | Holds up the ring board, around the battery |
 | `dial` | A blank for checking the fit. The real dial is printed clear plastic |

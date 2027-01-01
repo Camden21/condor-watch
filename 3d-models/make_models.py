@@ -473,6 +473,20 @@ def make_pusher_pair(pusher):
     return bar.union(one.translate((0, 4, 0))).union(one.translate((0, -4, 0)))
 
 
+def make_test_back(back):
+    """The case back with a block the size of the battery on it. Print shops refuse parts under 2 mm thick."""
+    return back.union(block(-12, 12, -9, 9, BACK - 0.01, BACK + BATTERY))
+
+
+def make_test_bezel(ring):
+    """The bezel with a bar across the middle, to get past the same 2 mm limit. Snip the bar off at its thin ends."""
+    b = ring.val().BoundingBox()
+    inner = min(v.X for v in ring.intersect(block(0, 30, -0.05, 0.05, 0, 20)).vertices().vals())
+    bar = block(-inner + 0.8, inner - 0.8, -1.5, 1.5, b.zmax - 2.4, b.zmax)
+    # It only touches the inner lip, so what's left after snipping can't get between the bezel and the case
+    return ring.union(bar).union(block(-inner - 0.2, inner + 0.2, -1, 1, b.zmax - 0.4, b.zmax - 0.02))
+
+
 def make_board_dummy(shape):
     """A stand-in for the ring board, with blocks the size of its bigger parts, to test the fit before the real one exists."""
     parts = inside_parts(shape)
@@ -495,6 +509,8 @@ def make_all(shape):
         parts['pusher-pair'] = make_pusher_pair(parts['pusher'])
         parts['board-dummy'] = make_board_dummy(shape)
         parts['bezel-ring'] = make_barrel_bezel() if shape == 'barrel' else make_breakwater_bezel()
+        parts['test-case-back'] = make_test_back(parts['case-back'])
+        parts['test-bezel-ring'] = make_test_bezel(parts['bezel-ring'])
     folder = Path(__file__).parent / shape
     folder.mkdir(exist_ok=True)
     report = []
@@ -510,7 +526,7 @@ def make_all(shape):
     sides = reach(solid, PUSHER_HOLE_R, PUSHER_HOLE_R, 31, Z_PUSH)
     assert SEAL[0] - PRESS > CAVITY_R and SEAL[1] < sides - 0.3, f'{shape}: the o-ring leaves its hole ({sides:.2f})'
     parts.update(inside_parts(shape))
-    for name in ('pusher-pair', 'board-dummy'):   # only for the test print, so they aren't in the watch
+    for name in ('pusher-pair', 'board-dummy', 'test-case-back', 'test-bezel-ring'):   # only for the test print, so they aren't in the watch
         parts.pop(name, None)
     names, problems = list(parts), []
     for i, a in enumerate(names):
