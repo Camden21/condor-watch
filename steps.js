@@ -121,7 +121,7 @@ const STEP_NOTES = `
   ${art('miyotaCheck')}
   <h3>C. Test it beside the GPS</h3>
   <p><b>Wait for:</b> a working GPS on the breadboard, and a Miyota that runs. Metal close to the antenna can weaken GPS, so you compare the signal with and without the Miyota beside it.
-    Follow the <a href="https://github.com/Camden21/condor-watch/tree/main/watch-code/antenna-test" target="_blank" rel="noopener">antenna test</a>. Nothing gets glued or soldered to the Miyota.</p>
+    Follow the <a href="#n-metal">antenna test</a> on the Do now tab. Nothing gets glued or soldered to the Miyota.</p>
   <h3>D. Fit it in the test case</h3>
   <p><b>Wait for:</b> the resin case, printed holder and crown.</p>
   ${art('miyotaFit')}

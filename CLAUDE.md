@@ -144,7 +144,7 @@ Main parts: Seeed XIAO nRF52840 Sense, L76K GPS module with antenna, Grove 0.66 
 - Too few ground connections (vias) around the antenna. The GPS chip's backup power isn't connected.
 - Bluetooth must not transmit while GPS is running.
 
-**Test plan** (`watch-code/antenna-test/README.md`): 10 minutes each, same spot, clear sky. A: GPS alone. B: Miyota running, touching. C: Miyota 4 mm away. D: as C, plus the battery. Then A again.
+**Test plan** (pictures and recording buttons: Do now tab, `#n-metal`. Longer version: `watch-code/antenna-test/README.md`): 10 minutes each, same spot, clear sky. A: GPS alone. B: Miyota running, touching. C: Miyota 4 mm away. D: as C, plus the battery. Then A again.
 - Good enough: C and D lose 3 dB or less. Borderline: 3 to 6 dB. Fail: over 6 dB.
 - The desk antenna is a different type, so a pass doesn't prove the watch works. The real W3011 needs its own test before 5 full boards are ordered.
 

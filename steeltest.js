@@ -1,5 +1,5 @@
-// steeltest.js - the "Test steel beside the GPS" step: records five runs from the golf software over
-// USB and compares them. The rules match watch-code/antenna-test/gps_chart.py.
+// steeltest.js - the two outdoor GPS tests on the Do now tab: steel, and the watch's own metal parts.
+// Each records five runs from the golf software over USB and compares them. The rules match watch-code/antenna-test/gps_chart.py.
 // Only signal strengths are kept, in this browser. Never a position.
 
 const STEEL_RUNS = [
@@ -9,7 +9,14 @@ const STEEL_RUNS = [
   ['2 mm', 'Steel 2 mm away (1 nickel)'],
   ['No metal again', 'Steel taken away'],
 ];
-const STEEL_SECONDS = 300;       // the GPS sends one line a second
+// The first and last runs are always without metal, in both tests.
+const METAL_RUNS = [
+  ['GPS alone', 'Miyota and battery far away'],
+  ['Miyota touching', 'Miyota touching the antenna\'s edge'],
+  ['Miyota 4 mm away', 'Miyota 4 mm away (2 nickels)'],
+  ['With battery', 'The same, with the pretend battery under the Miyota'],
+  ['GPS alone again', 'Everything taken away'],
+];
 const STEEL_PASS = 3, STEEL_FAIL = 6; // dB lost
 const LOW_SKY = 15, FAINT = 25;  // satellites this low or faint are too jumpy to compare
 
@@ -48,10 +55,10 @@ function steelSummary(signals) {
 
 // How much each run changed against no metal, satellite by satellite. Satellites move, so once the last
 // run is in, it uses the value in between the two no-metal runs.
-function steelCompare(runs) {
-  const first = runs[0], last = runs[STEEL_RUNS.length - 1] || first;
+function steelCompare(runs, total = 5) {
+  const first = runs[0], last = runs[total - 1] || first;
   const results = runs.map((run, i) => {
-    if (!run || i === 0 || i === STEEL_RUNS.length - 1) return null;
+    if (!run || i === 0 || i === total - 1) return null;
     const part = last.time > first.time ? (run.time - first.time) / (last.time - first.time) : 0;
     const changes = [];
     let lost = 0;
@@ -73,19 +80,35 @@ function steelCompare(runs) {
   return { results, drift };
 }
 
-// Plain words for the whole test, once all five runs are in.
-function steelAnswer(runs) {
+// Plain words for the whole test, once all five runs are in. It goes by the worst of the runs in judge.
+function steelAnswer(runs, test = STEEL_TEST) {
   const { results, drift } = steelCompare(runs);
-  const close = results[3];
+  const unsure = test.judge.map((i) => results[i]).find((r) => r.change === null && r.lost === null);
+  const order = ['Good enough', 'Borderline', 'Fail'];
+  const close = unsure || test.judge.map((i) => results[i]).sort((a, b) => order.indexOf(b.verdict) - order.indexOf(a.verdict))[0];
   if (runs[0].best4 !== null && runs[0].best4 < 35) return 'The signal was weak even with no metal, so this test doesn\'t count. Try a more open spot.';
   if (close.change === null && close.lost === null) return 'Not enough satellites to compare. Try a more open spot, on another day.';
   if (drift !== null && drift > 3) return `The sky changed by about ${drift.toFixed(1)} dB during the test, so this doesn't count. Start over, and check that nothing moved.`;
-  return {
+  return test.answers[close.verdict];
+}
+
+const STEEL_TEST = {
+  box: 'steelTest', store: 'watchSteel', name: 'Steel test', runs: STEEL_RUNS, seconds: 300, judge: [3],
+  answers: {
     'Good enough': 'A good sign for steel. It doesn\'t prove a steel case works, because the watch\'s antenna is smaller and a case goes all the way around.',
     Borderline: 'Borderline. Steel this close costs you signal. Try again another day before deciding.',
     Fail: 'A bad sign for steel. Steel this close blocks too much, so stay with a plastic case.',
-  }[close.verdict];
-}
+  },
+};
+// The touching run is meant to be bad, so it doesn't count toward the answer.
+const METAL_TEST = {
+  box: 'metalTest', store: 'watchMetal', name: 'GPS antenna test', runs: METAL_RUNS, seconds: 600, judge: [2, 3],
+  answers: {
+    'Good enough': 'A good sign. The Miyota and battery don\'t cost much signal at 4 mm. It isn\'t proof, because the watch\'s real antenna is smaller and needs its own test.',
+    Borderline: 'Borderline. Repeat it on another day, and plan on the circuit board\'s layout fixes before ordering it.',
+    Fail: 'A bad sign. Don\'t order the circuit board as it is drawn. Send me the results.',
+  },
+};
 
 // Reads signal lines until onSignal returns true. Throws an Error with plain words if they stop.
 async function listenForSignals(port, onSignal) {
@@ -134,38 +157,38 @@ async function listenForSignals(port, onSignal) {
   }
 }
 
-function setUpSteelTest() {
-  const box = document.getElementById('steelTest');
+function setUpSignalTest(test) {
+  const box = document.getElementById(test.box);
   let runs = [], port = null, busy = false, message = '', awake = null, stop = false;
-  try { runs = JSON.parse(localStorage.getItem('watchSteel')) || []; } catch (e) { /* nothing saved yet */ }
-  const save = () => { try { localStorage.setItem('watchSteel', JSON.stringify(runs)); } catch (e) { /* not available */ } };
+  try { runs = JSON.parse(localStorage.getItem(test.store)) || []; } catch (e) { /* nothing saved yet */ }
+  const save = () => { try { localStorage.setItem(test.store, JSON.stringify(runs)); } catch (e) { /* not available */ } };
   const lossWords = (r) => (r.change === null ? (r.lost === null ? 'Not enough satellites' : 'Every satellite lost')
     : `${r.change > -0.05 ? 'No loss' : `${(-r.change).toFixed(1)} dB lost`}${r.lost ? `, ${r.lost} satellite${r.lost > 1 ? 's' : ''} lost` : ''}`);
 
   function draw() {
-    const next = runs.length, finished = next === STEEL_RUNS.length;
+    const next = runs.length, finished = next === test.runs.length;
     const { results, drift } = next ? steelCompare(runs) : { results: [], drift: null };
-    box.innerHTML = `<ol class="steelRuns">${STEEL_RUNS.map(([label, what], i) => `<li class="${i < next ? 'ok' : i === next ? 'next' : ''}"><b>${label}</b> <span>${
+    box.innerHTML = `<ol class="steelRuns">${test.runs.map(([label, what], i) => `<li class="${i < next ? 'ok' : i === next ? 'next' : ''}"><b>${label}</b> <span>${
       i < next ? (results[i] ? `${lossWords(results[i])}. <b>${results[i].verdict}</b>` : runs[i].best4 === null ? 'Recorded' : `Recorded. Strength ${runs[i].best4.toFixed(0)}`) : what}</span></li>`).join('')}</ol>
-      ${finished ? `<p class="steelAnswer"><b>${steelAnswer(runs)}</b>${drift === null ? '' : ` The sky itself changed by about ${drift.toFixed(1)} dB.`}</p>`
-        : `<p><button type="button" id="steelRecord" ${busy ? 'disabled' : ''}>Record: ${STEEL_RUNS[next][0]}</button>${busy ? ' <button type="button" id="steelStop">Stop</button>' : ''}</p>`}
-      <p id="steelSays" role="status">${message}</p>
-      ${next && !busy ? `<p>${finished ? '<button type="button" id="steelCopy">Copy my results</button> ' : ''}<button type="button" id="steelRedo">Redo the last one</button> <button type="button" id="steelOver">Start over</button></p>` : ''}`;
+      ${finished ? `<p class="steelAnswer"><b>${steelAnswer(runs, test)}</b>${drift === null ? '' : ` The sky itself changed by about ${drift.toFixed(1)} dB.`}</p>`
+        : `<p><button type="button" id="${test.box}Record" ${busy ? 'disabled' : ''}>Record: ${test.runs[next][0]}</button>${busy ? ` <button type="button" id="${test.box}Stop">Stop</button>` : ''}</p>`}
+      <p id="${test.box}Says" role="status">${message}</p>
+      ${next && !busy ? `<p>${finished ? `<button type="button" id="${test.box}Copy">Copy my results</button> ` : ''}<button type="button" id="${test.box}Redo">Redo the last one</button> <button type="button" id="${test.box}Over">Start over</button></p>` : ''}`;
     const on = (id, act) => { const b = document.getElementById(id); if (b) b.addEventListener('click', act); };
-    on('steelRecord', record);
-    on('steelStop', () => { stop = true; });
-    on('steelRedo', () => { runs.pop(); message = ''; save(); draw(); });
-    on('steelOver', () => { if (confirm('Erase these results and start over?')) { runs = []; message = ''; save(); draw(); } });
-    on('steelCopy', async () => {
-      const text = `Steel test: ${results.map((r, i) => (r ? `${STEEL_RUNS[i][0]}: ${lossWords(r)} (${r.verdict})` : '')).filter(Boolean).join('; ')}. No metal: ${runs[0].best4 === null ? '?' : runs[0].best4.toFixed(1)} dB-Hz. Sky changed: ${drift === null ? '?' : drift.toFixed(1)} dB.`;
+    on(`${test.box}Record`, record);
+    on(`${test.box}Stop`, () => { stop = true; });
+    on(`${test.box}Redo`, () => { runs.pop(); message = ''; save(); draw(); });
+    on(`${test.box}Over`, () => { if (confirm('Erase these results and start over?')) { runs = []; message = ''; save(); draw(); } });
+    on(`${test.box}Copy`, async () => {
+      const text = `${test.name}: ${results.map((r, i) => (r ? `${test.runs[i][0]}: ${lossWords(r)} (${r.verdict})` : '')).filter(Boolean).join('; ')}. ${test.runs[0][0]}: ${runs[0].best4 === null ? '?' : runs[0].best4.toFixed(1)} dB-Hz. Sky changed: ${drift === null ? '?' : drift.toFixed(1)} dB.`;
       try { await navigator.clipboard.writeText(text); tell('Copied. Paste it to me in the chat.'); } catch (e) { tell(text); }
     });
   }
-  const tell = (words) => { message = words; const p = document.getElementById('steelSays'); if (p) p.textContent = words; };
+  const tell = (words) => { message = words; const p = document.getElementById(`${test.box}Says`); if (p) p.textContent = words; };
 
   async function record() {
     if (!navigator.serial) { tell('This browser can\'t talk to a USB device. Open this page in Chrome or Edge on the laptop.'); return; }
-    const label = STEEL_RUNS[runs.length][0];
+    const label = test.runs[runs.length][0];
     const signals = [];
     let waited = 0;
     busy = true;
@@ -184,7 +207,7 @@ function setUpSteelTest() {
           return false;
         }
         signals.push(signal);
-        const left = STEEL_SECONDS - signals.length;
+        const left = test.seconds - signals.length;
         tell(`Recording "${label}". ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} left. ${signal.satellites.length} satellites heard. Step back and don't touch anything.`);
         return left <= 0;
       });
@@ -192,7 +215,7 @@ function setUpSteelTest() {
       else {
         runs.push(steelSummary(signals));
         save();
-        message = runs.length === STEEL_RUNS.length ? 'All five are done.' : `Saved. Next: ${STEEL_RUNS[runs.length][1].toLowerCase()}. Set it up, then press Record.`;
+        message = runs.length === test.runs.length ? 'All five are done.' : `Saved. Next: ${test.runs[runs.length][1].toLowerCase()}. Set it up, then press Record.`;
       }
     } catch (e) {
       message = e.name === 'NotFoundError' ? 'Nothing was picked. If the list was empty, check the USB cable.'

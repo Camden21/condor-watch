@@ -1,5 +1,8 @@
 # GPS test: does the metal in the watch weaken the signal?
 
+**Easiest way:** the Do now tab on the website has pictures and records the five main runs in Chrome or Edge, with nothing to install:
+https://camden21.github.io/condor-watch/#n-metal. This page is the longer version, with the extra runs.
+
 About an hour outside. The tools have only been tried with pretend readings, not a real GPS yet.
 
 **What it can't tell you:** the desk antenna is bigger than the watch's and a different type. A bad result is a warning.
