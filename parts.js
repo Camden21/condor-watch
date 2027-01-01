@@ -181,8 +181,8 @@ function deskParts() {
 const modelFolder = (shape) => '3d-models/' + ({ cushionRound: 'cushion-round', barrelWindow: 'barrel' }[shape] || shape);
 const hasRing = (shape) => ['cushionRound', 'cushion', 'barrelWindow'].includes(shape); // the bezel is a separate file
 const noFiles = (shape) => shape === 'barrelBezel' || SHAPES[shape].draft;
-const modelLinks = (shape) => (noFiles(shape) ? '<b>This case has no files to print yet.</b>' : 'Files: ' + ['case-body', 'case-back', 'pusher', ...(hasRing(shape) ? ['bezel-ring'] : [])]
-  .map((name) => `<a href="${modelFolder(shape)}/${name}.stl" download>${name}</a>`).join(', ') + ' (print two pushers).' +
+const modelLinks = (shape) => (noFiles(shape) ? '<b>This case has no files to print yet.</b>' : 'Files: ' + ['case-body', 'case-back', shape === 'barrelWindow' ? 'pusher-pair' : 'pusher', ...(hasRing(shape) ? ['bezel-ring'] : [])]
+  .map((name) => `<a href="${modelFolder(shape)}/${name}.stl" download>${name}</a>`).join(', ') + (shape === 'barrelWindow' ? ' (one pusher-pair makes both pushers).' : ' (print two pushers).') +
   (shape === 'barrelWindow' ? ` The bezel is a separate part: print it in flexible TPU for rubber, or in resin to check the fit. Four M1 screws hold it on. <b>The <a href="${modelFolder(shape)}/dial.stl" download>dial</a> goes in from the front</b>, then the hands, the crystal and the bezel. Print these in resin first.` : '') +
   (hasRing(shape) && shape !== 'barrelWindow' ? ` The bezel is a separate ring, so it can be steel on a plastic case. Print it in resin first. Its <a href="${modelFolder(shape)}/bezel-ring.step" download>STEP file</a> is for the machine shop.` : ''));
 

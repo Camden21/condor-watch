@@ -416,6 +416,14 @@ def make_pusher(solid):
     return cap.union(make_stem(x)).rotate((0, 0, 0), (0, 0, 1), 31)
 
 
+def make_pusher_pair(pusher):
+    """Both pushers on one thin bar, because print shops refuse parts under 10 mm long. Snip the bar off the inner ends."""
+    one = pusher.rotate((0, 0, 0), (0, 0, 1), -31)
+    b = one.val().BoundingBox()
+    bar = block(b.xmin - 1.2, b.xmin + 0.3, -4.9, 4.9, Z_PUSH - 0.75, Z_PUSH + 0.75)
+    return bar.union(one.translate((0, 4, 0))).union(one.translate((0, -4, 0)))
+
+
 def make_all(shape):
     body, solid = make_barrel_body() if shape == 'barrel' else make_body(shape)
     parts = {'case-body': body, 'case-back': make_back(shape), 'dial': make_dial(shape),
@@ -424,6 +432,7 @@ def make_all(shape):
     if SHAPES[shape].get('steel_ring'):
         parts['bezel-ring'] = make_bezel_ring(shape)
     if shape == 'barrel':
+        parts['pusher-pair'] = make_pusher_pair(parts['pusher'])
         parts['bezel-ring'] = make_barrel_bezel()
     folder = Path(__file__).parent / shape
     folder.mkdir(exist_ok=True)
@@ -440,6 +449,7 @@ def make_all(shape):
     sides = reach(solid, PUSHER_HOLE_R, PUSHER_HOLE_R, 31, Z_PUSH)
     assert SEAL[0] - PRESS > CAVITY_R and SEAL[1] < sides - 0.3, f'{shape}: the o-ring leaves its hole ({sides:.2f})'
     parts.update(inside_parts(shape))
+    parts.pop('pusher-pair', None)   # only for the printer, so it isn't in the watch
     names, problems = list(parts), []
     for i, a in enumerate(names):
         for b in names[i + 1:]:
