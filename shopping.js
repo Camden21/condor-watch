@@ -9,8 +9,8 @@ const SHOP_UPDATED = 'January 1, 2027';
 // state: 'here' (arrived), 'coming' (ordered), 'sent' (asked for, not paid yet), or 'left'.
 const AMAZON_DAY = 'Ordered January 1, 2027. ';
 const TEST_PARTS = [
-  { name: 'Resin test prints for Green Finder and SB Special, 10 parts', shop: 'JLC3DP', url: 'https://jlc3dp.com/', price: 10, est: true, state: 'coming',
-    note: 'Approved and paid January 1, 2027. Listed build time 144 hours (6 days), then shipping. The price is my guess until the total is known.' },
+  { name: 'Resin test prints for Green Finder and SB Special, 10 parts', shop: 'JLC3DP', url: 'https://jlc3dp.com/', price: 10.59, state: 'coming',
+    note: 'Approved and paid January 1, 2027. $10.59 is the total, shipping included. Listed build time 144 hours (6 days), then shipping. White resin, one of each. <b>Green Finder:</b> case body, test bezel ring, test case back. <b>SB Special:</b> case body, test bezel ring, test case back. <b>Used in both:</b> pusher pair, movement holder, battery spacer, stand-in ring board.' },
   { name: 'Black rubber strap, 18 mm', shop: 'Amazon', url: 'https://www.amazon.com/dp/B085SXXW45', price: 25.99, state: 'coming', note: AMAZON_DAY + 'Due about January 12. It can go on the finished watch too.' },
   { name: 'Small screw kit, M1 to M2', shop: 'Amazon', url: 'https://www.amazon.com/dp/B0B34Q5VQB', price: 13.99, state: 'coming', note: AMAZON_DAY + 'Due about January 14 to 21. Has enough for the finished watch.' },
   { name: 'Clip kit, 1.2 to 10 mm', shop: 'Amazon', url: 'https://www.amazon.com/dp/B0C2HP1YS7', price: 9.99, state: 'coming', note: AMAZON_DAY + 'Due about January 5. Two 1.2 mm clips hold the pushers in.' },
@@ -79,7 +79,7 @@ function shoppingPage(look, which, names) {
     <div class="shopTotals"><p>Bought so far<b>${dollars(sumCost(allBought))}</b></p><p>Left to buy<b>about ${wholeDollars(sumCost(allLeft))}</b></p><p>Everything<b>about ${wholeDollars(sumCost(allBought) + sumCost(allLeft))}</b></p></div>
     <div class="tableWrap"><table><thead><tr><th>Part of the project</th><th class="price">Bought</th><th class="price">Left</th></tr></thead>
       <tbody>${segments.map(([id, title, got, todo]) => `<tr><td><a href="#${id}">${title}</a></td><td class="price">${dollars(sumCost(got))}</td><td class="price">${dollars(sumCost(todo))}</td></tr>`).join('')}</tbody></table></div>
-    <p class="note">Before shipping and tax. Each thing is counted once, where it is used first. "About" marks my estimates, and most of what is left is one. Optional items aren't in the totals, and neither is about $22 to $48 for chips on a second ring board.</p>
+    <p class="note">Before shipping and tax, except the JLC3DP prints. Each thing is counted once, where it is used first. "About" marks my estimates, and most of what is left is one. Optional items aren't in the totals, and neither is about $22 to $48 for chips on a second ring board.</p>
 
     ${head(segments[0])}${list(notHere(desk))}${fold('Have it', desk.filter((p) => p.state === 'here'))}
     ${head(segments[1])}${list(TEST_PARTS)}

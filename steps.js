@@ -49,7 +49,7 @@ const PHASES = [
     ['c-update', 'Have me update the software, ring board request and dial window to match', '', 'Screen chosen'],
   ]],
   ['fit', '4. Print a cheap test case', 'Resin. This checks the size on your wrist and how the parts go together.', [
-    ['f-order', `${watch('case', 'JLC3DP')}: upload the 3D files`, '<b>Approved and paid January 1, 2027, for Green Finder and SB Special.</b> See <a href="#s-upload">What to upload</a> below.'],
+    ['f-order', `${watch('case', 'JLC3DP')}: upload the 3D files`, '<b>10 parts for Green Finder and SB Special, paid January 1, 2027: $10.59 with shipping.</b> The <a href="#shopping">Shopping tab</a> lists each one. See <a href="#s-upload">What to upload</a> below.'],
     ['f-tools', 'Order the strap, screws, clips, tap and drill bits', '<b>Ordered from Amazon January 1, 2027.</b> The <a href="#shopping">Shopping tab</a> shows when each is due.'],
     ['f-small', 'Order the crown, seals and crystal', `${watch('crystal', 'Crystal')}, 32.0 x 1.0 mm, flat (choose your watch first, because Green Finder\'s is a custom shape). ${watch('crown', 'Waterproof crown and tube')}, 0.9 mm thread (tap 10). ${watch('seals', 'Pusher o-rings')} x 2. ${amazon('clear+5+minute+epoxy+syringe', 'Clear epoxy')}. ${watch('gasket', 'O-ring')}, 0.7 mm thick, about 33.7 mm inside.`],
     ['f-fit', 'Put the movement, battery, crown and crystal in the test case', 'See <a href="#s-miyota">the Miyota, step by step</a>. Measure anything that rubs and tell me. I correct the files, and you print again.', 'Test case, Miyota, thin battery'],

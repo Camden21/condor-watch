@@ -31,7 +31,7 @@ An analog golf watch. Real hands show the time. A small screen hidden in the dia
 | Watch software | Written and tested on a computer. **The golf software first ran on the real XIAO on December 30, 2026**, and got a GPS position the same night. Finding courses and yards is still untested on a real course. The first board test stayed dark until the sensors were started more carefully, and `condor.ino` now starts them the same careful way |
 | Golf courses | 1,245 courses in all 50 states |
 | Custom ring board | Drafted. Not checked by an engineer, not built |
-| 3D case files | Made for seven shapes, including Barrel Green and Breakwater. **Test prints approved and paid at JLC3DP (January 1, 2027), listed build time 6 days:** 10 white resin parts for Green Finder and SB Special. SB Special's own pushers were left out, because Green Finder's fit it |
+| 3D case files | Made for seven shapes, including Barrel Green and Breakwater. **Test prints approved and paid at JLC3DP (January 1, 2027, $10.59 with shipping), listed build time 6 days:** 10 white resin parts for Green Finder and SB Special. SB Special's own pushers were left out, because Green Finder's fit it |
 | Test case parts | **Ordered from Amazon (January 1, 2027):** 18 mm black strap, small screw kit, clip kit, tap set and hand drill set. **Not ordered:** the crown (steel, 5.0 mm wide, for a 2.0 mm tube, tap 10), its tube, the pusher o-rings (1.6 mm inside x 0.5 mm) and the back seal, probably all from Esslinger. The crown stays plain: steel printing is too coarse for it |
 | Final screen | **Not chosen.** Depends on a test in full sun |
 
