@@ -233,7 +233,7 @@ const NOW_STEPS = [
     </ul>
     <p class="warning"><b>Keep coin cells away from children and pets.</b> If one is swallowed, get emergency help right away.</p>
     <p><b>What happens to it later:</b> the <a href="#s-miyota">Miyota steps</a> show each part of the build with these photos.</p>`],
-  ['steel', 'Test steel beside the GPS', '40 minutes, on a dry day', `
+  ['steel', 'Test steel beside the GPS', '20 minutes, on a dry day', `
     <p><b>What you're finding out:</b> how much signal steel takes away when it stands very close to a GPS antenna. That helps decide if the watch can ever have a steel case.</p>
     <p class="warning"><b>Load the golf software again first (<a href="#n-condor">step 6</a>), version 4.</b> The older version stops listening to the GPS after 15 minutes, which would ruin this test.</p>
     <p><b>You need:</b></p>
@@ -245,7 +245,7 @@ const NOW_STEPS = [
     <p class="warning"><b>Keep the steel off the breadboard, the boards and the wires.</b> It can short them out. If rain starts, unplug USB and go in.</p>
     ${art('nowSteel')}
     <h3>Record and compare</h3>
-    <p>Open this page on the laptop in <b>Chrome or Edge</b>. Before each recording, set up the picture for it. Each takes 5 minutes, and the page counts down for you. <b>Keep this page open and in front.</b></p>
+    <p>Open this page on the laptop in <b>Chrome or Edge</b>. Before each recording, set up the picture for it. Each takes 1 minute, and the page counts down for you. <b>Keep this page open and in front.</b></p>
     <div id="steelTest"></div>
     <h3>What the numbers mean</h3>
     <ul>
@@ -254,7 +254,7 @@ const NOW_STEPS = [
       <li><b>More than 6 dB, or 3 satellites lost:</b> fail.</li>
     </ul>
     <p>These limits are my judgment, not an official rule. <b>A pass is only a clue:</b> your desk antenna is bigger than the watch's, and one piece of steel isn't a case that goes all the way around. The results stay in this browser, and your position is never saved.</p>`],
-  ['metal', 'Test the watch\'s own metal beside the GPS', '40 minutes, on a dry day', `
+  ['metal', 'Test the watch\'s own metal beside the GPS', '20 minutes, on a dry day', `
     <p><b>What you're finding out:</b> how much signal the Miyota and the battery take away. Both have to sit about 4 mm from the GPS antenna inside the watch. <b>This matters more than the steel test</b>, because every version of the watch has both.</p>
     <p><b>Do it on the same day as the steel test.</b> The antenna is already taped down, and the golf software is the same, version 4 or newer.</p>
     <p><b>You need:</b></p>
@@ -266,7 +266,7 @@ const NOW_STEPS = [
     <p class="warning"><b>Leave your real 500 mAh battery out of this.</b> Keep foil and metal off the breadboard, the boards and the wires. If rain starts, unplug USB and go in.</p>
     ${art('nowMetal')}
     <h3>Record and compare</h3>
-    <p>Open this page on the laptop in <b>Chrome or Edge</b>. There are 5 recordings of 5 minutes each, and the page counts down for you. <b>Keep this page open and in front.</b> Nothing to install.</p>
+    <p>Open this page on the laptop in <b>Chrome or Edge</b>. There are 5 recordings of 1 minute each, and the page counts down for you. <b>Keep this page open and in front.</b> Nothing to install.</p>
     <div id="metalTest"></div>
     <h3>What the numbers mean</h3>
     <ul>

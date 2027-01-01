@@ -144,7 +144,7 @@ Main parts: Seeed XIAO nRF52840 Sense, L76K GPS module with antenna, Grove 0.66 
 - Too few ground connections (vias) around the antenna. The GPS chip's backup power isn't connected.
 - Bluetooth must not transmit while GPS is running.
 
-**Test plan** (pictures and recording buttons: Do now tab, `#n-metal`. Longer version: `watch-code/antenna-test/README.md`): 5 minutes each on the website, same spot, clear sky. A: GPS alone. B: Miyota running, touching. C: Miyota 4 mm away. D: as C, plus the battery. Then A again.
+**Test plan** (pictures and recording buttons: Do now tab, `#n-metal`. Longer version: `watch-code/antenna-test/README.md`): 1 minute each on the website, same spot, clear sky. A: GPS alone. B: Miyota running, touching. C: Miyota 4 mm away. D: as C, plus the battery. Then A again.
 - Good enough: C and D lose 3 dB or less. Borderline: 3 to 6 dB. Fail: over 6 dB.
 - The desk antenna is a different type, so a pass doesn't prove the watch works. The real W3011 needs its own test before 5 full boards are ordered.
 
@@ -165,7 +165,7 @@ A resin test case, crystal, crown, screws and strap can be ordered any time.
 
 - [x] Test the XIAO by itself (passed December 30, 2026)
 - [ ] Build the desk version with the lesson
-- [ ] Do the steel test outside, on a dry day (Do now tab on the website, about 40 minutes). Load golf software version 4 first
+- [ ] Do the steel test outside, on a dry day (Do now tab on the website, about 20 minutes). Load golf software version 4 first
 - [ ] Do the GPS antenna test outside
 - [ ] Approve or change the proposed antenna layout fixes
 - [ ] Do the film test in full sun and choose the screen

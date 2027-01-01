@@ -38,7 +38,7 @@ const meanOf = (list) => list.reduce((a, b) => a + b, 0) / list.length;
 
 // One run, boiled down to the middle strength of each satellite.
 function steelSummary(signals) {
-  const rows = signals.slice(Math.floor(signals.length / 10)); // skip the start, while your hands move away
+  const rows = signals.slice(Math.max(10, Math.floor(signals.length / 10))); // skip the start, while your hands move away
   const seen = {}, heights = {}, best = [];
   for (const { satellites } of rows) {
     for (const [name, height, strength] of satellites) {
@@ -93,7 +93,7 @@ function steelAnswer(runs, test = STEEL_TEST) {
 }
 
 const STEEL_TEST = {
-  box: 'steelTest', store: 'watchSteel', name: 'Steel test', runs: STEEL_RUNS, seconds: 300, judge: [3],
+  box: 'steelTest', store: 'watchSteel', name: 'Steel test', runs: STEEL_RUNS, seconds: 60, judge: [3],
   answers: {
     'Good enough': 'A good sign for steel. It doesn\'t prove a steel case works, because the watch\'s antenna is smaller and a case goes all the way around.',
     Borderline: 'Borderline. Steel this close costs you signal. Try again another day before deciding.',
@@ -102,7 +102,7 @@ const STEEL_TEST = {
 };
 // The touching run is meant to be bad, so it doesn't count toward the answer.
 const METAL_TEST = {
-  box: 'metalTest', store: 'watchMetal', name: 'GPS antenna test', runs: METAL_RUNS, seconds: 300, judge: [2, 3],
+  box: 'metalTest', store: 'watchMetal', name: 'GPS antenna test', runs: METAL_RUNS, seconds: 60, judge: [2, 3],
   answers: {
     'Good enough': 'A good sign. The Miyota and battery don\'t cost much signal at 4 mm. It isn\'t proof, because the watch\'s real antenna is smaller and needs its own test.',
     Borderline: 'Borderline. Repeat it on another day, and plan on the circuit board\'s layout fixes before ordering it.',
