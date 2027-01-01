@@ -318,6 +318,7 @@ const DESIGNS = [
   { name: 'Barrel Light', shape: 'barrelBezel', style: 'slimNumbers', hands: 'lance', dial: 'warmWhite', case: 'grayNylon', bezel: 'steelRing', strap: 'rubberSage' },
   { name: 'Barrel Dressy', shape: 'barrelBezel', style: 'slimRoman', hands: 'lanceBlue', dial: 'softSilver', case: 'grayNylon', bezel: 'steelRing', strap: 'rubberSage' },
   { name: 'Barrel Sage', shape: 'barrelWindow', style: 'track', hands: 'lance', dial: 'cream', case: 'warmNylon', strap: 'rubberSage' },
+  { name: 'Barrel Navy', shape: 'barrelWindow', style: 'slimRoman', hands: 'lanceBlue', dial: 'softSilver', case: 'grayNylon', bezel: 'rubber', strap: 'smoothNavy' },
   { name: 'Breakwater', shape: 'roundSport', style: 'signal', hands: 'signal', dial: 'matteBlack', case: 'grayNylon', bezel: 'rubber', strap: 'smoothBlack' },
   { name: 'Tonneau',     shape: 'tonneau', style: 'bridges', hands: 'baton',  dial: 'graphite', case: 'blackResin', strap: 'rubberRed' },
   { name: 'Sandpiper',   shape: 'tonneau', style: 'sandpiper', hands: 'baton', dial: 'graphite', case: 'blackResin', strap: 'rubberSand' },
