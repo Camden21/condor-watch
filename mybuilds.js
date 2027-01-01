@@ -3,6 +3,7 @@
 // keeps it deleted there. Only ever add to this list, or change it when its owner asks.
 // Name, then the parts in the order of LINK_PARTS in builds.js.
 const SITE_BUILDS = [
+  ['Green Finder', 'barrelWindow', 'blackResin', 'rubberGreen', 'slimNumbers', 'matteBlack', 'signal', 'rubber', 'none', 'auto'],
   ['SB Special 2', 'roundSport', 'grayNylon', 'rubber', 'sandpiper', 'matteBlack', 'baton', 'smoothBlack', 'none', 'auto'],
   ['Clss 5', 'barrelWindow', 'lightNylon', 'match', 'slimRoman', 'silver', 'lanceBlue', 'bracelet', 'none', 'auto'],
   ['Class 4', 'barrelWindow', 'blackResin', 'match', 'slimRoman', 'silver', 'lanceBlue', 'bracelet', 'none', 'auto'],
