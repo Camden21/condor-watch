@@ -33,7 +33,7 @@ function strapPart(look) {
   });
   const namoki = (name, price, page, note = '') =>
     ({ name: `${name}, ${mm} mm`, price, shop: 'namokiMODS', url: NAMOKI + page, note });
-  const black = () => (small
+  const black = () => (small && mm !== 18   // namokiMODS only makes it in 20 and 22 mm
     ? namoki('Black rubber strap', 23, 'rubber-strap-waffle-black')
     : barton('Black silicone strap', 20.99, 'black-quick-release-silicone-rubber-watch-band-strap'));
 
