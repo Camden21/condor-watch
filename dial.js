@@ -296,6 +296,7 @@ const SUB = { y: 9.6, r: 5.9 }; // just covers the screen's corners
 // A colored tip on the top pusher, the one that marks a shot.
 const PUSHERS = {
   auto: { label: 'Comes with the dial style' }, // what every look had before this was a choice
+  bezel: { label: 'Match the bezel' },
   steel: { label: 'Plain steel', color: '#c3c8cc', plain: true },
   amber: { label: 'Amber tip', color: ACCENT },
   orange: { label: 'Orange tip', color: '#e5671c' },
@@ -313,6 +314,10 @@ const NO_TIP = ['roman', 'bridges', 'sandpiper', 'field', 'sunray', 'track', 'sl
 function tipColor(look) {
   const tip = PUSHERS[look.pusher || 'auto'];
   if (tip.color) return tip.plain ? '' : tip.color;
+  if (look.pusher === 'bezel') {
+    const { tone } = bezelMaterial(look);
+    return tone === STEEL ? '' : tone(72); // a steel pusher already matches steel
+  }
   const colors = DIALS[look.dial];
   return NO_TIP.includes(look.style) ? '' : colors.gold ? GOLD(85) : colors.accent || ACCENT;
 }
