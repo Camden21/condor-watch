@@ -1,6 +1,6 @@
 // builds.js - "My builds": watches the person has named and saved, in the sidebar.
 // Kept in this browser only: localStorage watchBuilds, [{ name, look }], newest first.
-// A website like this has nowhere to keep them for every device, so a link carries them across.
+// sync.js can keep the list the same on every device through GitHub. A link can also carry it across.
 //
 // Never lose one: a saved build is always kept exactly as it was saved, even if this
 // version of the site can't draw it. If you take an option out of dial.js, add it here.
@@ -40,6 +40,9 @@ function codeToBuilds(code) {
     ({ name: name.trim().slice(0, 40), look: Object.fromEntries(LINK_PARTS.map((part, i) => [part, keys[i]]).filter(([, key]) => typeof key === 'string')) }));
 }
 
+// For sync.js: the list, and a call each time the person changes it.
+const buildStore = { changed: () => {} };
+
 (function setUpBuilds() {
   const $id = (id) => document.getElementById(id);
   const box = $id('myBuilds'), row = $id('buildRow'), nameBox = $id('buildName'), says = $id('buildSays');
@@ -61,14 +64,16 @@ function codeToBuilds(code) {
   }
   const builds = () => stored().filter(isBuild);
 
-  function keep(list) {
+  function keep(list, fromSync) {
     inMemory = list;
     try { localStorage.setItem('watchBuilds', JSON.stringify(list)); works = true; } catch (e) { works = false; }
     // Ask the browser not to clear this when it runs low on room.
     if (works && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     draw();
+    if (!fromSync) buildStore.changed();
     return works;
   }
+  Object.assign(buildStore, { isBuild, read: builds, write: (list) => keep(list, true) });
 
   // Messages show beside the button that was used: the quick one by the watch, or the sidebar's.
   let spot = says;
@@ -141,7 +146,7 @@ function codeToBuilds(code) {
     const saved = keep([build, ...without(all, old)]);
     if (!saved) say(`"${name}" will be gone when you close this page, because this browser isn't letting the site save. Copy the link to keep it.`);
     else if (old.length) say(`Replaced your old "${name}".`, () => keep([...old, ...without(stored(), [build])]));
-    else if (spot === says) say(`Saved "${name}" in this browser. To see it on another device, copy the link below.`);
+    else if (spot === says) say(`Saved "${name}".`);
     else say(`Saved "${name}".`, () => keep(without(stored(), [build])));
     return true;
   }

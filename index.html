@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Watch simulator</title>
   <!-- Change every ?v= number when publishing, so browsers don't mix old and new files. -->
-  <link rel="stylesheet" href="style.css?v=202701011500">
+  <link rel="stylesheet" href="style.css?v=202701020000">
 </head>
 <body>
   <main>
@@ -96,6 +96,7 @@
       <input id="quickName" type="text" maxlength="24" placeholder="Name (optional)" aria-label="Name for this build" autocomplete="off">
       <div><button>Save</button> <button type="button" id="seeBuilds" hidden></button></div>
       <span id="quickSays" role="status"></span>
+      <button type="button" id="quickSync">Sync my devices</button>
     </form>
     <svg id="watch" role="img" aria-label="Steel sports watch with a small window at 6 o'clock"></svg>
 
@@ -247,13 +248,29 @@
         <button type="button" id="copyBuilds">Copy link to my builds</button>
         <details>
           <summary>Back up, or use on another device</summary>
-          <p class="note">Builds are saved in the browser you made them in. A phone and a computer each have their own list, and so do Safari and a page opened inside another app.
-            The link holds all your builds. Open it anywhere and they are added to the ones already there. Do it once each way and both lists match. Keep a copy of the link as your backup.</p>
+          <p class="note">Without the sync below, a phone and a computer each have their own list, and so do Safari and a page opened inside another app.
+            The link holds all your builds. Open it anywhere and they are added to the ones already there. Keep a copy of the link as your backup.</p>
           <label for="buildLink">Got a link? Paste it here</label>
           <input id="buildLink" type="text" autocomplete="off" placeholder="https://..."> <button type="button" id="addBuilds">Add these builds</button>
         </details>
       </div>
     </form>
+    <div id="syncBox">
+      <b>Same builds on every device</b>
+      <form id="syncForm">
+        <div id="syncSteps">
+          <p class="note">Do this once on each device. It keeps your list in a private note on your own GitHub.</p>
+          <ol>
+            <li><a href="https://github.com/settings/personal-access-tokens/new?name=Condor+builds&amp;description=Keeps+my+watch+builds+the+same+on+every+device&amp;expires_in=366&amp;gists=write" target="_blank" rel="noopener">Make a key on GitHub</a>. Everything is filled in. If GitHub says the name is taken, add "phone" or "laptop" to it. Scroll down and press <b>Generate token</b>.</li>
+            <li>Copy the key. It starts with github_pat_.</li>
+            <li><label for="syncKey">Paste it here</label> <input id="syncKey" type="password" autocomplete="off"> <button>Connect</button></li>
+          </ol>
+          <p class="note">The key can only change your GitHub notes, not your code. It stays in this browser, so don't send it to anyone.</p>
+        </div>
+      </form>
+      <p id="syncSays" role="status"></p>
+      <button type="button" id="syncNow" hidden>Sync now</button> <button type="button" id="syncOff" hidden>Disconnect</button>
+    </div>
     </details>
     <details class="section" open>
       <summary>Change each part</summary>
@@ -351,7 +368,8 @@
   <script src="app.js?v=202701012000"></script>
   <script src="sidebar.js?v=202701012000"></script>
   <script src="realsize.js?v=202612312359"></script>
-  <script src="builds.js?v=202701012000"></script>
+  <script src="builds.js?v=202701020000"></script>
+  <script src="sync.js?v=202701020000"></script>
   <script src="tabs.js?v=202612300500"></script>
 </body>
 </html>
