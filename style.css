@@ -325,12 +325,23 @@ body[data-show=now] #now, body[data-show=photos] #photos, body[data-show=steps] 
 
 /* The Do now tab */
 #now { font-size: 16px; }
-#now .task { margin: 26px 0; padding: 18px; border: 2px solid #33506b; border-radius: 8px; background: #fff; }
-#now .task.done { border-color: #2e8b4f; }
-#now .task h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0 0 8px; }
-#now .number { flex: none; width: 34px; border-radius: 17px; background: #33506b; color: #fff; line-height: 34px; text-align: center; }
-#now .task.done .number { background: #2e8b4f; }
-#now small { color: #575c61; font-size: 14px; font-weight: 400; }
+.fold { margin: 10px 0; border: 2px solid #33506b; border-radius: 8px; background: #fff; }
+.fold > summary { display: flex; align-items: center; margin: 0; padding: 10px 14px; list-style: none; cursor: pointer; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::after { content: ''; flex: none; width: 9px; height: 9px; margin: -5px 4px 0 auto; border: solid #575c61; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.fold[open] > summary::after { margin-top: 5px; transform: rotate(-135deg); }
+.page .fold > summary h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; min-width: 0; margin: 0; padding-right: 10px; font-size: 18px; scroll-margin-top: 20px; }
+.fold .mark { flex: none; width: 32px; border-radius: 16px; background: #33506b; color: #fff; font-size: 16px; line-height: 32px; text-align: center; }
+.fold .name { flex: 0 1 auto; min-width: 0; max-width: calc(100% - 42px); }
+.fold small { color: #575c61; font-size: 14px; font-weight: 400; }
+.fold.done { border-color: #b9d6c3; background: #f6faf7; }
+.fold.done .mark { background: #2e8b4f; }
+.fold .foldBody { padding: 0 18px 18px; }
+.stepMenu { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; margin: 12px 0 18px; padding: 14px; border-radius: 8px; background: #e9f0f9; }
+.stepMenu p { flex: 1 1 100%; margin: 0; }
+.stepMenu label { flex: 1 1 240px; min-width: 0; margin: 0; font-weight: 600; }
+.stepMenu select { display: block; width: 100%; margin-top: 4px; padding: 10px; font-size: 16px; }
+.stepMenu button { margin: 0; padding: 10px 18px; }
 #now .pics figure { background: #fbfaf8; font-size: 15px; }
 #now .pics.nowSolderKit { grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 10px; }
 #now .pics.nowBag { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
@@ -342,8 +353,8 @@ body[data-show=now] #now, body[data-show=photos] #photos, body[data-show=steps] 
 #now .steelRuns li.ok { border-color: #2e8b4f; }
 #now .steelRuns b:first-child { display: inline-block; min-width: 125px; }
 #now .steelAnswer { padding: 12px 14px; border-radius: 5px; background: #eef1f3; }
-#now .tick { display: flex; align-items: center; gap: 10px; margin: 14px 0 0; padding: 12px; border-radius: 6px; background: #eef1f3; font-size: 16px; font-weight: 600; cursor: pointer; }
-#now .tick input { width: 22px; height: 22px; margin: 0; }
+.fold .tick { display: flex; align-items: center; gap: 10px; margin: 14px 0 0; padding: 12px; border-radius: 6px; background: #eef1f3; font-size: 16px; font-weight: 600; cursor: pointer; }
+.fold .tick input { width: 22px; height: 22px; margin: 0; }
 
 /* An iPhone zooms in when you tap a box with smaller words than this. */
 @media (pointer: coarse) {
@@ -415,7 +426,8 @@ body[data-show=now] #now, body[data-show=photos] #photos, body[data-show=steps] 
   #priceList .price { overflow-wrap: normal; }
   #lesson .wiring::after { content: "Pinch to zoom in on the drawing."; color: #575c61; font-size: 14px; }
   #lesson ol:not(.steps), #lesson ul { padding-left: 24px; }
-  #now .task { padding: 14px 10px; }
+  .fold > summary { padding: 10px; }
+  .fold .foldBody { padding: 0 10px 14px; }
   #courses .holeControls { gap: 4px 12px; }
   #courses .holeControls label { flex: 1 1 130px; min-width: 0; margin: 2px 0; }
   .hole { padding: 12px; }

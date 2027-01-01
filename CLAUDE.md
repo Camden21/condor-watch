@@ -56,6 +56,7 @@ An analog golf watch. Real hands show the time. A small screen hidden in the dia
 - **Real size on a phone (December 31, 2026):** on the Watch tab, "See it at real size" draws any design at its true size, to hold against a wrist. It knows the iPhone X. "Check size" sets any other phone with a bank card.
 - **Turn it around (January 1, 2027):** the Watch tab shows the chosen design in 3D. Drag it all the way around, or press Front, Angle, Crown side, Clasp, Case back or Spin. It follows every menu. It's in `watch3d.js` and uses the free three.js library in `vendor/`. "Show it on a wrist" adds a left arm in any wrist size from 5 1/2 to 9 inches, and each browser remembers the size. Shapes with case files use those files (case, bezel and back, packed by `3d-models/make_web.py`) and the heights in `make_models.py`. The bezel-plate barrel (Barrel Dark, Light and Dressy) and the barrel and Breakwater cases with the bracelet are drafts built from their outlines. The strap's curve, buckle, clasp and charging contacts are only for looks.
 - **My builds (December 31, 2026):** saved in each browser. **Since January 1, 2027 they can be the same on every device:** connect each device once under My builds, and the list is kept in a private note (a secret gist) on my GitHub. Each device has its own key that can only change gists. Never put a key in the repo or the chat. I'd rather not use a key, so my builds are also in `mybuilds.js`, which every device loads. When I paste a "Copy link to my builds" link, add any new ones there. "Copy link to my builds" still works as a backup. **Never delete or hide a saved build.** Before removing any option from `dial.js`, add it to `REMOVED_OPTIONS` in `builds.js` with its old name and what to show instead.
+- **Checkmarks on the instructions (January 1, 2027):** Do now, Build steps and Build lesson each have a "Go to a step" menu with check marks, and the next step opens by itself (`progress.js`). **When I finish a step, add its id** to `NOW_DONE` in `now.js`, `FINISHED` in `steps.js` and `LESSON_DONE` in `lesson.js`, where it applies, so it shows on every device.
 - **Shopping tab (January 1, 2027):** what I've bought and what's left, for the desk build, test cases, pocket version and finished watch. **When I say something arrived or I bought it, update `shopping.js`** (or `RECEIVED` in `parts.js` for desk parts), plus the ticks in `FINISHED` in `steps.js`.
 - **Also new:** Bunker, Links, Twilight, Nineteenth, Member, Scorecard and Range. They replaced the older designs.
 
@@ -90,7 +91,7 @@ A breadboard version to prove everything works before paying for custom parts. P
 
 Main parts: Seeed XIAO nRF52840 Sense, L76K GPS module with antenna, Grove 0.66 inch OLED, two buttons, vibration motor with a transistor, diode and resistors, breadboard, soldering iron and multimeter. The Miyota 2035 was also ordered.
 
-**Pocket version (January 1, 2027):** I want to keep the desk build and put it in a small printed case, like an iPod nano. The lesson is at https://camden21.github.io/condor-watch/#pocket, the two print files are in `3d-models/pocket/` (44 x 80 x 25 mm, black MJF nylon), and `3d-models/make_pocket.py` makes them. Not built yet, and checked only on a computer. Do it after the steel and GPS antenna tests. The GPS plugs straight onto the XIAO there, which puts its RESET pin on D2, so the bottom button moves to D8. Golf software version 6 listens on both, and can put the GPS to sleep through D0. It hasn't run on a real board. Before ordering the case, I need to measure the stacked boards, antenna, one button, the screen with its cable, and the switch.
+**Pocket version (on hold, January 1, 2027): a side project. I don't have all the tools and parts, so focus on the watch build.** Without it, the battery cable needs no switch: solder it once version 6 works. The idea: I want to keep the desk build and put it in a small printed case, like an iPod nano. The lesson is at https://camden21.github.io/condor-watch/#pocket, the two print files are in `3d-models/pocket/` (44 x 80 x 25 mm, black MJF nylon), and `3d-models/make_pocket.py` makes them. Not built yet, and checked only on a computer. Do it after the steel and GPS antenna tests. The GPS plugs straight onto the XIAO there, which puts its RESET pin on D2, so the bottom button moves to D8. Golf software version 6 listens on both, and can put the GPS to sleep through D0. It hasn't run on a real board. Before ordering the case, I need to measure the stacked boards, antenna, one button, the screen with its cable, and the switch.
 
 **What happens now the XIAO is here**
 1. Plug it in by itself with a USB-C data cable, before soldering anything, while it can still be returned.
@@ -166,8 +167,8 @@ A resin test case, crystal, crown, screws and strap can be ordered any time.
 
 - [x] Test the XIAO by itself (passed December 30, 2026)
 - [ ] Build the desk version with the lesson
-- [ ] Do the steel test outside, on a dry day (Do now tab on the website, about 20 minutes). Load golf software version 4 first
-- [ ] Do the GPS antenna test outside
+- [ ] Do the steel test outside, on a dry day (Do now tab on the website, about 20 minutes). Use the printed bezel ring wrapped in foil
+- [ ] Skipped for now (January 1, 2027): the GPS antenna test outside. Bring it up again before I pay for the ring board
 - [ ] Approve or change the proposed antenna layout fixes
 - [ ] Do the film test in full sun and choose the screen
 - [ ] Share the PCBSignoff report

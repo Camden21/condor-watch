@@ -29,6 +29,7 @@
     }
     const page = target && pages.find((p) => p.contains(target));
     show(page ? page.id : 'watch');
+    openFolds(target);
     if (target) (target === page ? document.body : target).scrollIntoView();
   };
   for (const b of tabs) {

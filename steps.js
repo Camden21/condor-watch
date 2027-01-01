@@ -34,7 +34,7 @@ const PHASES = [
   ['order1', '1. Order the desk parts', `<b>Ordered, except the clear film for the screen test.</b>
     About ${dollars(sumCost(deskParts()))} in all, before shipping and tax. "About" marks my estimate. Parts that have arrived are already ticked: ${Object.keys(RECEIVED).length} of ${deskParts().length} so far.
     It comes from as few shops as possible. Seeed may add import duty at checkout.`, deskOrder()],
-  ['desk', '2. Build it on the desk', 'The <a href="https://github.com/Camden21/condor-watch/tree/main/watch-code" target="_blank">watch software</a> is written and tested on a computer, but not on a real board yet.', [
+  ['desk', '2. Build it on the desk', 'The <a href="https://github.com/Camden21/condor-watch/tree/main/watch-code" target="_blank">watch software</a> runs on the desk board: the screen, GPS, both buttons and the buzzer all work. The <a href="#now">Do now</a> tab has the pictures for each step.', [
     ['d-blink', 'Test the XIAO by itself, as soon as it arrives', 'Plug it in with a USB-C data cable before soldering anything, while you can still return it. I load the board test for you: the loading tool is already on your PC. See the <a href="#lesson">Build lesson</a>.', 'XIAO'],
     ['d-screen', 'Wire up the screen, then the GPS', 'One at a time, testing after each. Get a GPS fix outdoors.', 'XIAO, screen, GPS board'],
     ['d-golf', 'Load the golf software and a course', 'Walk a hole and compare the yards with a range finder.', 'Screen and GPS working'],
@@ -354,26 +354,38 @@ const FINISHED = ['d-blink', 'd-screen', 'd-buttons', 'f-order', 'f-tools'];
 
 function setUpSteps() {
   const box = document.getElementById('steps');
-  let done = Object.fromEntries([...Object.keys(RECEIVED).map((id) => `o-part-${id}`), ...FINISHED].map((id) => [id, true]));
-  try { done = { ...done, ...JSON.parse(localStorage.getItem('watchSteps')) }; } catch (e) { /* nothing saved yet */ }
+  const done = savedTicks('watchSteps', [...Object.keys(RECEIVED).map((id) => `o-part-${id}`), ...FINISHED]);
+  const boxes = (steps) => steps.filter((s) => typeof s !== 'string');
+  const sums = (steps) => `${boxes(steps).filter(([id]) => done[id]).length} of ${boxes(steps).length}`;
+  const allDone = (steps) => boxes(steps).every(([id]) => done[id]);
+  const next = PHASES.find((p) => !allDone(p[3]));
   const step = (item) => (typeof item === 'string' ? `<h3 class="shop">${item}</h3>` : stepBox(item));
-  const stepBox = ([id, title, text, needs]) => `<label class="step${done[id] ? ' done' : ''}">
+  const stepBox = ([id, title, text, needs]) => `<label class="step${done[id] ? ' done' : ''}" id="k-${id}">
     <input type="checkbox" data-step="${id}" ${done[id] ? 'checked' : ''}>
     <span><b>${title}</b>${text ? `<p>${text}</p>` : ''}${needs ? `<span class="needs">Needs first: ${needs}</span>` : ''}</span></label>`;
   const jumps = [['s-reuse', 'What carries over'], ['s-screens', 'Screen choices'], ['s-material', 'Resin or nylon'], ['s-steel', 'Steel or plastic'], ['s-depends', 'What waits on what'], ['s-upload', '3D print uploads'],
     ['s-dial', 'Dial files'], ['s-board', 'Ordering the ring board'], ['s-software', 'Loading the software'], ['s-charging', 'Charging'], ['s-courses', 'Golf courses'], ['s-sizes', 'Sizing problems']];
   box.innerHTML = `<h2>Build steps</h2>
-    <p>From the first order to a finished Tonneau. Your ticks are saved in this browser only.</p>
+    <p>From the first order to a finished watch. Press a part to open or close it.</p>
+    <div class="stepMenu" id="stepsMenu"></div>
     <p><b>Putting the desk version together?</b> The <a href="#lesson">Build lesson</a> shows every wire.</p>
-    <p class="warning"><b>The desk parts are ordered. You can order a resin test case any time. Hold off on the watch screen, dial, ring board and final case:</b> the film test in full sun has to choose the screen first.</p>
+    <p class="warning"><b>Hold off on the watch screen, dial, ring board and final case:</b> the film test in full sun has to choose the screen first.</p>
     <div class="jump">${jumps.map(([id, name]) => `<a href="#${id}">${name}</a>`).join('')}</div>
-    ${PHASES.map(([id, title, intro, steps]) => `<h2 id="p-${id}">${title}</h2>${intro ? `<p>${intro}</p>` : ''}${steps.map(step).join('')}`).join('')}
+    ${PHASES.map((p) => { const [id, title, intro, steps] = p; return foldStep({ id: `p-${id}`, mark: parseInt(title, 10), title: title.replace(/^\d+\. /, ''), side: sums(steps),
+      done: allDone(steps), open: p === next, body: (intro ? `<p>${intro}</p>` : '') + steps.map(step).join('') }); }).join('')}
     ${STEP_NOTES}`;
+  // Parts that are already here would fill the menu, so it lists only the ones still to buy.
+  const redraw = setUpStepMenu(document.getElementById('stepsMenu'), () => PHASES.flatMap(([, group, , steps]) => boxes(steps)
+    .filter(([id]) => !RECEIVED[id.replace('o-part-', '')]).map(([id, title]) => ({ id: `k-${id}`, title: title.replace(/ <span class="cost">.*/, ''), done: done[id], group }))));
   box.addEventListener('change', (e) => {
     const id = e.target.dataset.step;
     if (!id) return;
     done[id] = e.target.checked;
     e.target.closest('.step').classList.toggle('done', e.target.checked);
-    try { localStorage.setItem('watchSteps', JSON.stringify(done)); } catch (err) { /* not available */ }
+    saveTicks('watchSteps', done);
+    const fold = e.target.closest('.fold'), steps = PHASES.find(([p]) => fold.querySelector(`#p-${p}`))[3];
+    markFold(fold, allDone(steps));
+    fold.querySelector('small').textContent = sums(steps);
+    redraw();
   });
 }

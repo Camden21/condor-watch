@@ -92,19 +92,7 @@ const NOW_STEPS = [
       <li><b>Every dot is still lit?</b> The old test is still on it. Do steps 2 and 3 again.</li>
       <li><b>Screen is dark?</b> Press the bottom pusher. It turns itself off to save power.</li>
       <li><b>Still dark?</b> Use the button above, then tell me what it says.</li>
-    </ul>
-    <h3 id="n-slope">Later: try slope (version 6)</h3>
-    <p><b>Do the GPS antenna test and the steel test with version 4 first.</b> Version 6 is new and hasn't run on a real board yet.</p>
-    <p><a class="download" href="watch-code/downloads/xiao-condor-golf-6.uf2" download>Download version 6</a></p>
-    <p>Load it the same way. It's about twice as big, so give it up to two minutes. It adds the height of the ground at 299 of its 302 courses.</p>
-    <ol>
-      <li>At a golf course, wait for the watch to find your hole.</li>
-      <li>Press the bottom button until you see <b>SLOPE OFF</b>. It's the last page, after the battery.</li>
-      <li><b>Hold the top button</b> until you see SLOPE ON.</li>
-      <li>There's now a <b>PLAYS LIKE</b> page right after CENTER. It adds 1 yard for every 3 feet up, and takes 1 off for every 3 feet down.</li>
-    </ol>
-    <p>To turn it off, go back to the slope page and hold the top button again. It's also off every time the watch starts, because golf's rules don't allow slope in a round unless a local rule does.</p>
-    <p>Away from a course it only says SLOPE OFF, so you can't try the yards at home. If anything stops working, load version 4 again and tell me.</p>`],
+    </ul>`],
   ['meter', 'Learn the multimeter', '15 minutes', `
     <p>You need the multimeter and any AA or AAA battery. The drawings match your meter, the red <b>AstroAI AM33B</b>. Peel the clear film off its screen first.</p>
     ${art('nowMeter')}
@@ -233,30 +221,59 @@ const NOW_STEPS = [
     </ul>
     <p class="warning"><b>Keep coin cells away from children and pets.</b> If one is swallowed, get emergency help right away.</p>
     <p><b>What happens to it later:</b> the <a href="#s-miyota">Miyota steps</a> show each part of the build with these photos.</p>`],
-  ['steel', 'Test steel beside the GPS', '20 minutes, on a dry day', `
-    <p><b>What you're finding out:</b> how much signal steel takes away when it stands very close to a GPS antenna. That helps decide if the watch can ever have a steel case.</p>
-    <p class="warning"><b>Load the golf software again first (<a href="#n-condor">step 6</a>), version 4.</b> The older version stops listening to the GPS after 15 minutes, which would ruin this test.</p>
-    <p><b>You need:</b></p>
-    <ul>
-      <li>The desk version with the GPS working, and the laptop, charged</li>
-      <li>Something flat, straight and <b>steel</b>, about 10 cm (4 inches) long: a steel ruler, or the flat side of a wide kitchen spatula</li>
-      <li>5 US nickels, a piece of cardboard, a small cardboard box and tape</li>
-    </ul>
-    <p class="warning"><b>Keep the steel off the breadboard, the boards and the wires.</b> It can short them out. If rain starts, unplug USB and go in.</p>
-    ${art('nowSteel')}
-    <h3>Record and compare</h3>
-    <p>Open this page on the laptop in <b>Chrome or Edge</b>. Before each recording, set up the picture for it. Each takes 1 minute, and the page counts down for you. <b>Keep this page open and in front.</b></p>
-    <div id="steelTest"></div>
-    <h3>What the numbers mean</h3>
-    <ul>
-      <li><b>3 dB lost or less:</b> good enough. 3 dB is half the signal.</li>
-      <li><b>3 to 6 dB:</b> borderline.</li>
-      <li><b>More than 6 dB, or 3 satellites lost:</b> fail.</li>
-    </ul>
-    <p>These limits are my judgment, not an official rule. <b>A pass is only a clue:</b> your desk antenna is bigger than the watch's, and one piece of steel isn't a case that goes all the way around. The results stay in this browser, and your position is never saved.</p>`],
-  ['metal', 'Test the watch\'s own metal beside the GPS', '20 minutes, on a dry day', `
-    <p><b>What you're finding out:</b> how much signal the Miyota and the battery take away. Both have to sit about 4 mm from the GPS antenna inside the watch. <b>This matters more than the steel test</b>, because every version of the watch has both.</p>
-    <p><b>Do it on the same day as the steel test.</b> The antenna is already taped down, and the golf software is the same, version 4 or newer.</p>
+  ['six', 'Load golf software version 6', '10 minutes', `
+    <p>It adds the slope page. Everything else should work as before. <b>It hasn't run on a real board yet,</b> so check it here before you take it outside.</p>
+    <p><a class="download" href="watch-code/downloads/xiao-condor-golf-6.uf2" download>Download version 6</a></p>
+    <ol>
+      <li>Plug in USB. Press the XIAO's <b>Reset</b> button twice, quickly. The <b>XIAO-SENSE</b> drive appears.</li>
+      <li>Drag <b>xiao-condor-golf-6</b> onto it. It's about twice as big as version 4, so give it up to two minutes.</li>
+      <li>If Windows shows an error at the end, press Cancel. That's normal.</li>
+      <li><b>Check it:</b> the screen lights up, both buttons work, and a 5 second timer buzzes (<a href="#n-buzzer">part 5 of the buzzer step</a>).</li>
+    </ol>
+    <p><b>Something doesn't work?</b> Load <a href="watch-code/downloads/xiao-condor-golf-4.uf2" download>version 4</a> again the same way, and tell me what happened.</p>
+    <h3 id="n-slope">Using slope, once you're at a course</h3>
+    <ol>
+      <li>Wait for the watch to find your hole.</li>
+      <li>Press the bottom button until you see <b>SLOPE OFF</b>. It's the last page, after the battery.</li>
+      <li><b>Hold the top button</b> until you see SLOPE ON.</li>
+      <li>There's now a <b>PLAYS LIKE</b> page right after CENTER. It adds 1 yard for every 3 feet up, and takes 1 off for every 3 feet down.</li>
+    </ol>
+    <p>It's off every time the watch starts, because golf's rules don't allow slope in a round unless a local rule does. It works at 299 of the 302 courses on your desk board. Away from a course it only says SLOPE OFF.</p>`],
+  ['battery', 'Solder the battery cable', '45 minutes', `
+    <p><b>Do this once version 6 works.</b> The cable is soldered to the back of the XIAO, so the XIAO comes out of the breadboard for it, then goes back in the same holes.</p>
+    <p class="warning"><b>Never let the battery's two wires touch, and never solder with the battery plugged in.</b> Don't use it if it's puffy, dented or warm.</p>
+    ${art('battery')}
+    <ol>
+      <li><b>Check + and &#8722; first.</b> Follow step 1 and 2 of <a href="#l-battery">the battery lesson</a>. If the meter shows a minus sign, stop and tell me.</li>
+      <li><b>Unplug the battery and USB.</b> Take a photo of the breadboard, then lift the XIAO straight up, a little on each side at a time.</li>
+      <li>Solder the cable's <b>red</b> wire to <b>BAT+</b> and <b>black</b> to <b>BAT&#8722;</b>, on the back.</li>
+      <li><b>Send me a photo of both joints</b> before you plug the battery in.</li>
+      <li>Put the XIAO back, in the same holes. Plug in USB first and check that everything still works. Then plug in the battery.</li>
+    </ol>
+    <p>There's no on/off switch, so unplug the battery when you aren't using it. Stay nearby while it charges.</p>`],
+  ['film', 'Print the film and test the screen in the sun', '20 minutes, on a sunny day', `
+    <p><b>What you're finding out:</b> can you read the hidden screen through a dark dial in full sun? <b>This picks the watch's screen</b>, so the screen and dial can't be ordered until it's done.</p>
+    <ol>
+      <li><b>Call a print shop first.</b> Say: "Can you print one letter-size page on clear transparency film, with a laser printer, at 100% size?"</li>
+      <li>Bring the <a href="dial-artwork/film-test.pdf" target="_blank">film test page</a> on your phone or a USB stick. It must print at <b>100%</b>, not "fit to page".</li>
+      <li>Plug in the desk version and light up the screen. Lay the film flat on it.</li>
+      <li>Try each dark band <b>indoors</b> first, then <b>outside in full sun</b>.</li>
+      <li>Write down the darkest band you can still read in the sun, and send me a photo.</li>
+    </ol>
+    <p><b>Readable in the sun?</b> We use the small OLED screen. <b>Not readable?</b> We use LED digits with lit words. See <a href="#s-screens">Screen choices</a>.</p>`],
+  ['yards', 'Check the yards at a golf course', '1 hour', `
+    <p>Finding a course and showing the yards has only been tested on a computer. You need the laptop or a phone power bank to run it, a range finder, and a course on the <a href="#courses">Courses tab</a>.</p>
+    <ol>
+      <li>Turn it on outside and give the GPS a few minutes.</li>
+      <li>Stand on a tee. It should name the course and the hole by itself.</li>
+      <li>Compare <b>CENTER</b> with the range finder from 3 or 4 spots on the hole. GPS is usually within a few yards.</li>
+      <li>Press the top button to mark a shot. You should feel a short buzz and see <b>MARKED</b>.</li>
+      <li>Try the <a href="#n-slope">slope page</a> on a hole that goes uphill or downhill.</li>
+    </ol>
+    <p>Write down the hole, the watch's number and the range finder's number, and send them to me.</p>`],
+  ['metal', 'Optional: test the watch\'s own metal outside', '20 minutes, on a dry day', `
+    <p><b>What you're finding out:</b> how much signal the Miyota and the battery take away. Both have to sit about 4 mm from the GPS antenna inside the watch. Every version of the watch has both.</p>
+    <p><b>Skipped for now (January 1, 2027).</b> The practice run indoors showed no big loss, but the signal drifted too much to count. Nothing else on this page needs it. <b>Think again before you pay for the circuit board:</b> that's what this result protects. Do it outside, with golf software version 4 or newer.</p>
     <p><b>You need:</b></p>
     <ul>
       <li>The desk version with the GPS working, and the laptop, charged</li>
@@ -275,7 +292,27 @@ const NOW_STEPS = [
       <li><b>More than 6 dB, or 3 satellites lost:</b> fail. The circuit board's layout needs to change before you order it.</li>
     </ul>
     <p>Only the two runs at 4 mm count toward the answer. The limits are my judgment, and <b>a pass is only a clue</b>: the watch's real antenna is smaller and needs its own test. The results stay in this browser, and your position is never saved.</p>`],
-  ['online', 'Check your return date', '5 minutes', art('nowOnline')],
+  ['steel', 'Test steel beside the GPS', '20 minutes, on a dry day', `
+    <p><b>What you're finding out:</b> how much signal steel takes away when it stands very close to a GPS antenna. That helps decide if the watch can ever have a steel case.</p>
+    <p class="warning"><b>Wait for the printed bezel rings from JLC3DP.</b> Wrap one in foil and use it in place of the steel: it has the real shape, so it's a better test than a ruler. Do it outside. Indoors the signal drifted too much to count.</p>
+    <p><b>You need:</b></p>
+    <ul>
+      <li>The desk version with the GPS working, and the laptop, charged</li>
+      <li>Something flat, straight and <b>steel</b>, about 10 cm (4 inches) long: a steel ruler, or the flat side of a wide kitchen spatula</li>
+      <li>5 US nickels, a piece of cardboard, a small cardboard box and tape</li>
+    </ul>
+    <p class="warning"><b>Keep the steel off the breadboard, the boards and the wires.</b> It can short them out. If rain starts, unplug USB and go in.</p>
+    ${art('nowSteel')}
+    <h3>Record and compare</h3>
+    <p>Open this page on the laptop in <b>Chrome or Edge</b>. Before each recording, set up the picture for it. Each takes 1 minute, and the page counts down for you. <b>Keep this page open and in front.</b></p>
+    <div id="steelTest"></div>
+    <h3>What the numbers mean</h3>
+    <ul>
+      <li><b>3 dB lost or less:</b> good enough. 3 dB is half the signal.</li>
+      <li><b>3 to 6 dB:</b> borderline.</li>
+      <li><b>More than 6 dB, or 3 satellites lost:</b> fail.</li>
+    </ul>
+    <p>These limits are my judgment, not an official rule. <b>A pass is only a clue:</b> your desk antenna is bigger than the watch's, and one piece of steel isn't a case that goes all the way around. The results stay in this browser, and your position is never saved.</p>`],
 ];
 
 // What the board test said about the XIAO by itself: the parts that passed and the ones that didn't.
@@ -402,26 +439,20 @@ async function showScreenTest() {
   button.disabled = false;
 }
 
+// Steps that are finished, ticked for everyone.
+const NOW_DONE = ['bag', 'light', 'laptop', 'screen', 'twobuttons', 'condor', 'meter', 'button', 'solder', 'buzzer', 'miyota'];
+
 function setUpNow() {
   const box = document.getElementById('now');
-  let done = {};
-  try { done = JSON.parse(localStorage.getItem('watchNow')) || {}; } catch (e) { /* nothing saved yet */ }
+  const done = savedTicks('watchNow', NOW_DONE);
+  const next = NOW_STEPS.find(([id]) => !done[id]);
   box.innerHTML = `<h2>Do now</h2>
-    <p>Everything you can do with the parts that are here. Work from top to bottom, and tick each step when it's done. Your ticks are saved in this browser only.</p>
-    <p id="nowCount" role="status"></p>
-    ${NOW_STEPS.map(([id, title, time, body], i) => `<section class="task${done[id] ? ' done' : ''}">
-      <h2 id="n-${id}"><span class="number">${i + 1}</span> ${title} <small>${time}</small></h2>
-      ${body}
-      <label class="tick"><input type="checkbox" data-now="${id}" ${done[id] ? 'checked' : ''}> Step ${i + 1} is done</label></section>`).join('')}
-    <h2 id="n-wait">Don't do these yet</h2>
-    ${art('nowWait')}
-    <h2 id="n-next">After the golf software runs</h2>
-    <p>Follow the <a href="#lesson">Build lesson</a> from step 8, the GPS. That one needs soldering first. Load the golf software again whenever you change it for the test.</p>`;
-  const count = () => {
-    const n = NOW_STEPS.filter(([id]) => done[id]).length;
-    document.getElementById('nowCount').innerHTML = n === NOW_STEPS.length ? '<b>All done!</b> Next is the Build lesson.' : `<b>${n} of ${NOW_STEPS.length} done.</b>`;
-  };
-  count();
+    <p>Everything you can do with the parts that are here, in order. Finished steps are folded away: press one to open it again.</p>
+    <div class="stepMenu" id="nowMenu"></div>
+    ${NOW_STEPS.map(([id, title, time, body], i) => foldStep({ id: `n-${id}`, mark: i + 1, title, side: time, done: done[id], open: next && next[0] === id,
+      body: `${body}<label class="tick"><input type="checkbox" data-now="${id}" ${done[id] ? 'checked' : ''}> Step ${i + 1} is done</label>` })).join('')}
+    <p>After these, the <a href="#steps">Build steps</a> tab has the rest of the way to the finished watch.</p>`;
+  const redraw = setUpStepMenu(document.getElementById('nowMenu'), () => NOW_STEPS.map(([id, title], i) => ({ id: `n-${id}`, title: `${i + 1}. ${title}`, done: done[id] })));
   setUpSignalTest(STEEL_TEST);
   setUpSignalTest(METAL_TEST);
   document.getElementById('readTest').addEventListener('click', showBoardTest);
@@ -432,8 +463,8 @@ function setUpNow() {
     const id = e.target.dataset.now;
     if (!id) return;
     done[id] = e.target.checked;
-    e.target.closest('.task').classList.toggle('done', e.target.checked);
-    try { localStorage.setItem('watchNow', JSON.stringify(done)); } catch (err) { /* not available */ }
-    count();
+    markFold(e.target.closest('.fold'), e.target.checked);
+    saveTicks('watchNow', done);
+    redraw();
   });
 }

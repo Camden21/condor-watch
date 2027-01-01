@@ -129,6 +129,38 @@ function wiringDrawing(group) {
 const jointDrawing = (title, blob, words) => `<figure><svg viewBox="0 0 120 80" aria-hidden="true"><rect y="50" width="120" height="14" fill="#2f7d4f"/><rect x="36" y="47" width="48" height="4" fill="#d9a441"/>
   ${blob}<rect x="56" y="10" width="8" height="66" fill="#a9b0b5"/></svg><figcaption><b>${title}</b> ${words}</figcaption></figure>`;
 
+// Lesson steps that are finished, ticked for everyone.
+const LESSON_DONE = ['l-rules', 'l-alone', 'l-solder', 'l-gps', 'l-bread', 'l-power', 'l-screen', 'l-gpswire', 'l-buttons', 'l-buzzer', 'l-golf'];
+
+// Folds each heading and what is under it into one step. The numbered ones get a box to tick.
+function foldLesson() {
+  const box = document.getElementById('lesson'), done = savedTicks('watchLesson', LESSON_DONE);
+  const steps = [...box.querySelectorAll(':scope > h2[id]')].map((h) => {
+    const [, number, title] = h.textContent.match(/^(?:(\d+)\. )?(.*)$/);
+    return { id: h.id, number, title, h };
+  });
+  const numbered = steps.filter((s) => s.number), next = numbered.find((s) => !done[s.id]);
+  for (const { id, number, title, h } of steps) {
+    const inside = [];
+    for (let n = h.nextSibling; n && n.nodeName !== 'H2'; n = n.nextSibling) inside.push(n);
+    const holder = document.createElement('div');
+    holder.innerHTML = foldStep({ id, mark: number || (id === 'pocket' ? '&#10074;&#10074;' : '?'), title, side: id === 'pocket' ? 'Side project, on hold' : '', body: '', done: number && done[id], open: next && next.id === id });
+    const fold = holder.firstElementChild, body = fold.querySelector('.foldBody');
+    h.replaceWith(fold);
+    body.append(...inside);
+    if (number) body.insertAdjacentHTML('beforeend', `<label class="tick"><input type="checkbox" data-lesson="${id}" ${done[id] ? 'checked' : ''}> Step ${number} is done</label>`);
+  }
+  const redraw = setUpStepMenu(document.getElementById('lessonMenu'), () => numbered.map((s) => ({ id: s.id, title: `${s.number}. ${s.title}`, done: done[s.id] })));
+  box.addEventListener('change', (e) => {
+    const id = e.target.dataset.lesson;
+    if (!id) return;
+    done[id] = e.target.checked;
+    markFold(e.target.closest('.fold'), e.target.checked);
+    saveTicks('watchLesson', done);
+    redraw();
+  });
+}
+
 function setUpLesson() {
   const spot = (name) => (name === '+' ? '<b>+</b> line' : name === '-' ? '<b>&#8722;</b> line' : name.includes('.') ? `${name.split('.')[1]} on the ${name.startsWith('gps') ? 'GPS board' : 'screen'}` : `<b>${name}</b>`);
   const partsOf = (group) => `<ul>${PARTS_ON_BOARD.filter((p) => p[0] === group).map(([, name, , how]) => `<li><b>${name}:</b> ${how}</li>`).join('')}</ul>`;
@@ -137,7 +169,7 @@ function setUpLesson() {
     <div class="wiring">${wiringDrawing(group)}</div>`;
   document.getElementById('lesson').innerHTML = `<h2>Build lesson: the desk version</h2>
     <p>Work from top to bottom. You add one part at a time and test it before the next, so if something stops working, you know what caused it.</p>
-    <p>Want it off the breadboard and in your pocket? Finish this first, then see <a href="#pocket">the pocket version</a>.</p>
+    <div class="stepMenu" id="lessonMenu"></div>
     <p class="warning"><b>The screen, GPS, buttons and buzzer have all worked with this wiring (January 1, 2027). The battery hasn't been tried yet.</b> If something doesn't match what you see, stop and ask first.</p>
 
     <h2 id="l-parts">What everything looks like</h2>
@@ -263,8 +295,7 @@ function setUpLesson() {
     <ol>
       <li>Load <a href="https://github.com/Camden21/condor-watch/tree/main/watch-code" target="_blank" rel="noopener">watch-code/condor</a>. <a href="#n-condor">Load the golf software</a> has the file and pictures. It says NO GPS until the GPS finds you.</li>
       <li>Press the bottom pusher to go through the pages, and the top pusher to mark a shot.</li>
-      <li>Stand on a tee of a course in our list. It should name the course and the hole.</li>
-      <li>Compare the yards with a range finder.</li>
+      <li>Then <a href="#n-yards">check the yards at a golf course</a>.</li>
     </ol>
     ${art('golf')}
 
@@ -293,5 +324,6 @@ function setUpLesson() {
     </tbody></table></div>
     <p>Still stuck? Send me a clear photo from straight above, and what the board test says.</p>
     ${pocketLesson()}`;
+  foldLesson();
   drawGolfScreens();
 }

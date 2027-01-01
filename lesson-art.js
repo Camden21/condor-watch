@@ -577,10 +577,6 @@ const ART = {
       pic(220, 150, `${xiaoTop(66, 20, 1)}${[[RED, 60], [GREEN, 110], [BLUE, 160]].map(([c, x]) => `<circle cx="${x}" cy="138" r="8" fill="${c}"/>`).join('')}`, 'E. Watch the light.', 'Red, green, blue, over and over: <b>the XIAO runs the test.</b>'),
     ].join('');
   },
-  nowOnline: () => [
-    pic(220, 150, `${box(60, 26, 100, 96, '#fff', 'rx="6" stroke="#8c9196"')}${box(60, 26, 100, 24, RED, 'rx="6"')}${say(110, 43, 'Return by', 13, '#fff')}${say(110, 98, '?', 46)}`, 'Amazon:', 'open your XIAO order and write down the last day you can return it. Tell me the date.'),
-  ].join(''),
-
   // The steel test. Views A to C and F are from above, D and E from the side.
   nowSteel: () => {
     const nickel = (x, y) => box(x, y, 6, 34, '#cfd4d7', 'stroke="#7f868b" stroke-width=".8"');
@@ -614,14 +610,6 @@ const ART = {
       pic(240, 170, `${box(20, 46, 60, 46, '#d9bd8b', 'stroke="#b99a63"')}${say(50, 38, '24 mm', 11)}${say(50, 73, 'cardboard', 10)}${say(50, 108, '18 mm tall,', 11)}${say(50, 122, '2 mm thick', 11)}${arrow(92, 69, 134, 69)}<path d="M146 46H206V92H146Z" fill="#dfe4e7" stroke="#8c9196"/><path d="M146 58l20-12m-20 30l46-30m-46 46l60-42m-40 42l40-28" stroke="#b4bbc0"/>${say(176, 38, 'kitchen foil', 11)}${say(176, 108, 'a pretend', 11)}${say(176, 122, 'battery', 11)}`, '6. Make a pretend battery.', 'The watch\'s thin battery isn\'t here yet. Wrap the cardboard in kitchen foil. <b>Keep the foil away from your real battery and the boards.</b>'),
       pic(240, 170, side(foil, `${pointer(176, 146, 148, 130)}${say(178, 150, 'foil piece', 10, INK, 'start')}`), '7. Record: With battery.', 'From the side. Swap the cardboard under the Miyota for the foil piece. Keep the <b>same 4 mm gap</b>: check it with the nickels, then take them out.'),
       pic(240, 170, `${table}${arrow(112, 84, 172, 84)}${say(206, 80, 'all metal', 11)}${say(206, 94, 'away', 11)}`, '8. Record: GPS alone again.', 'Move everything 2 meters away. This shows if the sky changed by itself. <b>Don\'t skip it.</b>'),
-    ].join('');
-  },
-  nowWait: () => {
-    const cross = wirePath('M172 18L204 50M204 18L172 50', RED, 6);
-    return [
-      pic(220, 150, `${box(40, 54, 90, 56, '#cfd4d7', 'rx="5" stroke="#8c9196"')}${say(85, 80, '500 mAh', 15)}${say(85, 98, '3.7 V', 12)}${wirePath('M130 74H158', RED)}${wirePath('M130 88H158', INK)}${box(158, 68, 18, 26, '#f4f4f0', 'rx="2" stroke="#aaa"')}${cross}`, 'Don\'t use the 500 mAh battery.', 'Don\'t plug it in, cut it or bend it. Keep it somewhere cool and dry.'),
-      pic(220, 150, `${xiaoTop(66, 30, 0.95)}${iron(150, 96)}${cross}`, 'Don\'t solder the XIAO.', 'You might not be able to return it.'),
-      pic(220, 150, `${box(24, 40, 130, 74, '#fbfaf6', 'rx="4" stroke="#aaa"')}${Array.from({ length: 14 }, (_, i) => [50, 60, 70, 86, 96, 104].map((y) => box(32 + i * 8.5, y, 3, 3, '#999')).join('')).join('')}${wirePath('M42 61Q70 22 100 61', RED)}${wirePath('M60 97Q96 58 134 87', GREEN)}${cross}`, 'Don\'t start the wiring.', 'First the XIAO has to pass its test on a computer.'),
     ].join('');
   },
 };

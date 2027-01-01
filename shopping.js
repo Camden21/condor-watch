@@ -20,6 +20,7 @@ const TEST_PARTS = [
   { name: 'Digital calipers', shop: 'Amazon', url: AMAZON + 'digital+calipers+6+inch+mm', price: 15, est: true, state: 'left', optional: true, note: 'Only if you don\'t own a pair. They measure the pocket parts, and how well the test case fits.' },
 ];
 
+// On hold: a side project. It isn't counted in the totals.
 const POCKET_PARTS = [
   { name: 'Printed case, black nylon, 2 parts', shop: 'JLC3DP', url: '#pocket', price: 10, est: true, wait: 'The five measurements in the pocket lesson' },
   { name: 'Small slide switch', shop: 'Adafruit', url: 'https://www.adafruit.com/product/805', price: 1, est: true },
@@ -61,7 +62,7 @@ function shoppingPage(look, which, names) {
   const left = (list) => counted(list).filter((p) => p.state === 'left' || p.state === 'sent');
   const about = (list) => `${list.some((p) => p.est) ? 'about ' : ''}${dollars(sumCost(list))}`;
   const segments = [['shop-desk', 'Desk build', bought(desk), left(desk)], ['shop-test', 'Test cases', bought(TEST_PARTS), left(TEST_PARTS)],
-    ['shop-pocket', 'Pocket version', bought(POCKET_PARTS), left(POCKET_PARTS)], ['shop-watch', 'Finished watch', [], watch]];
+    ['shop-watch', 'Finished watch', [], watch]];
   const allBought = segments.flatMap((s) => s[2]), allLeft = segments.flatMap((s) => s[3]);
 
   const row = (p) => { const state = p.state || 'left'; return `<li class="${state}"><span class="state">${SHOP_STATES[state]}</span>
@@ -83,9 +84,11 @@ function shoppingPage(look, which, names) {
 
     ${head(segments[0])}${list(notHere(desk))}${fold('Have it', desk.filter((p) => p.state === 'here'))}
     ${head(segments[1])}${list(TEST_PARTS)}
-    ${head(segments[2])}<p>A small printed case for the desk build. <b>Wait to buy these</b> until the steel and GPS antenna tests are done. See the <a href="#pocket">pocket lesson</a>. The epoxy is listed under the finished watch, and the cutters under test cases.</p>${list(POCKET_PARTS)}
-    ${head(segments[3])}<p><b>Already bought, listed above:</b> the Miyota 2035, strap, screws, clips and tap.</p>
-    ${groups.map(([title, why, parts]) => `<h3>${title}: ${about(parts)}</h3>${why ? `<p>${why}</p>` : ''}${list(parts)}`).join('')}`;
+    ${head(segments[2])}<p><b>Already bought, listed above:</b> the Miyota 2035, strap, screws, clips and tap.</p>
+    ${groups.map(([title, why, parts]) => `<h3>${title}: ${about(parts)}</h3>${why ? `<p>${why}</p>` : ''}${list(parts)}`).join('')}
+
+    <h2 id="shop-pocket">On hold: the pocket version</h2>
+    <p>A small case for the desk build. It's a side project, so <b>it isn't in the totals above</b>. Don't buy these for now. See the <a href="#pocket">pocket lesson</a>.</p>${fold('Parts it would need', POCKET_PARTS)}`;
 }
 
 function setUpShopping() {
