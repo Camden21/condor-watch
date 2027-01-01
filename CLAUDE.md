@@ -145,6 +145,7 @@ Main parts: Seeed XIAO nRF52840 Sense, L76K GPS module with antenna, Grove 0.66 
 - Bluetooth must not transmit while GPS is running.
 
 **Test plan** (pictures and recording buttons: Do now tab, `#n-metal`. Longer version: `watch-code/antenna-test/README.md`): 1 minute each on the website, same spot, clear sky. A: GPS alone. B: Miyota running, touching. C: Miyota 4 mm away. D: as C, plus the battery. Then A again.
+- **Practice runs indoors (January 1, 2027) don't count:** the signal drifted 4.4 dB in the Miyota test and 4.5 dB in the steel test (one short foil wall, not a ring), over the 3 dB limit. No big loss showed up: 1.0 dB at most in the first and 2.3 dB in the second. Repeat the Miyota test outside. For steel, wrap a printed resin bezel ring in foil and test that.
 - Good enough: C and D lose 3 dB or less. Borderline: 3 to 6 dB. Fail: over 6 dB.
 - The desk antenna is a different type, so a pass doesn't prove the watch works. The real W3011 needs its own test before 5 full boards are ordered.
 
