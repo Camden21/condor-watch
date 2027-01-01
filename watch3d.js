@@ -4,9 +4,21 @@
 // The dial and the strap's pattern are the drawing itself, used as pictures on the 3D parts.
 (function setUpWatch3d() {
   const section = document.getElementById('turn'), stage = document.getElementById('turnStage'), says = document.getElementById('turnSays');
-  const TOP = 4.925, BEZEL = 2.6, DIAL = 2.95, BACK = -3.95;
+  // Heights from 3d-models/make_models.py: the top of the bezel, the top of the case under it, the crystal, the dial,
+  // the wrist side, and the middle of the crown and of the pushers.
+  const TOP = 4.925, CASE = 3.725, CRYSTAL = 4.625, DIAL = 1.925, UNDER = -4.925, CROWN = 0.425, PUSHER = -0.225;
+  // These shapes have real case files, packed by 3d-models/make_web.py. crown, pusher: where they start, from the middle
+  // of the watch. screw: the case back's screws. The other shapes are drafts, built here from their outlines.
+  const FILES = {
+    cushion: { file: 'cushion', crown: 19.7, pusher: 22.81, screw: [13.5, 14.8] },
+    cushionRound: { file: 'cushion-round', crown: 19.7, pusher: 22.81, screw: [13.5, 14.8] },
+    round: { file: 'round', crown: 20.2, pusher: 21.01, screw: [12.5, 16.5] },
+    square: { file: 'square', crown: 19.7, pusher: 24.39, screw: [14.2, 15.2] },
+    tonneau: { file: 'tonneau', crown: 19.7, pusher: 22.12, screw: [13.5, 14.8] },
+  };
   const VIEWS = { front: [0, 0], angle: [-0.62, 0.3], crown: [-Math.PI / 2, 0], clasp: [Math.PI - 0.35, 0.12], back: [Math.PI, 0] };
-  let T, renderer, scene, camera, turner, watch3d, shown = '', visible = false, frame = 0;
+  const WORN_VIEWS = { angle: [-0.42, 0.34], crown: [-0.98, 0.3] }; // where the hand isn't in the way
+  let T, sun, renderer, scene, camera, turner, watch3d, shown = '', visible = false, frame = 0;
   let bare = false, size = 1, zoom = 1, yaw = -0.62, pitch = 0.3, goal = null, speed = 0, spin = false, drag = null, wait = 0;
 
   // ---- shapes
@@ -52,22 +64,26 @@
       }
       if (volume < 0) rings = rings.slice().reverse();
     }
-    const n = rings[0].length, wide = closed ? n : n - 1, faces = [], at = new Map();
-    const V = (r, i) => rings[r][i % n];
-    const add = (...p) => {
-      const [a, b, c] = p, u = [0, 1, 2].map((k) => b[k] - a[k]), v = [0, 1, 2].map((k) => c[k] - a[k]);
-      const m = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], size = Math.hypot(...m);
-      if (size < 1e-9) return;
-      const face = { p, n: m.map((k) => k / size), size };
-      faces.push(face);
-      face.keys = p.map((q) => `${Math.round(q[0] * 500)},${Math.round(q[1] * 500)},${Math.round(q[2] * 500)}`);
-      for (const key of face.keys) at.has(key) ? at.get(key).push(face) : at.set(key, [face]);
-    };
+    const n = rings[0].length, wide = closed ? n : n - 1, list = [];
+    const V = (r, i) => rings[r][i % n], add = (...p) => list.push(p);
     for (let r = 0; r < rings.length - 1; r++) {
       for (let i = 0; i < wide; i++) {
         add(V(r, i), V(r + 1, i), V(r + 1, i + 1));
         add(V(r, i), V(r + 1, i + 1), V(r, i + 1));
       }
+    }
+    return surface(list, uv);
+  }
+  function surface(list, uv) {
+    const faces = [], at = new Map();
+    for (const p of list) {
+      const [a, b, c] = p, u = [0, 1, 2].map((k) => b[k] - a[k]), v = [0, 1, 2].map((k) => c[k] - a[k]);
+      const m = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], size = Math.hypot(...m);
+      if (size < 1e-9) continue;
+      const face = { p, n: m.map((k) => k / size), size };
+      faces.push(face);
+      face.keys = p.map((q) => `${Math.round(q[0] * 500)},${Math.round(q[1] * 500)},${Math.round(q[2] * 500)}`);
+      for (const key of face.keys) at.has(key) ? at.get(key).push(face) : at.set(key, [face]);
     }
     const spots = [], normals = [], uvs = [];
     for (const face of faces) {
@@ -87,6 +103,14 @@
     g.setAttribute('normal', new T.BufferAttribute(new Float32Array(normals), 3));
     g.setAttribute('uv', new T.BufferAttribute(new Float32Array(uvs), 2));
     return g;
+  }
+  const bytes = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0)).buffer;
+  // The triangles of one part of a case file, with the middle of the watch at 0
+  function fromFile([points, faces]) {
+    const p = new Int16Array(bytes(points)), f = new Uint16Array(bytes(faces)), spots = [], list = [];
+    for (let i = 0; i < p.length; i += 3) spots.push([p[i] / 500, p[i + 1] / 500, p[i + 2] / 500 - 4.925]);
+    for (let i = 0; i < f.length; i += 3) list.push([spots[f[i]], spots[f[i + 1]], spots[f[i + 2]]]);
+    return list;
   }
   const level = (points, z) => points.map(([x, y]) => [x, y, z]);
   const shapeOf = (points) => new T.Shape(points.map(([x, y]) => new T.Vector2(x, y)));
@@ -160,7 +184,7 @@
     const defs = new XMLSerializer().serializeToString(svg.querySelector('defs'));
     return defs + (SHAPES[look.shape].barrel ? barrelDialSvg(look) : dialSvg(look)) + windowGhost();
   }
-  const STRAP_LONG = 84;
+  const STRAP_LONG = 110;
   function strapArt(look, width) {
     const straight = { start: 0, width, taper: 0 }, kind = STRAPS[look.strap];
     strapEnd = STRAP_LONG;
@@ -180,21 +204,29 @@
     const [dialPicture, strapPicture] = await Promise.all([picture(dialArt(look), [-17, -17, 34, 34], 1536),
       look.strap === 'bracelet' ? null : picture(strapArt(look, shape.strap.width), [-shape.strap.width / 2, 0, shape.strap.width, STRAP_LONG], 420)]);
 
-    // The ends of the case curve down toward the wrist, except where a flat bezel plate covers them.
-    const droop = shape.seam ? 0.052 : shape.lugs ? 0.045 : shape.barrel ? 0 : shape.inserts ? 0.03 : 0.04, from = shape.seam ? 13.5 : shape.inserts ? 14 : 13;
-    const drop = (y) => droop * Math.max(0, Math.abs(y) - from) ** 2;
-    const bent = (points, z) => points.map(([x, y]) => [x, y, z - drop(y) * (z > 0 ? 1 : 0.4)]);
-    const body = outline(shape.path, 400);
-    add(loft([[0, BACK], [0.5, BACK], [0.84, BACK], [0.93, BACK + 0.25], [0.985, BACK + 1.3], [1, BACK + 2.2], [1, BEZEL - 0.9], [0.992, BEZEL - 0.35], [0.965, BEZEL], [0.92, BEZEL], [0.86, BEZEL], [0.8, BEZEL], [0.5, BEZEL], [0, BEZEL]]
-      .map(([k, z]) => bent(scaled(body, k), z))), caseMaterial);
-
-    // Bezel: an outline at each height, from the case up, over the top and down to the dial
-    const window = shape.barrel && flip(outline(allSides(shape.barrel.opening)).map(([x, y]) => [x, -y]));
-    const inside = byAngle(shape.barrel ? window : circle(ringLook.raised ? WIDE.inner : 16.35));
-    const outside = (r) => byAngle(shape.barrel ? scaled(body, r / WATCH.bezelOuter * 0.985) : ringLook.raised ? circle(r) : flip(shape.bezel(r)));
-    const top = TOP - 0.25;
-    add(loft([level(scaled(outside(WATCH.bezelOuter), 0.99), 0.4), level(outside(WATCH.bezelOuter), BEZEL + 0.1), level(outside(WATCH.bezelOuter), BEZEL + 1), level(outside(WATCH.bezelFlat), top),
-      level(scaled(inside, 1.012), top), level(inside, top - 0.12), level(scaled(inside, 0.99), DIAL - 0.1)]), ringMaterial);
+    const real = FILES[look.shape], file = real && window.CASE3D && CASE3D[look.shape];
+    const body = outline(shape.path, 400), top = TOP;
+    const window2 = shape.barrel && outline(allSides(shape.barrel.opening));
+    const inner = ringLook.raised ? WIDE.inner : 16.1; // the crystal is 32 mm across
+    let ringDone = false;
+    if (file) { // the bezel is everything above the case
+      const over = (p) => p.every(([, , z]) => z > CASE - 0.01), parts = fromFile(file['case-body']);
+      add(surface(parts.filter((p) => !over(p))), caseMaterial);
+      add(surface(fromFile(file['case-back'])), caseMaterial);
+      if (!ringLook.raised) { add(surface([...parts.filter(over), ...fromFile(file['bezel-ring'] || ['', ''])]), ringMaterial); ringDone = true; }
+    } else {
+      // On Breakwater the ends curve down to meet the strap
+      const drop = (y, from) => (shape.seam ? 0.052 : 0) * Math.max(0, Math.abs(y) - from) ** 2, over = shape.barrel && !shape.barrel.plate ? CASE - 0.3 : CASE;
+      const bent = (points, z) => points.map(([x, y]) => [x, y, z - (z > 0 ? drop(y, 13.5) : drop(y, 17) * 0.5)]);
+      add(loft([[0, UNDER], [0.5, UNDER], [0.84, UNDER], [0.978, UNDER], [1, UNDER + 0.4], [1, UNDER + 2], [1, over - 2], [1, over - 0.4], [0.98, over], [0.94, over], [0.88, over, 0.84]] // open in the middle, for the dial
+        .map(([k, z, m]) => bent(m && shape.seam ? body.map(([x, y]) => { const far = 17.4 / Math.hypot(x, y); return [x * far, y * far]; }) : scaled(body, k, m), z))), caseMaterial);
+    }
+    if (!ringDone) { // an outline at each height, from the case up, over the top and down to the dial
+      const inside = byAngle(shape.barrel ? window2 : circle(inner));
+      const outside = (r) => byAngle(shape.barrel ? scaled(body, r / WATCH.bezelOuter * 0.985) : ringLook.raised ? circle(r) : flip(shape.bezel(r)));
+      add(loft([level(scaled(outside(WATCH.bezelOuter), 0.99), 1.5), level(outside(WATCH.bezelOuter), CASE - 0.4), level(outside(WATCH.bezelOuter), top - 0.45), level(outside(WATCH.bezelFlat), top),
+        level(scaled(inside, 1.012), top), level(inside, top - 0.12), level(scaled(inside, 0.99), DIAL - 0.1)]), ringMaterial);
+    }
     const marks = ringLook.raised ? (shape.barrel ? plateMarksSvg(shape.barrel, ringLook) : holeMarksSvg({ bright: ringLook.raised[1], deep: ringLook.raised[2] }))
       : shape.barrel && shape.barrel.plate ? plateMarksSvg(shape.barrel, ringLook) : '';
     if (marks) {
@@ -219,7 +251,7 @@
     }
 
     // Dial, hands and crystal
-    const dialShape = shape.barrel ? scaled(window, 1.02) : circle(16.5);
+    const dialShape = shape.barrel ? scaled(window2, 1.02) : circle(file && !ringLook.raised ? 15.8 : 16.5);
     add(flat(dialShape, DIAL), new T.MeshPhysicalMaterial({ map: dialPicture, roughness: 0.6, metalness: 0.05 })).castShadow = false;
     const size = shape.dialScale || 1, slim = look.style === 'roman' ? 0.8 : 1, tone = handTone(look);
     const hand = (length, width, angle, z) => {
@@ -241,28 +273,31 @@
     hand(WATCH.minuteHand * size, 1.25 * slim, 54, DIAL + 0.8);
     button(0, 0, 0.95, DIAL + 0.75, tone === STEEL ? shiny : matte(tone(70), 0.25), 0.7);
     const glass = new T.MeshPhysicalMaterial({ color: 0xffffff, metalness: 1, roughness: 0.02, transparent: true, opacity: 0.07, depthWrite: false });
-    const crystal = add(flat(shape.barrel ? scaled(window, 0.995) : circle((ringLook.raised ? WIDE.inner : 16.35) - 0.05), top + 0.02), glass);
+    const crystal = add(flat(shape.barrel ? scaled(window2, 0.995) : circle(inner - 0.05), CRYSTAL), glass);
     crystal.castShadow = false;
     crystal.renderOrder = 2;
 
     // Crown and pushers
-    const out = shape.crownOut || 0, mid = -0.5;
+    const crownAt = real ? real.crown : 20.4 + (shape.crownOut || 0), pusherAt = real ? real.pusher : shape.pusher + 0.5;
     const knob = (length, r, x, material, flutes) => {
       const ringAt = (k, along) => Array.from({ length: 160 }, (_, i) => { const a = -i * Math.PI / 80, rr = (flutes ? r - (i % 4 > 1 ? 0.16 : 0) : r) * k; return [along, rr * Math.cos(a), rr * Math.sin(a)]; });
       return add(loft([[0, 0], [0.93, 0], [1, 0.2], [1, length - 0.25], [0.9, length], [0, length]].map(([k, l]) => ringAt(k, x + l))), material);
     };
-    knob(2.5, 2.6, 20.4 + out, shiny, true).position.z = mid;
-    knob(2, 1, 18.9 + out, steel).position.z = mid;
+    knob(2.5, 2.6, crownAt, shiny, true).position.z = CROWN;
+    knob(2, 1, crownAt - 1.5, steel).position.z = CROWN;
     for (const angle of [31, -31]) {
       const arm = new T.Group();
-      for (const [length, r, x, material] of [[3.2, 1.55, shape.pusher - 0.5, shiny], ...(angle > 0 && tipColor(look) ? [[0.6, 1.57, shape.pusher + 2.15, matte(tipColor(look), 0.35)]] : [])]) arm.add(knob(length, r, x, material));
-      arm.position.z = mid;
+      arm.add(knob(5, 1.2, pusherAt - 4.5, shiny)); // the rod, then the head: 3.8 x 3.2 mm, 2.2 mm long
+      const head = (long, at, material, grow = 0) => { const m = add(block(3.2 + grow, 3.8 + grow, long, 0.25, 0.6), material, 0, arm); m.rotation.y = Math.PI / 2; m.position.x = at + long / 2; };
+      head(2.2, pusherAt, shiny);
+      if (angle > 0 && tipColor(look)) head(0.95, pusherAt + 1.3, matte(tipColor(look), 0.35), 0.04);
+      arm.position.z = PUSHER;
       arm.rotation.z = angle * Math.PI / 180;
       g.add(arm);
     }
 
     // What holds the strap
-    if (shape.lugs) {
+    if (shape.lugs && !file) {
       const piece = [[9.9, 12], [9.9, 22.8], [10.9, 23.4], [11.6, 23.3], [12.5, 22.4], [12.9, 21.4], [17.6, 9.5]];
       for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
         const s = shapeOf(piece.map(([x, y]) => [sx * x, sy * y]));
@@ -276,17 +311,16 @@
       for (const sx of [-1, 1]) for (const sy of [-1, 1]) add(block(3.25, 6, 4.6, 0.3), caseMaterial, -1).position.set(sx * 10.72, sy * 20, -1);
     }
 
-    // The back: a flat plate, four screws, four charging contacts and the two steel pieces the cable grabs
-    const plate = shape.barrel ? scaled(byAngle(body), 0.84) : circle(16.8), z = BACK - 0.95;
-    add(loft([[0, z], [0.95, z], [0.985, z + 0.2], [0.985, BACK + 0.3]].map(([k, h]) => level(scaled(shape.barrel ? plate : byAngle(plate), k), h))), matte('#26292c', 0.75, true));
-    for (const [x, y] of shape.barrel ? [[11.3, 8.4], [-11.3, 8.4], [11.3, -8.4], [-11.3, -8.4]] : [[10.6, 10.6], [-10.6, 10.6], [10.6, -10.6], [-10.6, -10.6]]) {
-      button(x, y, 1.15, z, shiny, 0.12);
-      for (const turn of [0, Math.PI / 2]) { const slot = add(new T.BoxGeometry(1.3, 0.24, 0.04), dark); slot.position.set(x, y, z - 0.07); slot.rotation.z = turn + 0.5; }
+    // The back: four screws, four charging contacts and the two steel pieces the cable grabs
+    const z = UNDER, [bx, by] = real ? real.screw : shape.barrel ? [11.3, 8.4] : [10.6, 10.6];
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+      button(sx * bx, sy * by, 1.5, z + 0.03, shiny, 0.12);
+      for (const turn of [0, Math.PI / 2]) { const slot = add(new T.BoxGeometry(1.5, 0.26, 0.04), dark); slot.position.set(sx * bx, sy * by, z - 0.04); slot.rotation.z = turn + 0.5; }
     }
     for (const x of CONTACTS) button(x, -12.5, 0.75, z, new T.MeshPhysicalMaterial({ color: color('#e0b04a'), metalness: 1, roughness: 0.2 }), 0.1);
     for (const x of [-7.3, 7.3]) add(block(2.6, 2.4, 0.3, 0.06, 0.3), steel).position.set(x, -12.5, z + 0.08);
     const words = add(flat([[-17, -17], [17, -17], [17, 17], [-17, 17]], 0), new T.MeshStandardMaterial({ transparent: true, roughness: 0.5, map: await picture(
-      `<g transform="scale(2.1) translate(0 7)">${nameSvg({ shape: 'round', style: 'baton' }, '#9aa1a8')}</g><circle r="15.2" fill="none" stroke="#565c62" stroke-width=".12"/>`.replace(shape.barrel ? /<circle[^>]*>/ : /$^/, ''), [-17, -17, 34, 34], 1024) }));
+      `<g transform="scale(2.1) translate(0 7)">${nameSvg({ shape: 'round', style: 'baton' }, caseMaterial.color.getHSL({}).l > 0.25 ? '#33383d' : '#9aa1a8')}</g>`, [-17, -17, 34, 34], 1024) }));
     words.rotation.y = Math.PI;
     words.position.z = z - 0.01;
     words.castShadow = false;
@@ -295,22 +329,24 @@
     strap.visible = !bare;
     g.userData.strap = strap;
     g.add(strap);
-    addStrap(strap, look, strapPicture, { add: (geometry, material) => add(geometry, material, 0, strap), shiny, steel, drop });
+    if (onWrist()) strap.add(makeArm());
+    strap.name = 'strap';
+    addStrap(strap, look, strapPicture, { add: (geometry, material) => add(geometry, material, 0, strap), shiny, steel });
     return g;
   }
 
   // Half the strap's path, from the case around the wrist to the clasp, and the other half mirrored
-  function addStrap(g, look, art, { add, shiny, steel, drop }) {
+  function addStrap(g, look, art, { add, shiny, steel }) {
     const shape = SHAPES[look.shape], steelOne = look.strap === 'bracelet';
     const { start, width } = steelOne && shape.barrel ? { start: shape.strap.start, width: 24.4 } : shape.strap;
-    const y0 = start - 1.2, z0 = -1.2 - drop(start) * 0.6;
-    const path = new T.CatmullRomCurve3([[0, y0, z0], [0, y0 + 2.6, z0 - 0.9], [0, 27.4, z0 - 6.5], [0, 30.4, -18], [0, 30, -28], [0, 25.4, -37.5], [0, 15, -44.2], [0, 0, -46]].map((p) => new T.Vector3(...p)), false, 'centripetal');
-    const long = path.getLength(), narrow = (d) => 1 - (steelOne ? 0.34 : 0.22) * Math.min(1, d / 55);
+    const y0 = start - 1.2, z0 = shape.seam ? -3.6 : -1.2;
+    const path = new T.CatmullRomCurve3((onWrist() ? aroundWrist(y0, z0) : [[0, y0, z0], [0, y0 + 2.6, z0 - 0.9], [0, 27.4, z0 - 6.5], [0, 30.4, -18], [0, 30, -28], [0, 25.4, -37.5], [0, 15, -44.2], [0, 0, -46]]).map((p) => new T.Vector3(...p)), false, 'centripetal');
+    const long = path.getLength(), end = path.getPoint(1).z, narrow = (d) => 1 - (steelOne ? 0.34 : 0.22) * Math.min(1, d / 55);
     const place = (d, side) => { // where a point of the strap is, and which way is along it and out of it
       const u = Math.min(1, d / long), p = path.getPointAt(u), t = path.getTangentAt(u);
       return { y: p.y * side, z: p.z, ty: t.y * side, tz: t.z, ny: -t.z * side, nz: t.y };
     };
-    if (steelOne) { addBracelet(g, { width, long, narrow, place, shiny, steel }); return; }
+    if (steelOne) { addBracelet(g, { width, long, end, narrow, place, shiny, steel }); return; }
 
     const steps = 90, leather = STRAPS[look.strap].leather, thick = (d) => (shape.seam ? 3.4 : 3) - 1 * Math.min(1, d / 30);
     const face = new T.MeshPhysicalMaterial({ map: art, roughness: leather ? 0.5 : 0.78, ...(leather ? { bumpMap: art, bumpScale: 1.2, clearcoat: 0.12, clearcoatRoughness: 0.45 } : {}) });
@@ -328,8 +364,8 @@
         topRings.push(over);
         underRings.push([over[10], at(w, -t * 0.6), at(w * 0.97, -t), at(0, -t), at(-w * 0.97, -t), at(-w, -t * 0.6), over[0]]);
       }
-      if (side < 0) { topRings.reverse(); underRings.reverse(); }
-      add(loft(topRings, { closed: false, keep: true, uv: (q) => spots.get(q) }), face);
+      if (side > 0) { topRings.reverse(); underRings.reverse(); }
+      add(loft(topRings, { closed: false, keep: true, uv: (q) => spots.get(q) }), face).name = 'strapFace';
       add(loft(underRings, { closed: false, keep: true }), back);
     }
     // Buckle and the two loops that hold the strap's end
@@ -340,14 +376,14 @@
       m.rotation.x = Math.atan2(-p.ny, p.nz);
     };
     for (const d of [long - 13, long - 20]) loop(d, 1, 3.4, w + 1.3, back === face ? back : matte(leather || STRAPS[look.strap].rubber || DIALS[look.dial].strap, 0.7));
-    const bar = (x, y, wide, high, deep = 2) => add(block(wide, high, deep, 0.45, 0.6), shiny).position.set(x, y, -47.2);
+    const bar = (x, y, wide, high, deep = 2) => add(block(wide, high, deep, 0.45, 0.6), shiny).position.set(x, y, end - 1.2);
     bar(0, -4.6, w + 4, 1.7); bar(0, 4.2, w + 3.4, 1.3, 1.3); bar(-w / 2 - 1.15, -0.2, 1.7, 9.6); bar(w / 2 + 1.15, -0.2, 1.7, 9.6);
     bar(0, -0.4, 1.1, 8.8, 1.6);
   }
 
   // Our steel bracelet: wide brushed links, with a raised polished one over each joint
-  function addBracelet(g, { width, long, narrow, place, shiny, steel }) {
-    const pitch = 5.1, count = Math.round((long - 7) / pitch), spot = new T.Object3D();
+  function addBracelet(g, { width, long, end, narrow, place, shiny, steel }) {
+    const count = Math.round((long - 7) / 5.1), pitch = (long - 7) / count, spot = new T.Object3D();
     const links = new T.InstancedMesh(block(width, pitch - 0.2, 2.5, 0.3, 0.3), steel, count * 2);
     const centers = new T.InstancedMesh(block(width * 0.43, 3.4, 3.1, 0.45, 0.5), shiny, count * 2);
     let n = 0;
@@ -365,9 +401,49 @@
     }
     for (const mesh of [links, centers]) { mesh.castShadow = mesh.receiveShadow = true; g.add(mesh); }
     const clasp = new T.Mesh(block(width * narrow(long) + 0.5, 15.5, 3.6, 0.9, 1), steel);
-    clasp.position.z = -45.9;
+    clasp.position.z = end + 0.1;
     clasp.castShadow = true;
     g.add(clasp);
+  }
+
+  // ---- an arm to wear it. The hand points to 3 o'clock, as on a left wrist.
+
+  const ARM = { around: 171.45, half: 30.38, deep: 22.32, square: 2.35 }; // the wrist in vendor/arm3d.js
+  const sizes = document.getElementById('turnWrist'), armButton = document.getElementById('turnArm');
+  const keep = (name, value) => { try { localStorage.setItem(name, value); } catch { /* private window */ } };
+  const kept = (name) => { try { return localStorage.getItem(name); } catch { return null; } };
+  let worn = kept('wristOn') === 'yes';
+  const onWrist = () => worn;
+  const wristScale = () => Number(sizes.value) * 25.4 / ARM.around;
+  const SKIN_TOP = UNDER - 0.08; // the back of the watch rests on it
+  // The strap's path: straight off the case until it meets the wrist, then around to the middle underneath
+  function aroundWrist(y0, z0) {
+    const k = wristScale(), off = 1.5, skin = [];
+    for (let i = 0; i <= 60; i++) {
+      const a = Math.PI / 2 - Math.PI * i / 60, c = Math.cos(a), s = Math.sin(a);
+      skin.push([(ARM.half * k + off) * Math.max(0, c) ** (2 / ARM.square), SKIN_TOP - ARM.deep * k + (ARM.deep * k + off) * Math.sign(s) * Math.abs(s) ** (2 / ARM.square)]);
+    }
+    let meets = 0, best = -Infinity;
+    skin.forEach(([y, z], i) => { const a = y > y0 ? Math.atan2(z - z0, y - y0) : -Infinity; if (a > best) { best = a; meets = i; } });
+    const [my, mz] = skin[meets], rest = skin.slice(meets).filter((_, i, all) => i % 3 === 0 || i === all.length - 1);
+    return [[0, y0, z0], [0, y0 + (my - y0) * 0.3, z0 + (mz - z0) * 0.24], ...rest.map(([y, z]) => [0, y, z])];
+  }
+  function makeArm() {
+    const k = wristScale(), arm = new T.Group(), g = new T.BufferGeometry();
+    g.setAttribute('position', new T.BufferAttribute(Float32Array.from(new Int16Array(bytes(ARM3D.points)), (v) => v / 100), 3));
+    g.setIndex(new T.BufferAttribute(new Uint16Array(bytes(ARM3D.faces)), 1));
+    g.computeVertexNormals();
+    const skin = new T.Mesh(g, new T.MeshPhysicalMaterial({ color: color('#a98468'), roughness: 0.68 }));
+    // A shirt sleeve, where the arm stops
+    const ring = (x, grow) => Array.from({ length: 90 }, (_, i) => {
+      const a = i * Math.PI / 45, c = Math.cos(a), s = Math.sin(a), out = (v, e) => Math.sign(v) * Math.abs(v) ** e, wider = Math.max(0, -90 - x) * 0.0055;
+      return [x, (ARM.half * (1.27 + wider) + grow) * out(c, 0.9), -ARM.deep + (ARM.deep * (1.34 + wider) + grow) * out(s, 0.9)];
+    });
+    const cloth = new T.Mesh(loft([ring(-72, -3), ring(-71.2, 0.6), ring(-71.8, 1.6), ring(-90, 1.9), ring(-91, 1.1), ring(-92, 1.3), ring(-128.5, 2.2), ring(-129.5, 1), ring(-129.5, -25)]), matte('#6f777c', 0.95, true));
+    for (const m of [skin, cloth]) { m.castShadow = m.receiveShadow = true; arm.add(m); }
+    arm.scale.setScalar(k);
+    arm.position.z = SKIN_TOP;
+    return arm;
   }
 
   // ---- the room around it: big soft lights, which is what shiny metal shows
@@ -381,7 +457,7 @@
     stage.prepend(renderer.domElement);
     renderer.domElement.setAttribute('aria-hidden', 'true');
     scene = new T.Scene();
-    camera = new T.PerspectiveCamera(22, 1, 50, 600);
+    camera = new T.PerspectiveCamera(22, 1, 15, 700);
 
     const room = new T.Scene();
     room.add(new T.Mesh(new T.BoxGeometry(100, 100, 100), new T.MeshBasicMaterial({ color: new T.Color(0.46, 0.46, 0.47), side: T.BackSide })));
@@ -391,7 +467,7 @@
     scene.environment = maker.fromScene(room, 0.02).texture;
     maker.dispose();
 
-    const sun = new T.DirectionalLight(0xffffff, 1.9);
+    sun = new T.DirectionalLight(0xffffff, 1.9);
     sun.position.set(-60, 90, 130);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
@@ -426,15 +502,20 @@
   async function change() { // one at a time; always ends on the latest look
     if (!T || !visible) return;
     if (making) { next = true; return; }
-    const look = currentLook(), key = JSON.stringify(look);
+    const look = currentLook(), key = JSON.stringify(look) + (worn ? sizes.value : '');
     if (key === shown) return;
-    making = make(look);
+    const real = FILES[look.shape];
+    making = Promise.all([worn && load('vendor/arm3d.js?v=1'), real && load(`vendor/case-${real.file}.js?v=1`).catch((error) => console.warn(error))]).then(() => make(look));
     try {
       const fresh = await making;
+      const reach = worn ? 85 : 45;
+      Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach });
+      sun.shadow.camera.updateProjectionMatrix();
       if (watch3d) { turner.remove(watch3d); clear(watch3d); }
       watch3d = fresh;
       turner.add(watch3d);
       shown = key;
+      stage.watch3d = watch3d; // for checks
       stage.classList.add('ready');
       draw();
     } finally { making = null; }
@@ -459,21 +540,23 @@
     if (spin && !drag && !goal) { yaw += dt * 0.5; moving = true; }
     if (Math.abs(size - zoom) > 0.001) { zoom += (size - zoom) * (1 - Math.exp(-dt * 7)); moving = true; }
     turner.scale.setScalar(zoom);
-    if (watch3d) watch3d.position.z = bare ? 0 : 20; // turns around the middle of the strap, or of the case
+    if (watch3d) watch3d.position.set(worn && !bare ? -16 : 0, 0, bare ? 0 : worn ? 27 : 20); // turns around the middle of the wrist, the strap or the case
     turner.rotation.set(pitch, yaw, 0);
     stage.dataset.yaw = yaw.toFixed(3);
     renderer.render(scene, camera);
     if (moving && visible) draw();
   }
+  let closer = 1;
+  const fit = () => { size = (bare ? 1.5 : worn ? 0.52 : 1) * closer; draw(); };
   const setSpin = (yes) => { spin = yes; const b = document.getElementById('turnSpin'); b.textContent = yes ? 'Stop' : 'Spin'; b.setAttribute('aria-pressed', yes); draw(); };
   function look(name) { // the short way around
-    const [y, p] = VIEWS[name], near = y + Math.round((yaw - y) / (2 * Math.PI)) * 2 * Math.PI;
+    const [y, p] = (worn && WORN_VIEWS[name]) || VIEWS[name], near = y + Math.round((yaw - y) / (2 * Math.PI)) * 2 * Math.PI;
     bare = name === 'back'; // the strap would hide it
     if (watch3d) watch3d.userData.strap.visible = !bare;
     setSpin(false);
     speed = 0;
     goal = [near, p];
-    size = bare ? 1.5 : 1;
+    fit();
     draw();
   }
   stage.addEventListener('pointerdown', (e) => {
@@ -507,26 +590,46 @@
   for (const b of section.querySelectorAll('[data-view]')) b.addEventListener('click', () => { if (T) look(b.dataset.view); });
   document.getElementById('turnSpin').addEventListener('click', () => { if (T) { goal = null; setSpin(!spin); } });
 
+  // ---- on a wrist, and how close
+
+  const inches = (v) => `${Math.floor(v)}${{ 0.25: ' 1/4', 0.5: ' 1/2', 0.75: ' 3/4' }[v % 1] || ''} in (${(v * 2.54).toFixed(1)} cm)`;
+  for (let v = 5.5; v <= 9; v += 0.25) sizes.add(new Option(inches(v), v));
+  const linked = (location.hash.match(/^#wrist=([\d.]+)$/) || [])[1]; // a link can set the size: #wrist=7.25
+  const has = (v) => v && [...sizes.options].some((o) => o.value === String(Number(v)));
+  sizes.value = has(linked) ? Number(linked) : has(kept('wristSize')) ? kept('wristSize') : 7;
+  if (has(linked)) { worn = true; keep('wristOn', 'yes'); keep('wristSize', sizes.value); setTimeout(() => section.scrollIntoView(), 300); }
+  function showWorn() {
+    armButton.setAttribute('aria-pressed', worn);
+    armButton.textContent = worn ? 'Take it off the wrist' : 'Show it on a wrist';
+    document.getElementById('turnSize').hidden = !worn;
+    fit();
+  }
+  const redo = () => change().catch((error) => { console.warn(error); says.textContent = 'The wrist didn\'t load. Check your connection and try again.'; });
+  armButton.addEventListener('click', () => { worn = !worn; keep('wristOn', worn ? 'yes' : 'no'); says.textContent = ''; showWorn(); if (T) look('angle'); redo(); });
+  sizes.addEventListener('change', () => { keep('wristSize', sizes.value); redo(); });
+  for (const [id, by] of [['turnCloser', 1.25], ['turnFarther', 0.8]]) document.getElementById(id).addEventListener('click', () => { closer = Math.max(0.5, Math.min(2.5, closer * by)); fit(); });
+  showWorn();
+
   // ---- starting: only once someone scrolls to it, because the 3D library is big
 
-  let loading = null;
-  const load = () => loading || (loading = new Promise((done, failed) => {
+  const loading = {};
+  const load = (file) => loading[file] || (loading[file] = new Promise((done, failed) => {
     const s = document.createElement('script');
-    s.src = 'vendor/three.js?v=188';
-    s.onload = done; s.onerror = failed;
+    s.src = file;
+    s.onload = done; s.onerror = () => { delete loading[file]; failed(new Error(`${file} did not load`)); };
     document.head.append(s);
   }));
   new IntersectionObserver(async ([e]) => {
     visible = e.isIntersecting;
     if (!visible) return;
     try {
-      if (!T) { await load(); if (!T) { T = THREE; setUpRoom(); } }
+      if (!T) { await load('vendor/three.js?v=188'); if (!T) { T = THREE; setUpRoom(); } }
       await change();
       says.textContent = '';
       draw();
     } catch (error) {
       console.warn(error);
-      loading = null; T = null;
+      if (!renderer) T = null;
       says.textContent = 'This browser can\'t show the 3D view. The drawing above still works.';
     }
   }, { rootMargin: '200px' }).observe(stage);

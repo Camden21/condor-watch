@@ -82,6 +82,9 @@ The builds in `mybuilds.js` come with the site and show up for everyone.
 `watch3d.js` is the 3D view under the watch. It builds the case, bezel, hands, strap and back from the same
 shapes in `dial.js`, and uses the dial drawing as a picture on the dial. It needs `vendor/three.js`, a small part
 of the three.js library (MIT license, about 150 KB to download), which loads only when someone scrolls to the 3D view.
+`vendor/case-*.js` are the real case files, packed by `3d-models/make_web.py`. Run that again after `make_models.py`.
+`vendor/arm3d.js` is the arm (about 105 KB, MIT-licensed hand), loaded only when someone turns the wrist on. A link ending
+in `#wrist=7.25` opens it at that size.
 
 The gallery comes from the `DESIGNS` list. To add a design, copy a line and change
 its parts, using the keys from these tables:

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Watch simulator</title>
   <!-- Change every ?v= number when publishing, so browsers don't mix old and new files. -->
-  <link rel="stylesheet" href="style.css?v=202701020600">
+  <link rel="stylesheet" href="style.css?v=202701020800">
 </head>
 <body>
   <main>
@@ -111,6 +111,10 @@
     <section id="turn" aria-labelledby="turnTitle">
       <h2 id="turnTitle">Turn it around</h2>
       <div id="turnStage" tabindex="0" role="application" aria-label="The watch in 3D. Drag it, or use the arrow keys, to turn it."><span id="turnSays" role="status">Loading the 3D watch...</span></div>
+      <div class="buttons wrist">
+        <button type="button" id="turnArm" aria-pressed="false">Show it on a wrist</button>
+        <label id="turnSize" hidden>Wrist size, all the way around <select id="turnWrist"></select></label>
+      </div>
       <div class="buttons">
         <button type="button" data-view="front">Front</button>
         <button type="button" data-view="angle">Angle</button>
@@ -118,8 +122,10 @@
         <button type="button" data-view="clasp">Clasp</button>
         <button type="button" data-view="back">Case back</button>
         <button type="button" id="turnSpin" aria-pressed="false">Spin</button>
+        <button type="button" id="turnCloser" aria-label="Closer">+</button>
+        <button type="button" id="turnFarther" aria-label="Farther">&minus;</button>
       </div>
-      <p class="note">Drag to turn it all the way around. It changes with the design you pick. A computer picture from the same sizes as the drawing. The strap's curve, the buckle and the clasp are only to show the look.</p>
+      <p class="note">Drag to turn it all the way around. It changes with the design you pick. A computer picture. The cushion, round, square and Tonneau cases come straight from the 3D print files. The others are drafts. The strap's curve, the buckle and the clasp are only to show the look. The arm is an average shape, sized to the wrist you pick.</p>
     </section>
     <section id="costs" aria-label="What it costs">
       <div><h2>Your choices</h2><p class="big" id="choicesTotal"></p><ul id="choiceLines"></ul></div>
@@ -380,7 +386,7 @@
   <script src="holes.js?v=202612311400"></script>
   <script src="app.js?v=202701012000"></script>
   <script src="sidebar.js?v=202701012000"></script>
-  <script src="watch3d.js?v=202701020600"></script>
+  <script src="watch3d.js?v=202701021000"></script>
   <script src="realsize.js?v=202612312359"></script>
   <script src="mybuilds.js?v=202701020200"></script>
   <script src="builds.js?v=202701020200"></script>
