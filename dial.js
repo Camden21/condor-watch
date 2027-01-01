@@ -424,11 +424,12 @@ function brushing(x0, x1, y0, y1) {
 // --------------------------------------------------------- case and straps
 
 // Half the strap's width at y mm from the center, and its outline on both sides.
+let strapEnd = 42; // how far down the strap is drawn. watch3d.js draws it longer
 const strapHalf = ({ start, width, taper = 0.0095 }, y) => width / 2 * (1 - (y - start) * taper);
 function strapPath(strap, inset = 0) {
-  const a = strapHalf(strap, strap.start) - inset, b = strapHalf(strap, 42) - inset;
+  const a = strapHalf(strap, strap.start) - inset, b = strapHalf(strap, strapEnd) - inset;
   return [-1, 1].map((s) =>
-    `M${-a} ${s * strap.start}L${-b} ${s * 42}H${b}L${a} ${s * strap.start}Z`).join('');
+    `M${-a} ${s * strap.start}L${-b} ${s * strapEnd}H${b}L${a} ${s * strap.start}Z`).join('');
 }
 
 // Our own steel bracelet: wide brushed H-shaped links, with a raised polished link set into each
@@ -466,8 +467,8 @@ function braceletSvg(shapeStrap) {
 
 // A line down the strap at a fraction of its half width, on both sides.
 function strapLines(strap, fraction, shift, extra) {
-  const a = strapHalf(strap, strap.start) * fraction, b = strapHalf(strap, 42) * fraction;
-  return `<path d="M${-a + shift} ${strap.start}L${-b + shift} 42M${a + shift} ${strap.start}L${b + shift} 42" fill="none" ${extra}/>`;
+  const a = strapHalf(strap, strap.start) * fraction, b = strapHalf(strap, strapEnd) * fraction;
+  return `<path d="M${-a + shift} ${strap.start}L${-b + shift} ${strapEnd}M${a + shift} ${strap.start}L${b + shift} ${strapEnd}" fill="none" ${extra}/>`;
 }
 
 const bothEnds = (half) => `<g>${half}</g><g transform="rotate(180)">${half}</g>`;
@@ -476,7 +477,7 @@ const bothEnds = (half) => `<g>${half}</g><g transform="rotate(180)">${half}</g>
 function rubberSvg(strap, color, smooth) {
   let half = strapLines(strap, 0.57, 0, 'stroke="#000" stroke-width=".45" opacity=".5"');
   half += strapLines(strap, 0.57, 0.35, 'stroke="#fff" stroke-width=".16" opacity=".16"');
-  for (let y = strap.start + 2.4; y < 42; y += 2.15) {
+  for (let y = strap.start + 2.4; y < strapEnd; y += 2.15) {
     const w = strapHalf(strap, y) * 0.49;
     half += `<rect x="${-w}" y="${y}" width="${2 * w}" height=".5" rx=".25" opacity=".42"/>`;
     half += `<rect x="${-w}" y="${y + 0.5}" width="${2 * w}" height=".13" fill="#fff" opacity=".13"/>`;
@@ -496,7 +497,7 @@ function leatherSvg(strap, { leather }) {
     let out = '', top = strap.start - 2, bottom = strap.start + first, stitches = bottom;
     // Where the crease sits at the top and bottom of each row, across half the strap
     const crease = side === 1 ? [[0.36, 0.3], [0.2, -0.13], [-0.14, -0.22]] : [[-0.3, -0.24], [-0.12, 0.16], [0.18, 0.26]];
-    for (let n = 0; top < 43; n++) {
+    for (let n = 0; top < strapEnd + 1; n++) {
       const w = strapHalf(strap, top) + 1, [a, b] = crease[n % 3].map((v) => v * strapHalf(strap, top));
       const r = 1, lean = (b - a) / (bottom - top), bow = 0.22;
       for (const s of [-1, 1]) {
@@ -519,7 +520,7 @@ function leatherSvg(strap, { leather }) {
     }
     const sewn = { ...strap, start: stitches + 0.3 }, edge = (extra) => {
       const at = (y) => strapHalf(strap, y) * 0.86;
-      return `<path d="M${f(-at(sewn.start))} ${f(sewn.start)}L${f(-at(42))} 42M${f(at(sewn.start))} ${f(sewn.start)}L${f(at(42))} 42" fill="none" ${extra}/>`;
+      return `<path d="M${f(-at(sewn.start))} ${f(sewn.start)}L${f(-at(strapEnd))} ${strapEnd}M${f(at(sewn.start))} ${f(sewn.start)}L${f(at(strapEnd))} ${strapEnd}" fill="none" ${extra}/>`;
     };
     return out + edge('stroke="#000" stroke-width=".42" opacity=".3"') + edge(`stroke="${thread}" stroke-width=".22" stroke-dasharray="1.05 .5" stroke-linecap="round"`);
   };
@@ -578,6 +579,12 @@ function bezelPlateSvg({ outside, opening, screws, plate }, { tone, brushed, rai
     if (i % 2) light += line; else dark += line;
   }
   if (brushed) out += `<g clip-path="url(#plateClip)" stroke-width=".07"><path d="${light}" stroke="#fff" opacity=".2"/><path d="${dark}" stroke="#000" opacity=".13"/></g>`;
+  return out + plateMarksSvg({ opening, screws, plate }, { tone, raised });
+}
+
+// What is cut into or raised on that plate: hole marks, or the fine scale.
+function plateMarksSvg({ opening, screws, plate }, { tone, raised }) {
+  let out = '';
   if (raised) { // one mark for each hole, 18 at the top. Every third is a number
     for (let hole = 1; hole <= 18; hole++) {
       const angle = hole * 20, [x, y] = polar(angle, barrelReach(angle, 0, { opening, plate: true }) + 1.5);
@@ -737,20 +744,9 @@ function specks(count, place, strength = 1) {
   return `<path d="${light}" stroke="#fff" stroke-width=".13" stroke-linecap="round" opacity="${0.1 * strength}"/><path d="${dark}" stroke="#000" stroke-width=".13" stroke-linecap="round" opacity="${0.17 * strength}"/>`;
 }
 
-// A wide matte ring with raised, polished marks for the 18 holes, and a fine grip around the outside.
-const WIDE = { outer: 18.9, field: 18.3, inner: 16.45 }; // the outside matches the 3D file
-function raisedBezelSvg({ tone, raised: [matte, bright, deep] }) {
-  const band = (r0, r1, color, extra = '') => `<circle r="${(r0 + r1) / 2}" fill="none" stroke="${color}" stroke-width="${r1 - r0}" ${extra}/>`;
-  let out = `<circle r="${WIDE.outer}" cx=".3" cy=".6" opacity=".45" filter="url(#soft)"/><circle r="${WIDE.outer}" fill="${tone(40)}"/>`;
-  for (let a = 0; a < 360; a += 3) {
-    out += polygon([polar(a, WIDE.outer), polar(a + 1.7, WIDE.outer), polar(a + 1.7, WIDE.field), polar(a, WIDE.field)], tone(56 + 40 * facing(a)));
-  }
-  out += band(WIDE.field - 0.12, WIDE.field + 0.05, '#0c0d0e', 'opacity=".75"') + band(WIDE.inner, WIDE.field - 0.1, matte);
-  for (let a = 0; a < 360; a += 2) { // soft light across the matte part
-    const light = Math.cos(2 * (a - LIGHT_FROM) * Math.PI / 180) * 0.1 + facing(a) * 0.09;
-    out += `<path d="M${xy(polar(a, WIDE.inner))}L${xy(polar(a, WIDE.field - 0.1))}" stroke="${light > 0 ? '#fff' : '#000'}" stroke-width=".68" opacity="${Math.abs(light).toFixed(3)}"/>`;
-  }
-  out += specks(900, (a, b) => polar(a * 360, WIDE.inner + 0.1 + b * (WIDE.field - WIDE.inner - 0.25)));
+// The 18 raised marks on a round bezel, one for each hole.
+function holeMarksSvg({ bright, deep }) {
+  let out = '';
   const middle = (WIDE.inner + WIDE.field) / 2;
   for (let hole = 1; hole <= 18; hole++) {
     const angle = hole * 20;
@@ -770,6 +766,24 @@ function raisedBezelSvg({ tone, raised: [matte, bright, deep] }) {
     const wide = hole % 3 ? 0.42 : 0.32;
     out += `<g transform="rotate(${angle})">${line('#000', wide + 0.1, -1.5, 'opacity=".5"')}${line(deep, wide)}${line(bright, wide * 0.62, 0.55)}</g>`;
   }
+  return out;
+}
+
+// A wide matte ring with raised, polished marks for the 18 holes, and a fine grip around the outside.
+const WIDE = { outer: 18.9, field: 18.3, inner: 16.45 }; // the outside matches the 3D file
+function raisedBezelSvg({ tone, raised: [matte, bright, deep] }) {
+  const band = (r0, r1, color, extra = '') => `<circle r="${(r0 + r1) / 2}" fill="none" stroke="${color}" stroke-width="${r1 - r0}" ${extra}/>`;
+  let out = `<circle r="${WIDE.outer}" cx=".3" cy=".6" opacity=".45" filter="url(#soft)"/><circle r="${WIDE.outer}" fill="${tone(40)}"/>`;
+  for (let a = 0; a < 360; a += 3) {
+    out += polygon([polar(a, WIDE.outer), polar(a + 1.7, WIDE.outer), polar(a + 1.7, WIDE.field), polar(a, WIDE.field)], tone(56 + 40 * facing(a)));
+  }
+  out += band(WIDE.field - 0.12, WIDE.field + 0.05, '#0c0d0e', 'opacity=".75"') + band(WIDE.inner, WIDE.field - 0.1, matte);
+  for (let a = 0; a < 360; a += 2) { // soft light across the matte part
+    const light = Math.cos(2 * (a - LIGHT_FROM) * Math.PI / 180) * 0.1 + facing(a) * 0.09;
+    out += `<path d="M${xy(polar(a, WIDE.inner))}L${xy(polar(a, WIDE.field - 0.1))}" stroke="${light > 0 ? '#fff' : '#000'}" stroke-width=".68" opacity="${Math.abs(light).toFixed(3)}"/>`;
+  }
+  out += specks(900, (a, b) => polar(a * 360, WIDE.inner + 0.1 + b * (WIDE.field - WIDE.inner - 0.25)));
+  out += holeMarksSvg({ bright, deep });
   return out + band(16, WIDE.inner, 'url(#innerRing)') + band(WIDE.inner - 0.03, WIDE.inner + 0.05, '#000', 'opacity=".45"');
 }
 
@@ -1323,15 +1337,19 @@ function buildWatch(svg, look) {
     </g>`;
 }
 
+// The metal the hands are made of.
+function handTone({ style, hands, dial }) {
+  const dressy = style === 'roman' || hands === 'leaf' || hands === 'breguet';
+  return HANDS[hands].blue ? BLUED : HANDS[hands].black ? (l) => `hsl(215 12% ${(3 + clampLight(l) * 0.16).toFixed(1)}%)` : DIALS[dial].gold ? GOLD : dressy && (dial === 'silver' || dial === 'cream') ? BLUED : STEEL;
+}
+
 // Turn a hand, shading its two halves for the light at that angle. On light dials,
 // the dressier combinations get blued steel hands.
 function turnHand(svg, id, angle) {
   for (const el of svg.querySelectorAll('.' + id)) {
     el.setAttribute('transform', `rotate(${angle.toFixed(2)})`);
   }
-  const { style, hands, dial } = svg.look;
-  const dressy = style === 'roman' || hands === 'leaf' || hands === 'breguet';
-  const tone = HANDS[hands].blue ? BLUED : HANDS[hands].black ? (l) => `hsl(215 12% ${(3 + clampLight(l) * 0.16).toFixed(1)}%)` : DIALS[dial].gold ? GOLD : dressy && (dial === 'silver' || dial === 'cream') ? BLUED : STEEL;
+  const tone = handTone(svg.look);
   const hand = svg.querySelector(`.${id}.hand`);
   hand.querySelector('.left').setAttribute('fill', tone(68 + 29 * facing(angle - 90)));
   hand.querySelector('.right').setAttribute('fill', tone(68 + 29 * facing(angle + 90)));

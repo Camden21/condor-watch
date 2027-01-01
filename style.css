@@ -52,6 +52,15 @@ body.night #quickSave #quickSync { color: #8fb8dc; }
 #syncBox input { display: block; width: 100%; margin: 4px 0 8px; padding: 8px 10px; font: inherit; }
 #syncSays { margin: 8px 0; }
 #syncSays:empty { display: none; }
+#turn { max-width: 760px; margin: 18px auto 22px; text-align: center; }
+#turn h2 { margin: 0 0 6px; }
+#turnStage { position: relative; height: min(78vh, 620px); border-radius: 8px; background: radial-gradient(circle at 50% 42%, #f4f3ef, #d6d4ce); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; overflow: hidden; }
+#turnStage:active { cursor: grabbing; }
+#turnStage canvas { display: block; opacity: 0; transition: opacity .4s; }
+#turnStage.ready canvas { opacity: 1; }
+#turnSays { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; color: #4d5358; pointer-events: none; }
+#turnSays:empty { display: none; }
+@media (max-width: 760px) { #turnStage { height: min(62vh, 460px); } }
 #watch .control { cursor: pointer; touch-action: none; }
 @media (hover: hover) { #watch .control:hover { filter: brightness(1.12); } }
 #night { pointer-events: none; }

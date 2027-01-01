@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Watch simulator</title>
   <!-- Change every ?v= number when publishing, so browsers don't mix old and new files. -->
-  <link rel="stylesheet" href="style.css?v=202701020200">
+  <link rel="stylesheet" href="style.css?v=202701020600">
 </head>
 <body>
   <main>
@@ -108,6 +108,19 @@
     <div class="buttons phoneOnly"><button id="wristSize">See it at real size</button></div>
     <p class="note">Press the top pusher three times quickly to switch between golf and everyday mode. The crown between them only sets the time: pull it out and turn it.
       <b>GPS: <span id="gpsUse"></span></b></p>
+    <section id="turn" aria-labelledby="turnTitle">
+      <h2 id="turnTitle">Turn it around</h2>
+      <div id="turnStage" tabindex="0" role="application" aria-label="The watch in 3D. Drag it, or use the arrow keys, to turn it."><span id="turnSays" role="status">Loading the 3D watch...</span></div>
+      <div class="buttons">
+        <button type="button" data-view="front">Front</button>
+        <button type="button" data-view="angle">Angle</button>
+        <button type="button" data-view="crown">Crown side</button>
+        <button type="button" data-view="clasp">Clasp</button>
+        <button type="button" data-view="back">Case back</button>
+        <button type="button" id="turnSpin" aria-pressed="false">Spin</button>
+      </div>
+      <p class="note">Drag to turn it all the way around. It changes with the design you pick. A computer picture from the same sizes as the drawing. The strap's curve, the buckle and the clasp are only to show the look.</p>
+    </section>
     <section id="costs" aria-label="What it costs">
       <div><h2>Your choices</h2><p class="big" id="choicesTotal"></p><ul id="choiceLines"></ul></div>
       <div><h2>Total to build one</h2><p class="big" id="buildTotal"></p><ul id="buildLines"></ul></div>
@@ -352,7 +365,7 @@
   <script src="gfx.js?v=202612250100"></script>
   <script src="geo.js?v=202612290300"></script>
   <script src="screens.js?v=202612311400"></script>
-  <script src="dial.js?v=202701012300"></script>
+  <script src="dial.js?v=202701020600"></script>
   <script src="round.js?v=202612250100"></script>
   <script src="map.js?v=202612250100"></script>
   <!-- Made by get_course.py: the list of courses. Each one is loaded when it is chosen. -->
@@ -367,6 +380,7 @@
   <script src="holes.js?v=202612311400"></script>
   <script src="app.js?v=202701012000"></script>
   <script src="sidebar.js?v=202701012000"></script>
+  <script src="watch3d.js?v=202701020600"></script>
   <script src="realsize.js?v=202612312359"></script>
   <script src="mybuilds.js?v=202701020200"></script>
   <script src="builds.js?v=202701020200"></script>

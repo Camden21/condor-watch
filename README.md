@@ -79,6 +79,10 @@ labels are too short for serifs, so they stay plain.
 their own GitHub (`sync.js`), which keeps the list the same on all their devices in a secret gist.
 The builds in `mybuilds.js` come with the site and show up for everyone.
 
+`watch3d.js` is the 3D view under the watch. It builds the case, bezel, hands, strap and back from the same
+shapes in `dial.js`, and uses the dial drawing as a picture on the dial. It needs `vendor/three.js`, a small part
+of the three.js library (MIT license, about 150 KB to download), which loads only when someone scrolls to the 3D view.
+
 The gallery comes from the `DESIGNS` list. To add a design, copy a line and change
 its parts, using the keys from these tables:
 
