@@ -38,7 +38,8 @@ const PHASES = [
     ['d-blink', 'Test the XIAO by itself, as soon as it arrives', 'Plug it in with a USB-C data cable before soldering anything, while you can still return it. I load the board test for you: the loading tool is already on your PC. See the <a href="#lesson">Build lesson</a>.', 'XIAO'],
     ['d-screen', 'Wire up the screen, then the GPS', 'One at a time, testing after each. Get a GPS fix outdoors.', 'XIAO, screen, GPS board'],
     ['d-golf', 'Load the golf software and a course', 'Walk a hole and compare the yards with a range finder.', 'Screen and GPS working'],
-    ['d-buttons', 'Add the buttons, buzzer and motion sensor', 'Tune how hard a swing must be to count as a shot.', 'Golf software'],
+    ['d-buttons', 'Add the buttons and buzzer', 'Both buttons work, and the buzzer passed its 5 second test on January 1, 2027.', 'Golf software'],
+    ['d-swing', 'Tune the motion sensor', 'Find how hard a swing must be to count as a shot. It needs a real wrist.', 'Golf software'],
     ['d-battery', 'Run it on the battery', 'Wait until everything runs by USB. Check + and - with the meter before connecting the battery: some plugs are wired backwards. Battery life here won\'t match the watch: this GPS uses about 4 times the power.', 'Battery, multimeter'],
     ['d-film', `Print the <a href="${DIAL}film-test.pdf" target="_blank">film test page</a> and lay it over the lit screen`, 'Print at 100%. Try it indoors and in full sun. Write down the darkest band you can still read.', 'Screen, film'],
   ]],
@@ -349,7 +350,7 @@ const STEP_NOTES = `
   ])}`;
 
 // Steps that are finished, ticked for everyone. Desk parts are ticked by RECEIVED in parts.js.
-const FINISHED = ['d-blink', 'd-screen', 'f-tools'];
+const FINISHED = ['d-blink', 'd-screen', 'd-buttons', 'f-tools'];
 
 function setUpSteps() {
   const box = document.getElementById('steps');

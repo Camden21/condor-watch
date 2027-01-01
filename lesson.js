@@ -138,7 +138,7 @@ function setUpLesson() {
   document.getElementById('lesson').innerHTML = `<h2>Build lesson: the desk version</h2>
     <p>Work from top to bottom. You add one part at a time and test it before the next, so if something stops working, you know what caused it.</p>
     <p>Want it off the breadboard and in your pocket? Finish this first, then see <a href="#pocket">the pocket version</a>.</p>
-    <p class="warning"><b>This wiring comes from the makers' guides, but nobody has built this exact set yet.</b> If something doesn't match what you see, stop and ask first.</p>
+    <p class="warning"><b>The screen, GPS, buttons and buzzer have all worked with this wiring (January 1, 2027). The battery hasn't been tried yet.</b> If something doesn't match what you see, stop and ask first.</p>
 
     <h2 id="l-parts">What everything looks like</h2>
     ${art('parts')}
