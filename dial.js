@@ -52,6 +52,9 @@ const CASES = {
   warmNylon:  { label: 'Warm gray nylon', brushed: 0, tone: (l) => `hsl(36 6% ${(18 + clampLight(l) * 0.52).toFixed(1)}%)` },
   slateNylon: { label: 'Slate nylon', brushed: 0, grain: true, tone: (l) => `hsl(210 5% ${(11 + (clampLight(l) / 100) ** 1.7 * 44).toFixed(1)}%)` },
   grayNylon:  { label: 'Gray nylon', brushed: 0, tone: (l) => `hsl(212 4% ${(16 + clampLight(l) * 0.46).toFixed(1)}%)` },
+  blackNylon: { label: 'Black nylon', brushed: 0, tone: (l) => `hsl(215 5% ${(9 + clampLight(l) * 0.17).toFixed(1)}%)` },
+  lightNylon: { label: 'Light gray nylon', brushed: 0, tone: (l) => `hsl(75 3% ${(46 + clampLight(l) * 0.36).toFixed(1)}%)` },
+  whiteNylon: { label: 'Off-white nylon', brushed: 0, tone: (l) => `hsl(48 10% ${(58 + clampLight(l) * 0.34).toFixed(1)}%)` },
   sandResin:  { label: 'Sand resin', brushed: 0, tone: (l) => `hsl(38 20% ${(38 + clampLight(l) * 0.4).toFixed(1)}%)` },
 };
 
@@ -348,6 +351,9 @@ const DESIGNS = [
   { name: 'Barrel Dressy', shape: 'barrelBezel', style: 'slimRoman', hands: 'lanceBlue', dial: 'softSilver', case: 'grayNylon', bezel: 'steelRing', strap: 'rubberSage' },
   { name: 'Barrel Sage', shape: 'barrelWindow', style: 'track', hands: 'lance', dial: 'cream', case: 'warmNylon', strap: 'rubberSage' },
   { name: 'Barrel Navy', shape: 'barrelWindow', style: 'slimRoman', hands: 'lanceBlue', dial: 'softSilver', case: 'grayNylon', bezel: 'rubber', strap: 'smoothNavy' },
+  // Black nylon goes with a steel bracelet better than gray: it contrasts, where gray looks like a near miss
+  { name: 'Barrel Two-Tone', shape: 'barrelWindow', style: 'track', hands: 'baton', dial: 'black', case: 'blackNylon', bezel: 'steelRing', strap: 'bracelet' },
+  { name: 'Barrel Black', shape: 'barrelWindow', style: 'slimRoman', hands: 'lanceBlue', dial: 'softSilver', case: 'blackNylon', bezel: 'rubber', strap: 'bracelet' },
   { name: 'Breakwater', shape: 'roundSport', style: 'signal', hands: 'signal', dial: 'matteBlack', case: 'grayNylon', bezel: 'rubber', strap: 'smoothBlack' },
   { name: 'Breakwater Blue', shape: 'roundSport', style: 'signal', hands: 'signal', dial: 'matteBlack', case: 'grayNylon', bezel: 'rubberReef', strap: 'smoothBlack' },
   { name: 'Breakwater Navy', shape: 'roundSport', style: 'signal', hands: 'signal', dial: 'matteBlack', case: 'grayNylon', bezel: 'rubberNavy', strap: 'smoothBlack' },
@@ -428,7 +434,7 @@ function strapPath(strap, inset = 0) {
 // Our own steel bracelet: wide brushed H-shaped links, with a raised polished link set into each
 // joint. It narrows toward the clasp.
 function braceletSvg(shapeStrap) {
-  const strap = { ...shapeStrap, taper: 0.0135 }, pitch = 5.1, first = strap.start - 2; // the first link starts under the case
+  const strap = { taper: 0.0135, ...shapeStrap }, pitch = 5.1, first = strap.start - 2; // the first link starts under the case
   const stops = (list) => list.map(([at, l]) => `<stop offset="${at}" stop-color="${STEEL(l)}"/>`).join('');
   let out = `<linearGradient id="hLink" x1="0" x2="1">${stops([[0, 52], [0.06, 80], [0.3, 73], [0.7, 69], [0.94, 62], [1, 38]])}</linearGradient>` +
     `<linearGradient id="hEnd" x1="0" y1="0" x2="0" y2="1">${stops([[0, 92], [0.5, 74], [1, 46]])}</linearGradient>` +
@@ -528,7 +534,7 @@ function strapSvg(look) {
   const { strap } = SHAPES[look.shape];
   const kind = STRAPS[look.strap];
   if (kind.leather) return leatherSvg(strap, kind);
-  if (look.strap === 'bracelet') return braceletSvg(strap);
+  if (look.strap === 'bracelet') return braceletSvg(SHAPES[look.shape].barrel ? { start: strap.start, width: 24.4, taper: 0.0158 } : strap); // as wide as the barrel's end, so it needs no strap blocks
   return rubberSvg(strap, kind.rubber || DIALS[look.dial].strap, kind.smooth);
 }
 
@@ -623,7 +629,7 @@ function barrelDialSvg(look) {
   for (let m = 0; m < 60; m++) {
     out += `<path d="M${xy(polar(m * 6, barrelReach(m * 6, 1.4, barrel)))}L${xy(polar(m * 6, barrelReach(m * 6, 0.75, barrel)))}" stroke="${print}" stroke-width="${m % 5 ? 0.09 : 0.28}"/>`;
   }
-  const far = { 1: 13.9, 2: 12.7, 3: 12, 4: 12.7, 5: 13.9, 7: 13.9, 8: 12.7, 9: 12, 10: 12.7, 11: 13.9, 12: 11.9 };
+  const far = { 1: 13.9, 2: 12.7, 3: 12, 4: 12.7, 5: 13.9, 7: 13.9, 8: 12.7, 9: 12, 10: 11.8, 11: 13.9, 12: 11.9 };
   for (const h in far) out += trackNumber(h, far[h], 4.3, print);
   return out + `<circle r="7.4" fill="none" stroke="${print}" stroke-width=".06"/>` + (WATCH.name ? nameSvg(look, print) : '') + subDialSvg(look);
 }
@@ -1297,7 +1303,7 @@ function buildWatch(svg, look) {
       <rect x="${shape.pusher}" y="-1.9" width="2.7" height="3.8" rx=".5" fill="url(#polish)"/>
       ${tipColor(look) ? `<rect x="${shape.pusher + 1.75}" y="-1.9" width=".95" height="3.8" rx=".4" fill="${tipColor(look)}"/>` : ''}
     </g>
-    ${shape.lugs ? lugsSvg() : ''}${shape.seam ? seamSvg() : ''}${shape.barrel ? strapBlocksSvg() : ''}
+    ${shape.lugs ? lugsSvg() : ''}${shape.seam ? seamSvg() : ''}${shape.barrel && look.strap !== 'bracelet' ? strapBlocksSvg() : ''}
     <path d="${shape.path}" fill="url(#caseTop)"/>
     ${material.brushed ? `<g clip-path="url(#caseClip)">${brushing(-20, 20, -22, 22)}</g>` : ''}
     ${material.grain ? `<g clip-path="url(#caseClip)">${specks(2600, (a, b) => [a * 40 - 20, b * 46 - 23], 0.35)}</g>` : ''}

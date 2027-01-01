@@ -44,6 +44,7 @@ function strapPart(look) {
       note: 'The strap is as wide as the end of the case, so they meet in one thin seam. That needs ends shaped to fit. My estimate.' };
   }
   if (look.strap === 'bracelet') {
+    const mm = SHAPES[look.shape].barrel ? 24 : look.shape === 'roundSport' ? 22 : small ? 20 : 22; // on the barrel it's as wide as the case's end
     return { name: `Stainless steel bracelet, H-shaped links with polished centers, ${mm} mm`, price: 60, est: true, shop: 'Any watch strap shop',
       url: SEARCH + `stainless+steel+h+link+integrated+watch+bracelet+${mm}mm`,
       note: 'A ready-made one in this style. The ends would need shaping to meet the case, and a custom one costs far more. The GPS test should be done with it on.' };
