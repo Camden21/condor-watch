@@ -303,6 +303,9 @@ function watchParts(look) {
       note: 'Carries power and data. Sold out when checked, so sign up for the alert or try ' +
         '<a href="https://www.digikey.com/en/products/detail/adafruit-industries-llc/5412/24639132" target="_blank" rel="noopener">DigiKey</a>. ' +
         'Its matching socket is too thick for the watch, so the case back gets four flat contacts instead.' },
+    { id: 'contacts', group: 'electronics', title: 'Contacts in the case back', does: 'The cable touches the four gold pins. Its magnets grab the two steel pieces.',
+      name: 'Four gold-plated pins and two small steel pieces', price: 8, est: true, shop: 'Any electronics shop', url: SEARCH + 'gold+plated+flat+head+contact+pins+small',
+      note: 'My estimate, and usually sold in small packs. Buy the cable first and measure it, because the pins have to line up with it.' },
 
     { id: 'watchmaker', group: 'service', name: 'Watchmaker: drill case back + pressure test', price: 60, est: true,
       shop: 'Local watch repair shop', url: 'https://www.google.com/maps/search/watch+repair',
@@ -333,7 +336,7 @@ function watchCost(look) {
   const left = parts.filter((p) => !choices.includes(p) && !upfront.includes(p));
   const board = left.filter((p) => RING_PARTS.includes(p.id)), service = left.filter((p) => p.group === 'service');
   const electric = left.filter((p) => p.group === 'electronics' && !board.includes(p));
-  const rest = [['Ring board and its chips', board], ['Movement, screen, battery, buzzer, holder and cable', electric],
+  const rest = [['Ring board and its chips', board], ['Movement, screen, battery, buzzer, holder, and charging cable and contacts', electric],
     ['Crown, seals, screws and glow paint', left.filter((p) => p.group === 'look')], ['Watchmaker: drilling and pressure test', service]];
   return { choices, rest, upfront, movement, total: sumCost(choices) + sumCost(left) };
 }
