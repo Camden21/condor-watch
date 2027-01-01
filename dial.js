@@ -354,7 +354,7 @@ const DESIGNS = [
   // Black nylon goes with a steel bracelet better than gray: it contrasts, where gray looks like a near miss
   { name: 'Barrel Two-Tone', shape: 'barrelWindow', style: 'track', hands: 'baton', dial: 'black', case: 'blackNylon', bezel: 'steelRing', strap: 'bracelet' },
   { name: 'Barrel Black', shape: 'barrelWindow', style: 'slimRoman', hands: 'lanceBlue', dial: 'softSilver', case: 'blackNylon', bezel: 'rubber', strap: 'bracelet' },
-  { name: 'Barrel Green', shape: 'barrelWindow', style: 'slimNumbers', hands: 'signal', dial: 'matteBlack', case: 'blackResin', bezel: 'rubberGreen', strap: 'rubber' },
+  { name: 'Barrel Green', shape: 'barrelWindow', style: 'slimNumbers', hands: 'signal', dial: 'matteBlack', case: 'blackNylon', bezel: 'rubberGreen', strap: 'rubber' },
   { name: 'Breakwater', shape: 'roundSport', style: 'signal', hands: 'signal', dial: 'matteBlack', case: 'grayNylon', bezel: 'rubber', strap: 'smoothBlack' },
   { name: 'Breakwater Blue', shape: 'roundSport', style: 'signal', hands: 'signal', dial: 'matteBlack', case: 'grayNylon', bezel: 'rubberReef', strap: 'smoothBlack' },
   { name: 'Breakwater Navy', shape: 'roundSport', style: 'signal', hands: 'signal', dial: 'matteBlack', case: 'grayNylon', bezel: 'rubberNavy', strap: 'smoothBlack' },

@@ -77,15 +77,46 @@ SHAPES = {
     'cushion-round': dict(bezel=(18.9, 18.1), lug=(11.2, 13.0, 18.0, 24.6, 23.0), screw=(13.5, 14.8), steel_ring=True),
     'round': dict(bezel=(18.9, 18.1), lug=None, screw=(12.5, 16.5), bar=22.9),
     'square': dict(bezel=(19.3, 18.5), lug=(11.2, 13.0, 18.0, 25.4, 23.7), screw=(14.2, 15.2)),
+    # Barrel Green and the other barrel-shaped windows. lug: the square strap blocks, for an 18 mm strap
+    'barrel': dict(lug=(9.1, 12.35, 17.2, 23.0, 21.3), screw=(11.2, 16.3)),
 }
+
+# The barrel case. Its dial is too big to go in through the round back, so it drops in from the front, onto a ledge in
+# each corner. Then the hands, then the crystal, which is glued to the hard case and not to the soft bezel. The bezel
+# goes over all that and is held by four M1 x 3 mm screws.
+B_PLATE = 8.35             # underside of the bezel
+B_COLLAR = 9.25            # top of the thin wall around the crystal
+B_DIAL, B_POCKET, B_CRYSTAL, B_SEAT, B_WALL, B_OPEN = -0.1, 0.15, 0.5, 0.55, 1.25, 0.6   # mm added around the window
+B_SCREW = (13.9, 12.95)
+B_BUMP = 19.5              # the case reaches this far at 6, behind the strap, to make room for the screen's ribbon
 
 
 def plane(z):
     return cq.Workplane('XY', origin=(0, 0, z))
 
 
+def barrel_curve(points, z):
+    """A barrel from its top right quarter: flat at 12 and 6, one smooth curve down each side."""
+    right = points + [(x, -y) for x, y in points[-2::-1]]
+    left = [(-x, y) for x, y in right[::-1]]
+    (x, y) = points[0]
+    return (plane(z).moveTo(-x, y).lineTo(x, y).spline(right[1:], includeCurrent=True)
+            .lineTo(-x, -y).spline(left[1:], includeCurrent=True).close())
+
+
+def barrel_outline(z, smaller=0):   # BARREL.outside in dial.js
+    points = [(12.54, 18.92), (13.21, 17.07), (14.61, 14.63), (15.84, 12.65), (17.07, 10.07), (18.02, 6.72), (18.58, 3.08), (18.75, 0)]
+    return barrel_curve([(x - smaller, y - (0 if i else smaller)) for i, (x, y) in enumerate(points)], z)
+
+
+def window(grow, z):                # BARREL.opening in dial.js
+    return barrel_curve([(10.1 + grow, 15.35 + grow), (12.45 + grow, 11.9), (14.45 + grow, 6.6), (15.4 + grow, 0)], z)
+
+
 def outline(shape, z):
     w = plane(z)
+    if shape == 'barrel':
+        return barrel_outline(z)
     if shape == 'round':
         return w.circle(20)
     if shape in ('cushion', 'cushion-round'):
@@ -211,6 +242,42 @@ def make_body(shape):
     return body, solid
 
 
+def make_barrel_body():
+    s = SHAPES['barrel']
+    body = outline('barrel', BACK).extrude(B_PLATE - BACK)
+    x0, x1, y0, y1, bar = s['lug']
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            lug = (cq.Workplane('YZ', origin=(x0, 0, 0)).moveTo(y0, BACK).lineTo(y0, 7.2).lineTo(21.6, 6.7)
+                   .threePointArc((22.65, 6.1), (y1, 5.0)).lineTo(y1, 1.7).lineTo(22.3, BACK).close().extrude(x1 - x0))
+            lug = lug.mirror('YZ') if sx < 0 else lug
+            body = body.union(lug.mirror('XZ') if sy < 0 else lug)
+    body = body.union(block(-6.4, 6.4, -B_BUMP, -17, 3.1, 7.4).edges('|Z and <Y').chamfer(0.5))
+    solid = body.union(make_barrel_bezel())
+    body = body.union(window(B_WALL, B_PLATE - 0.5).extrude(B_COLLAR - B_PLATE + 0.5))
+    body = body.cut(cylinder(CAVITY_R, BACK - 1, Z_CAVITY))
+    body = body.cut(block(-5.25, 5.25, -18.6, -10, Z_CAVITY - 2.4, Z_CAVITY))   # the screen, as in make_body
+    body = body.cut(window(B_POCKET, Z_CAVITY - 0.01).extrude(5)).cut(window(B_SEAT, Z_SEAT).extrude(5))
+    body = body.cut(plane(B_PLATE).pushPoints(four(*B_SCREW)).circle(1.75).extrude(5))    # gaps in the wall for the bezel's screws
+    body = body.cut(plane(B_PLATE - 2.2).pushPoints(four(*B_SCREW)).circle(0.4).extrude(5))
+    body = body.cut(plane(BACK).pushPoints(four(*s['screw'])).circle(0.65).extrude(4.2))
+    for sy in (-1, 1):
+        body = body.cut(cq.Workplane('YZ', origin=(-x1 + 1, sy * bar, BACK + 2.4)).circle(0.5).extrude(2 * x1 - 2))
+    for angle in (0, 31, -31):
+        body = body.cut(along_x(PUSHER_HOLE_R if angle else TUBE_HOLE_R, 14, 30, angle, Z_PUSH if angle else Z_STEM))
+    return body, solid
+
+
+def make_barrel_bezel():
+    """Soft rubber, nylon or steel. It fits over the wall that holds the crystal."""
+    ring = barrel_outline(B_PLATE, 0.05).extrude(Z_TOP - B_PLATE).faces('>Z').edges().chamfer(0.2)
+    ring = ring.cut(window(B_WALL + 0.1, B_PLATE - 1).extrude(B_COLLAR + 0.05 - B_PLATE + 1)).cut(window(B_OPEN, 0).extrude(20))
+    ring = ring.union(plane(B_PLATE).pushPoints(four(*B_SCREW)).circle(1.65).extrude(0.95)
+                      .intersect(barrel_outline(B_PLATE, 0.05).extrude(2)).cut(window(B_OPEN, 0).extrude(20)))
+    ring = ring.cut(plane(0).pushPoints(four(*B_SCREW)).circle(0.55).extrude(20))
+    return ring.cut(plane(Z_TOP - 0.6).pushPoints(four(*B_SCREW)).circle(0.95).extrude(2))
+
+
 def make_bezel_ring(shape):
     """Print it in resin to check the fit, then have it machined in 316L steel. The crystal glues into it."""
     size, _, key = ring_fit(shape)
@@ -241,9 +308,10 @@ def make_back(shape):
     return back
 
 
-def make_dial():
+def make_dial(shape):
     """A blank for checking the fit. The real dial is printed clear plastic, this size."""
-    return cylinder(DIAL_R, Z_CAVITY, Z_DIAL).cut(cylinder(DIAL_HOLE_R, Z_CAVITY - 1, Z_DIAL + 1))
+    blank = window(B_DIAL, Z_CAVITY).extrude(DIAL) if shape == 'barrel' else cylinder(DIAL_R, Z_CAVITY, Z_DIAL)
+    return blank.cut(cylinder(DIAL_HOLE_R, Z_CAVITY - 1, Z_DIAL + 1))
 
 
 def block(x0, x1, y0, y1, z0, z1):
@@ -288,7 +356,7 @@ def inside_parts(shape):
         'movement': movement, 'stem': stem,
         'board': cylinder(BOARD_R, Z_BOARD - BOARD, Z_BOARD).cut(hole),
         'battery': block(-12, 12, -9, 9, BACK, Z_FOAM),
-        'crystal': cylinder(16.0, Z_SEAT, Z_SEAT + CRYSTAL),
+        'crystal': window(B_CRYSTAL, Z_SEAT).extrude(CRYSTAL) if shape == 'barrel' else cylinder(16.0, Z_SEAT, Z_SEAT + CRYSTAL),
         # Where the ring board's draft layout (ring-board/condor-ring.kicad_pcb) puts the bigger parts
         'antenna': chip(0, 14, 3.2, 1.6, 1.1), 'main module': chip(-11.05, 0, 6.5, 6.5, 1.25),
         'gps': turned(12.1, 134.6, 4.5, 4.5, 1.0), 'motion sensor': turned(10.98, 110.1, 2.5, 3.0, 0.9),
@@ -349,12 +417,14 @@ def make_pusher(solid):
 
 
 def make_all(shape):
-    body, solid = make_body(shape)
-    parts = {'case-body': body, 'case-back': make_back(shape), 'dial': make_dial(),
+    body, solid = make_barrel_body() if shape == 'barrel' else make_body(shape)
+    parts = {'case-body': body, 'case-back': make_back(shape), 'dial': make_dial(shape),
              'crown': make_crown(solid), 'pusher': make_pusher(solid),
              'movement-holder': make_holder(), 'battery-spacer': make_spacer()}
     if SHAPES[shape].get('steel_ring'):
         parts['bezel-ring'] = make_bezel_ring(shape)
+    if shape == 'barrel':
+        parts['bezel-ring'] = make_barrel_bezel()
     folder = Path(__file__).parent / shape
     folder.mkdir(exist_ok=True)
     report = []

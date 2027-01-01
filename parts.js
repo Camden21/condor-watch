@@ -178,12 +178,13 @@ function deskParts() {
 }
 
 // Links to the files to upload to a 3D-printing shop.
-const modelFolder = (shape) => '3d-models/' + (shape === 'cushionRound' ? 'cushion-round' : shape);
-const hasRing = (shape) => shape === 'cushionRound' || shape === 'cushion'; // the bezel is a separate file
-const noFiles = (shape) => SHAPES[shape].barrel || SHAPES[shape].draft;
+const modelFolder = (shape) => '3d-models/' + ({ cushionRound: 'cushion-round', barrelWindow: 'barrel' }[shape] || shape);
+const hasRing = (shape) => ['cushionRound', 'cushion', 'barrelWindow'].includes(shape); // the bezel is a separate file
+const noFiles = (shape) => shape === 'barrelBezel' || SHAPES[shape].draft;
 const modelLinks = (shape) => (noFiles(shape) ? '<b>This case has no files to print yet.</b>' : 'Files: ' + ['case-body', 'case-back', 'pusher', ...(hasRing(shape) ? ['bezel-ring'] : [])]
   .map((name) => `<a href="${modelFolder(shape)}/${name}.stl" download>${name}</a>`).join(', ') + ' (print two pushers).' +
-  (hasRing(shape) ? ` The bezel is a separate ring, so it can be steel on a plastic case. Print it in resin first. Its <a href="${modelFolder(shape)}/bezel-ring.step" download>STEP file</a> is for the machine shop.` : ''));
+  (shape === 'barrelWindow' ? ` The bezel is a separate part: print it in flexible TPU for rubber, or in resin to check the fit. Four M1 screws hold it on. <b>The <a href="${modelFolder(shape)}/dial.stl" download>dial</a> goes in from the front</b>, then the hands, the crystal and the bezel. Print these in resin first.` : '') +
+  (hasRing(shape) && shape !== 'barrelWindow' ? ` The bezel is a separate ring, so it can be steel on a plastic case. Print it in resin first. Its <a href="${modelFolder(shape)}/bezel-ring.step" download>STEP file</a> is for the machine shop.` : ''));
 
 function watchParts(look) {
   const steel = look.case === 'steel', resin = look.case.endsWith('Resin');
@@ -191,7 +192,7 @@ function watchParts(look) {
   const ring = BEZELS[look.bezel || 'match'];
   return [
     { id: 'crystal', group: 'look', title: 'Crystal', does: 'Clear sapphire cover. GPS signals pass through it.',
-      name: SHAPES[look.shape].barrel ? 'Flat sapphire crystal, cut to the barrel shape, about 32 x 32 x 1.0 mm' : 'Flat sapphire crystal, about 32 x 1.0 mm', price: SHAPES[look.shape].barrel ? 60 : 17, est: true, shop: SHAPES[look.shape].barrel ? 'Custom crystal maker' : 'Jewelers Supplies',
+      name: SHAPES[look.shape].barrel ? `Flat sapphire crystal, cut to the barrel shape, about ${look.shape === 'barrelWindow' ? '31.8 x 31.7' : '32 x 32'} x 1.0 mm` : 'Flat sapphire crystal, about 32 x 1.0 mm', price: SHAPES[look.shape].barrel ? 60 : 17, est: true, shop: SHAPES[look.shape].barrel ? 'Custom crystal maker' : 'Jewelers Supplies',
       url: SHAPES[look.shape].barrel ? SEARCH + 'custom+shaped+sapphire+watch+crystal' : 'https://www.jewelerssupplies.com/product10760.html',
       note: (SHAPES[look.shape].barrel ? '<b>My guess: I found no price for this shape.</b> It has to be custom cut. A round one is about $17. ' : '') + '1.0 mm thick instead of the usual 1.5, to save half a millimeter. Size it to the case.' },
     { id: 'case', group: 'look', title: 'Slim case', does: 'Holds everything, 10 mm or less. Includes two pushers.',
@@ -199,10 +200,11 @@ function watchParts(look) {
       shop: 'JLC3DP', url: 'https://jlc3dp.com/',
       note: (steel ? '<b>Steel may block GPS, so it is ruled out for the first watch.</b> See <a href="#s-steel">Steel or plastic</a>. Printing about 54 g is roughly $12 to $25, and the rest is my guess for smoothing and brushing. '
         : resin ? 'Resin is the cheapest, but it can crack. Choose nylon to wear. ' : '') +
-        (look.shape === 'tonneau' ? 'It takes a 20 mm strap, which tucks in under each end. ' : '') + modelLinks(look.shape) },
+        (look.shape === 'tonneau' ? 'It takes a 20 mm strap, which tucks in under each end. ' : '') + modelLinks(look.shape) +
+        (look.shape === 'barrelWindow' && look.strap === 'bracelet' ? ' <b>These files are for a strap.</b> The bracelet needs different ends, which aren\'t made yet.' : '') },
     ...(ring.tone ? [{ id: 'bezel', group: 'look', name: ring.rubber ? `Matte rubber (TPU) bezel ring, ${ring.rubber}` : ring.ceramic ? `${ring.label} bezel` : 'Separate 316L steel bezel', price: ring.rubber ? (ring.rubber === 'black' ? 10 : 15) : ring.ceramic ? 200 : 30, est: true,
       shop: ring.ceramic ? 'Ceramic machine shop' : 'JLC3DP', url: ring.ceramic ? SEARCH + 'custom+zirconia+ceramic+machining+quote' : 'https://jlc3dp.com/',
-      note: ring.rubber ? 'Printed in flexible TPU and glued on. It lets GPS through and shrugs off knocks. My estimate.' + (ring.rubber === 'black' ? '' : ' Black is the easy color to get. Others need a shop that stocks colored TPU, and the shade may not match exactly.') : ring.ceramic
+      note: ring.rubber ? 'Printed in flexible TPU and ' + (look.shape === 'barrelWindow' ? 'held on by four small screws' : 'glued on') + '. It lets GPS through and shrugs off knocks. My estimate.' + (ring.rubber === 'black' ? '' : ' Black is the easy color to get. Others need a shop that stocks colored TPU, and the shade may not match exactly.') : ring.ceramic
         ? '<b>The least certain price here.</b> No shop lists one for a single ring. Similar one-off ceramic parts run from about $100 to $500, so get a quote. ' + (ring.raised ? 'Raised hole marks will add to it, and aren\'t in the 3D files yet.' : '')
         : 'Metal printing starts at $8. The rest is my guess for smoothing and brushing. <b>It must pass the GPS test first.</b>' }] : []),
     ...(look.shape === 'tonneau' ? [{ id: 'dots', group: 'look', title: DIALS[look.dial].accent ? 'Two red dots' : 'Two pale dots', does: 'Decoration at 12 and 6. They don\'t light up.',
@@ -218,7 +220,7 @@ function watchParts(look) {
       note: 'You need two, plus spares. I have not confirmed that this shop has this exact size, so check before paying. Add a little silicone grease.' },
     { id: 'drills', group: 'upfront', name: 'Drill bits, 2.0 and 2.5 mm, and clear epoxy', price: 12, est: true, shop: 'Amazon', url: AMAZON + 'hss+drill+bit+2.0mm+2.5mm',
       note: 'Printed holes come out rough and a little small. Turn the bits by hand: 2.0 for the crown\'s tube, 2.5 for the pushers. The epoxy holds the tube and seals the charging contacts.' },
-    { id: 'hardware', group: 'look', name: 'Four M1.6 x 5 mm countersunk screws and two 1.2 mm E-clips', price: 12, est: true, shop: 'Amazon',
+    { id: 'hardware', group: 'look', name: 'Four M1.6 x 5 mm countersunk screws and two 1.2 mm E-clips' + (look.shape === 'barrelWindow' ? ', and four M1 x 3 mm screws for the bezel' : ''), price: look.shape === 'barrelWindow' ? 17 : 12, est: true, shop: 'Amazon',
       url: AMAZON + 'm1.6+x+5mm+countersunk+screws+stainless', note: `The screws hold the back on, and the <a href="${AMAZON}1.2mm+e-clip+assortment" target="_blank" rel="noopener">E-clips</a> keep the pushers in.` },
     { id: 'hands', group: 'look', title: 'Hands', does: 'Show the time. The movement turns them, so now and then they pass over the window.', ...handsPart(look) },
     { id: 'dial', group: 'look', title: 'Dial', does: 'The face, 0.4 mm thick, printed on see-through plastic. No cut-out, and not metal, so GPS gets through.',

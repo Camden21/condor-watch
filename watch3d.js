@@ -15,6 +15,7 @@
     round: { file: 'round', crown: 20.2, pusher: 21.01, screw: [12.5, 16.5] },
     square: { file: 'square', crown: 19.7, pusher: 24.39, screw: [14.2, 15.2] },
     tonneau: { file: 'tonneau', crown: 19.7, pusher: 22.12, screw: [13.5, 14.8] },
+    barrelWindow: { file: 'barrel', crown: 18.95, pusher: 20.56, screw: [11.2, 16.3] },
   };
   const VIEWS = { front: [0, 0], angle: [-0.62, 0.3], crown: [-Math.PI / 2, 0], clasp: [Math.PI - 0.35, 0.12], back: [Math.PI, 0] };
   const WORN_VIEWS = { angle: [-0.42, 0.34], crown: [-0.98, 0.3] }; // where the hand isn't in the way
@@ -204,7 +205,9 @@
     const [dialPicture, strapPicture] = await Promise.all([picture(dialArt(look), [-17, -17, 34, 34], 1536),
       look.strap === 'bracelet' ? null : picture(strapArt(look, shape.strap.width), [-shape.strap.width / 2, 0, shape.strap.width, STRAP_LONG], 420)]);
 
-    const real = FILES[look.shape], file = real && window.CASE3D && CASE3D[look.shape];
+    const real = FILES[look.shape];
+    const blocks = shape.barrel && look.strap !== 'bracelet'; // the barrel's file has strap blocks, which the bracelet replaces
+    const file = real && window.CASE3D && !(shape.barrel && !blocks) && CASE3D[look.shape];
     const body = outline(shape.path, 400), top = TOP;
     const window2 = shape.barrel && outline(allSides(shape.barrel.opening));
     const inner = ringLook.raised ? WIDE.inner : 16.1; // the crystal is 32 mm across
@@ -273,7 +276,7 @@
     hand(WATCH.minuteHand * size, 1.25 * slim, 54, DIAL + 0.8);
     button(0, 0, 0.95, DIAL + 0.75, tone === STEEL ? shiny : matte(tone(70), 0.25), 0.7);
     const glass = new T.MeshPhysicalMaterial({ color: 0xffffff, metalness: 1, roughness: 0.02, transparent: true, opacity: 0.07, depthWrite: false });
-    const crystal = add(flat(shape.barrel ? scaled(window2, 0.995) : circle(inner - 0.05), CRYSTAL), glass);
+    const crystal = add(flat(shape.barrel ? scaled(window2, file ? 1.035 : 0.995) : circle(inner - 0.05), CRYSTAL), glass);
     crystal.castShadow = false;
     crystal.renderOrder = 2;
 
@@ -307,7 +310,7 @@
         add(lug, caseMaterial);
       }
     }
-    if (shape.barrel && look.strap !== 'bracelet') {
+    if (blocks && !file) {
       for (const sx of [-1, 1]) for (const sy of [-1, 1]) add(block(3.25, 6, 4.6, 0.3), caseMaterial, -1).position.set(sx * 10.72, sy * 20, -1);
     }
 
@@ -505,7 +508,7 @@
     const look = currentLook(), key = JSON.stringify(look) + (worn ? sizes.value : '');
     if (key === shown) return;
     const real = FILES[look.shape];
-    making = Promise.all([worn && load('vendor/arm3d.js?v=1'), real && load(`vendor/case-${real.file}.js?v=1`).catch((error) => console.warn(error))]).then(() => make(look));
+    making = Promise.all([worn && load('vendor/arm3d.js?v=1'), real && load(`vendor/case-${real.file}.js?v=2`).catch((error) => console.warn(error))]).then(() => make(look));
     try {
       const fresh = await making;
       const reach = worn ? 85 : 45;
