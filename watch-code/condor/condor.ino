@@ -5,6 +5,8 @@
 //   GPS      its TX to D7, its RX to D6, 3V3, GND
 //   Top pusher      a button between D1 and GND: mark a shot
 //   Bottom pusher   a button between D2 and GND: the next page
+//   Pocket version  the GPS plugs straight onto the XIAO, which puts its RESET on D2 and its WAKEUP on D0.
+//                   So there the bottom pusher goes to D8 instead. This program works with either
 //   Buzzer   D3, through the resistors and transistor
 //   Steps    counted by the motion sensor already on the board
 //   Battery  read by the board itself, from the pads underneath
@@ -23,7 +25,7 @@
 
 using namespace Adafruit_LittleFS_Namespace;
 
-const int TOP = D1, BOTTOM = D2, BUZZER = D3;
+const int TOP = D1, BOTTOM = D2, BOTTOM_POCKET = D8, BUZZER = D3, GPS_WAKE = D0;
 const int CHARGING = 23;  // the charger chip holds this low while it charges
 const uint32_t HOLD_MS = 1000, DEBOUNCE_MS = 25, KEEP_AFTER_MS = 2000, BATTERY_MS = 10000;
 const int SAVED_ROUNDS = 8;
@@ -229,6 +231,7 @@ struct Button {
   }
 };
 Button bottom(BOTTOM, &Watch::pressBottom, [](uint32_t now) { watch.holdBottom(now); return false; });
+Button bottomPocket(BOTTOM_POCKET, bottom.press, bottom.hold);
 Button top(TOP, &Watch::pressTop, [](uint32_t now) { return watch.holdTop(now); });
 
 // ------------------------------------------------- battery and power saving
@@ -252,12 +255,15 @@ void checkPower(uint32_t now) {
   watch.setPower(batteryPercent(batteryMillivolts()), usb, digitalRead(CHARGING) == LOW, now);
 }
 
-// This GPS ignores sleep commands, and nothing on the breadboard can cut its power. So here the chip only
-// stops listening to it. The finished watch's board has a switch (GPS_OFF) that turns the GPS off for real.
+// This GPS ignores sleep commands, and nothing on the breadboard can cut its power. So there the chip only
+// stops listening to it. In the pocket version its WAKEUP pin sits on D0: low puts it to sleep.
+// The finished watch's board has a switch (GPS_OFF) that turns the GPS off for real.
 bool listening = true;
 void listenToGps(bool on) {
   if (on == listening) return;
   listening = on;
+  if (on) pinMode(GPS_WAKE, INPUT_PULLUP);
+  else { pinMode(GPS_WAKE, OUTPUT); digitalWrite(GPS_WAKE, LOW); }
   if (on) Serial1.begin(9600);
   else Serial1.end();
   pinMode(PIN_SERIAL1_RX, INPUT_PULLUP);
@@ -272,7 +278,7 @@ void buttonMoved() {
 
 // The chip sleeps between looks. A button wakes it at once.
 void rest(uint32_t now) {
-  bool busy = lit || buzzUntil || onUsb() || bottom.down || top.down || now - bottom.since < 200 || now - top.since < 200;
+  bool busy = lit || buzzUntil || onUsb() || bottom.down || bottomPocket.down || top.down || now - bottom.since < 200 || now - bottomPocket.since < 200 || now - top.since < 200;
   ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(busy ? 5 : watch.wantsGps() ? 20 : 250));
 }
 
@@ -282,9 +288,12 @@ void setup() {
   pinMode(BUZZER, OUTPUT);
   digitalWrite(BUZZER, LOW);
   pinMode(BOTTOM, INPUT_PULLUP);
+  pinMode(BOTTOM_POCKET, INPUT_PULLUP);
   pinMode(TOP, INPUT_PULLUP);
+  pinMode(GPS_WAKE, INPUT_PULLUP);
   loopTask = xTaskGetCurrentTaskHandle();
   attachInterrupt(BOTTOM, buttonMoved, CHANGE);
+  attachInterrupt(BOTTOM_POCKET, buttonMoved, CHANGE);
   attachInterrupt(TOP, buttonMoved, CHANGE);
   pinMode(CHARGING, INPUT_PULLUP);
   analogReference(AR_INTERNAL_2_4);
@@ -325,9 +334,10 @@ void loop() {
     }
   }
   changed |= bottom.check(now);
+  changed |= bottomPocket.check(now);
   changed |= top.check(now);
   checkPower(now);
-  if (!bottom.down && !top.down) board.keepWhenQuiet(now);
+  if (!bottom.down && !bottomPocket.down && !top.down) board.keepWhenQuiet(now);
   int steps = stepsCounted;
   if (steps >= 0) { stepsCounted = -1; watch.setSteps(steps, now); }
   watch.tick(now);

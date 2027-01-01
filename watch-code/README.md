@@ -30,6 +30,9 @@ The Build lesson tab on the website shows every wire.
 | Bottom pusher button (next page) | D2 and GND |
 | Buzzer | D3, through the resistors and transistor |
 
+**Pocket version:** the GPS plugs straight onto the XIAO. That puts its RESET on D2 and its WAKEUP on D0, so the bottom pusher goes to
+**D8** instead. The same program listens on D2 and D8, and pulls D0 low to put the GPS to sleep (golf-5, not tried on a real board yet).
+
 ## Build and load
 
 Uses [Arduino CLI](https://arduino.github.io/arduino-cli/) with the "Seeed nRF52 Boards" package:

@@ -318,6 +318,7 @@ body[data-show=now] #now, body[data-show=photos] #photos, body[data-show=steps] 
 #lesson .pics.parts { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 #lesson .pics figure, #now .pics figure, #steps .pics figure { margin: 0; padding: 10px; border: 1px solid #e2dfd9; border-radius: 6px; background: #fff; font-size: 14px; }
 #lesson .pics svg, #now .pics svg, #steps .pics svg { display: block; width: 100%; max-width: 330px; margin: 0 auto 6px; }
+#lesson .pics img { display: block; width: 100%; height: auto; margin-bottom: 6px; border-radius: 5px; }
 #lesson .pics canvas { display: block; width: 100%; margin-bottom: 6px; border-radius: 5px; image-rendering: pixelated; }
 #lesson .terminal { margin: 10px 0; padding: 12px 14px; overflow-x: auto; border-radius: 6px; background: #14191d; color: #d7dde1; font: 13.5px/1.5 Consolas, monospace; }
 #lesson .terminal b { color: #7bd88f; }

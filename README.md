@@ -154,6 +154,9 @@ paying for metal, measure these on the real parts and correct them at the top of
 - The screen. Every case but the round one has a pocket at 6 for a 0.32 inch OLED (9.96 x 8.85 x 1.2 mm). LED digits
   also fit. The desk build's 0.66 inch one does not. See the Build steps tab.
 
+`pocket/` is a different thing: a 44 x 80 x 25 mm case for the desk build without its breadboard. `make_pocket.py` makes it, and the Build
+lesson's pocket section shows how to put it together.
+
 You also need a 32.0 x 1.0 mm crystal (glued in), four M1.6 x 5 mm countersunk screws,
 an M1.6 tap, an o-ring 0.7 mm thick and about 33.7 mm inside, two size 1.2 E-clips for
 the pushers, two o-rings 1.6 mm inside and 0.5 mm thick for them, a waterproof crown with a 0.9 mm thread and its 2.0 mm

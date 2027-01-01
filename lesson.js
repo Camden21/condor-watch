@@ -137,6 +137,7 @@ function setUpLesson() {
     <div class="wiring">${wiringDrawing(group)}</div>`;
   document.getElementById('lesson').innerHTML = `<h2>Build lesson: the desk version</h2>
     <p>Work from top to bottom. You add one part at a time and test it before the next, so if something stops working, you know what caused it.</p>
+    <p>Want it off the breadboard and in your pocket? Finish this first, then see <a href="#pocket">the pocket version</a>.</p>
     <p class="warning"><b>This wiring comes from the makers' guides, but nobody has built this exact set yet.</b> If something doesn't match what you see, stop and ask first.</p>
 
     <h2 id="l-parts">What everything looks like</h2>
@@ -204,7 +205,7 @@ function setUpLesson() {
     <h3>4. Check it, then add the antenna</h3>
     ${art('gpsCheck')}
     <p><b>Did the meter beep?</b> Two legs are joined there. Look for the solder between them, split it, and test that pair again. If it still beeps, send me a photo and tell me which two.</p>
-    <p class="warning"><b>Don't plug the GPS board straight onto the XIAO.</b> Seeed warns that the wrong way around can burn out both. We use four wires instead.</p>
+    <p class="warning"><b>Don't plug the GPS board straight onto the XIAO.</b> Seeed warns that the wrong way around can burn out both. We use four wires instead. The <a href="#pocket">pocket version</a> does plug them together, with a check first.</p>
 
     <h2 id="l-bread">5. How the breadboard works</h2>
     <p>Push a wire into a hole and it connects to its neighbours, with no soldering:</p>
@@ -288,6 +289,7 @@ function setUpLesson() {
       <tr><td>A button does nothing</td><td>Press it firmly into the board. Check its ground wire</td></tr>
       <tr><td>No buzz</td><td>Transistor the right way around? Then check the solder on the buzzer's thin wires</td></tr>
     </tbody></table></div>
-    <p>Still stuck? Send me a clear photo from straight above, and what the board test says.</p>`;
+    <p>Still stuck? Send me a clear photo from straight above, and what the board test says.</p>
+    ${pocketLesson()}`;
   drawGolfScreens();
 }

@@ -88,6 +88,8 @@ A breadboard version to prove everything works before paying for custom parts. P
 
 Main parts: Seeed XIAO nRF52840 Sense, L76K GPS module with antenna, Grove 0.66 inch OLED, two buttons, vibration motor with a transistor, diode and resistors, breadboard, soldering iron and multimeter. The Miyota 2035 was also ordered.
 
+**Pocket version (January 1, 2027):** I want to keep the desk build and put it in a small printed case, like an iPod nano. The lesson is at https://camden21.github.io/condor-watch/#pocket, the two print files are in `3d-models/pocket/` (44 x 80 x 25 mm, black MJF nylon), and `3d-models/make_pocket.py` makes them. Not built yet, and checked only on a computer. Do it after the steel and GPS antenna tests. The GPS plugs straight onto the XIAO there, which puts its RESET pin on D2, so the bottom button moves to D8. Golf software version 5 listens on both, and can put the GPS to sleep through D0. It hasn't run on a real board. Before ordering the case, I need to measure the stacked boards, antenna, one button, the screen with its cable, and the switch.
+
 **What happens now the XIAO is here**
 1. Plug it in by itself with a USB-C data cable, before soldering anything, while it can still be returned.
 2. Claude Code loads the `board-test` program. The loading tool is already installed on my PC.

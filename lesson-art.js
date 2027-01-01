@@ -2,7 +2,7 @@
 // to match the makers' photos: where the pins, labels, reset button and pads are.
 // Wrapped in a function, so its short names can't clash with the other files.
 
-const { ART, art, drawGolfScreens } = (() => {
+const { ART, art, drawGolfScreens, SKETCH } = (() => {
 const INK = '#24282b', BOARD = '#26343d', GOLD = '#e3c565', METAL = '#b7bfc4', RED = '#d03a2f', GREEN = '#2e8b4f', BLUE = '#2f6fc0';
 const pic = (w, h, body, title, words = '') => `<figure><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${title.replace(/<[^>]*>/g, '')}">${body}</svg><figcaption><b>${title}</b> ${words}</figcaption></figure>`;
 const box = (x, y, w, h, fill, more = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" ${more}/>`;
@@ -527,5 +527,7 @@ function drawGolfScreens() {
   }
 }
 
-return { ART, art, drawGolfScreens };
+// pocket.js draws with these too
+const SKETCH = { pic, box, say, wirePath, xiaoTop, xiaoBack, gpsLabels, gpsChips, button, buzzer, antenna, INK, GOLD, METAL, RED, GREEN, BLUE };
+return { ART, art, drawGolfScreens, SKETCH };
 })();
