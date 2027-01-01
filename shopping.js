@@ -9,8 +9,8 @@ const SHOP_UPDATED = 'January 1, 2027';
 // state: 'here' (arrived), 'coming' (ordered), 'sent' (asked for, not paid yet), or 'left'.
 const AMAZON_DAY = 'Ordered January 1, 2027. ';
 const TEST_PARTS = [
-  { name: 'Resin test prints for Green Finder and SB Special, 10 parts', shop: 'JLC3DP', url: 'https://jlc3dp.com/', price: 10, est: true, state: 'sent',
-    note: 'Sent January 1, 2027. They check the files first, then ask for payment. <b>Nothing prints until it is paid.</b> The price is my guess.' },
+  { name: 'Resin test prints for Green Finder and SB Special, 10 parts', shop: 'JLC3DP', url: 'https://jlc3dp.com/', price: 10, est: true, state: 'coming',
+    note: 'Approved and paid January 1, 2027. Listed build time 144 hours (6 days), then shipping. The price is my guess until the total is known.' },
   { name: 'Black rubber strap, 18 mm', shop: 'Amazon', url: 'https://www.amazon.com/dp/B085SXXW45', price: 25.99, state: 'coming', note: AMAZON_DAY + 'Due about January 12. It can go on the finished watch too.' },
   { name: 'Small screw kit, M1 to M2', shop: 'Amazon', url: 'https://www.amazon.com/dp/B0B34Q5VQB', price: 13.99, state: 'coming', note: AMAZON_DAY + 'Due about January 14 to 21. Has enough for the finished watch.' },
   { name: 'Clip kit, 1.2 to 10 mm', shop: 'Amazon', url: 'https://www.amazon.com/dp/B0C2HP1YS7', price: 9.99, state: 'coming', note: AMAZON_DAY + 'Due about January 5. Two 1.2 mm clips hold the pushers in.' },
