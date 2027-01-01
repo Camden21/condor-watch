@@ -70,14 +70,18 @@ function codeToBuilds(code) {
     return works;
   }
 
+  // Messages show beside the button that was used: the quick one by the watch, or the sidebar's.
+  let spot = says;
   function say(words, undo) {
-    says.textContent = words;
+    const here = spot;
+    for (const other of [says, $id('quickSays')]) other.textContent = '';
+    here.textContent = words;
     if (!undo) return;
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = 'Undo';
-    button.addEventListener('click', () => { undo(); say('Undone.'); });
-    says.append(' ', button);
+    button.addEventListener('click', () => { spot = here; undo(); say('Undone.'); spot = says; });
+    here.append(' ', button);
   }
 
   const text = (b) => JSON.stringify([b.name, b.look]);
@@ -118,6 +122,8 @@ function codeToBuilds(code) {
     }));
     row.hidden = !list.length;
     $id('buildCount').textContent = list.length ? ` (${list.length})` : '';
+    $id('seeBuilds').hidden = !list.length;
+    $id('seeBuilds').textContent = `My builds (${list.length})`;
     for (const id of ['copyBuilds', 'sendBuilds']) $id(id).disabled = !list.length;
     markOpen();
   }
@@ -127,18 +133,41 @@ function codeToBuilds(code) {
     builds().forEach((b, i) => { if (row.children[i]) row.children[i].firstChild.setAttribute('aria-pressed', sameLook(drawable(b.look).look, look)); });
   }
 
-  box.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const name = nameBox.value.trim().replace(/\s+/g, ' ');
-    if (!name) { say('Type a name first.'); nameBox.focus(); return; }
+  function save(typed) {
+    const name = typed.trim().replace(/\s+/g, ' ');
     const all = stored(), build = { name, look: currentLook() };
     const old = all.filter((b) => isBuild(b) && b.name.toLowerCase() === name.toLowerCase());
-    if (!old.length && builds().length >= MOST) { say(`You have ${MOST} saved builds. Delete one first.`); return; }
+    if (!old.length && builds().length >= MOST) { say(`You have ${MOST} saved builds. Delete one first.`); return false; }
     const saved = keep([build, ...without(all, old)]);
-    nameBox.value = '';
     if (!saved) say(`"${name}" will be gone when you close this page, because this browser isn't letting the site save. Copy the link to keep it.`);
     else if (old.length) say(`Replaced your old "${name}".`, () => keep([...old, ...without(stored(), [build])]));
-    else say(`Saved "${name}" in this browser. To see it on another device, copy the link below.`);
+    else if (spot === says) say(`Saved "${name}" in this browser. To see it on another device, copy the link below.`);
+    else say(`Saved "${name}".`, () => keep(without(stored(), [build])));
+    return true;
+  }
+
+  box.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!nameBox.value.trim()) { say('Type a name first.'); nameBox.focus(); return; }
+    if (save(nameBox.value)) nameBox.value = '';
+  });
+
+  // The quick one beside the watch. With no name typed, it picks the next free "Build 1", "Build 2"...
+  $id('quickSave').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const quick = $id('quickName'), names = builds().map((b) => b.name.toLowerCase());
+    let n = 1;
+    while (names.includes(`build ${n}`)) n++;
+    spot = $id('quickSays');
+    const already = !quick.value.trim() && builds().find((b) => sameLook(drawable(b.look).look, currentLook()));
+    if (already) say(`You already saved this one as "${already.name}".`);
+    else if (save(quick.value.trim() || `Build ${n}`)) quick.value = '';
+    spot = says;
+  });
+  $id('seeBuilds').addEventListener('click', () => {
+    box.closest('details').open = true;
+    document.body.classList.add('menusOpen'); // on a phone, the menus are a sheet
+    $id('buildRow').querySelector('button').focus();
   });
 
   // ---- moving builds between devices

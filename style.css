@@ -31,6 +31,18 @@ main > .note { text-align: center; }
 #gallery canvas, #buildRow canvas { display: block; width: 60px; height: 77px; margin: 0 auto 3px; }
 
 #watch { display: block; margin: 0 auto; user-select: none; }
+#quickSave { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 0 auto 12px; }
+#quickSave input { display: inline-block; width: 170px; margin: 0; padding: 8px 10px; font: inherit; }
+#quickSave button { margin: 0; }
+#quickSave button:not([type]) { border-color: #33506b; background: #33506b; color: #fff; font-weight: 600; }
+#quickSays:empty { display: none; }
+@media (min-width: 1150px) { /* there is room in the empty space beside the watch */
+  main { position: relative; }
+  #quickSave { position: absolute; top: 76px; right: 20px; z-index: 3; display: block; width: 226px; margin: 0; padding: 14px 16px; background: #fbfaf8; border-radius: 8px; color: #24272a; }
+  #quickSave input { display: block; width: 100%; margin: 8px 0; }
+  #quickSave > div { display: flex; flex-wrap: wrap; gap: 8px; }
+  #quickSays { display: block; margin-top: 8px; }
+}
 #watch .control { cursor: pointer; touch-action: none; }
 @media (hover: hover) { #watch .control:hover { filter: brightness(1.12); } }
 #night { pointer-events: none; }

@@ -87,7 +87,7 @@ its parts, using the keys from these tables:
 | `hands` | `HANDS` | `baton`, `dauphine`, `leaf`, `beacon`, `signal`, `breguet`, `lance` and `lanceBlue` (no glow at night) |
 | `dial` | `DIALS` | `blue`, `green`, `black`, `silver`, `cream`, `graphite`, `turquoise`, `creamGold`, `racing`, `slate`, `charcoal`, `matteBlack`, `warmWhite`, `softSilver` |
 | `case` | `CASES` | `steel`, `blackResin`, `warmNylon`, `slateNylon`, `grayNylon`, `sandResin` |
-| `bezel` | `BEZELS` | `match` (same as the case, and what you get if you leave it out), `steelRing`, `rubber`, `blackCeramic`, `greenCeramic`, `grayCeramic`, `whiteCeramic`, `holes` and `holesBlack` (matte, with raised marks for the 18 holes) |
+| `bezel` | `BEZELS` | `match` (same as the case, and what you get if you leave it out), `steelRing`, `rubber` (black), `rubberReef`, `rubberNavy`, `rubberPlatinum`, `rubberSlate`, `rubberGreen`, `rubberSage`, `rubberSand`, `rubberBurgundy`, `rubberOrange`, `blackCeramic`, `greenCeramic`, `grayCeramic`, `whiteCeramic`, `holes` and `holesBlack` (matte, with raised marks for the 18 holes) |
 | `strap` | `STRAPS` | `bracelet` (always steel), `rubber`, `rubberDial`, `rubberSand`, `rubberSage` and the other `smooth...` colors (no ribs), `rubberRed`, `leather` (brown), `leatherBlack`, `leatherNavy`, `leatherGreen`, `leatherBurgundy`, `leatherGray`, `leatherTan` |
 
 A new dial color or case material only needs a new line in its table. The browser

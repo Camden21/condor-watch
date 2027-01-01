@@ -37,6 +37,12 @@ function strapPart(look) {
     ? namoki('Black rubber strap', 23, 'rubber-strap-waffle-black')
     : barton('Black silicone strap', 20.99, 'black-quick-release-silicone-rubber-watch-band-strap'));
 
+  if (look.shape === 'roundSport' && look.strap !== 'bracelet') {
+    const { leather, label, smooth } = STRAPS[look.strap];
+    const color = leather ? label.replace(',', '') + '-pattern' : smooth ? `Smooth ${smooth} rubber` : 'Rubber';
+    return { name: `${color} strap with ends shaped to meet the case`, price: leather ? 45 : 40, est: true, shop: 'Custom (or trim a 22 mm strap to fit)', url: SEARCH + 'custom+fitted+end+watch+strap+22mm',
+      note: 'The strap is as wide as the end of the case, so they meet in one thin seam. That needs ends shaped to fit. My estimate.' };
+  }
   if (look.strap === 'bracelet') {
     return { name: `Stainless steel bracelet, H-shaped links with polished centers, ${mm} mm`, price: 60, est: true, shop: 'Any watch strap shop',
       url: SEARCH + `stainless+steel+h+link+integrated+watch+bracelet+${mm}mm`,
@@ -193,9 +199,9 @@ function watchParts(look) {
       note: (steel ? '<b>Steel may block GPS, so it is ruled out for the first watch.</b> See <a href="#s-steel">Steel or plastic</a>. Printing about 54 g is roughly $12 to $25, and the rest is my guess for smoothing and brushing. '
         : resin ? 'Resin is the cheapest, but it can crack. Choose nylon to wear. ' : '') +
         (look.shape === 'tonneau' ? 'It takes a 20 mm strap, which tucks in under each end. ' : '') + modelLinks(look.shape) },
-    ...(ring.tone ? [{ id: 'bezel', group: 'look', name: ring.rubber ? 'Black rubber (TPU) bezel ring' : ring.ceramic ? `${ring.label} bezel` : 'Separate 316L steel bezel', price: ring.rubber ? 10 : ring.ceramic ? 200 : 30, est: true,
+    ...(ring.tone ? [{ id: 'bezel', group: 'look', name: ring.rubber ? `Matte rubber (TPU) bezel ring, ${ring.rubber}` : ring.ceramic ? `${ring.label} bezel` : 'Separate 316L steel bezel', price: ring.rubber ? (ring.rubber === 'black' ? 10 : 15) : ring.ceramic ? 200 : 30, est: true,
       shop: ring.ceramic ? 'Ceramic machine shop' : 'JLC3DP', url: ring.ceramic ? SEARCH + 'custom+zirconia+ceramic+machining+quote' : 'https://jlc3dp.com/',
-      note: ring.rubber ? 'Printed in flexible TPU and glued on. It lets GPS through and shrugs off knocks. My estimate.' : ring.ceramic
+      note: ring.rubber ? 'Printed in flexible TPU and glued on. It lets GPS through and shrugs off knocks. My estimate.' + (ring.rubber === 'black' ? '' : ' Black is the easy color to get. Others need a shop that stocks colored TPU, and the shade may not match exactly.') : ring.ceramic
         ? '<b>The least certain price here.</b> No shop lists one for a single ring. Similar one-off ceramic parts run from about $100 to $500, so get a quote. ' + (ring.raised ? 'Raised hole marks will add to it, and aren\'t in the 3D files yet.' : '')
         : 'Metal printing starts at $8. The rest is my guess for smoothing and brushing. <b>It must pass the GPS test first.</b>' }] : []),
     ...(look.shape === 'tonneau' ? [{ id: 'dots', group: 'look', title: DIALS[look.dial].accent ? 'Two red dots' : 'Two pale dots', does: 'Decoration at 12 and 6. They don\'t light up.',

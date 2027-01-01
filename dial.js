@@ -57,10 +57,21 @@ const CASES = {
 
 // The bezel ring, when it isn't the same as the case. Ceramic is glossy, so its light and dark parts are far apart.
 const ceramic = (hue, strength, dark, light) => (l) => `hsl(${hue} ${strength}% ${(dark + ((clampLight(l) - 18) / 80) ** 2 * (light - dark)).toFixed(1)}%)`;
+// Rubber is flat and matte, so its light and dark parts stay close together.
+const rubberTone = (hue, strength, light, range = 12) => (l) => `hsl(${hue} ${strength}% ${(light + (clampLight(l) / 100 - 0.72) * range).toFixed(1)}%)`;
 const BEZELS = {
   match:        { label: 'Same as the case' },
   steelRing:    { label: 'Steel ring', brushed: 1, tone: STEEL },
-  rubber:       { label: 'Black rubber, matte', rubber: true, brushed: 0, tone: (l) => `hsl(215 5% ${(8 + clampLight(l) * 0.13).toFixed(1)}%)` },
+  rubber:         { label: 'Matte rubber, black', rubber: 'black', brushed: 0, tone: rubberTone(215, 5, 17.4, 13) },
+  rubberReef:     { label: 'Matte rubber, bright blue', rubber: 'bright blue', brushed: 0, tone: rubberTone(216, 62, 40) },
+  rubberNavy:     { label: 'Matte rubber, navy', rubber: 'navy', brushed: 0, tone: rubberTone(219, 41, 19) },
+  rubberPlatinum: { label: 'Matte rubber, pale platinum gray', rubber: 'pale platinum gray', brushed: 0, tone: rubberTone(75, 3, 73, 14) },
+  rubberSlate:    { label: 'Matte rubber, slate gray', rubber: 'slate gray', brushed: 0, tone: rubberTone(210, 5, 38) },
+  rubberGreen:    { label: 'Matte rubber, deep green', rubber: 'deep green', brushed: 0, tone: rubberTone(155, 36, 19) },
+  rubberSage:     { label: 'Matte rubber, sage', rubber: 'sage', brushed: 0, tone: rubberTone(110, 11, 50) },
+  rubberSand:     { label: 'Matte rubber, sand', rubber: 'sand', brushed: 0, tone: rubberTone(38, 26, 62) },
+  rubberBurgundy: { label: 'Matte rubber, burgundy', rubber: 'burgundy', brushed: 0, tone: rubberTone(352, 48, 23) },
+  rubberOrange:   { label: 'Matte rubber, burnt orange', rubber: 'burnt orange', brushed: 0, tone: rubberTone(20, 74, 45) },
   blackCeramic: { label: 'Black ceramic', ceramic: true, brushed: 0, tone: ceramic(215, 8, 5, 44) },
   greenCeramic: { label: 'Green ceramic', ceramic: true, brushed: 0, tone: ceramic(155, 38, 9, 42) },
   grayCeramic:  { label: 'Gray ceramic', ceramic: true, brushed: 0, tone: ceramic(212, 5, 30, 74) },
@@ -75,10 +86,10 @@ const STRAPS = {
   bracelet:     { label: 'Steel bracelet, polished centers', dot: '#c3c8cc' },  // always stainless steel, whatever the case
   rubber:       { label: 'Black rubber', rubber: '#202224' },
   rubberDial:   { label: 'Rubber in dial color' },
-  // Thin, flat alligator, half matte, stitched in its own color
+  // Thin, flat alligator with big scales, half matte, stitched in its own color
   leather:         { label: 'Alligator, brown', leather: '#553624' },
   leatherBlack:    { label: 'Alligator, black', leather: '#232427' },
-  leatherNavy:     { label: 'Alligator, navy', leather: '#1e2d4b' },
+  leatherNavy:     { label: 'Alligator, navy', leather: '#18213b' },
   leatherGreen:    { label: 'Alligator, green', leather: '#23422f' },
   leatherBurgundy: { label: 'Alligator, burgundy', leather: '#5c1e29' },
   leatherGray:     { label: 'Alligator, gray', leather: '#6b6d70' },
@@ -188,9 +199,11 @@ const SHAPES = {
     label: 'Round with lugs', bezel: ring(72), strap: { start: 16.5, width: 19.4 }, pusher: 19.2, lugs: true,
     path: 'M0-20A20 20 0 0 1 0 20A20 20 0 0 1 0-20Z',
   },
-  roundSport: { // a little smaller, with room for a wide bezel
-    label: 'Round, 39 mm, with lugs', bezel: ring(120), strap: { start: 16.5, width: 19.4 }, pusher: 18.9, crownOut: -0.5, lugs: true, draft: true,
-    path: 'M0-19.5A19.5 19.5 0 0 1 0 19.5A19.5 19.5 0 0 1 0-19.5Z',
+  // A little smaller, with room for a wide bezel. The case runs out past the bezel at each end and
+  // stops in one edge as wide as the strap, so the two meet in a seam.
+  roundSport: {
+    label: 'Round, 39 mm, runs into the strap', bezel: () => ring(120)(19.1), strap: { start: 23, width: 21.4 }, pusher: 18.9, crownOut: -0.5, seam: true, draft: true,
+    path: 'M15-12.46A19.5 19.5 0 0 1 15 12.46C12.1 15.95 11.1 18.4 10.7 23.1Q0 23.7-10.7 23.1C-11.1 18.4-12.1 15.95-15 12.46A19.5 19.5 0 0 1-15-12.46C-12.1-15.95-11.1-18.4-10.7-23.1Q0-23.7 10.7-23.1C11.1-18.4 12.1-15.95 15-12.46Z',
   },
   // dialScale: the window is a little narrower than a round dial, so the print and the hands are smaller.
   barrelWindow: {
@@ -417,47 +430,49 @@ function rubberSvg(strap, color, smooth) {
   return `<path d="${strapPath(strap)}" fill="${color}"/><path d="${strapPath(strap)}" fill="url(#strapShade)"/>${smooth ? '' : bothEnds(half)}`;
 }
 
-// A dress strap in flat alligator: big squarish scales down the middle, smaller ones at the sides,
-// thin creases, a soft half-matte shine, and stitches in the strap's own color.
+// A dress strap in flat alligator, cut from the part of the skin with the biggest scales: two to a
+// row with a wandering crease between them, and a narrow wrinkled fold between the rows. The
+// stitches are in the strap's own color and start below the first row.
 function leatherSvg(strap, { leather }) {
-  const wobble = (seed, size) => (noise(seed) - 0.5) * size;
-  const cuts = [-1.02, -0.76, -0.4, 0.02, 0.41, 0.77, 1.02], step = 2.75;
+  const f = (v) => v.toFixed(2);
+  const row = strap.width * 0.74, fold = strap.width * 0.062, first = strap.width * 0.4;
+  const thread = mixColor(leather, '#ffffff', 0.27);
   const half = (side) => {
-    // Corners are shared between neighbors, so the creases run on like real ones.
-    const corner = (row, c, split = 0) => {
-      const y = strap.start - 1.2 + (row + split) * step + wobble(row * 13 + c * 5 + side + split * 31, 0.45) + (c % 2) * 0.3;
-      return [cuts[c] * strapHalf(strap, y) + (c && c < 6 ? wobble(row * 17 + c * 3 + side * 7 + split * 11, 0.5) : 0), y];
-    };
-    let scales = '', crease = '', shine = '';
-    const scale = (points, seed) => {
-      // Rounded corners: go from the middle of each edge to the next, bending at the corner.
-      const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], near = (a, b) => [a[0] + (b[0] - a[0]) * 0.17, a[1] + (b[1] - a[1]) * 0.17];
-      const n = points.length;
-      const d = `M${xy(mid(points[n - 1], points[0]))}` + points.map((p, i) => `L${xy(near(p, points[(i + n - 1) % n]))}Q${xy(p)} ${xy(near(p, points[(i + 1) % n]))}`).join('') + 'Z';
-      const light = noise(seed);
-      scales += `<path d="${d}" fill="${light > 0.5 ? '#fff' : '#000'}" opacity="${(Math.abs(light - 0.5) * 0.13).toFixed(3)}"/>`;
-      crease += d;
-    };
-    for (let row = 0; strap.start + (row - 1) * step < 43; row++) {
-      for (let c = 0; c < 6; c++) {
-        const seed = row * 29 + c * 7 + side * 101;
-        if (c === 0 || c === 5) { // the small ones, two to a row
-          scale([corner(row, c), corner(row, c + 1), corner(row, c + 1, 0.5), corner(row, c, 0.5)], seed);
-          scale([corner(row, c, 0.5), corner(row, c + 1, 0.5), corner(row + 1, c + 1), corner(row + 1, c)], seed + 3);
-        } else {
-          const right = c === 4 ? [corner(row, 5), corner(row, 5, 0.5), corner(row + 1, 5)] : [corner(row, c + 1), corner(row + 1, c + 1)];
-          const left = c === 1 ? [corner(row + 1, 1), corner(row, 1, 0.5), corner(row, 1)] : [corner(row + 1, c), corner(row, c)];
-          scale([...right, ...left], seed);
-        }
+    const lit = side === 1 ? 'scaleLit' : 'scaleLitTurned'; // the far half is drawn turned around
+    let out = '', top = strap.start - 2, bottom = strap.start + first, stitches = bottom;
+    // Where the crease sits at the top and bottom of each row, across half the strap
+    const crease = side === 1 ? [[0.36, 0.3], [0.2, -0.13], [-0.14, -0.22]] : [[-0.3, -0.24], [-0.12, 0.16], [0.18, 0.26]];
+    for (let n = 0; top < 43; n++) {
+      const w = strapHalf(strap, top) + 1, [a, b] = crease[n % 3].map((v) => v * strapHalf(strap, top));
+      const r = 1, lean = (b - a) / (bottom - top), bow = 0.22;
+      for (const s of [-1, 1]) {
+        const g = s * 0.1; // half the crease
+        const d = `M${f(s * w)} ${f(top + bow * 2)}Q${f(s * w / 2)} ${f(top)} ${f(a + g + s * r)} ${f(top)}Q${f(a + g)} ${f(top)} ${f(a + g + lean * r)} ${f(top + r)}` +
+          `C${f(a + g + lean * r)} ${f(top + (bottom - top) * 0.45)} ${f(b + g)} ${f(top + (bottom - top) * 0.5)} ${f(b + g - lean * r)} ${f(bottom - r)}` +
+          `Q${f(b + g)} ${f(bottom)} ${f(b + g + s * r)} ${f(bottom)}Q${f(s * w / 2)} ${f(bottom)} ${f(s * w)} ${f(bottom - bow * 2)}Z`;
+        out += `<path d="${d}" fill="${leather}"/><path d="${d}" fill="url(#${lit})"/><path d="${d}" fill="none" stroke="#fff" stroke-width=".09" opacity=".2"/>`;
       }
+      // The fold: a raised strip between two creases, pinched here and there
+      const y0 = bottom + 0.14, y1 = bottom + fold - 0.14, m = (y0 + y1) / 2;
+      let x = -w;
+      for (let k = 0; x < w; k++) {
+        const end = x + w * (0.3 + noise(n * 23 + k * 7 + side * 41) * 0.5), q = (x + end) / 2;
+        const d = `M${f(x + 0.08)} ${f(m)}Q${f(x + 0.3)} ${f(y0)} ${f(q)} ${f(y0)}Q${f(end - 0.3)} ${f(y0)} ${f(end - 0.08)} ${f(m)}Q${f(end - 0.3)} ${f(y1)} ${f(q)} ${f(y1)}Q${f(x + 0.3)} ${f(y1)} ${f(x + 0.08)} ${f(m)}Z`;
+        out += `<path d="${d}" fill="${leather}"/><path d="${d}" fill="url(#${lit})"/><path d="M${f(x + 0.4)} ${f(m - side * 0.1 + 0.05)}H${f(end - 0.4)}" stroke="#fff" stroke-width=".12" opacity=".22"/>`;
+        x = end;
+      }
+      top = bottom + fold; bottom = top + row * (1 - n * 0.06);
     }
-    shine = `<path d="${crease}" transform="translate(.1 .12)" fill="none" stroke="#fff" stroke-width=".12" opacity=".13"/>`;
-    return `${scales}${shine}<path d="${crease}" fill="none" stroke="#000" stroke-width=".2" opacity=".42"/>`;
+    const sewn = { ...strap, start: stitches + 0.3 }, edge = (extra) => {
+      const at = (y) => strapHalf(strap, y) * 0.86;
+      return `<path d="M${f(-at(sewn.start))} ${f(sewn.start)}L${f(-at(42))} 42M${f(at(sewn.start))} ${f(sewn.start)}L${f(at(42))} 42" fill="none" ${extra}/>`;
+    };
+    return out + edge('stroke="#000" stroke-width=".42" opacity=".3"') + edge(`stroke="${thread}" stroke-width=".22" stroke-dasharray="1.05 .5" stroke-linecap="round"`);
   };
-  const thread = mixColor(leather, '#ffffff', 0.17);
-  return `<linearGradient id="leatherShine" x1="0" x2="1"><stop stop-opacity=".34"/><stop offset=".07" stop-opacity=".04"/><stop offset=".3" stop-color="#fff" stop-opacity=".1"/><stop offset=".55" stop-color="#fff" stop-opacity=".02"/><stop offset=".92" stop-opacity=".08"/><stop offset="1" stop-opacity=".4"/></linearGradient>` +
-    `<path d="${strapPath(strap)}" fill="${leather}"/><g clip-path="url(#strapClip)"><g>${half(1)}</g><g transform="rotate(180)">${half(2)}</g></g>` +
-    strapLines(strap, 0.925, 0, `stroke="#000" stroke-width=".3" opacity=".25"`) + strapLines(strap, 0.925, 0, `stroke="${thread}" stroke-width=".17" stroke-dasharray=".8 .42" stroke-linecap="round"`) +
+  const scaleStops = '<stop stop-color="#fff" stop-opacity=".16"/><stop offset=".4" stop-color="#fff" stop-opacity=".05"/><stop offset=".75" stop-opacity=".05"/><stop offset="1" stop-opacity=".24"/>';
+  return `<linearGradient id="scaleLit" x1="0" y1="0" x2=".5" y2="1">${scaleStops}</linearGradient><linearGradient id="scaleLitTurned" x1="1" y1="1" x2=".5" y2="0">${scaleStops}</linearGradient>` +
+    `<linearGradient id="leatherShine" x1="0" x2="1"><stop stop-opacity=".45"/><stop offset=".035" stop-color="#fff" stop-opacity=".2"/><stop offset=".08" stop-opacity=".08"/><stop offset=".3" stop-color="#fff" stop-opacity=".09"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset=".93" stop-opacity=".12"/><stop offset=".965" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-opacity=".5"/></linearGradient>` +
+    `<path d="${strapPath(strap)}" fill="${mixColor(leather, '#000000', 0.55)}"/><g clip-path="url(#strapClip)"><g>${half(1)}</g><g transform="rotate(180)">${half(2)}</g></g>` +
     `<path d="${strapPath(strap)}" fill="url(#leatherShine)"/>`;
 }
 
@@ -469,13 +484,17 @@ function strapSvg(look) {
   return rubberSvg(strap, kind.rubber || DIALS[look.dial].strap, kind.smooth);
 }
 
+// The thin dark line where the case meets the strap, and the strap's own rounded end
+const seamSvg = () => [-1, 1].map((s) =>
+  `<path d="M-10.6 ${s * 23.3}Q0 ${s * 23.9} 10.6 ${s * 23.3}" fill="none" stroke="#000" stroke-width=".45" opacity=".7"/>` +
+  `<path d="M-10.3 ${s * 23.75}Q0 ${s * 24.35} 10.3 ${s * 23.75}" fill="none" stroke="#fff" stroke-width=".14" opacity=".28"/>`).join('');
+
 // Four lugs that hold the strap of a round case
-function lugsSvg({ draft }) {
-  const k = draft ? 0.97 : 1; // the 39 mm case
+function lugsSvg() {
   let out = '';
   for (const sx of [-1, 1]) {
     for (const sy of [-1, 1]) {
-      const p = (x, y) => `${sx * (x > 11 ? x * k : x)} ${sy * y * k}`;
+      const p = (x, y) => `${sx * x} ${sy * y}`;
       out += `<path d="M${p(9.9, 12)}L${p(9.9, 22.4)}Q${p(9.9, 23.4)} ${p(10.9, 23.4)}L${p(11.3, 23.4)}Q${p(12.4, 23.2)} ${p(12.9, 21.4)}L${p(17.6, 9.5)}Z" fill="url(#caseTop)" stroke="url(#caseEdge)" stroke-width=".4"/>`;
     }
   }
@@ -1230,13 +1249,13 @@ function buildWatch(svg, look) {
       <rect x="${shape.pusher}" y="-1.9" width="2.7" height="3.8" rx=".5" fill="url(#polish)"/>
       ${!['roman', 'bridges', 'sandpiper', 'field', 'sunray', 'track', 'slimNumbers', 'slimMarkers', 'slimRoman', 'signal'].includes(look.style) ? `<rect x="${shape.pusher + 1.75}" y="-1.9" width=".95" height="3.8" rx=".4" fill="${colors.gold ? GOLD(85) : colors.accent || ACCENT}"/>` : ''}
     </g>
-    ${shape.lugs ? lugsSvg(shape) : ''}${shape.barrel ? strapBlocksSvg() : ''}
+    ${shape.lugs ? lugsSvg() : ''}${shape.seam ? seamSvg() : ''}${shape.barrel ? strapBlocksSvg() : ''}
     <path d="${shape.path}" fill="url(#caseTop)"/>
     ${material.brushed ? `<g clip-path="url(#caseClip)">${brushing(-20, 20, -22, 22)}</g>` : ''}
     ${material.grain ? `<g clip-path="url(#caseClip)">${specks(2600, (a, b) => [a * 40 - 20, b * 46 - 23], 0.35)}</g>` : ''}
     <path d="${shape.path}" fill="none" stroke="url(#caseEdge)" stroke-width=".55"/>
     ${shape.step ? caseStepSvg(shape, tone) : ''}
-    ${shape.barrel ? '' : bezelSvg(shape, bezelMaterial(look))}
+    ${shape.barrel ? '' : bezelSvg(shape, bezelMaterial(look))}${shape.seam ? `<circle r="16.1" fill="none" stroke="url(#caseEdge)" stroke-width=".55"/>` : ''}
     ${shape.inserts ? bezelInsertsSvg(colors) : ''}
     ${shape.barrel ? `<g clip-path="url(#barrelDial)">${barrelDialSvg(look)}</g>${barrelWindowSvg(shape.barrel, bezelMaterial(look), !!(BEZELS[look.bezel] || {}).tone)}` : dialSvg(look)}
     ${windowGhost()}${windowImage('windowDay')}

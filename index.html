@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Watch simulator</title>
   <!-- Change every ?v= number when publishing, so browsers don't mix old and new files. -->
-  <link rel="stylesheet" href="style.css?v=202701010600">
+  <link rel="stylesheet" href="style.css?v=202701011500">
 </head>
 <body>
   <main>
@@ -91,6 +91,12 @@
     <section id="now" class="page" hidden></section>
     <section id="lesson" class="page" hidden></section>
     <section id="courses" class="page" hidden></section>
+    <form id="quickSave" aria-label="Save build">
+      <b>Save build</b>
+      <input id="quickName" type="text" maxlength="24" placeholder="Name (optional)" aria-label="Name for this build" autocomplete="off">
+      <div><button>Save</button> <button type="button" id="seeBuilds" hidden></button></div>
+      <span id="quickSays" role="status"></span>
+    </form>
     <svg id="watch" role="img" aria-label="Steel sports watch with a small window at 6 o'clock"></svg>
 
     <div class="buttons">
@@ -328,13 +334,13 @@
   <script src="gfx.js?v=202612250100"></script>
   <script src="geo.js?v=202612290300"></script>
   <script src="screens.js?v=202612311400"></script>
-  <script src="dial.js?v=202701010800"></script>
+  <script src="dial.js?v=202701011500"></script>
   <script src="round.js?v=202612250100"></script>
   <script src="map.js?v=202612250100"></script>
   <!-- Made by get_course.py: the list of courses. Each one is loaded when it is chosen. -->
   <script src="courses/courses.js?v=202612290300"></script>
   <script src="courselist.js?v=202612250100"></script>
-  <script src="parts.js?v=202701010800"></script>
+  <script src="parts.js?v=202701011500"></script>
   <script src="lesson-art.js?v=202612312000"></script>
   <script src="steps.js?v=202701010130"></script>
   <script src="lesson.js?v=202612311400"></script>
@@ -342,9 +348,9 @@
   <script src="now.js?v=202612312000"></script>
   <script src="holes.js?v=202612311400"></script>
   <script src="app.js?v=202701010600"></script>
-  <script src="sidebar.js?v=202701010800"></script>
+  <script src="sidebar.js?v=202701011500"></script>
   <script src="realsize.js?v=202612312359"></script>
-  <script src="builds.js?v=202701010600"></script>
+  <script src="builds.js?v=202701011500"></script>
   <script src="tabs.js?v=202612300500"></script>
 </body>
 </html>
