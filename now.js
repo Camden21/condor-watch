@@ -192,7 +192,7 @@ const NOW_STEPS = [
       <li><b>More than 6 dB, or 3 satellites lost:</b> fail.</li>
     </ul>
     <p>These limits are my judgment, not an official rule. <b>A pass is only a clue:</b> your desk antenna is bigger than the watch's, and one piece of steel isn't a case that goes all the way around. The results stay in this browser, and your position is never saved.</p>`],
-  ['metal', 'Test the watch\'s own metal beside the GPS', 'About an hour, on a dry day', `
+  ['metal', 'Test the watch\'s own metal beside the GPS', '40 minutes, on a dry day', `
     <p><b>What you're finding out:</b> how much signal the Miyota and the battery take away. Both have to sit about 4 mm from the GPS antenna inside the watch. <b>This matters more than the steel test</b>, because every version of the watch has both.</p>
     <p><b>Do it on the same day as the steel test.</b> The antenna is already taped down, and the golf software is the same, version 4 or newer.</p>
     <p><b>You need:</b></p>
@@ -204,7 +204,7 @@ const NOW_STEPS = [
     <p class="warning"><b>Leave your real 500 mAh battery out of this.</b> Keep foil and metal off the breadboard, the boards and the wires. If rain starts, unplug USB and go in.</p>
     ${art('nowMetal')}
     <h3>Record and compare</h3>
-    <p>Open this page on the laptop in <b>Chrome or Edge</b>. There are 5 recordings of 10 minutes each, and the page counts down for you. <b>Keep this page open and in front.</b> Nothing to install.</p>
+    <p>Open this page on the laptop in <b>Chrome or Edge</b>. There are 5 recordings of 5 minutes each, and the page counts down for you. <b>Keep this page open and in front.</b> Nothing to install.</p>
     <div id="metalTest"></div>
     <h3>What the numbers mean</h3>
     <ul>

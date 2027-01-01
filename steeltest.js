@@ -102,7 +102,7 @@ const STEEL_TEST = {
 };
 // The touching run is meant to be bad, so it doesn't count toward the answer.
 const METAL_TEST = {
-  box: 'metalTest', store: 'watchMetal', name: 'GPS antenna test', runs: METAL_RUNS, seconds: 600, judge: [2, 3],
+  box: 'metalTest', store: 'watchMetal', name: 'GPS antenna test', runs: METAL_RUNS, seconds: 300, judge: [2, 3],
   answers: {
     'Good enough': 'A good sign. The Miyota and battery don\'t cost much signal at 4 mm. It isn\'t proof, because the watch\'s real antenna is smaller and needs its own test.',
     Borderline: 'Borderline. Repeat it on another day, and plan on the circuit board\'s layout fixes before ordering it.',
