@@ -5,18 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Watch simulator</title>
   <!-- Change every ?v= number when publishing, so browsers don't mix old and new files. -->
-  <link rel="stylesheet" href="style.css?v=202701030000">
+  <link rel="stylesheet" href="style.css?v=202701030200">
 </head>
 <body>
   <main>
     <nav id="tabs" aria-label="Pages">
       <button data-tab="watch">Watch and parts</button>
       <button data-tab="now">Do now</button>
+      <button data-tab="shopping">Shopping</button>
       <button data-tab="photos">Photos</button>
       <button data-tab="steps">Build steps</button>
       <button data-tab="lesson">Build lesson</button>
       <button data-tab="courses">Courses</button>
     </nav>
+    <section id="shopping" class="page" hidden></section>
     <section id="photos" class="page" hidden>
       <h2>The Tonneau on the course</h2>
       <p class="warning"><b>These are design images.</b> The watch hasn't been built yet. It is a computer picture made from the real case files,
@@ -379,7 +381,7 @@
   <script src="courselist.js?v=202612250100"></script>
   <script src="parts.js?v=202701030100"></script>
   <script src="lesson-art.js?v=202701030000"></script>
-  <script src="steps.js?v=202701022200"></script>
+  <script src="steps.js?v=202701030200"></script>
   <script src="pocket.js?v=202701030000"></script>
   <script src="lesson.js?v=202701030000"></script>
   <script src="steeltest.js?v=202612312000"></script>
@@ -392,6 +394,7 @@
   <script src="mybuilds.js?v=202701022100"></script>
   <script src="builds.js?v=202701020200"></script>
   <script src="sync.js?v=202701020000"></script>
-  <script src="tabs.js?v=202612300500"></script>
+  <script src="shopping.js?v=202701030200"></script>
+  <script src="tabs.js?v=202701030200"></script>
 </body>
 </html>

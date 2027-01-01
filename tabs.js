@@ -1,11 +1,11 @@
 // tabs.js - the tabs at the top. The address remembers the open one:
-// index.html#now opens Do now, #steps opens Build steps, #lesson opens the Build lesson, #courses opens Courses, and #photos opens Photos.
+// index.html#now opens Do now, #shopping opens Shopping, #steps opens Build steps, #lesson opens the Build lesson, #courses opens Courses, and #photos opens Photos.
 
 (function setUpTabs() {
   const tabs = document.querySelectorAll('[data-tab]');
-  const pages = ['now', 'photos', 'steps', 'lesson', 'courses'].map((id) => document.getElementById(id));
+  const pages = ['now', 'shopping', 'photos', 'steps', 'lesson', 'courses'].map((id) => document.getElementById(id));
   // Each page is built the first time it opens. All of them at once is too much for a phone.
-  const builders = { now: setUpNow, steps: setUpSteps, lesson: setUpLesson, courses: setUpHoles };
+  const builders = { now: setUpNow, shopping: setUpShopping, steps: setUpSteps, lesson: setUpLesson, courses: setUpHoles };
   const build = (id) => {
     const make = builders[id];
     delete builders[id];

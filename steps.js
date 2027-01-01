@@ -48,9 +48,9 @@ const PHASES = [
     ['c-update', 'Have me update the software, ring board request and dial window to match', '', 'Screen chosen'],
   ]],
   ['fit', '4. Print a cheap test case', 'Resin. This checks the size on your wrist and how the parts go together.', [
-    ['f-order', `${watch('case', 'JLC3DP')}: upload the 3D files`, 'See <a href="#s-upload">What to upload</a> below. You can order this now: the files fit either screen.'],
-    ['f-small', 'Order the small case parts', `${watch('crystal', 'Crystal')}, 32.0 x 1.0 mm, flat. ${watch('crown', 'Waterproof crown and tube')}, 0.9 mm thread (tap 10). ${watch('seals', 'Pusher o-rings')} x 2. ${watch('drills', 'Drill bits and epoxy')}. ${watch('hardware', 'M1.6 x 5 mm countersunk screws')} x 4. ${
-      amazon('m1.6+hand+tap', 'M1.6 tap')}. ${amazon('1.2mm+e-clip+assortment', 'Size 1.2 E-clips')} x 2. ${watch('gasket', 'O-ring')}, 0.7 mm thick, about 33.7 mm inside.`],
+    ['f-order', `${watch('case', 'JLC3DP')}: upload the 3D files`, '<b>Sent January 1, 2027, for Green Finder and SB Special. Not paid yet:</b> JLC3DP checks the files first. Tick this once you have paid. See <a href="#s-upload">What to upload</a> below.'],
+    ['f-tools', 'Order the strap, screws, clips, tap and drill bits', '<b>Ordered from Amazon January 1, 2027.</b> The <a href="#shopping">Shopping tab</a> shows when each is due.'],
+    ['f-small', 'Order the crown, seals and crystal', `${watch('crystal', 'Crystal')}, 32.0 x 1.0 mm, flat (choose your watch first, because Green Finder\'s is a custom shape). ${watch('crown', 'Waterproof crown and tube')}, 0.9 mm thread (tap 10). ${watch('seals', 'Pusher o-rings')} x 2. ${amazon('clear+5+minute+epoxy+syringe', 'Clear epoxy')}. ${watch('gasket', 'O-ring')}, 0.7 mm thick, about 33.7 mm inside.`],
     ['f-fit', 'Put the movement, battery, crown and crystal in the test case', 'See <a href="#s-miyota">the Miyota, step by step</a>. Measure anything that rubs and tell me. I correct the files, and you print again.', 'Test case, Miyota, thin battery'],
   ]],
   ['custom', '5. Order the custom parts', '', [
@@ -348,9 +348,12 @@ const STEP_NOTES = `
     ['The ring board sketch was missing a power regulator, a crystal and the programming pads.', 'Fixed. All three are on the drafted board.'],
   ])}`;
 
+// Steps that are finished, ticked for everyone. Desk parts are ticked by RECEIVED in parts.js.
+const FINISHED = ['d-blink', 'd-screen', 'f-tools'];
+
 function setUpSteps() {
   const box = document.getElementById('steps');
-  let done = Object.fromEntries(Object.keys(RECEIVED).map((id) => [`o-part-${id}`, true]));
+  let done = Object.fromEntries([...Object.keys(RECEIVED).map((id) => `o-part-${id}`), ...FINISHED].map((id) => [id, true]));
   try { done = { ...done, ...JSON.parse(localStorage.getItem('watchSteps')) }; } catch (e) { /* nothing saved yet */ }
   const step = (item) => (typeof item === 'string' ? `<h3 class="shop">${item}</h3>` : stepBox(item));
   const stepBox = ([id, title, text, needs]) => `<label class="step${done[id] ? ' done' : ''}">
