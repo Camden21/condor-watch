@@ -207,6 +207,9 @@ function watchParts(look) {
     ...(look.shape === 'tonneau' ? [{ id: 'dots', group: 'look', title: DIALS[look.dial].accent ? 'Two red dots' : 'Two pale dots', does: 'Decoration at 12 and 6. They don\'t light up.',
       name: `${DIALS[look.dial].accent ? 'Red' : 'Pearl white'} flat-back crystals, size SS5 (about 1.8 mm)`, price: 6, est: true, shop: 'Amazon', url: AMAZON + (DIALS[look.dial].accent ? 'ss5+flatback+crystals+red+siam' : 'ss5+flatback+pearl+white'),
       note: 'The 3D case file already has two round seats for them, 1.9 mm wide and 0.6 mm deep. Glue them in with a tiny drop of clear epoxy. For the first test case, a drop of nail polish in each seat is enough. The silver ring is not in the case file: paint it on, or leave it off.' }] : []),
+    ...(tipColor(look) ? [{ id: 'tip', group: 'look', title: 'Top pusher tip', does: 'A dab of color on the pusher that marks a shot.',
+      name: 'Small bottle of enamel paint', price: 5, est: true, shop: 'Any hobby shop', url: SEARCH + 'enamel+model+paint+small+bottle',
+      note: 'Two thin coats on the end face only, so the sides still slide. My estimate.' }] : []),
     { id: 'crown', group: 'look', name: 'Waterproof crown for a 2.0 mm case tube, 0.9 mm thread (tap 10), with its steel tube', price: 12, est: true, shop: 'Esslinger',
       url: 'https://esslinger.com/waterproof-watch-crowns', note: 'It only sets the time. The tube is glued into the case, and a rubber gasket inside the crown seals against it. Check that the tube is included. If not, order a 2.0 mm one too.' },
     { id: 'seals', group: 'look', title: 'Pusher seals', does: 'A tiny rubber ring on each pusher keeps water out.',
@@ -320,7 +323,7 @@ function partsFor(look, build) {
 
 // What one watch costs, without tools and one-time costs. The panel at the top of the page shows it.
 // choices: the parts that follow the design menus. rest: everything else in the watch, in groups.
-const CHOICE_PARTS = { case: 'Case', bezel: 'Bezel', crystal: 'Crystal', dial: 'Dial', hands: 'Hands', strap: 'Strap', dots: 'Two dots' };
+const CHOICE_PARTS = { case: 'Case', bezel: 'Bezel', crystal: 'Crystal', dial: 'Dial', hands: 'Hands', strap: 'Strap', dots: 'Two dots', tip: 'Top pusher tip' };
 const RING_PARTS = ['ring', 'mcu', 'memory', 'regulator', 'gnss', 'antenna', 'imu', 'chargerChip', 'switches'];
 function watchCost(look) {
   const movement = deskParts().find((p) => p.id === 'movement').price; // bought for the desk build, but it goes in the watch

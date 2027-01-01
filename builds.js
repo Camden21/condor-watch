@@ -12,7 +12,7 @@ const REMOVED_OPTIONS = {
   strap: { links: ['Three-row bracelet', 'bracelet'] },
   style: { pips: ['Round glowing markers', 'plain'] },
 };
-const PART_NAMES = { shape: 'case shape', case: 'case material', bezel: 'bezel', style: 'dial style', dial: 'dial color', hands: 'hands', strap: 'strap', subdial: 'sub-dial' };
+const PART_NAMES = { shape: 'case shape', case: 'case material', bezel: 'bezel', style: 'dial style', dial: 'dial color', hands: 'hands', strap: 'strap', subdial: 'sub-dial', pusher: 'top pusher' };
 
 // What to draw for a saved look, and which of its options are gone: [{ part, was, now }].
 function drawable(saved) {
@@ -29,7 +29,7 @@ function drawable(saved) {
 }
 
 // The link: every build's name and choices, after the #, which browsers don't send to any server.
-const LINK_PARTS = ['shape', 'case', 'bezel', 'style', 'dial', 'hands', 'strap', 'subdial']; // only ever add to the end
+const LINK_PARTS = ['shape', 'case', 'bezel', 'style', 'dial', 'hands', 'strap', 'subdial', 'pusher']; // only ever add to the end
 function buildsToCode(builds) {
   const text = JSON.stringify(builds.map((b) => [b.name, ...LINK_PARTS.map((part) => fullLook(b.look)[part])]));
   return btoa(String.fromCharCode(...new TextEncoder().encode(text))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');

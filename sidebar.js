@@ -41,7 +41,7 @@
   // The menu itself stays, hidden: it still holds the choice for the rest of the page.
   const dot = {
     dial: (d) => d.center, strap: (s) => s.rubber || s.leather || s.dot,
-    case: (c) => c.tone(62), bezel: (b) => b.tone && b.tone(62),
+    case: (c) => c.tone(62), bezel: (b) => b.tone && b.tone(62), pusher: (p) => p.color,
   };
   const lists = [];
   for (const [id, [part, table]] of Object.entries(LOOK_MENUS)) {

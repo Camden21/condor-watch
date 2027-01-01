@@ -293,6 +293,30 @@ const SUBDIALS = {
 };
 const SUB = { y: 9.6, r: 5.9 }; // just covers the screen's corners
 
+// A colored tip on the top pusher, the one that marks a shot.
+const PUSHERS = {
+  auto: { label: 'Comes with the dial style' }, // what every look had before this was a choice
+  steel: { label: 'Plain steel', color: '#c3c8cc', plain: true },
+  amber: { label: 'Amber tip', color: ACCENT },
+  orange: { label: 'Orange tip', color: '#e5671c' },
+  red: { label: 'Red tip', color: '#c42a2c' },
+  burgundy: { label: 'Burgundy tip', color: '#6d2130' },
+  blue: { label: 'Bright blue tip', color: '#2a62b0' },
+  navy: { label: 'Navy tip', color: '#1f2f52' },
+  green: { label: 'Green tip', color: '#24634a' },
+  sage: { label: 'Sage tip', color: '#7d9272' },
+  sand: { label: 'Sand tip', color: '#c0aa83' },
+  white: { label: 'White tip', color: '#efeeea' },
+  black: { label: 'Black tip', color: '#242527' },
+};
+const NO_TIP = ['roman', 'bridges', 'sandpiper', 'field', 'sunray', 'track', 'slimNumbers', 'slimMarkers', 'slimRoman', 'signal'];
+function tipColor(look) {
+  const tip = PUSHERS[look.pusher || 'auto'];
+  if (tip.color) return tip.plain ? '' : tip.color;
+  const colors = DIALS[look.dial];
+  return NO_TIP.includes(look.style) ? '' : colors.gold ? GOLD(85) : colors.accent || ACCENT;
+}
+
 // Light text needs something dark behind the screen: a dark dial, or the sub-dial.
 const darkBehindScreen = (look) => !DIALS[look.dial].light || look.subdial === 'dark';
 
@@ -1266,7 +1290,7 @@ function buildWatch(svg, look) {
     <g id="topPusher" class="control" transform="rotate(-31)"><title>Top pusher: mark your shot</title>
       <rect x="${shape.pusher - 1}" y="-3.4" width="5" height="6.8" fill="transparent"/>
       <rect x="${shape.pusher}" y="-1.9" width="2.7" height="3.8" rx=".5" fill="url(#polish)"/>
-      ${!['roman', 'bridges', 'sandpiper', 'field', 'sunray', 'track', 'slimNumbers', 'slimMarkers', 'slimRoman', 'signal'].includes(look.style) ? `<rect x="${shape.pusher + 1.75}" y="-1.9" width=".95" height="3.8" rx=".4" fill="${colors.gold ? GOLD(85) : colors.accent || ACCENT}"/>` : ''}
+      ${tipColor(look) ? `<rect x="${shape.pusher + 1.75}" y="-1.9" width=".95" height="3.8" rx=".4" fill="${tipColor(look)}"/>` : ''}
     </g>
     ${shape.lugs ? lugsSvg() : ''}${shape.seam ? seamSvg() : ''}${shape.barrel ? strapBlocksSvg() : ''}
     <path d="${shape.path}" fill="url(#caseTop)"/>
